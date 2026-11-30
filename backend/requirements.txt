@@ -56,7 +56,7 @@ pydantic==2.14.4
 Pillow==13.0.0
 # Distributed rate limiting. Optional at runtime: without REDIS_URL the limiter
 # degrades to per-process counters (see ratelimit.py).
-redis==8.1.0
+redis==8.2.0
 # App Attest attestation objects are CBOR-encoded. This parses attacker-supplied
 # bytes on /auth/attest, which is unauthenticated by design (it is the bootstrap
 # that mints the first token), so decoder bugs are directly reachable. 5.9.0
