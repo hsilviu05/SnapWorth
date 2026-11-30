@@ -114,7 +114,7 @@ PyJWT==2.15.1
 # three. The pin sits one patch release above that floor.
 cryptography==50.0.2
 # DeviceCheck API calls.
-httpx==0.28.1
+httpx==0.29.0
 # Apple's own App Store Server API client and JWS verifier. MIT, from
 # apple/app-store-server-library-python. Added for `appstorestatus.py`, which
 # asks Apple for a subscriber's live status instead of waiting to be told.
