@@ -1371,3 +1371,84 @@ struct ScanHistoryCard: View {
         .accessibilityAddTraits(.isButton)
     }
 }
+
+// ═══════════════════════════════════════════════════════════════════
+// MARK: - The result page's presentation
+// ═══════════════════════════════════════════════════════════════════
+//
+// A find opens as a sheet. On iPhone Duo's inner display (iOS 27.1, 951 pt
+// wide, regular width) iOS draws a sheet as a centred page with the tab
+// dimmed either side, and `presentationSizing` is ignored on iPhone, so the
+// page cannot be made wider. There the result opens as a full-screen cover
+// instead; with the zoom transition it can still be dragged down to close.
+//
+// The choice is made when the page opens and kept until it closes. Switching
+// presentation mid-flight on a fold or unfold would dismiss and re-present
+// the page, losing its scroll position and, on a fresh scan, the guess cover.
+// So a page opened folded stays a sheet (which iOS resizes on unfold), and a
+// page opened unfolded stays a cover (which fills the outer display on fold).
+// On every other iPhone the size class is compact and nothing changes.
+
+extension View {
+    func snapResultPresentation<Item: Identifiable, C: View>(
+        item: Binding<Item?>, onDismiss: (() -> Void)? = nil,
+        @ViewBuilder content: @escaping (Item) -> C
+    ) -> some View {
+        modifier(ResultItemPresentation(item: item, onDismiss: onDismiss, page: content))
+    }
+
+    func snapResultPresentation<C: View>(
+        isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil,
+        @ViewBuilder content: @escaping () -> C
+    ) -> some View {
+        modifier(ResultFlagPresentation(isPresented: isPresented, onDismiss: onDismiss, page: content))
+    }
+}
+
+/// Whether a page opened now should fill the screen rather than be a sheet.
+private func resultFillsScreen(_ sizeClass: UserInterfaceSizeClass?) -> Bool {
+    UIDevice.current.userInterfaceIdiom == .phone && sizeClass == .regular
+}
+
+private struct ResultItemPresentation<Item: Identifiable, C: View>: ViewModifier {
+    @Binding var item: Item?
+    let onDismiss: (() -> Void)?
+    let page: (Item) -> C
+
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    /// The style the open page was given; nil while nothing is open.
+    @State private var lockedFull: Bool?
+
+    func body(content: Content) -> some View {
+        let full = lockedFull ?? resultFillsScreen(sizeClass)
+        content
+            .sheet(item: Binding(get: { full ? nil : item }, set: { item = $0 }),
+                   onDismiss: onDismiss) { page($0) }
+            .fullScreenCover(item: Binding(get: { full ? item : nil }, set: { item = $0 }),
+                             onDismiss: onDismiss) { page($0) }
+            .onChange(of: item?.id) { _, id in
+                lockedFull = id == nil ? nil : resultFillsScreen(sizeClass)
+            }
+    }
+}
+
+private struct ResultFlagPresentation<C: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    let onDismiss: (() -> Void)?
+    let page: () -> C
+
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var lockedFull: Bool?
+
+    func body(content: Content) -> some View {
+        let full = lockedFull ?? resultFillsScreen(sizeClass)
+        content
+            .sheet(isPresented: Binding(get: { !full && isPresented }, set: { isPresented = $0 }),
+                   onDismiss: onDismiss) { page() }
+            .fullScreenCover(isPresented: Binding(get: { full && isPresented }, set: { isPresented = $0 }),
+                             onDismiss: onDismiss) { page() }
+            .onChange(of: isPresented) { _, shown in
+                lockedFull = shown ? resultFillsScreen(sizeClass) : nil
+            }
+    }
+}

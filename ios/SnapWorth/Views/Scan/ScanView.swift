@@ -582,7 +582,7 @@ struct ScanView: View {
             // under a capture still being processed; neither is something a
             // notification tap should do to a running haul.
         }
-        .sheet(isPresented: $showResult, onDismiss: {
+        .snapResultPresentation(isPresented: $showResult, onDismiss: {
             // Runs whether the user taps "Done" or swipes down
             vm.reset()
             cameraManager.capturedImage = nil
