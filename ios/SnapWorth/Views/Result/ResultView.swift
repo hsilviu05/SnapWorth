@@ -174,7 +174,19 @@ struct ResultView: View {
             GeometryReader { geo in
                 ScrollView {
                     VStack(spacing: 0) {
-                        ResultHeroPhoto(result: result, photo: photo, width: geo.size.width)
+                        // The full width, side insets included. iPhone Duo's
+                        // outer display (iOS 27.1) keeps its clock and camera
+                        // in a column down the right edge, and the system moves
+                        // this sheet's Share and Done buttons into it; with the
+                        // photo stopping at that inset, the buttons sat on a
+                        // bare beige strip beside a photo cut off short. Now
+                        // the photo runs under them, as it runs under the
+                        // buttons at the top of every other iPhone. The cards
+                        // below use the full width too: scrolled up, they pass
+                        // under the column as they pass under the Dynamic
+                        // Island elsewhere.
+                        ResultHeroPhoto(result: result, photo: photo, width: geo.size.width,
+                                        height: min(360, geo.size.height * 0.5))
 
                         ResultValueCard(result: result, covered: priceCovered,
                                         revealed: $priceRevealed, guessText: $quickGuessText,
@@ -306,7 +318,7 @@ struct ResultView: View {
                 .scrollDismissesKeyboard(.interactively)
             }
             .background(Color.snapBackground)
-            .ignoresSafeArea(edges: .top)
+            .ignoresSafeArea(edges: [.top, .horizontal])
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
