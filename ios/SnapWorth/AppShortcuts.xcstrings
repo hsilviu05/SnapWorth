@@ -5,6 +5,18 @@
       "comment" : "Siri and Spotlight: a phrase that runs the Value an item shortcut (#412). ${applicationName} is filled in by iOS with the app's name and must appear exactly once; put it wherever the language puts it. Spoken, so keep it short and natural.",
       "extractionState" : "manual",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oceň tohle v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prissæt det her med ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -65,6 +77,18 @@
             "value" : "Pune un preț cu ${applicationName}"
           }
         },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oceň toto v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prissätt det här med ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77,6 +101,18 @@
       "comment" : "Siri and Spotlight: a phrase that runs the Value an item shortcut (#412). ${applicationName} is filled in by iOS with the app's name and must appear exactly once; put it wherever the language puts it. Spoken, so keep it short and natural.",
       "extractionState" : "manual",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naskenuj věc v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan en ting med ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +173,18 @@
             "value" : "Scanează un obiect cu ${applicationName}"
           }
         },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naskenuj vec v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanna en sak med ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,18 @@
       "comment" : "Siri and Spotlight: a phrase that runs the Value an item shortcut (#412). ${applicationName} is filled in by iOS with the app's name and must appear exactly once; put it wherever the language puts it. Spoken, so keep it short and natural.",
       "extractionState" : "manual",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oceň věc v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vurder en ting med ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -209,6 +269,18 @@
             "value" : "Evaluează un obiect cu ${applicationName}"
           }
         },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oceň vec v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Värdera en sak med ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +293,18 @@
       "comment" : "Siri and Spotlight: a phrase that runs the Value an item shortcut (#412). ${applicationName} is filled in by iOS with the app's name and must appear exactly once; put it wherever the language puts it. Spoken, so keep it short and natural.",
       "extractionState" : "manual",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolik to má hodnotu v ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad er det her værd i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -279,6 +363,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cât valorează asta în ${applicationName}"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akú to má hodnotu v ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vad är det här värt i ${applicationName}"
           }
         },
         "zh-Hans" : {

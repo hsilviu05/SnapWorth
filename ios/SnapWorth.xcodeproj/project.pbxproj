@@ -836,6 +836,10 @@
 				pl,
 				ja,
 				nl,
+				cs,
+				sk,
+				sv,
+				da,
 			);
 			mainGroup = AA00000000000000000000F0;
 			packageReferences = (

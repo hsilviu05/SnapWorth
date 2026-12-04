@@ -13,7 +13,11 @@
       "pt-BR": "SnapWorth",
       "pl": "SnapWorth",
       "ja": "SnapWorth",
-      "nl": "SnapWorth"
+      "nl": "SnapWorth",
+      "cs": "SnapWorth",
+      "sk": "SnapWorth",
+      "sv": "SnapWorth",
+      "da": "SnapWorth"
     },
     "CFBundleName": {
       "comment": "The bundle's short name, from $(PRODUCT_NAME). Same brand name, same reasoning as CFBundleDisplayName.",
@@ -27,7 +31,11 @@
       "pt-BR": "SnapWorth",
       "pl": "SnapWorth",
       "ja": "SnapWorth",
-      "nl": "SnapWorth"
+      "nl": "SnapWorth",
+      "cs": "SnapWorth",
+      "sk": "SnapWorth",
+      "sv": "SnapWorth",
+      "da": "SnapWorth"
     },
     "NSCameraUsageDescription": {
       "comment": "Shown by iOS the first time the scanner opens the camera.",
@@ -41,7 +49,11 @@
       "pt-BR": "O SnapWorth usa sua câmera para fotografar itens, para podermos identificá-los e estimar o valor de revenda.",
       "pl": "SnapWorth używa aparatu do fotografowania przedmiotów, byśmy mogli je rozpoznać i oszacować ich wartość odsprzedaży.",
       "ja": "SnapWorthはアイテムを撮影して識別し、リセール価格を査定するためにカメラを使用します。",
-      "nl": "SnapWorth gebruikt je camera om items te fotograferen, zodat we ze kunnen herkennen en hun doorverkoopwaarde kunnen schatten."
+      "nl": "SnapWorth gebruikt je camera om items te fotograferen, zodat we ze kunnen herkennen en hun doorverkoopwaarde kunnen schatten.",
+      "cs": "SnapWorth používá fotoaparát k focení věcí, abychom je mohli rozpoznat a odhadnout jejich hodnotu při dalším prodeji.",
+      "sk": "SnapWorth používa fotoaparát na fotenie vecí, aby sme ich mohli rozpoznať a odhadnúť ich hodnotu pri ďalšom predaji.",
+      "sv": "SnapWorth använder kameran för att fotografera saker så att vi kan känna igen dem och uppskatta vad de är värda i andra hand.",
+      "da": "SnapWorth bruger kameraet til at fotografere ting, så vi kan genkende dem og vurdere deres gensalgsværdi."
     },
     "NSPhotoLibraryUsageDescription": {
       "comment": "Shown when the user picks an existing photo to scan.",
@@ -55,7 +67,11 @@
       "pt-BR": "O SnapWorth permite escolher fotos da sua biblioteca para escanear o valor de revenda.",
       "pl": "SnapWorth pozwala wybierać zdjęcia z biblioteki, by sprawdzić wartość odsprzedaży.",
       "ja": "SnapWorthはライブラリから写真を選んでリセール価格を査定できます。",
-      "nl": "Met SnapWorth kies je foto's uit je bibliotheek om de doorverkoopwaarde te laten scannen."
+      "nl": "Met SnapWorth kies je foto's uit je bibliotheek om de doorverkoopwaarde te laten scannen.",
+      "cs": "SnapWorth ti umožní vybrat fotky z knihovny a zjistit jejich hodnotu při dalším prodeji.",
+      "sk": "SnapWorth ti umožní vybrať fotky z knižnice a zistiť ich hodnotu pri ďalšom predaji.",
+      "sv": "Med SnapWorth kan du välja bilder från ditt bibliotek och se vad sakerna är värda i andra hand.",
+      "da": "Med SnapWorth kan du vælge billeder fra dit bibliotek og se, hvad tingene er værd brugt."
     },
     "NSPhotoLibraryAddUsageDescription": {
       "comment": "Shown the first time SnapWorth saves to Photos: a share card from the share sheet, or a cleaned-up listing photo from Snap → Sell.",
@@ -69,7 +85,11 @@
       "pt-BR": "Permita que o SnapWorth salve em Fotos os cards de compartilhamento e as fotos de anúncio sem fundo.",
       "pl": "Zezwól SnapWorth na zapisywanie w Zdjęciach kart do udostępnienia i oczyszczonych zdjęć do ogłoszeń.",
       "ja": "SnapWorthがシェアカードと背景を消した出品写真を写真に保存することを許可してください。",
-      "nl": "Sta SnapWorth toe om deelkaarten en opgeschoonde advertentiefoto's in Foto's te bewaren."
+      "nl": "Sta SnapWorth toe om deelkaarten en opgeschoonde advertentiefoto's in Foto's te bewaren.",
+      "cs": "Povol SnapWorth ukládat karty ke sdílení a upravené fotky k inzerátům do Fotek.",
+      "sk": "Povoľ SnapWorth ukladať karty na zdieľanie a upravené fotky k inzerátom do Fotiek.",
+      "sv": "Låt SnapWorth spara delningskort och tillrättade annonsbilder i Bilder.",
+      "da": "Lad SnapWorth gemme delekort og pænere annoncebilleder i Fotos."
     }
   }
 }

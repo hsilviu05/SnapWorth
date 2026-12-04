@@ -53,6 +53,8 @@ OTHER_COMPANIES = {
     "grailed", "thredup", "kleinanzeigen", "olx", "wallapop", "facebook",
     "marketplace", "vestiaire", "leboncoin", "subito", "amazon", "craigslist",
     "okazii", "闲鱼", "转转", "得物",
+    "bazoš", "bazos", "aukro", "sbazar", "tradera", "blocket", "sellpy", "dba",
+    "trendsales", "guloggratis",
 }
 
 #: Words too common to be worth a keyword slot, so a repeat of them in the
