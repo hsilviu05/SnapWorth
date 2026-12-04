@@ -1382,12 +1382,13 @@ struct ScanHistoryCard: View {
 // page cannot be made wider. There the result opens as a full-screen cover
 // instead; with the zoom transition it can still be dragged down to close.
 //
-// The choice is made when the page opens and kept until it closes. Switching
-// presentation mid-flight on a fold or unfold would dismiss and re-present
-// the page, losing its scroll position and, on a fresh scan, the guess cover.
-// So a page opened folded stays a sheet (which iOS resizes on unfold), and a
-// page opened unfolded stays a cover (which fills the outer display on fold).
-// On every other iPhone the size class is compact and nothing changes.
+// Unfolding with a sheet open moves the page into a cover, without animation,
+// while the display is changing anyway. Left as a sheet, iOS slides it across
+// and shrinks it to the centred page, which reads as a jump. The swap does
+// not run the caller's onDismiss, since the page has not closed. Folding
+// leaves a cover as it is: it fills the outer display, and swapping it back
+// would only add a second hop. On every other iPhone the size class is
+// compact and nothing changes.
 
 extension View {
     func snapResultPresentation<Item: Identifiable, C: View>(
@@ -1416,19 +1417,31 @@ private struct ResultItemPresentation<Item: Identifiable, C: View>: ViewModifier
     let page: (Item) -> C
 
     @Environment(\.horizontalSizeClass) private var sizeClass
-    /// The style the open page was given; nil while nothing is open.
-    @State private var lockedFull: Bool?
+    @State private var full = false
+    /// Set while a sheet is being swapped for a cover, so its dismissal is not
+    /// reported as the page closing.
+    @State private var swapping = false
 
     func body(content: Content) -> some View {
-        let full = lockedFull ?? resultFillsScreen(sizeClass)
         content
-            .sheet(item: Binding(get: { full ? nil : item }, set: { item = $0 }),
-                   onDismiss: onDismiss) { page($0) }
-            .fullScreenCover(item: Binding(get: { full ? item : nil }, set: { item = $0 }),
+            .sheet(item: Binding(get: { full ? nil : item }, set: { if !full { item = $0 } }),
+                   onDismiss: { if swapping { swapping = false } else { onDismiss?() } }) { page($0) }
+            .fullScreenCover(item: Binding(get: { full ? item : nil }, set: { if full { item = $0 } }),
                              onDismiss: onDismiss) { page($0) }
             .onChange(of: item?.id) { _, id in
-                lockedFull = id == nil ? nil : resultFillsScreen(sizeClass)
+                if id == nil { full = resultFillsScreen(sizeClass); swapping = false }
             }
+            .onChange(of: sizeClass) { _, newClass in
+                guard item != nil else { full = resultFillsScreen(newClass); return }
+                if !full, resultFillsScreen(newClass) { swapToCover() }
+            }
+            .onAppear { full = resultFillsScreen(sizeClass) }
+    }
+
+    private func swapToCover() {
+        swapping = true
+        var t = Transaction(); t.disablesAnimations = true
+        withTransaction(t) { full = true }
     }
 }
 
@@ -1438,17 +1451,28 @@ private struct ResultFlagPresentation<C: View>: ViewModifier {
     let page: () -> C
 
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var lockedFull: Bool?
+    @State private var full = false
+    @State private var swapping = false
 
     func body(content: Content) -> some View {
-        let full = lockedFull ?? resultFillsScreen(sizeClass)
         content
-            .sheet(isPresented: Binding(get: { !full && isPresented }, set: { isPresented = $0 }),
-                   onDismiss: onDismiss) { page() }
-            .fullScreenCover(isPresented: Binding(get: { full && isPresented }, set: { isPresented = $0 }),
+            .sheet(isPresented: Binding(get: { !full && isPresented }, set: { if !full { isPresented = $0 } }),
+                   onDismiss: { if swapping { swapping = false } else { onDismiss?() } }) { page() }
+            .fullScreenCover(isPresented: Binding(get: { full && isPresented }, set: { if full { isPresented = $0 } }),
                              onDismiss: onDismiss) { page() }
             .onChange(of: isPresented) { _, shown in
-                lockedFull = shown ? resultFillsScreen(sizeClass) : nil
+                if !shown { full = resultFillsScreen(sizeClass); swapping = false }
             }
+            .onChange(of: sizeClass) { _, newClass in
+                guard isPresented else { full = resultFillsScreen(newClass); return }
+                if !full, resultFillsScreen(newClass) { swapToCover() }
+            }
+            .onAppear { full = resultFillsScreen(sizeClass) }
+    }
+
+    private func swapToCover() {
+        swapping = true
+        var t = Transaction(); t.disablesAnimations = true
+        withTransaction(t) { full = true }
     }
 }
