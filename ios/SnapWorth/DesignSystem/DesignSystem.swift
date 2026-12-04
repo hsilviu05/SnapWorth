@@ -723,7 +723,11 @@ struct ValueRangeView: View {
                 guard rolling else { return }
                 // Lets a presenting sheet or reveal spring settle first, so the
                 // roll is seen rather than finished behind the transition.
-                try? await Task.sleep(for: .milliseconds(250))
+                // 250 ms was too short for the zoom out of a My Finds card:
+                // the digits rolled while the card was still cross-fading
+                // into the sheet, so "$0–$0" and half-rolled digits showed
+                // through the fade. The zoom takes about half a second.
+                try? await Task.sleep(for: .milliseconds(550))
                 withAnimation(.smooth(duration: 0.7)) { hasCountedUp = true }
             }
     }
