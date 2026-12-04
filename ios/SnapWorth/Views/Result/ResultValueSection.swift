@@ -13,6 +13,10 @@ struct ResultHeroPhoto: View {
     /// Nil until the sheet has decoded `result.imageData`; shows a placeholder.
     let photo: UIImage?
     let width: CGFloat
+    /// 360 pt, or half the sheet where that is less. Both of iPhone Duo's
+    /// displays are under 680 pt tall, and a 360 pt photo took more than half
+    /// of either before the price card came into view.
+    var height: CGFloat = 360
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -21,12 +25,12 @@ struct ResultHeroPhoto: View {
                     Image(uiImage: img)
                         .resizable()
                         .scaledToFill()
-                        .frame(width: width, height: 360)
+                        .frame(width: width, height: height)
                         .clipped()
                 } else {
                     Rectangle()
                         .fill(Color.snapBorder)
-                        .frame(width: width, height: 360)
+                        .frame(width: width, height: height)
                         .overlay(
                             Image(systemName: "photo")
                                 .snapSymbol(48)
@@ -43,7 +47,7 @@ struct ResultHeroPhoto: View {
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(width: width, height: 360)
+            .frame(width: width, height: height)
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(result.itemName)
@@ -73,7 +77,7 @@ struct ResultHeroPhoto: View {
             .padding(.bottom, 44)
             .frame(width: width, alignment: .leading)
         }
-        .frame(width: width, height: 360)
+        .frame(width: width, height: height)
         .ignoresSafeArea(edges: .top)
         // The photo is decoration; the item name and its chips are the content.
         // Combining them gives one clear stop instead of an image plus three

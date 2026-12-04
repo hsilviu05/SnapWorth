@@ -171,10 +171,27 @@ struct ResultView: View {
 
     private var sheetContent: some View {
         NavigationStack {
+          // Read outside the `ignoresSafeArea` below, which zeroes the
+          // insets for everything inside it.
+          GeometryReader { outer in
+            let sideInsets = outer.safeAreaInsets
             GeometryReader { geo in
                 ScrollView {
                     VStack(spacing: 0) {
-                        ResultHeroPhoto(result: result, photo: photo, width: geo.size.width)
+                        // The full width, side insets included. iPhone Duo's
+                        // displays (iOS 27.1) keep the clock and camera in a
+                        // column down the right edge, and the system moves
+                        // this page's Share and Done buttons into it; with the
+                        // photo stopping at that inset, the buttons sat on a
+                        // bare beige strip beside a photo cut off short. Now
+                        // the photo runs under them, as it runs under the
+                        // buttons at the top of every other iPhone.
+                        ResultHeroPhoto(result: result, photo: photo, width: geo.size.width,
+                                        height: min(360, geo.size.height * 0.5))
+
+                        // The cards stay clear of that column: full width,
+                        // the buttons sat on the value card's corner.
+                        VStack(spacing: 0) {
 
                         ResultValueCard(result: result, covered: priceCovered,
                                         revealed: $priceRevealed, guessText: $quickGuessText,
@@ -298,6 +315,9 @@ struct ResultView: View {
                         footer
                             .padding(.top, 20)
                             .padding(.bottom, 40)
+                        }
+                        .padding(.leading, sideInsets.leading)
+                        .padding(.trailing, sideInsets.trailing)
                     }
                     // Push content under the hero photo which ignores safe area
                     .padding(.top, 0)
@@ -306,7 +326,8 @@ struct ResultView: View {
                 .scrollDismissesKeyboard(.interactively)
             }
             .background(Color.snapBackground)
-            .ignoresSafeArea(edges: .top)
+            .ignoresSafeArea(edges: [.top, .horizontal])
+          }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {

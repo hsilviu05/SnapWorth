@@ -46,7 +46,7 @@ struct FlipsView: View {
         .task(id: isPro) {
             proPayments = isPro ? await purchaseService.proPayments() : []
         }
-        .sheet(item: $selectedItem) { item in
+        .snapResultPresentation(item: $selectedItem) { item in
             Self.resultView(for: item, purchaseService: purchaseService) { selectedItem = nil }
                 .snapZoomDestination(id: item.id, in: zoom)
         }
