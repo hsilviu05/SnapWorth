@@ -291,7 +291,33 @@ names both as marketplaces the app writes listings for. In Spain's line,
 `rastro` (the Sunday flea market, and the word for one) and `zapatillas`
 took their place, beside `mercadillo` and `chollo`.
 
-**Spanish (Mexico) keywords**
+**Spanish (Mexico) keywords — from 1.9.1, aimed at the US store**
+
+thrifting,garage,yard,estate,sale,antique,collectible,pawn,sell,identify,appraise,deals,picker
+
+94 bytes. **Changed 2026-12-04.** Apple's table of App Store localizations
+(read 2026-12-04) lists Spanish (Mexico) as an additional language of the
+United States storefront, beside English (US): the US store searches this
+field too. The US is where SnapWorth's search traffic is — App Analytics,
+26 Oct to 2 Dec 2026: the US was 97% of all impressions in the first week
+and Mexico 0.3%, and Mexico never brought more than two first-time
+downloads in a week. So these 100 bytes earn more holding US search words than Mexican
+ones.
+
+Every word is one the en-US name, subtitle and keywords do not already
+hold, so it adds reach rather than repeating it: `garage` and `yard` with
+`sale` match "garage sale" and "yard sale"; `estate` with `sale` the estate
+sale; `thrifting`, `antique`, `collectible`, `pawn` and `picker` are how
+US resellers name where they buy and what they do. No company's name
+(Guideline 2.3.7). `appraise` is a search word, not a claim: the
+description still makes none of the claims in *Claims this listing does not
+make*.
+
+What Mexico loses: its own keyword line below. The Spanish name and
+subtitle stay on the Mexican page, and Mexico's search still matches them.
+Revert to that line if Mexico ever shows real downloads.
+
+Was, until 1.9.0:
 
 ropa,vintage,tasar,valor,ganancia,tianguis,paca,bazar,usado,revender,segundamano,tenis,marcas
 
