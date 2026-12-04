@@ -67,6 +67,6 @@ Please test on this build:
 
 ### Build 38 — the archive
 
-- **Archive commit:** _to fill in_
-- **Organizer creation date:** _to fill in_
-- **Upload:** _to fill in_
+- **Archive commit:** `0bc91b2` on `claude/release-1.9.1` (#491): `main` at `b3b34f7` plus the bump and these notes, so the binary is `main`'s code.
+- **Organizer creation date:** 2026-12-04 13:04:27 EET (`SnapWorth-1.9.1-38.xcarchive`), Xcode 27.0 (27A266a). The app and its Share, Stickers and Widgets extensions all read 1.9.1 (38).
+- **Upload:** 2026-12-04, once, from that archive (automatic signing, `xcodebuild -exportArchive` to App Store Connect). Accepted: "Upload succeeded".
