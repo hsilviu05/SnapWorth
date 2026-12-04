@@ -13,7 +13,11 @@
       "pt-BR": " a ",
       "pl": " do ",
       "ja": "〜",
-      "nl": " tot "
+      "nl": " tot ",
+      "cs": " až ",
+      "sk": " až ",
+      "sv": " till ",
+      "da": " til "
     },
     "%@ in your haul": {
       "en": "%@ in your haul",
@@ -26,7 +30,11 @@
       "pt-BR": "%@ no seu garimpo",
       "pl": "%@ w Twoim łupie",
       "ja": "収穫 %@",
-      "nl": "%@ in je buit"
+      "nl": "%@ in je buit",
+      "cs": "%@ v tvém úlovku",
+      "sk": "%@ v tvojom úlovku",
+      "sv": "%@ i din fångst",
+      "da": "%@ i din fangst"
     },
     "%@ profit this month %@": {
       "comment": "Amount, then the already-inflected flip count.",
@@ -40,7 +48,11 @@
       "pt-BR": "%@ de lucro este mês %@",
       "pl": "%@ zysku w tym miesiącu %@",
       "ja": "今月の利益 %@ %@",
-      "nl": "%@ winst deze maand %@"
+      "nl": "%@ winst deze maand %@",
+      "cs": "%@ zisk tento měsíc %@",
+      "sk": "%@ zisk tento mesiac %@",
+      "sv": "%@ i vinst den här månaden %@",
+      "da": "%@ i fortjeneste denne måned %@"
     },
     "%@ scanned": {
       "en": "%@ scanned",
@@ -53,7 +65,11 @@
       "pt-BR": "%@ escaneados",
       "pl": "Zeskanowano: %@",
       "ja": "%@スキャン",
-      "nl": "%@ gescand"
+      "nl": "%@ gescand",
+      "cs": "%@ naskenováno",
+      "sk": "%@ naskenované",
+      "sv": "%@ skannade",
+      "da": "%@ scannet"
     },
     "%@ this trip": {
       "en": "%@ this trip",
@@ -66,7 +82,11 @@
       "pt-BR": "%@ neste rolê",
       "pl": "%@ w tej rundzie",
       "ja": "今回のめぐり %@",
-      "nl": "%@ dit rondje"
+      "nl": "%@ dit rondje",
+      "cs": "%@ na této výpravě",
+      "sk": "%@ na tejto výprave",
+      "sv": "%@ den här rundan",
+      "da": "%@ på denne tur"
     },
     "%@ to %@": {
       "en": "%@ to %@",
@@ -79,7 +99,11 @@
       "pt-BR": "%@ a %@",
       "pl": "%@ do %@",
       "ja": "%@〜%@",
-      "nl": "%@ tot %@"
+      "nl": "%@ tot %@",
+      "cs": "%@ až %@",
+      "sk": "%@ až %@",
+      "sv": "%@ till %@",
+      "da": "%@ til %@"
     },
     "%@ · %lld-day streak": {
       "en": {
@@ -125,6 +149,26 @@
       "nl": {
         "one": "%@ · %lld dag op rij",
         "other": "%@ · %lld dagen op rij"
+      },
+      "cs": {
+        "one": "%@ · série %lld den",
+        "few": "%@ · série %lld dny",
+        "many": "%@ · série %lld dní",
+        "other": "%@ · série %lld dní"
+      },
+      "sk": {
+        "one": "%@ · séria %lld deň",
+        "few": "%@ · séria %lld dni",
+        "many": "%@ · séria %lld dní",
+        "other": "%@ · séria %lld dní"
+      },
+      "sv": {
+        "one": "%@ · %lld dag i rad",
+        "other": "%@ · %lld dagar i rad"
+      },
+      "da": {
+        "one": "%@ · %lld dag i træk",
+        "other": "%@ · %lld dage i træk"
       }
     },
     "%@, %@": {
@@ -139,7 +183,11 @@
       "pt-BR": "%@, %@",
       "pl": "%@, %@",
       "ja": "%@、%@",
-      "nl": "%@, %@"
+      "nl": "%@, %@",
+      "cs": "%@, %@",
+      "sk": "%@, %@",
+      "sv": "%@, %@",
+      "da": "%@, %@"
     },
     "%@, profit unknown until you add the prices": {
       "en": "%@, profit unknown until you add the prices",
@@ -152,7 +200,11 @@
       "pt-BR": "%@, lucro desconhecido até você adicionar os preços",
       "pl": "%@, zysk nieznany, dopóki nie dodasz cen",
       "ja": "%@、価格を入れるまで利益は不明",
-      "nl": "%@, winst onbekend tot je de prijzen invult"
+      "nl": "%@, winst onbekend tot je de prijzen invult",
+      "cs": "%@, zisk neznámý, dokud nedoplníš ceny",
+      "sk": "%@, zisk neznámy, kým nedoplníš ceny",
+      "sv": "%@, vinsten okänd tills du lägger till priserna",
+      "da": "%@, fortjenesten er ukendt, indtil du tilføjer priserne"
     },
     "%@. Last known — open SnapWorth to refresh.": {
       "en": "%@. Last known — open SnapWorth to refresh.",
@@ -165,7 +217,11 @@
       "pt-BR": "%@. Último dado conhecido: abra o SnapWorth para atualizar.",
       "pl": "%@. Ostatnie znane dane: otwórz SnapWorth, by odświeżyć.",
       "ja": "%@。前回のデータです。SnapWorthを開いて更新してください。",
-      "nl": "%@. Laatst bekend: open SnapWorth om te vernieuwen."
+      "nl": "%@. Laatst bekend: open SnapWorth om te vernieuwen.",
+      "cs": "%@. Naposledy známé — otevři SnapWorth a obnov.",
+      "sk": "%@. Naposledy známe — otvor SnapWorth a obnov.",
+      "sv": "%@. Senast kända — öppna SnapWorth för att uppdatera.",
+      "da": "%@. Senest kendte — åbn SnapWorth for at opdatere."
     },
     "%lld": {
       "comment": "Punctuation or a format with no words: identical in every language. In the catalog only so Xcode stops re-extracting it.",
@@ -179,7 +235,11 @@
       "pt-BR": "%lld",
       "pl": "%lld",
       "ja": "%lld",
-      "nl": "%lld"
+      "nl": "%lld",
+      "cs": "%lld",
+      "sk": "%lld",
+      "sv": "%lld",
+      "da": "%lld"
     },
     "%lld day streak": {
       "en": {
@@ -225,6 +285,26 @@
       "nl": {
         "one": "%lld dag op rij",
         "other": "%lld dagen op rij"
+      },
+      "cs": {
+        "one": "Série %lld den",
+        "few": "Série %lld dny",
+        "many": "Série %lld dní",
+        "other": "Série %lld dní"
+      },
+      "sk": {
+        "one": "Séria %lld deň",
+        "few": "Séria %lld dni",
+        "many": "Séria %lld dní",
+        "other": "Séria %lld dní"
+      },
+      "sv": {
+        "one": "%lld dag i rad",
+        "other": "%lld dagar i rad"
+      },
+      "da": {
+        "one": "%lld dag i træk",
+        "other": "%lld dage i træk"
       }
     },
     "%lld finds": {
@@ -272,6 +352,26 @@
       "nl": {
         "one": "%lld vondst",
         "other": "%lld vondsten"
+      },
+      "cs": {
+        "one": "%lld nález",
+        "few": "%lld nálezy",
+        "many": "%lld nálezů",
+        "other": "%lld nálezů"
+      },
+      "sk": {
+        "one": "%lld nález",
+        "few": "%lld nálezy",
+        "many": "%lld nálezov",
+        "other": "%lld nálezov"
+      },
+      "sv": {
+        "one": "%lld fynd",
+        "other": "%lld fynd"
+      },
+      "da": {
+        "one": "%lld fund",
+        "other": "%lld fund"
       }
     },
     "%lld flips sold this month": {
@@ -318,6 +418,26 @@
       "nl": {
         "one": "%lld flip verkocht deze maand",
         "other": "%lld flips verkocht deze maand"
+      },
+      "cs": {
+        "one": "%lld flip prodaný tento měsíc",
+        "few": "%lld flipy prodané tento měsíc",
+        "many": "%lld flipů prodaných tento měsíc",
+        "other": "%lld flipů prodaných tento měsíc"
+      },
+      "sk": {
+        "one": "%lld flip predaný tento mesiac",
+        "few": "%lld flipy predané tento mesiac",
+        "many": "%lld flipov predaných tento mesiac",
+        "other": "%lld flipov predaných tento mesiac"
+      },
+      "sv": {
+        "one": "%lld flipp såld den här månaden",
+        "other": "%lld flippar sålda den här månaden"
+      },
+      "da": {
+        "one": "%lld flip solgt denne måned",
+        "other": "%lld flips solgt denne måned"
       }
     },
     "%lld free scans left today": {
@@ -365,6 +485,26 @@
       "nl": {
         "one": "Nog %lld gratis scan vandaag",
         "other": "Nog %lld gratis scans vandaag"
+      },
+      "cs": {
+        "one": "Dnes ti zbývá %lld sken zdarma",
+        "few": "Dnes ti zbývají %lld skeny zdarma",
+        "many": "Dnes ti zbývá %lld skenů zdarma",
+        "other": "Dnes ti zbývá %lld skenů zdarma"
+      },
+      "sk": {
+        "one": "Dnes ti zostáva %lld sken zadarmo",
+        "few": "Dnes ti zostávajú %lld skeny zadarmo",
+        "many": "Dnes ti zostáva %lld skenov zadarmo",
+        "other": "Dnes ti zostáva %lld skenov zadarmo"
+      },
+      "sv": {
+        "one": "%lld gratis skanning kvar i dag",
+        "other": "%lld gratis skanningar kvar i dag"
+      },
+      "da": {
+        "one": "%lld gratis scanning tilbage i dag",
+        "other": "%lld gratis scanninger tilbage i dag"
       }
     },
     "%lld items": {
@@ -411,6 +551,26 @@
       "nl": {
         "one": "%lld item",
         "other": "%lld items"
+      },
+      "cs": {
+        "one": "%lld věc",
+        "few": "%lld věci",
+        "many": "%lld věcí",
+        "other": "%lld věcí"
+      },
+      "sk": {
+        "one": "%lld vec",
+        "few": "%lld veci",
+        "many": "%lld vecí",
+        "other": "%lld vecí"
+      },
+      "sv": {
+        "one": "%lld sak",
+        "other": "%lld saker"
+      },
+      "da": {
+        "one": "%lld ting",
+        "other": "%lld ting"
       }
     },
     "%lld sold · add the prices": {
@@ -457,6 +617,26 @@
       "nl": {
         "one": "%lld verkocht · vul de prijzen in",
         "other": "%lld verkocht · vul de prijzen in"
+      },
+      "cs": {
+        "one": "%lld prodáno · doplň ceny",
+        "few": "%lld prodány · doplň ceny",
+        "many": "%lld prodáno · doplň ceny",
+        "other": "%lld prodáno · doplň ceny"
+      },
+      "sk": {
+        "one": "%lld predaný · doplň ceny",
+        "few": "%lld predané · doplň ceny",
+        "many": "%lld predaných · doplň ceny",
+        "other": "%lld predaných · doplň ceny"
+      },
+      "sv": {
+        "one": "%lld såld · lägg till priserna",
+        "other": "%lld sålda · lägg till priserna"
+      },
+      "da": {
+        "one": "%lld solgt · tilføj priserne",
+        "other": "%lld solgt · tilføj priserne"
       }
     },
     "Back tomorrow, or go Pro": {
@@ -470,7 +650,11 @@
       "pt-BR": "Volte amanhã, ou seja Pro",
       "pl": "Wróć jutro albo przejdź na Pro",
       "ja": "また明日、またはProへ",
-      "nl": "Morgen weer, of neem Pro"
+      "nl": "Morgen weer, of neem Pro",
+      "cs": "Vrať se zítra, nebo si pořiď Pro",
+      "sk": "Vráť sa zajtra, alebo si zaobstaraj Pro",
+      "sv": "Kom tillbaka i morgon, eller skaffa Pro",
+      "da": "Kom tilbage i morgen, eller få Pro"
     },
     "Find out what it's worth": {
       "en": "Find out what it's worth",
@@ -483,7 +667,11 @@
       "pt-BR": "Descubra quanto vale",
       "pl": "Sprawdź, ile to jest warte",
       "ja": "いくらか調べよう",
-      "nl": "Ontdek wat het waard is"
+      "nl": "Ontdek wat het waard is",
+      "cs": "Zjisti, kolik to má hodnotu",
+      "sk": "Zisti, akú to má hodnotu",
+      "sv": "Ta reda på vad det är värt",
+      "da": "Find ud af, hvad det er værd"
     },
     "Haul": {
       "en": "Haul",
@@ -496,7 +684,11 @@
       "pt-BR": "Garimpo",
       "pl": "Łup",
       "ja": "収穫",
-      "nl": "Buit"
+      "nl": "Buit",
+      "cs": "Úlovek",
+      "sk": "Úlovok",
+      "sv": "Fångst",
+      "da": "Fangst"
     },
     "Haul Value": {
       "comment": "Widget name in the gallery.",
@@ -510,7 +702,11 @@
       "pt-BR": "Valor do garimpo",
       "pl": "Wartość łupu",
       "ja": "収穫の価値",
-      "nl": "Waarde van je buit"
+      "nl": "Waarde van je buit",
+      "cs": "Hodnota úlovku",
+      "sk": "Hodnota úlovku",
+      "sv": "Fångstens värde",
+      "da": "Fangstens værdi"
     },
     "Haul on the Lock Screen": {
       "en": "Haul on the Lock Screen",
@@ -523,7 +719,11 @@
       "pt-BR": "Garimpo na Tela Bloqueada",
       "pl": "Łup na ekranie blokady",
       "ja": "ロック画面に収穫",
-      "nl": "Buit op het toegangsscherm"
+      "nl": "Buit op het toegangsscherm",
+      "cs": "Úlovek na zamčené obrazovce",
+      "sk": "Úlovok na zamknutej obrazovke",
+      "sv": "Fångst på låsskärmen",
+      "da": "Fangst på låseskærmen"
     },
     "Haul value %@, %@": {
       "en": "Haul value %@, %@",
@@ -536,7 +736,11 @@
       "pt-BR": "Garimpo valendo %@, %@",
       "pl": "Łup wart %@, %@",
       "ja": "収穫の価値 %@、%@",
-      "nl": "Buit ter waarde van %@, %@"
+      "nl": "Buit ter waarde van %@, %@",
+      "cs": "Hodnota úlovku %@, %@",
+      "sk": "Hodnota úlovku %@, %@",
+      "sv": "Fångstens värde %@, %@",
+      "da": "Fangstens værdi %@, %@"
     },
     "Haul worth %@": {
       "en": "Haul worth %@",
@@ -549,7 +753,11 @@
       "pt-BR": "Garimpo valendo %@",
       "pl": "Łup wart %@",
       "ja": "収穫の価値 %@",
-      "nl": "Buit ter waarde van %@"
+      "nl": "Buit ter waarde van %@",
+      "cs": "Úlovek v hodnotě %@",
+      "sk": "Úlovok v hodnote %@",
+      "sv": "Fångsten är värd %@",
+      "da": "Fangsten er %@ værd"
     },
     "How many free scans you have today.": {
       "en": "How many free scans you have today.",
@@ -562,7 +770,11 @@
       "pt-BR": "Quantos escaneamentos grátis você tem hoje.",
       "pl": "Ile darmowych skanów masz dziś.",
       "ja": "今日の無料スキャンの残り回数。",
-      "nl": "Hoeveel gratis scans je vandaag hebt."
+      "nl": "Hoeveel gratis scans je vandaag hebt.",
+      "cs": "Kolik skenů zdarma ti dnes zbývá.",
+      "sk": "Koľko skenov zadarmo ti dnes zostáva.",
+      "sv": "Hur många gratis skanningar du har i dag.",
+      "da": "Hvor mange gratis scanninger du har i dag."
     },
     "Last known — open SnapWorth to refresh": {
       "en": "Last known — open SnapWorth to refresh",
@@ -575,7 +787,11 @@
       "pt-BR": "Último dado conhecido: abra o SnapWorth para atualizar",
       "pl": "Ostatnie znane dane: otwórz SnapWorth, by odświeżyć",
       "ja": "前回のデータです。SnapWorthを開いて更新してください",
-      "nl": "Laatst bekend: open SnapWorth om te vernieuwen"
+      "nl": "Laatst bekend: open SnapWorth om te vernieuwen",
+      "cs": "Naposledy známé — otevři SnapWorth a obnov",
+      "sk": "Naposledy známe — otvor SnapWorth a obnov",
+      "sv": "Senast kända — öppna SnapWorth för att uppdatera",
+      "da": "Senest kendte — åbn SnapWorth for at opdatere"
     },
     "Last scanned": {
       "en": "Last scanned",
@@ -588,7 +804,11 @@
       "pt-BR": "Último escaneado",
       "pl": "Ostatni skan",
       "ja": "最後のスキャン",
-      "nl": "Laatst gescand"
+      "nl": "Laatst gescand",
+      "cs": "Naposledy naskenováno",
+      "sk": "Naposledy naskenované",
+      "sv": "Senast skannad",
+      "da": "Senest scannet"
     },
     "Last scanned, %@, %@": {
       "en": "Last scanned, %@, %@",
@@ -601,7 +821,11 @@
       "pt-BR": "Último escaneado, %@, %@",
       "pl": "Ostatni skan, %@, %@",
       "ja": "最後のスキャン、%@、%@",
-      "nl": "Laatst gescand, %@, %@"
+      "nl": "Laatst gescand, %@, %@",
+      "cs": "Naposledy naskenováno, %@, %@",
+      "sk": "Naposledy naskenované, %@, %@",
+      "sv": "Senast skannad, %@, %@",
+      "da": "Senest scannet, %@, %@"
     },
     "Last: %@": {
       "en": "Last: %@",
@@ -614,7 +838,11 @@
       "pt-BR": "Último: %@",
       "pl": "Ostatni: %@",
       "ja": "最後：%@",
-      "nl": "Laatst: %@"
+      "nl": "Laatst: %@",
+      "cs": "Naposledy: %@",
+      "sk": "Naposledy: %@",
+      "sv": "Senast: %@",
+      "da": "Senest: %@"
     },
     "No finds scanned yet": {
       "en": "No finds scanned yet",
@@ -627,7 +855,11 @@
       "pt-BR": "Nenhum achado escaneado ainda",
       "pl": "Jeszcze nic nie zeskanowano",
       "ja": "まだお宝をスキャンしていません",
-      "nl": "Nog geen vondsten gescand"
+      "nl": "Nog geen vondsten gescand",
+      "cs": "Zatím žádné naskenované nálezy",
+      "sk": "Zatiaľ žiadne naskenované nálezy",
+      "sv": "Inga skannade fynd än",
+      "da": "Ingen scannede fund endnu"
     },
     "No finds yet": {
       "en": "No finds yet",
@@ -640,7 +872,11 @@
       "pt-BR": "Nenhum achado ainda",
       "pl": "Brak znalezisk",
       "ja": "まだお宝はありません",
-      "nl": "Nog geen vondsten"
+      "nl": "Nog geen vondsten",
+      "cs": "Zatím žádné nálezy",
+      "sk": "Zatiaľ žiadne nálezy",
+      "sv": "Inga fynd än",
+      "da": "Ingen fund endnu"
     },
     "No flips sold yet this month": {
       "en": "No flips sold yet this month",
@@ -653,7 +889,11 @@
       "pt-BR": "Nenhuma revenda vendida este mês",
       "pl": "W tym miesiącu brak sprzedanych flipów",
       "ja": "今月はまだリセールが売れていません",
-      "nl": "Nog geen flips verkocht deze maand"
+      "nl": "Nog geen flips verkocht deze maand",
+      "cs": "Tento měsíc zatím žádný prodaný flip",
+      "sk": "Tento mesiac zatiaľ žiadny predaný flip",
+      "sv": "Inga flippar sålda den här månaden än",
+      "da": "Ingen flips solgt denne måned endnu"
     },
     "No free scans left today": {
       "en": "No free scans left today",
@@ -666,7 +906,11 @@
       "pt-BR": "Sem escaneamentos grátis hoje",
       "pl": "Na dziś brak darmowych skanów",
       "ja": "今日の無料スキャンは終了しました",
-      "nl": "Geen gratis scans meer vandaag"
+      "nl": "Geen gratis scans meer vandaag",
+      "cs": "Dnes už žádné skeny zdarma",
+      "sk": "Dnes už žiadne skeny zadarmo",
+      "sv": "Inga gratis skanningar kvar i dag",
+      "da": "Ingen gratis scanninger tilbage i dag"
     },
     "No scans yet": {
       "en": "No scans yet",
@@ -679,7 +923,11 @@
       "pt-BR": "Nenhum escaneamento ainda",
       "pl": "Brak skanów",
       "ja": "まだスキャンはありません",
-      "nl": "Nog geen scans"
+      "nl": "Nog geen scans",
+      "cs": "Zatím žádné skeny",
+      "sk": "Zatiaľ žiadne skeny",
+      "sv": "Inga skanningar än",
+      "da": "Ingen scanninger endnu"
     },
     "Nothing scanned yet": {
       "en": "Nothing scanned yet",
@@ -692,7 +940,11 @@
       "pt-BR": "Nada escaneado ainda",
       "pl": "Jeszcze nic nie zeskanowano",
       "ja": "まだ何もスキャンしていません",
-      "nl": "Nog niets gescand"
+      "nl": "Nog niets gescand",
+      "cs": "Zatím nic naskenováno",
+      "sk": "Zatiaľ nič naskenované",
+      "sv": "Inget skannat än",
+      "da": "Intet scannet endnu"
     },
     "Nothing scanned yet. Tap to scan your first find.": {
       "en": "Nothing scanned yet. Tap to scan your first find.",
@@ -705,7 +957,11 @@
       "pt-BR": "Nada escaneado ainda. Toque para escanear seu primeiro achado.",
       "pl": "Jeszcze nic nie zeskanowano. Stuknij, by zeskanować pierwsze znalezisko.",
       "ja": "まだ何もスキャンしていません。タップして最初のお宝をスキャン。",
-      "nl": "Nog niets gescand. Tik om je eerste vondst te scannen."
+      "nl": "Nog niets gescand. Tik om je eerste vondst te scannen.",
+      "cs": "Zatím nic naskenováno. Klepni a naskenuj svůj první nález.",
+      "sk": "Zatiaľ nič naskenované. Ťukni a naskenuj svoj prvý nález.",
+      "sv": "Inget skannat än. Tryck för att skanna ditt första fynd.",
+      "da": "Intet scannet endnu. Tryk for at scanne dit første fund."
     },
     "Nothing yet": {
       "en": "Nothing yet",
@@ -718,7 +974,11 @@
       "pt-BR": "Nada ainda",
       "pl": "Jeszcze nic",
       "ja": "まだありません",
-      "nl": "Nog niets"
+      "nl": "Nog niets",
+      "cs": "Zatím nic",
+      "sk": "Zatiaľ nič",
+      "sv": "Inget än",
+      "da": "Intet endnu"
     },
     "One tap to scan any secondhand item.": {
       "en": "One tap to scan any secondhand item.",
@@ -731,7 +991,11 @@
       "pt-BR": "Um toque para escanear qualquer item usado.",
       "pl": "Jedno stuknięcie, by zeskanować dowolną rzecz z drugiej ręki.",
       "ja": "ワンタップで中古品をスキャン。",
-      "nl": "Eén tik om elk tweedehands item te scannen."
+      "nl": "Eén tik om elk tweedehands item te scannen.",
+      "cs": "Jedním klepnutím naskenuješ jakoukoli věc z druhé ruky.",
+      "sk": "Jedným ťuknutím naskenuješ akúkoľvek vec z druhej ruky.",
+      "sv": "Ett tryck för att skanna vilken begagnad sak som helst.",
+      "da": "Ét tryk for at scanne enhver brugt ting."
     },
     "Open SnapWorth": {
       "en": "Open SnapWorth",
@@ -744,7 +1008,11 @@
       "pt-BR": "Abra o SnapWorth",
       "pl": "Otwórz SnapWorth",
       "ja": "SnapWorthを開く",
-      "nl": "Open SnapWorth"
+      "nl": "Open SnapWorth",
+      "cs": "Otevřít SnapWorth",
+      "sk": "Otvoriť SnapWorth",
+      "sv": "Öppna SnapWorth",
+      "da": "Åbn SnapWorth"
     },
     "Open SnapWorth with the camera ready.": {
       "en": "Open SnapWorth with the camera ready.",
@@ -757,7 +1025,11 @@
       "pt-BR": "Abra o SnapWorth com a câmera pronta.",
       "pl": "Otwórz SnapWorth z gotowym aparatem.",
       "ja": "カメラを起動した状態でSnapWorthを開きます。",
-      "nl": "Open SnapWorth met de camera klaar."
+      "nl": "Open SnapWorth met de camera klaar.",
+      "cs": "Otevři SnapWorth s připraveným fotoaparátem.",
+      "sk": "Otvor SnapWorth s pripraveným fotoaparátom.",
+      "sv": "Öppna SnapWorth med kameran redo.",
+      "da": "Åbn SnapWorth med kameraet klar."
     },
     "Opens SnapWorth with the camera ready.": {
       "en": "Opens SnapWorth with the camera ready.",
@@ -770,7 +1042,11 @@
       "pt-BR": "Abre o SnapWorth com a câmera pronta.",
       "pl": "Otwiera SnapWorth z gotowym aparatem.",
       "ja": "カメラを起動した状態でSnapWorthを開きます。",
-      "nl": "Opent SnapWorth met de camera klaar."
+      "nl": "Opent SnapWorth met de camera klaar.",
+      "cs": "Otevře SnapWorth s připraveným fotoaparátem.",
+      "sk": "Otvorí SnapWorth s pripraveným fotoaparátom.",
+      "sv": "Öppnar SnapWorth med kameran redo.",
+      "da": "Åbner SnapWorth med kameraet klar."
     },
     "Profit this month": {
       "en": "Profit this month",
@@ -783,7 +1059,11 @@
       "pt-BR": "Lucro este mês",
       "pl": "Zysk w tym miesiącu",
       "ja": "今月の利益",
-      "nl": "Winst deze maand"
+      "nl": "Winst deze maand",
+      "cs": "Zisk tento měsíc",
+      "sk": "Zisk tento mesiac",
+      "sv": "Vinst den här månaden",
+      "da": "Fortjeneste denne måned"
     },
     "Quick Scan": {
       "en": "Quick Scan",
@@ -796,7 +1076,11 @@
       "pt-BR": "Scan rápido",
       "pl": "Szybki skan",
       "ja": "クイックスキャン",
-      "nl": "Snelle scan"
+      "nl": "Snelle scan",
+      "cs": "Rychlý sken",
+      "sk": "Rýchly sken",
+      "sv": "Snabbskanning",
+      "da": "Hurtig scanning"
     },
     "Recent finds": {
       "en": "Recent finds",
@@ -809,7 +1093,11 @@
       "pt-BR": "Achados recentes",
       "pl": "Ostatnie znaleziska",
       "ja": "最近のお宝",
-      "nl": "Recente vondsten"
+      "nl": "Recente vondsten",
+      "cs": "Nedávné nálezy",
+      "sk": "Nedávne nálezy",
+      "sv": "Senaste fynd",
+      "da": "Seneste fund"
     },
     "Scan": {
       "en": "Scan",
@@ -822,7 +1110,11 @@
       "pt-BR": "Escanear",
       "pl": "Skanuj",
       "ja": "スキャン",
-      "nl": "Scan"
+      "nl": "Scan",
+      "cs": "Skenovat",
+      "sk": "Skenovať",
+      "sv": "Skanna",
+      "da": "Scan"
     },
     "Scan an item": {
       "en": "Scan an item",
@@ -835,7 +1127,11 @@
       "pt-BR": "Escanear um item",
       "pl": "Zeskanuj przedmiot",
       "ja": "アイテムをスキャン",
-      "nl": "Scan een item"
+      "nl": "Scan een item",
+      "cs": "Naskenovat věc",
+      "sk": "Naskenovať vec",
+      "sv": "Skanna en sak",
+      "da": "Scan en ting"
     },
     "Scan count not available yet. Open SnapWorth.": {
       "en": "Scan count not available yet. Open SnapWorth.",
@@ -848,7 +1144,11 @@
       "pt-BR": "Número de escaneamentos ainda indisponível. Abra o SnapWorth.",
       "pl": "Liczba skanów jeszcze niedostępna. Otwórz SnapWorth.",
       "ja": "スキャン回数はまだ表示できません。SnapWorthを開いてください。",
-      "nl": "Aantal scans nog niet beschikbaar. Open SnapWorth."
+      "nl": "Aantal scans nog niet beschikbaar. Open SnapWorth.",
+      "cs": "Počet skenů zatím není k dispozici. Otevři SnapWorth.",
+      "sk": "Počet skenov zatiaľ nie je k dispozícii. Otvor SnapWorth.",
+      "sv": "Antalet skanningar finns inte än. Öppna SnapWorth.",
+      "da": "Antallet af scanninger er ikke tilgængeligt endnu. Åbn SnapWorth."
     },
     "Scan now": {
       "en": "Scan now",
@@ -861,7 +1161,11 @@
       "pt-BR": "Escaneie agora",
       "pl": "Skanuj teraz",
       "ja": "今すぐスキャン",
-      "nl": "Scan nu"
+      "nl": "Scan nu",
+      "cs": "Skenovat teď",
+      "sk": "Skenovať teraz",
+      "sv": "Skanna nu",
+      "da": "Scan nu"
     },
     "Scan something to start": {
       "en": "Scan something to start",
@@ -874,7 +1178,11 @@
       "pt-BR": "Escaneie algo para começar",
       "pl": "Zeskanuj coś na start",
       "ja": "スキャンして始めよう",
-      "nl": "Scan iets om te beginnen"
+      "nl": "Scan iets om te beginnen",
+      "cs": "Naskenuj něco a začni",
+      "sk": "Naskenuj niečo a začni",
+      "sv": "Skanna något för att börja",
+      "da": "Scan noget for at starte"
     },
     "Scan something to start the run": {
       "en": "Scan something to start the run",
@@ -887,7 +1195,11 @@
       "pt-BR": "Escaneie algo para começar o rolê",
       "pl": "Zeskanuj coś, by zacząć rundę",
       "ja": "スキャンしてめぐりを始めよう",
-      "nl": "Scan iets om het rondje te starten"
+      "nl": "Scan iets om het rondje te starten",
+      "cs": "Naskenuj něco a začni obchůzku",
+      "sk": "Naskenuj niečo a začni obchôdzku",
+      "sv": "Skanna något för att starta rundan",
+      "da": "Scan noget for at starte runden"
     },
     "Scan your first find": {
       "en": "Scan your first find",
@@ -900,7 +1212,11 @@
       "pt-BR": "Escaneie seu primeiro achado",
       "pl": "Zeskanuj pierwsze znalezisko",
       "ja": "最初のお宝をスキャン",
-      "nl": "Scan je eerste vondst"
+      "nl": "Scan je eerste vondst",
+      "cs": "Naskenuj svůj první nález",
+      "sk": "Naskenuj svoj prvý nález",
+      "sv": "Skanna ditt första fynd",
+      "da": "Scan dit første fund"
     },
     "Scans left": {
       "en": "Scans left",
@@ -913,7 +1229,11 @@
       "pt-BR": "Escaneamentos restantes",
       "pl": "Pozostałe skany",
       "ja": "スキャン残り",
-      "nl": "Scans over"
+      "nl": "Scans over",
+      "cs": "Zbývající skeny",
+      "sk": "Zostávajúce skeny",
+      "sv": "Skanningar kvar",
+      "da": "Scanninger tilbage"
     },
     "See your total resale value at a glance.": {
       "en": "See your total resale value at a glance.",
@@ -926,7 +1246,11 @@
       "pt-BR": "Veja seu valor total de revenda num relance.",
       "pl": "Łączna wartość odsprzedaży w mgnieniu oka.",
       "ja": "リセール価値の合計がひと目で分かります。",
-      "nl": "Zie je totale doorverkoopwaarde in één oogopslag."
+      "nl": "Zie je totale doorverkoopwaarde in één oogopslag.",
+      "cs": "Celková hodnota pro další prodej na první pohled.",
+      "sk": "Celková hodnota pri ďalšom predaji na prvý pohľad.",
+      "sv": "Se hela andrahandsvärdet med en blick.",
+      "da": "Se din samlede gensalgsværdi med et blik."
     },
     "SnapWorth": {
       "comment": "Brand or feature name: the same in every language, deliberately (see DELIBERATELY_ENGLISH). In the catalog only so Xcode stops re-extracting it.",
@@ -940,7 +1264,11 @@
       "pt-BR": "SnapWorth",
       "pl": "SnapWorth",
       "ja": "SnapWorth",
-      "nl": "SnapWorth"
+      "nl": "SnapWorth",
+      "cs": "SnapWorth",
+      "sk": "SnapWorth",
+      "sv": "SnapWorth",
+      "da": "SnapWorth"
     },
     "SnapWorth haul, %@": {
       "en": "SnapWorth haul, %@",
@@ -953,7 +1281,11 @@
       "pt-BR": "Garimpo do SnapWorth, %@",
       "pl": "Łup SnapWorth, %@",
       "ja": "SnapWorthの収穫、%@",
-      "nl": "SnapWorth-buit, %@"
+      "nl": "SnapWorth-buit, %@",
+      "cs": "Úlovek SnapWorth, %@",
+      "sk": "Úlovok SnapWorth, %@",
+      "sv": "SnapWorth-fångst, %@",
+      "da": "SnapWorth-fangst, %@"
     },
     "SnapWorth haul, %@ scanned, worth %@.": {
       "en": "SnapWorth haul, %@ scanned, worth %@.",
@@ -966,7 +1298,11 @@
       "pt-BR": "Garimpo do SnapWorth, %@ escaneados, valendo %@.",
       "pl": "Łup SnapWorth: %@ zeskanowane, warte %@.",
       "ja": "SnapWorthの収穫、%@スキャン、合計%@。",
-      "nl": "SnapWorth-buit, %@ gescand, %@ waard."
+      "nl": "SnapWorth-buit, %@ gescand, %@ waard.",
+      "cs": "Úlovek SnapWorth, naskenováno %@, hodnota %@.",
+      "sk": "Úlovok SnapWorth, naskenované %@, hodnota %@.",
+      "sv": "SnapWorth-fångst, %@ skannade, värd %@.",
+      "da": "SnapWorth-fangst, %@ scannet, værd %@."
     },
     "SnapWorth haul, %@, %@": {
       "en": "SnapWorth haul, %@, %@",
@@ -979,7 +1315,11 @@
       "pt-BR": "Garimpo do SnapWorth, %@, %@",
       "pl": "Łup SnapWorth, %@, %@",
       "ja": "SnapWorthの収穫、%@、%@",
-      "nl": "SnapWorth-buit, %@, %@"
+      "nl": "SnapWorth-buit, %@, %@",
+      "cs": "Úlovek SnapWorth, %@, %@",
+      "sk": "Úlovok SnapWorth, %@, %@",
+      "sv": "SnapWorth-fångst, %@, %@",
+      "da": "SnapWorth-fangst, %@, %@"
     },
     "SnapWorth, no finds scanned yet": {
       "en": "SnapWorth, no finds scanned yet",
@@ -992,7 +1332,11 @@
       "pt-BR": "SnapWorth, nenhum achado escaneado ainda",
       "pl": "SnapWorth, jeszcze nic nie zeskanowano",
       "ja": "SnapWorth、まだお宝をスキャンしていません",
-      "nl": "SnapWorth, nog geen vondsten gescand"
+      "nl": "SnapWorth, nog geen vondsten gescand",
+      "cs": "SnapWorth, zatím žádné naskenované nálezy",
+      "sk": "SnapWorth, zatiaľ žiadne naskenované nálezy",
+      "sv": "SnapWorth, inga skannade fynd än",
+      "da": "SnapWorth, ingen scannede fund endnu"
     },
     "SnapWorth, no finds yet. Scan something to start.": {
       "en": "SnapWorth, no finds yet. Scan something to start.",
@@ -1005,7 +1349,11 @@
       "pt-BR": "SnapWorth, nenhum achado ainda. Escaneie algo para começar.",
       "pl": "SnapWorth, brak znalezisk. Zeskanuj coś na start.",
       "ja": "SnapWorth、まだお宝はありません。スキャンして始めよう。",
-      "nl": "SnapWorth, nog geen vondsten. Scan iets om te beginnen."
+      "nl": "SnapWorth, nog geen vondsten. Scan iets om te beginnen.",
+      "cs": "SnapWorth, zatím žádné nálezy. Naskenuj něco a začni.",
+      "sk": "SnapWorth, zatiaľ žiadne nálezy. Naskenuj niečo a začni.",
+      "sv": "SnapWorth, inga fynd än. Skanna något för att börja.",
+      "da": "SnapWorth, ingen fund endnu. Scan noget for at starte."
     },
     "SnapWorth. Nothing scanned yet.": {
       "en": "SnapWorth. Nothing scanned yet.",
@@ -1018,7 +1366,11 @@
       "pt-BR": "SnapWorth. Nada escaneado ainda.",
       "pl": "SnapWorth. Jeszcze nic nie zeskanowano.",
       "ja": "SnapWorth。まだ何もスキャンしていません。",
-      "nl": "SnapWorth. Nog niets gescand."
+      "nl": "SnapWorth. Nog niets gescand.",
+      "cs": "SnapWorth. Zatím nic naskenováno.",
+      "sk": "SnapWorth. Zatiaľ nič naskenované.",
+      "sv": "SnapWorth. Inget skannat än.",
+      "da": "SnapWorth. Intet scannet endnu."
     },
     "Tap to scan\nyour first find": {
       "en": "Tap to scan\nyour first find",
@@ -1031,7 +1383,11 @@
       "pt-BR": "Toque para escanear\nseu primeiro achado",
       "pl": "Stuknij, by zeskanować\npierwsze znalezisko",
       "ja": "タップして\n最初のお宝をスキャン",
-      "nl": "Tik om je eerste\nvondst te scannen"
+      "nl": "Tik om je eerste\nvondst te scannen",
+      "cs": "Klepni a naskenuj\nsvůj první nález",
+      "sk": "Ťukni a naskenuj\nsvoj prvý nález",
+      "sv": "Tryck för att skanna\nditt första fynd",
+      "da": "Tryk for at scanne\ndit første fund"
     },
     "The last few things you scanned, and what they're worth.": {
       "en": "The last few things you scanned, and what they're worth.",
@@ -1044,7 +1400,11 @@
       "pt-BR": "As últimas coisas que você escaneou, e quanto valem.",
       "pl": "Ostatnio zeskanowane rzeczy i ich wartość.",
       "ja": "最近スキャンしたものと、その価値。",
-      "nl": "De laatste dingen die je scande, en wat ze waard zijn."
+      "nl": "De laatste dingen die je scande, en wat ze waard zijn.",
+      "cs": "Pár naposledy naskenovaných věcí a jejich hodnota.",
+      "sk": "Pár naposledy naskenovaných vecí a ich hodnota.",
+      "sv": "De senaste sakerna du skannade och vad de är värda.",
+      "da": "De seneste ting, du har scannet, og hvad de er værd."
     },
     "This month": {
       "en": "This month",
@@ -1057,7 +1417,11 @@
       "pt-BR": "Este mês",
       "pl": "Ten miesiąc",
       "ja": "今月",
-      "nl": "Deze maand"
+      "nl": "Deze maand",
+      "cs": "Tento měsíc",
+      "sk": "Tento mesiac",
+      "sv": "Den här månaden",
+      "da": "Denne måned"
     },
     "Thrift run": {
       "en": "Thrift run",
@@ -1070,7 +1434,11 @@
       "pt-BR": "Rolê de garimpo",
       "pl": "Runda po lumpeksach",
       "ja": "古着屋めぐり",
-      "nl": "Kringlooprondje"
+      "nl": "Kringlooprondje",
+      "cs": "Obchůzka secondhandů",
+      "sk": "Obchôdzka secondhandov",
+      "sv": "Loppisrunda",
+      "da": "Genbrugsrunde"
     },
     "Thrift run in progress, %@": {
       "en": "Thrift run in progress, %@",
@@ -1083,7 +1451,11 @@
       "pt-BR": "Rolê de garimpo em andamento, %@",
       "pl": "Runda po lumpeksach w toku, %@",
       "ja": "古着屋めぐり中、%@",
-      "nl": "Kringlooprondje bezig, %@"
+      "nl": "Kringlooprondje bezig, %@",
+      "cs": "Obchůzka probíhá, %@",
+      "sk": "Obchôdzka prebieha, %@",
+      "sv": "Loppisrunda pågår, %@",
+      "da": "Genbrugsrunde i gang, %@"
     },
     "Thrift run started, nothing scanned yet": {
       "en": "Thrift run started, nothing scanned yet",
@@ -1096,7 +1468,11 @@
       "pt-BR": "Rolê de garimpo começado, nada escaneado ainda",
       "pl": "Runda po lumpeksach rozpoczęta, jeszcze nic nie zeskanowano",
       "ja": "古着屋めぐりを開始、まだ何もスキャンしていません",
-      "nl": "Kringlooprondje gestart, nog niets gescand"
+      "nl": "Kringlooprondje gestart, nog niets gescand",
+      "cs": "Obchůzka začala, zatím nic naskenováno",
+      "sk": "Obchôdzka sa začala, zatiaľ nič naskenované",
+      "sv": "Loppisrundan har börjat, inget skannat än",
+      "da": "Genbrugsrunden er startet, intet scannet endnu"
     },
     "Thrift run, %@": {
       "en": "Thrift run, %@",
@@ -1109,7 +1485,11 @@
       "pt-BR": "Rolê de garimpo, %@",
       "pl": "Runda po lumpeksach, %@",
       "ja": "古着屋めぐり、%@",
-      "nl": "Kringlooprondje, %@"
+      "nl": "Kringlooprondje, %@",
+      "cs": "Obchůzka, %@",
+      "sk": "Obchôdzka, %@",
+      "sv": "Loppisrunda, %@",
+      "da": "Genbrugsrunde, %@"
     },
     "Thrift run, %@, worth %@, started %@": {
       "en": "Thrift run, %@, worth %@, started %@",
@@ -1122,7 +1502,11 @@
       "pt-BR": "Rolê de garimpo, %@, valendo %@, começou às %@",
       "pl": "Runda po lumpeksach, %@, warte %@, start o %@",
       "ja": "古着屋めぐり、%@、合計%@、%@に開始",
-      "nl": "Kringlooprondje, %@, %@ waard, gestart om %@"
+      "nl": "Kringlooprondje, %@, %@ waard, gestart om %@",
+      "cs": "Obchůzka, %@, hodnota %@, začátek %@",
+      "sk": "Obchôdzka, %@, hodnota %@, začiatok %@",
+      "sv": "Loppisrunda, %@, värd %@, startade %@",
+      "da": "Genbrugsrunde, %@, værd %@, startet %@"
     },
     "Thrift run, last known, nothing scanned yet": {
       "en": "Thrift run, last known, nothing scanned yet",
@@ -1135,7 +1519,11 @@
       "pt-BR": "Rolê de garimpo, último dado conhecido, nada escaneado ainda",
       "pl": "Runda po lumpeksach, ostatnie znane dane, jeszcze nic nie zeskanowano",
       "ja": "古着屋めぐり、前回のデータ、まだ何もスキャンしていません",
-      "nl": "Kringlooprondje, laatst bekend, nog niets gescand"
+      "nl": "Kringlooprondje, laatst bekend, nog niets gescand",
+      "cs": "Obchůzka, naposledy známé, zatím nic naskenováno",
+      "sk": "Obchôdzka, naposledy známe, zatiaľ nič naskenované",
+      "sv": "Loppisrunda, senast kända, inget skannat än",
+      "da": "Genbrugsrunde, senest kendte, intet scannet endnu"
     },
     "Unlimited scans": {
       "en": "Unlimited scans",
@@ -1148,7 +1536,11 @@
       "pt-BR": "Escaneamentos ilimitados",
       "pl": "Skany bez limitu",
       "ja": "無制限スキャン",
-      "nl": "Onbeperkt scannen"
+      "nl": "Onbeperkt scannen",
+      "cs": "Skeny bez omezení",
+      "sk": "Skeny bez obmedzenia",
+      "sv": "Obegränsade skanningar",
+      "da": "Ubegrænsede scanninger"
     },
     "Unlimited scans, %lld day scanning streak": {
       "en": {
@@ -1194,6 +1586,26 @@
       "nl": {
         "one": "Onbeperkt scannen, %lld dag op rij gescand",
         "other": "Onbeperkt scannen, %lld dagen op rij gescand"
+      },
+      "cs": {
+        "one": "Skeny bez omezení, série %lld den",
+        "few": "Skeny bez omezení, série %lld dny",
+        "many": "Skeny bez omezení, série %lld dní",
+        "other": "Skeny bez omezení, série %lld dní"
+      },
+      "sk": {
+        "one": "Skeny bez obmedzenia, séria %lld deň",
+        "few": "Skeny bez obmedzenia, séria %lld dni",
+        "many": "Skeny bez obmedzenia, séria %lld dní",
+        "other": "Skeny bez obmedzenia, séria %lld dní"
+      },
+      "sv": {
+        "one": "Obegränsade skanningar, %lld dag i rad",
+        "other": "Obegränsade skanningar, %lld dagar i rad"
+      },
+      "da": {
+        "one": "Ubegrænsede scanninger, %lld dag i træk",
+        "other": "Ubegrænsede scanninger, %lld dage i træk"
       }
     },
     "Unlimited · %lld-day streak": {
@@ -1240,6 +1652,26 @@
       "nl": {
         "one": "Onbeperkt · %lld dag op rij",
         "other": "Onbeperkt · %lld dagen op rij"
+      },
+      "cs": {
+        "one": "Bez omezení · série %lld den",
+        "few": "Bez omezení · série %lld dny",
+        "many": "Bez omezení · série %lld dní",
+        "other": "Bez omezení · série %lld dní"
+      },
+      "sk": {
+        "one": "Bez obmedzenia · séria %lld deň",
+        "few": "Bez obmedzenia · séria %lld dni",
+        "many": "Bez obmedzenia · séria %lld dní",
+        "other": "Bez obmedzenia · séria %lld dní"
+      },
+      "sv": {
+        "one": "Obegränsat · %lld dag i rad",
+        "other": "Obegränsat · %lld dagar i rad"
+      },
+      "da": {
+        "one": "Ubegrænset · %lld dag i træk",
+        "other": "Ubegrænset · %lld dage i træk"
       }
     },
     "What your sold flips actually made.": {
@@ -1253,7 +1685,11 @@
       "pt-BR": "O que suas revendas vendidas renderam de verdade.",
       "pl": "Ile naprawdę zarobiły Twoje sprzedane flipy.",
       "ja": "売れたリセールで実際に得た金額。",
-      "nl": "Wat je verkochte flips echt opleverden."
+      "nl": "Wat je verkochte flips echt opleverden.",
+      "cs": "Kolik tvé prodané flipy opravdu vydělaly.",
+      "sk": "Koľko tvoje predané flipy naozaj zarobili.",
+      "sv": "Vad dina sålda flippar faktiskt gav.",
+      "da": "Hvad dine solgte flips faktisk gav."
     },
     "Your haul": {
       "en": "Your haul",
@@ -1266,7 +1702,11 @@
       "pt-BR": "Seu garimpo",
       "pl": "Twój łup",
       "ja": "あなたの収穫",
-      "nl": "Je buit"
+      "nl": "Je buit",
+      "cs": "Tvůj úlovek",
+      "sk": "Tvoj úlovok",
+      "sv": "Din fångst",
+      "da": "Din fangst"
     },
     "Your total resale value, without unlocking.": {
       "en": "Your total resale value, without unlocking.",
@@ -1279,7 +1719,11 @@
       "pt-BR": "Seu valor total de revenda, sem desbloquear.",
       "pl": "Łączna wartość odsprzedaży bez odblokowywania.",
       "ja": "ロックを解除せずにリセール価値の合計を。",
-      "nl": "Je totale doorverkoopwaarde, zonder te ontgrendelen."
+      "nl": "Je totale doorverkoopwaarde, zonder te ontgrendelen.",
+      "cs": "Celková hodnota pro další prodej, bez odemykání.",
+      "sk": "Celková hodnota pri ďalšom predaji, bez odomykania.",
+      "sv": "Hela andrahandsvärdet, utan att låsa upp.",
+      "da": "Din samlede gensalgsværdi, uden at låse op."
     },
     "elapsed": {
       "comment": "Thrift-run Live Activity: under a running timer (\"12:04 elapsed\"). Was shown in English in every language: a ternary of literals, which check_localization cannot see.",
@@ -1293,7 +1737,11 @@
       "pt-BR": "decorrido",
       "pl": "upłynęło",
       "ja": "経過",
-      "nl": "verstreken"
+      "nl": "verstreken",
+      "cs": "uplynulo",
+      "sk": "uplynulo",
+      "sv": "har gått",
+      "da": "forløbet"
     },
     "free scan left today": {
       "comment": "The number is the widget's headline; this is the noun under it.",
@@ -1307,7 +1755,11 @@
       "pt-BR": "escaneamento grátis restante hoje",
       "pl": "darmowy skan na dziś",
       "ja": "今日の無料スキャン残り",
-      "nl": "gratis scan over vandaag"
+      "nl": "gratis scan over vandaag",
+      "cs": "skenů zdarma dnes zbývá",
+      "sk": "skenov zadarmo dnes zostáva",
+      "sv": "gratis skanning kvar i dag",
+      "da": "gratis scanning tilbage i dag"
     },
     "free scans left today": {
       "en": "free scans left today",
@@ -1320,7 +1772,11 @@
       "pt-BR": "escaneamentos grátis restantes hoje",
       "pl": "darmowe skany na dziś",
       "ja": "今日の無料スキャン残り",
-      "nl": "gratis scans over vandaag"
+      "nl": "gratis scans over vandaag",
+      "cs": "skenů zdarma dnes zbývá",
+      "sk": "skenov zadarmo dnes zostáva",
+      "sv": "gratis skanningar kvar i dag",
+      "da": "gratis scanninger tilbage i dag"
     },
     "from %lld flips": {
       "en": {
@@ -1366,6 +1822,26 @@
       "nl": {
         "one": "uit %lld flip",
         "other": "uit %lld flips"
+      },
+      "cs": {
+        "one": "z %lld flipu",
+        "few": "ze %lld flipů",
+        "many": "z %lld flipů",
+        "other": "z %lld flipů"
+      },
+      "sk": {
+        "one": "z %lld flipu",
+        "few": "z %lld flipov",
+        "many": "z %lld flipov",
+        "other": "z %lld flipov"
+      },
+      "sv": {
+        "one": "från %lld flipp",
+        "other": "från %lld flippar"
+      },
+      "da": {
+        "one": "fra %lld flip",
+        "other": "fra %lld flips"
       }
     },
     "nothing scanned yet": {
@@ -1379,7 +1855,11 @@
       "pt-BR": "nada escaneado ainda",
       "pl": "jeszcze nic nie zeskanowano",
       "ja": "まだ何もスキャンしていません",
-      "nl": "nog niets gescand"
+      "nl": "nog niets gescand",
+      "cs": "zatím nic naskenováno",
+      "sk": "zatiaľ nič naskenované",
+      "sv": "inget skannat än",
+      "da": "intet scannet endnu"
     },
     "started": {
       "comment": "Thrift-run Live Activity: under a clock time once the run is stale (\"14:32 started\").",
@@ -1393,7 +1873,11 @@
       "pt-BR": "início",
       "pl": "start",
       "ja": "開始",
-      "nl": "gestart"
+      "nl": "gestart",
+      "cs": "začátek",
+      "sk": "začiatok",
+      "sv": "startade",
+      "da": "startet"
     },
     "Daily guess": {
       "comment": "Name of the Daily guess widget and its header.",
@@ -1407,7 +1891,11 @@
       "pt-BR": "Palpite do dia",
       "pl": "Zgadywanka dnia",
       "ja": "今日の値当て",
-      "nl": "Raad van de dag"
+      "nl": "Raad van de dag",
+      "cs": "Hádanka dne",
+      "sk": "Hádanka dňa",
+      "sv": "Dagens gissning",
+      "da": "Dagens gæt"
     },
     "day streak": {
       "comment": "Under the number of days in a row the daily guess was played, on the widget.",
@@ -1421,7 +1909,11 @@
       "pt-BR": "dias seguidos",
       "pl": "dni z rzędu",
       "ja": "日連続",
-      "nl": "dagen op rij"
+      "nl": "dagen op rij",
+      "cs": "dní v řadě",
+      "sk": "dní v rade",
+      "sv": "dagar i rad",
+      "da": "dage i træk"
     },
     "Done for today. Back tomorrow.": {
       "comment": "Daily guess widget once today's round is played.",
@@ -1435,7 +1927,11 @@
       "pt-BR": "Feito por hoje. Volte amanhã.",
       "pl": "Na dziś koniec. Wróć jutro.",
       "ja": "今日はおしまい。また明日。",
-      "nl": "Klaar voor vandaag. Morgen weer."
+      "nl": "Klaar voor vandaag. Morgen weer.",
+      "cs": "Na dnešek hotovo. Zase zítra.",
+      "sk": "Na dnes hotovo. Zase zajtra.",
+      "sv": "Klart för i dag. Tillbaka i morgon.",
+      "da": "Færdig for i dag. Tilbage i morgen."
     },
     "Guess today to keep it going": {
       "comment": "Daily guess widget when there is a streak and today's round is not played yet.",
@@ -1449,7 +1945,11 @@
       "pt-BR": "Chute hoje para não perder",
       "pl": "Zgadnij dziś, by utrzymać serię",
       "ja": "今日も予想して連続記録をキープ",
-      "nl": "Raad vandaag om je reeks te houden"
+      "nl": "Raad vandaag om je reeks te houden",
+      "cs": "Hádej i dnes, ať série pokračuje",
+      "sk": "Hádaj aj dnes, nech séria pokračuje",
+      "sv": "Gissa i dag för att hålla igång",
+      "da": "Gæt i dag for at holde den i gang"
     },
     "Guess today's price": {
       "comment": "Daily guess widget with no streak: today's round is waiting.",
@@ -1463,7 +1963,11 @@
       "pt-BR": "Chute o preço de hoje",
       "pl": "Zgadnij dzisiejszą cenę",
       "ja": "今日の価格を予想",
-      "nl": "Raad de prijs van vandaag"
+      "nl": "Raad de prijs van vandaag",
+      "cs": "Hádej dnešní cenu",
+      "sk": "Hádaj dnešnú cenu",
+      "sv": "Gissa dagens pris",
+      "da": "Gæt dagens pris"
     },
     "Guess one item's resale price a day, and keep your streak.": {
       "comment": "Description in the widget gallery.",
@@ -1477,7 +1981,11 @@
       "pt-BR": "Chute o preço de revenda de um item por dia e mantenha sua sequência.",
       "pl": "Zgaduj codziennie cenę odsprzedaży jednego przedmiotu i utrzymuj serię.",
       "ja": "1日1点、リセール価格を予想して連続記録をのばそう。",
-      "nl": "Raad elke dag de doorverkoopprijs van één item, en houd je reeks vast."
+      "nl": "Raad elke dag de doorverkoopprijs van één item, en houd je reeks vast.",
+      "cs": "Každý den hádej cenu jedné věci z druhé ruky a udrž si sérii.",
+      "sk": "Každý deň hádaj cenu jednej veci z druhej ruky a udrž si sériu.",
+      "sv": "Gissa andrahandspriset på en sak om dagen och håll din svit vid liv.",
+      "da": "Gæt gensalgsprisen på én ting om dagen, og hold din stime i live."
     }
   }
 }

@@ -12017,9 +12017,9 @@ final class FeatureVoteTests: XCTestCase {
         super.tearDown()
     }
 
-    func test_offeredFromTheThirdFindUntilAnswered() {
-        XCTAssertEqual(FeatureVote.initialState(findCount: 2, defaults: defaults), .hidden)
-        XCTAssertEqual(FeatureVote.initialState(findCount: 3, defaults: defaults), .offered)
+    func test_offeredFromTheFirstFindUntilAnswered() {
+        XCTAssertEqual(FeatureVote.initialState(findCount: 0, defaults: defaults), .hidden)
+        XCTAssertEqual(FeatureVote.initialState(findCount: 1, defaults: defaults), .offered)
         defaults.set(true, forKey: FeatureVote.answeredKey)
         XCTAssertEqual(FeatureVote.initialState(findCount: 30, defaults: defaults), .hidden)
     }

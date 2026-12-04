@@ -53,6 +53,10 @@ LANGUAGES = {
     "pl": "Polish",
     "ja": "Japanese",
     "nl": "Dutch",
+    "cs": "Czech",
+    "sk": "Slovak",
+    "sv": "Swedish",
+    "da": "Danish",
 }
 
 _STATUSES = {"scanned", "owned", "listed", "sold"}

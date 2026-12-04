@@ -904,8 +904,12 @@ struct FindsSearchView: View {
 /// Asked here and not over a scan: My Finds is where someone already using
 /// the app looks back at what they have, nothing is interrupted, and the
 /// result screen stays as it is while 1.8.3's first-result card is measured.
-/// Offered once per round, from the third find, and gone for good after an
+/// Offered once per round, from the first find, and gone for good after an
 /// answer or the close button.
+///
+/// It was the third find. The free tier is one scan a day and day-7
+/// retention is a few percent, so almost nobody ever reached three: two
+/// weeks after 1.8.3 the round held one vote, the owner's test.
 enum FeatureVote: String, CaseIterable, Identifiable {
     case soldPrices = "sold_prices"
     case shipping
@@ -919,7 +923,7 @@ enum FeatureVote: String, CaseIterable, Identifiable {
     static let round = "2026-11"
     /// The wire value for "Something else".
     static let otherChoice = "other"
-    static let minimumFinds = 3
+    static let minimumFinds = 1
     static var answeredKey: String { "feature_vote_\(round)_answered" }
 
     enum CardState: Equatable { case offered, thanked, hidden }

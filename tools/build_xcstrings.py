@@ -48,7 +48,8 @@ PLURAL_CATEGORIES = {"zero", "one", "two", "few", "many", "other"}
 
 # Every language the app ships in. `en` is the development language and comes
 # first; the rest are written in `ios/Localization/*.json` beside it.
-LANGUAGES = ("en", "ro", "es", "de", "zh-Hans", "fr", "it", "pt-BR", "pl", "ja", "nl")
+LANGUAGES = ("en", "ro", "es", "de", "zh-Hans", "fr", "it", "pt-BR", "pl", "ja", "nl",
+             "cs", "sk", "sv", "da")
 
 # The plural categories each language must define, from CLDR. English, Spanish
 # and German all inflect once, at 1. Romanian inflects twice: at 1, and again
@@ -63,7 +64,11 @@ LANGUAGES = ("en", "ro", "es", "de", "zh-Hans", "fr", "it", "pt-BR", "pl", "ja",
 # Polish has four: `one` (1), `few` (2–4, 22–24, …: "2 dni", "3 skany"), `many`
 # (0, 5–21, 25–31, …: "5 skanów") and `other`, which only fractions reach; it
 # carries the words of `many`. Japanese, like Chinese, does not inflect.
-# Dutch inflects once, at 1, as English does.
+# Dutch inflects once, at 1, as English does, and so do Swedish and Danish.
+# Czech and Slovak have Polish's four categories with different edges: `one`
+# (1), `few` (2–4 only: "3 dny", "3 dni"), `other` (0 and 5 upwards: "5 dní",
+# "5 dní") and `many`, which only fractions reach; it carries the words of
+# `other`.
 # A language listed here with too few forms prints the wrong one for most
 # numbers, silently, which is why this is checked rather than assumed.
 REQUIRED = {
@@ -78,6 +83,10 @@ REQUIRED = {
     "pl": {"one", "few", "many", "other"},
     "ja": {"other"},
     "nl": {"one", "other"},
+    "cs": {"one", "few", "many", "other"},
+    "sk": {"one", "few", "many", "other"},
+    "sv": {"one", "other"},
+    "da": {"one", "other"},
 }
 
 

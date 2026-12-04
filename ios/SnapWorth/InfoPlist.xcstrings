@@ -5,6 +5,18 @@
       "comment" : "The name under the icon on the Home Screen. A brand name, so it is the same in every language — the entry exists to say that deliberately, and to stop Xcode re-extracting it as an untranslated string on every build.",
       "extractionState" : "manual",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -60,6 +72,18 @@
           }
         },
         "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth"
+          }
+        },
+        "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "SnapWorth"
@@ -77,6 +101,18 @@
       "comment" : "The bundle's short name, from $(PRODUCT_NAME). Same brand name, same reasoning as CFBundleDisplayName.",
       "extractionState" : "manual",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +173,18 @@
             "value" : "SnapWorth"
           }
         },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,18 @@
       "comment" : "Shown by iOS the first time the scanner opens the camera.",
       "extractionState" : "manual",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth používá fotoaparát k focení věcí, abychom je mohli rozpoznat a odhadnout jejich hodnotu při dalším prodeji."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth bruger kameraet til at fotografere ting, så vi kan genkende dem og vurdere deres gensalgsværdi."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -209,6 +269,18 @@
             "value" : "SnapWorth folosește camera ca să fotografiezi lucrurile găsite, să le recunoască și să estimeze cât valorează la revânzare."
           }
         },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth používa fotoaparát na fotenie vecí, aby sme ich mohli rozpoznať a odhadnúť ich hodnotu pri ďalšom predaji."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth använder kameran för att fotografera saker så att vi kan känna igen dem och uppskatta vad de är värda i andra hand."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +293,18 @@
       "comment" : "Shown the first time SnapWorth saves to Photos: a share card from the share sheet, or a cleaned-up listing photo from Snap → Sell.",
       "extractionState" : "manual",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povol SnapWorth ukládat karty ke sdílení a upravené fotky k inzerátům do Fotek."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lad SnapWorth gemme delekort og pænere annoncebilleder i Fotos."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281,6 +365,18 @@
             "value" : "Permite-i lui SnapWorth să salveze în Poze cardurile de distribuit și pozele curățate pentru anunțuri."
           }
         },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povoľ SnapWorth ukladať karty na zdieľanie a upravené fotky k inzerátom do Fotiek."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Låt SnapWorth spara delningskort och tillrättade annonsbilder i Bilder."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +389,18 @@
       "comment" : "Shown when the user picks an existing photo to scan.",
       "extractionState" : "manual",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth ti umožní vybrat fotky z knihovny a zjistit jejich hodnotu při dalším prodeji."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med SnapWorth kan du vælge billeder fra dit bibliotek og se, hvad tingene er værd brugt."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -351,6 +459,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SnapWorth îți lasă să alegi poze din galerie, ca să afli cât valorează la revânzare ce e în ele."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth ti umožní vybrať fotky z knižnice a zistiť ich hodnotu pri ďalšom predaji."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med SnapWorth kan du välja bilder från ditt bibliotek och se vad sakerna är värda i andra hand."
           }
         },
         "zh-Hans" : {

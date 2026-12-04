@@ -13,7 +13,11 @@
       "pt-BR": "Quanto vale isso no ${applicationName}",
       "pl": "Ile to jest warte w ${applicationName}",
       "ja": "${applicationName}でこれの価値を調べて",
-      "nl": "Wat is dit waard in ${applicationName}"
+      "nl": "Wat is dit waard in ${applicationName}",
+      "cs": "Kolik to má hodnotu v ${applicationName}",
+      "sk": "Akú to má hodnotu v ${applicationName}",
+      "sv": "Vad är det här värt i ${applicationName}",
+      "da": "Hvad er det her værd i ${applicationName}"
     },
     "Value an item with ${applicationName}": {
       "comment": "Siri and Spotlight: a phrase that runs the Value an item shortcut (#412). ${applicationName} is filled in by iOS with the app's name and must appear exactly once; put it wherever the language puts it. Spoken, so keep it short and natural.",
@@ -27,7 +31,11 @@
       "pt-BR": "Avalie um item com o ${applicationName}",
       "pl": "Wyceń przedmiot w ${applicationName}",
       "ja": "${applicationName}でアイテムを査定",
-      "nl": "Schat een item met ${applicationName}"
+      "nl": "Schat een item met ${applicationName}",
+      "cs": "Oceň věc v ${applicationName}",
+      "sk": "Oceň vec v ${applicationName}",
+      "sv": "Värdera en sak med ${applicationName}",
+      "da": "Vurder en ting med ${applicationName}"
     },
     "Scan an item with ${applicationName}": {
       "comment": "Siri and Spotlight: a phrase that runs the Value an item shortcut (#412). ${applicationName} is filled in by iOS with the app's name and must appear exactly once; put it wherever the language puts it. Spoken, so keep it short and natural.",
@@ -41,7 +49,11 @@
       "pt-BR": "Escaneie um item com o ${applicationName}",
       "pl": "Zeskanuj przedmiot w ${applicationName}",
       "ja": "${applicationName}でアイテムをスキャン",
-      "nl": "Scan een item met ${applicationName}"
+      "nl": "Scan een item met ${applicationName}",
+      "cs": "Naskenuj věc v ${applicationName}",
+      "sk": "Naskenuj vec v ${applicationName}",
+      "sv": "Skanna en sak med ${applicationName}",
+      "da": "Scan en ting med ${applicationName}"
     },
     "Price this with ${applicationName}": {
       "comment": "Siri and Spotlight: a phrase that runs the Value an item shortcut (#412). ${applicationName} is filled in by iOS with the app's name and must appear exactly once; put it wherever the language puts it. Spoken, so keep it short and natural.",
@@ -55,7 +67,11 @@
       "pt-BR": "Dê um preço com o ${applicationName}",
       "pl": "Wyceń to w ${applicationName}",
       "ja": "${applicationName}で値段を調べて",
-      "nl": "Bepaal de prijs met ${applicationName}"
+      "nl": "Bepaal de prijs met ${applicationName}",
+      "cs": "Oceň tohle v ${applicationName}",
+      "sk": "Oceň toto v ${applicationName}",
+      "sv": "Prissätt det här med ${applicationName}",
+      "da": "Prissæt det her med ${applicationName}"
     }
   }
 }

@@ -13,7 +13,11 @@
       "pt-BR": "Salvando…",
       "pl": "Zapisywanie…",
       "ja": "保存中…",
-      "nl": "Bewaren…"
+      "nl": "Bewaren…",
+      "cs": "Ukládám…",
+      "sk": "Ukladám…",
+      "sv": "Sparar…",
+      "da": "Gemmer…"
     },
     "Saved to SnapWorth": {
       "comment": "Share extension: the photo was saved for the app to value.",
@@ -27,7 +31,11 @@
       "pt-BR": "Salvo no SnapWorth",
       "pl": "Zapisano w SnapWorth",
       "ja": "SnapWorthに保存しました",
-      "nl": "Bewaard in SnapWorth"
+      "nl": "Bewaard in SnapWorth",
+      "cs": "Uloženo do SnapWorth",
+      "sk": "Uložené do SnapWorth",
+      "sv": "Sparad i SnapWorth",
+      "da": "Gemt i SnapWorth"
     },
     "Tap the notification to see what it's worth.": {
       "comment": "Share extension, after saving, when notifications are allowed: a notification is on its way.",
@@ -41,7 +49,11 @@
       "pt-BR": "Toque na notificação para ver quanto vale.",
       "pl": "Stuknij powiadomienie, by zobaczyć, ile to jest warte.",
       "ja": "通知をタップすると価値が分かります。",
-      "nl": "Tik op de melding om te zien wat het waard is."
+      "nl": "Tik op de melding om te zien wat het waard is.",
+      "cs": "Klepni na oznámení a uvidíš, kolik to má hodnotu.",
+      "sk": "Ťukni na upozornenie a uvidíš, akú to má hodnotu.",
+      "sv": "Tryck på notisen för att se vad det är värt.",
+      "da": "Tryk på notifikationen for at se, hvad det er værd."
     },
     "Open SnapWorth to see what it's worth.": {
       "comment": "Share extension, after saving, when notifications are off.",
@@ -55,7 +67,11 @@
       "pt-BR": "Abra o SnapWorth para ver quanto vale.",
       "pl": "Otwórz SnapWorth, by zobaczyć, ile to jest warte.",
       "ja": "SnapWorthを開くと価値が分かります。",
-      "nl": "Open SnapWorth om te zien wat het waard is."
+      "nl": "Open SnapWorth om te zien wat het waard is.",
+      "cs": "Otevři SnapWorth a uvidíš, kolik to má hodnotu.",
+      "sk": "Otvor SnapWorth a uvidíš, akú to má hodnotu.",
+      "sv": "Öppna SnapWorth för att se vad det är värt.",
+      "da": "Åbn SnapWorth for at se, hvad det er værd."
     },
     "Couldn't read this image": {
       "comment": "Share extension: the shared item could not be read as an image.",
@@ -69,7 +85,11 @@
       "pt-BR": "Não foi possível ler esta imagem",
       "pl": "Nie udało się odczytać obrazu",
       "ja": "この画像を読み取れませんでした",
-      "nl": "Kon deze afbeelding niet lezen"
+      "nl": "Kon deze afbeelding niet lezen",
+      "cs": "Tenhle obrázek se nepodařilo načíst",
+      "sk": "Tento obrázok sa nepodarilo načítať",
+      "sv": "Bilden gick inte att läsa",
+      "da": "Billedet kunne ikke læses"
     },
     "Try sharing a photo or a screenshot.": {
       "comment": "Share extension: under Couldn't read this image.",
@@ -83,7 +103,11 @@
       "pt-BR": "Tente compartilhar uma foto ou uma captura de tela.",
       "pl": "Spróbuj udostępnić zdjęcie lub zrzut ekranu.",
       "ja": "写真かスクリーンショットを共有してみてください。",
-      "nl": "Probeer een foto of screenshot te delen."
+      "nl": "Probeer een foto of screenshot te delen.",
+      "cs": "Zkus sdílet fotku nebo snímek obrazovky.",
+      "sk": "Skús zdieľať fotku alebo snímku obrazovky.",
+      "sv": "Försök dela ett foto eller en skärmbild.",
+      "da": "Prøv at dele et foto eller et skærmbillede."
     },
     "Done": {
       "comment": "Share extension: closes the sheet.",
@@ -97,7 +121,11 @@
       "pt-BR": "OK",
       "pl": "Gotowe",
       "ja": "完了",
-      "nl": "Gereed"
+      "nl": "Gereed",
+      "cs": "Hotovo",
+      "sk": "Hotovo",
+      "sv": "Klar",
+      "da": "Færdig"
     },
     "Ready to value": {
       "comment": "Notification title, sent by the share extension: the shared photo is waiting in SnapWorth.",
@@ -111,7 +139,11 @@
       "pt-BR": "Pronto para avaliar",
       "pl": "Gotowe do wyceny",
       "ja": "査定の準備ができました",
-      "nl": "Klaar om te schatten"
+      "nl": "Klaar om te schatten",
+      "cs": "Připraveno k ocenění",
+      "sk": "Pripravené na ocenenie",
+      "sv": "Redo att värderas",
+      "da": "Klar til vurdering"
     },
     "Tap to see what it's worth.": {
       "comment": "Notification body, sent by the share extension.",
@@ -125,7 +157,11 @@
       "pt-BR": "Toque para ver quanto vale.",
       "pl": "Stuknij, by zobaczyć, ile to jest warte.",
       "ja": "タップして価値をチェック。",
-      "nl": "Tik om te zien wat het waard is."
+      "nl": "Tik om te zien wat het waard is.",
+      "cs": "Klepni a uvidíš, kolik to má hodnotu.",
+      "sk": "Ťukni a uvidíš, akú to má hodnotu.",
+      "sv": "Tryck för att se vad det är värt.",
+      "da": "Tryk for at se, hvad det er værd."
     }
   }
 }
