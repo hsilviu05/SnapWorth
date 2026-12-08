@@ -13,6 +13,10 @@ struct ResultHeroPhoto: View {
     /// Nil until the sheet has decoded `result.imageData`; shows a placeholder.
     let photo: UIImage?
     let width: CGFloat
+    /// 360 pt, or half the sheet where that is less. Both of iPhone Duo's
+    /// displays are under 680 pt tall, and a 360 pt photo took more than half
+    /// of either before the price card came into view.
+    var height: CGFloat = 360
     /// The close-ups taken with the photo (1.9.2), decoded. Empty for most
     /// finds, which then show no strip.
     var extras: [(kind: ExtraPhotoKind, image: UIImage)] = []
@@ -32,12 +36,12 @@ struct ResultHeroPhoto: View {
                     Image(uiImage: img)
                         .resizable()
                         .scaledToFill()
-                        .frame(width: width, height: 360)
+                        .frame(width: width, height: height)
                         .clipped()
                 } else {
                     Rectangle()
                         .fill(Color.snapBorder)
-                        .frame(width: width, height: 360)
+                        .frame(width: width, height: height)
                         .overlay(
                             Image(systemName: "photo")
                                 .snapSymbol(48)
@@ -55,7 +59,7 @@ struct ResultHeroPhoto: View {
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(width: width, height: 360)
+            .frame(width: width, height: height)
             .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 8) {
@@ -103,7 +107,7 @@ struct ResultHeroPhoto: View {
             .padding(.bottom, 44)
             .frame(width: width, alignment: .leading)
         }
-        .frame(width: width, height: 360)
+        .frame(width: width, height: height)
         .ignoresSafeArea(edges: .top)
         .accessibilityElement(children: .contain)
         .accessibilitySortPriority(90)

@@ -67,7 +67,18 @@ the listing mirrors the app: change "Read the care tag for a sharper estimate"
 in `ios/Localization/App.json` first if it changes.
 
 ## App name (30 chars max)
-SnapWorth: Thrift Resale Value
+SnapWorth: Thrift Scanner
+
+25 characters. **For 1.9.2 (2026-12-08)**, with the subtitle below, from a
+reader's US search ranks on 2026-12-07: SnapWorth was #27 for "resale value",
+#58 for "thrift price checker", #94 for "thrift", and outside the top 200 for
+"price checker" (in the subtitle) and for "thrift scanner" and "resale
+scanner", two Apple autocomplete phrases with few established apps. Those
+ranks are one person's tool, not App Store Connect's; compare Acquisition →
+Sources → Search terms before and after. The description already calls the app
+"a thrift scanner". US only: the other storefronts keep their own names.
+
+Was "SnapWorth: Thrift Resale Value" (30), live until 1.9.1:
 
 30 characters. **Proposed 2026-10-24 for the version after 1.6.0** (name,
 subtitle and keywords are per version; a version in review cannot take them).
@@ -80,7 +91,14 @@ Was "SnapWorth: Resell & Flip" (24), kept for 1.5.1 (owner, 2026-09-28). Its
 then, "SnapWorth: Resale Value", is this one without `thrift`.
 
 ## Subtitle (30 chars max)
-What's It Worth? Price Checker
+Resale Value & Price Checker
+
+28 characters. **For 1.9.2**, with the name above. `resale value` moves here
+from the old name, so the best-ranked phrase stays indexed, and `price checker`
+stays. None of its words repeat the name.
+
+Was "What's It Worth? Price Checker" (30), live until 1.9.1. Its `worth`
+moves to the keywords:
 
 30 characters. **Proposed 2026-10-24**, with the name above. It is the
 question a thrifter types, word for word, and `price checker` is the other
@@ -217,9 +235,14 @@ snapworth.eu
 ---
 
 ## Keywords (100 chars max)
-scanner,flip,flipping,resell,reseller,item,secondhand,vintage,estimate,profit,clothes,sneakers,haul
+worth,flip,flipping,resell,reseller,item,secondhand,vintage,estimate,profit,clothes,sneakers,haul
 
-99 bytes, for the proposed name and subtitle above, and none of their words
+97 bytes, **for 1.9.2**: `scanner` is now in the name, so it leaves, and
+`worth`, which left the subtitle, takes its place. Nothing else changed.
+
+Was, until 1.9.1:
+`scanner,flip,flipping,resell,reseller,item,secondhand,vintage,estimate,profit,clothes,sneakers,haul`
+(99 bytes), for the proposed name and subtitle above, and none of their words
 repeated (thrift, resale, value, what's, worth, price, checker). **No other
 company's name.** App Store Connect Help, *Platform version information*
 (read 2026-10-24), on Keywords: "Names of other apps or companies aren't

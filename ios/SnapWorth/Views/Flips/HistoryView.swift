@@ -334,7 +334,7 @@ struct HistoryView: View {
             WrappedView(wrapped: card, purchaseService: purchaseService)
         }
         .task { isTestBuild = await ThriftWrapped.isTestBuild() }
-        .sheet(item: $selectedResult) { result in
+        .snapResultPresentation(item: $selectedResult) { result in
             Self.resultView(for: result, purchaseService: purchaseService) { selectedResult = nil }
                 .presentationDragIndicator(.visible)
                 .snapZoomDestination(id: result.id, in: zoom)
@@ -883,7 +883,7 @@ struct FindsSearchView: View {
             .navigationTitle("Search finds")
             .searchable(text: $vm.searchText, prompt: "Search finds…")
         }
-        .sheet(item: $selectedResult) { result in
+        .snapResultPresentation(item: $selectedResult) { result in
             HistoryView.resultView(for: result, purchaseService: purchaseService) {
                 selectedResult = nil
             }
