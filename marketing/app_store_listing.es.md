@@ -152,13 +152,19 @@ either (`app_store_listing.md`, end).
 ---
 
 ## App name (30 chars max)
-SnapWorth: Precio Reventa
+SnapWorth: Escáner Segundamano
+
+30 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth: Precio Reventa`
 
 25 characters. Indexes `precio` and `reventa`, the two words a
 Spanish-speaking reseller types, and keeps the brand in front.
 
 ## Subtitle (30 chars max)
-Escanea y revende segunda mano
+Precio de Reventa y Tasador
+
+27 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`Escanea y revende segunda mano`
 
 30 characters, the limit exactly. `segunda mano` is the phrase this market
 searches with, and it is two words that no single term replaces. `escanea` and
@@ -280,7 +286,10 @@ snapworth.eu
 ---
 
 ## Keywords (100 chars max)
-ropa,vintage,tasar,valor,ganancia,mercadillo,rastro,usado,chollo,revender,segundamano,zapatillas
+ropa,vintage,tasar,valor,ganancia,mercadillo,rastro,usado,chollo,revender,escanear,zapatillas
+
+93 bytes. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`ropa,vintage,tasar,valor,ganancia,mercadillo,rastro,usado,chollo,revender,segundamano,zapatillas`
 
 **Spanish (Spain).** Keywords belong to a localization, so Spain and Mexico
 can each search their own words while sharing everything else in this file.

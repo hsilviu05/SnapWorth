@@ -31,10 +31,16 @@ read it before pasting, or "no native reader".
 ---
 
 ## App name (30 chars max)
-SnapWorth: Valore di Rivendita
+SnapWorth: Scanner dell'Usato
+
+29 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth: Valore di Rivendita`
 
 ## Subtitle (30 chars max)
-Quanto vale il tuo usato?
+Valore di Rivendita e Prezzi
+
+28 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`Quanto vale il tuo usato?`
 
 `usato` is the word this market searches with; `vale` is the verb.
 
@@ -128,7 +134,10 @@ snapworth.eu
 ---
 
 ## Keywords (100 chars max)
-vintage,mercatino,vestiti,rivendere,stima,prezzo,affari,scarpe,guadagno,scanner,secondamano
+vintage,mercatino,vestiti,rivendere,stima,prezzo,affari,scarpe,guadagno,quanto,secondamano
+
+90 bytes. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`vintage,mercatino,vestiti,rivendere,stima,prezzo,affari,scarpe,guadagno,scanner,secondamano`
 
 No other company's name (Guideline 2.3.7): Vinted and Subito are named in the
 description only. `usato` and `vale` are in the subtitle and not repeated.

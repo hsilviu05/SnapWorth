@@ -31,14 +31,20 @@ a conversion of $4.99.
 ---
 
 ## App name (30 chars max)
-SnapWorth: Resale Value Check
+SnapWorth: Thrift Scanner
+
+25 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth: Resale Value Check`
 
 29 characters. `resale` and `value` are the category's two main terms in the
 UK as in the US; `check` is how a UK shopper says it ("price check", "value
 check"). The US page's `thrift` is a weaker word here, so it goes to Keywords.
 
 ## Subtitle (30 chars max)
-Charity Shop & Car Boot Finds
+Resale Value & Price Check
+
+26 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`Charity Shop & Car Boot Finds`
 
 29 characters. Where UK resellers buy, in their own words, and four searched
 terms: `charity`, `shop`, `car`, `boot`.
@@ -143,7 +149,10 @@ snapworth.eu
 ---
 
 ## Keywords (100 chars max)
-thrift,whats,worth,second,hand,preloved,reselling,resell,flip,scanner,price,vintage,trainers
+charity,shop,car,boot,whats,worth,second,hand,preloved,reselling,resell,flip,vintage,trainers
+
+93 bytes. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`thrift,whats,worth,second,hand,preloved,reselling,resell,flip,scanner,price,vintage,trainers`
 
 None of the name's or subtitle's words, and no other company's name: Vinted
 dominates UK resale and is named in the description, where it is a feature,

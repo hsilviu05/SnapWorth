@@ -83,14 +83,20 @@ either (`app_store_listing.md`, end).
 ---
 
 ## App name (30 chars max)
-SnapWorth: Preț Revânzare
+SnapWorth: Scanner Second Hand
+
+30 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth: Preț Revânzare`
 
 25 characters. Indexes `preț` and `revânzare` — the two terms a Romanian
 reseller actually types — and keeps the brand in front, so the icon and the
 name still match what English-storefront word of mouth points at.
 
 ## Subtitle (30 chars max)
-Scanner second hand și flip
+Preț de Revânzare și Valoare
+
+28 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`Scanner second hand și flip`
 
 27 characters. `second hand` is the phrase this market searches with; it is
 written as two words in Romanian usage and is worth more than any single word
@@ -205,7 +211,10 @@ snapworth.eu
 ---
 
 ## Keywords (100 chars max)
-talcioc,haine,vintage,chilipir,valoare,profit,evaluare,revinde,scaner,estimare,anticariat,bazar
+talcioc,haine,vintage,chilipir,flip,profit,evaluare,revinde,scaner,estimare,anticariat,bazar
+
+92 bytes. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`talcioc,haine,vintage,chilipir,valoare,profit,evaluare,revinde,scaner,estimare,anticariat,bazar`
 
 95 characters. **Changed 2026-10-24:** `olx`, `vinted` and `okazii` are out —
 App Store Connect Help, *Platform version information*: "Names of other apps

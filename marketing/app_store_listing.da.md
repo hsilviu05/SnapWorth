@@ -31,10 +31,16 @@ read it before pasting, or "no native reader".
 ---
 
 ## App name (30 chars max)
-SnapWorth: Hvad er det værd?
+SnapWorth: Genbrugsscanner
+
+26 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth: Hvad er det værd?`
 
 ## Subtitle (30 chars max)
-Genbrugsfund: vurdér gensalg
+Gensalgsværdi & pristjek
+
+24 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`Genbrugsfund: vurdér gensalg`
 
 `genbrug` is the everyday word for a second-hand shop, and what this audience types.
 

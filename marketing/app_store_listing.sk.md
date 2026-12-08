@@ -31,10 +31,16 @@ read it before pasting, or "no native reader".
 ---
 
 ## App name (30 chars max)
-SnapWorth: Cena z druhej ruky
+SnapWorth: Skener zo sekáča
+
+27 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth: Cena z druhej ruky`
 
 ## Subtitle (30 chars max)
-Zo sekáča: koľko to stojí?
+Cena z druhej ruky a odhad
+
+26 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`Zo sekáča: koľko to stojí?`
 
 `sekáč` is the everyday word for a second-hand clothes shop in Slovakia too, and what this audience types.
 
@@ -128,7 +134,10 @@ snapworth.eu
 ---
 
 ## Keywords (100 chars max)
-bazár,secondhand,vintage,oblečenie,topánky,použité,výpredaj,zisk,skener,odhad,hodnota,predaj
+bazár,secondhand,vintage,oblečenie,topánky,použité,výpredaj,zisk,lacno,koľko,hodnota,predaj
+
+98 bytes. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`bazár,secondhand,vintage,oblečenie,topánky,použité,výpredaj,zisk,skener,odhad,hodnota,predaj`
 
 No other company's name (Guideline 2.3.7): Vinted and Bazoš are named
 in the description only. `cena`, `druhej`, `ruky`, `sekáč`, `koľko` and `stojí` are

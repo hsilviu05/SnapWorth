@@ -31,10 +31,16 @@ read it before pasting, or "no native reader".
 ---
 
 ## App name (30 chars max)
-SnapWorth: Värdera begagnat
+SnapWorth: Loppisskanner
+
+24 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth: Värdera begagnat`
 
 ## Subtitle (30 chars max)
-Loppisfynd: vad är det värt?
+Andrahandsvärde & priskoll
+
+26 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`Loppisfynd: vad är det värt?`
 
 `loppis` is the everyday word for a flea market or second-hand shop, and what this audience types.
 

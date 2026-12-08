@@ -33,10 +33,16 @@ read it before pasting, or "no native reader".
 ---
 
 ## App name (30 chars max)
-SnapWorth：古着・中古のAI査定
+SnapWorth：古着スキャナー
+
+17 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth：古着・中古のAI査定`
 
 ## Subtitle (30 chars max)
-撮るだけでリセール価格が分かる
+リセール価格と相場チェック
+
+13 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`撮るだけでリセール価格が分かる`
 
 ---
 
@@ -128,7 +134,10 @@ snapworth.eu
 ---
 
 ## Keywords (100 chars max)
-フリマ,相場,せどり,ヴィンテージ,スニーカー,利益,値段,ブランド,出品
+フリマ,査定,せどり,ヴィンテージ,スニーカー,利益,値段,ブランド,出品
+
+95 bytes. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`フリマ,相場,せどり,ヴィンテージ,スニーカー,利益,値段,ブランド,出品`
 
 No other company's name (Guideline 2.3.7): メルカリ, ラクマ and ヤフオク are
 named in the description only. 古着, 中古, 査定 and リセール are in the name and
