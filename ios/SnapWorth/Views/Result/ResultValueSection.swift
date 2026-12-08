@@ -13,11 +13,22 @@ struct ResultHeroPhoto: View {
     /// Nil until the sheet has decoded `result.imageData`; shows a placeholder.
     let photo: UIImage?
     let width: CGFloat
+    /// The close-ups taken with the photo (1.9.2), decoded. Empty for most
+    /// finds, which then show no strip.
+    var extras: [(kind: ExtraPhotoKind, image: UIImage)] = []
+
+    /// The strip's choice; nil is the front photo.
+    @State private var selected: ExtraPhotoKind?
+
+    private var shownPhoto: UIImage? {
+        guard let selected else { return photo }
+        return extras.first { $0.kind == selected }?.image ?? photo
+    }
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             Group {
-                if let img = photo {
+                if let img = shownPhoto {
                     Image(uiImage: img)
                         .resizable()
                         .scaledToFill()
@@ -34,6 +45,7 @@ struct ResultHeroPhoto: View {
                         )
                 }
             }
+            .accessibilityHidden(true)
 
             LinearGradient(
                 stops: [
@@ -44,30 +56,48 @@ struct ResultHeroPhoto: View {
                 endPoint: .bottom
             )
             .frame(width: width, height: 360)
+            .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(result.itemName)
-                    .font(.fraunces(24, weight: .bold))
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.3), radius: 4, x: 0, y: 2)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(width: max(0, width - 40), alignment: .leading)
-
-                HStack(spacing: 8) {
-                    if !result.brand.isEmpty && result.brand != "Unknown" {
-                        photoChip(result.brand)
-                    }
-                    // The grade itself, as the Condition chips below word it.
-                    // This used to be cut out of `conditionNotes` — split on
-                    // dashes and full stops, first 22 characters — which fit
-                    // v1's "Good — light pilling" notes. v2 writes prose, so
-                    // the chip read "Well", "Pre" or "Moderate fading throug",
-                    // in English in every language, and could contradict the
-                    // grade the user had picked. The notes stay whole in the
-                    // Condition card further down.
-                    photoChip(result.condition.label)
+                if !extras.isEmpty {
+                    ResultPhotoStrip(front: photo, extras: extras, selected: $selected)
+                        .padding(.bottom, 4)
+                        // After the name, which is what the sheet opens on.
+                        .accessibilitySortPriority(1)
                 }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(result.itemName)
+                        .font(.fraunces(24, weight: .bold))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.3), radius: 4, x: 0, y: 2)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(width: max(0, width - 40), alignment: .leading)
+
+                    HStack(spacing: 8) {
+                        if !result.brand.isEmpty && result.brand != "Unknown" {
+                            photoChip(result.brand)
+                        }
+                        // The grade itself, as the Condition chips below word it.
+                        // This used to be cut out of `conditionNotes` — split on
+                        // dashes and full stops, first 22 characters — which fit
+                        // v1's "Good — light pilling" notes. v2 writes prose, so
+                        // the chip read "Well", "Pre" or "Moderate fading throug",
+                        // in English in every language, and could contradict the
+                        // grade the user had picked. The notes stay whole in the
+                        // Condition card further down.
+                        photoChip(result.condition.label)
+                    }
+                }
+                // The photo is decoration; the item name and its chips are
+                // the content. Combining them gives one clear stop instead of
+                // three orphaned fragments. The strip above, when there is
+                // one, is its own row of buttons.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(heroAccessibilityLabel)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilitySortPriority(2)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 44)
@@ -75,12 +105,7 @@ struct ResultHeroPhoto: View {
         }
         .frame(width: width, height: 360)
         .ignoresSafeArea(edges: .top)
-        // The photo is decoration; the item name and its chips are the content.
-        // Combining them gives one clear stop instead of an image plus three
-        // orphaned fragments.
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(heroAccessibilityLabel)
-        .accessibilityAddTraits(.isHeader)
+        .accessibilityElement(children: .contain)
         .accessibilitySortPriority(90)
     }
 
@@ -129,6 +154,11 @@ struct ResultValueCard: View {
     /// end" because they told the app the jacket was more worn than it looked.
     @Binding var revealedRange: (low: Double, high: Double)?
     let focus: FocusState<ResultView.Field?>.Binding
+    /// The Rarity and Era row under the estimate, or nil for none — see
+    /// `RarityEraRow.content`. Shown once the price is, like the ladder.
+    var rarityEra: RarityEraRow.Content? = nil
+    /// The locked row's tap.
+    var onUnlockRarityEra: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
@@ -141,6 +171,10 @@ struct ResultValueCard: View {
             VStack(spacing: 6) {
                 revealedValueCard
                 soldListingsLink
+                if let rarityEra {
+                    RarityEraRow(content: rarityEra, onUnlock: onUnlockRarityEra)
+                        .padding(.top, 4)
+                }
             }
         }
     }
@@ -331,5 +365,168 @@ struct ResultValueCard: View {
                 + (quickVerdict.map { " \($0)" } ?? "")
         )
         Analytics.shared.track(.guessRevealed(withGuess: quickGuess != nil))
+    }
+}
+
+// MARK: - Rarity and era (1.9.2)
+
+/// Rarity and era, under the estimate: the two things a reseller asks after
+/// "what is it worth". Both are the model's read, from the Pro detail every
+/// Pro scan already carries — rarity from `supply`, era as the model wrote
+/// it — so the row says so.
+///
+/// A free scan is sent neither (`_strip_pro_detail`), so a free user sees
+/// the row locked, and only where buying would fill it: a fresh result with
+/// a photo, which is re-read after the purchase like "Why this price"
+/// (`ResultViewModel.rereadsAfterPaywall`). Anywhere else it is not shown,
+/// rather than selling something this find will never get.
+struct RarityEraRow: View {
+    enum Content: Equatable {
+        case shown(rarity: String?, era: String?)
+        case locked
+    }
+
+    let content: Content
+    let onUnlock: () -> Void
+
+    /// What the row shows, or nil for no row.
+    static func content(isPro: Bool, isFreshScan: Bool, hasPhoto: Bool,
+                        detail: ValuationDetail?) -> Content? {
+        if isPro {
+            let rarity = detail?.rarityLabel
+            let era = detail?.shownEra
+            return rarity == nil && era == nil ? nil : .shown(rarity: rarity, era: era)
+        }
+        // Without a detail blob (a server older than #87) there is nothing
+        // for the purchase's re-read to find thin, so nothing would fill it.
+        return isFreshScan && hasPhoto && detail != nil ? .locked : nil
+    }
+
+    var body: some View {
+        switch content {
+        case let .shown(rarity, era):
+            row(rarity: rarity, era: era, locked: false)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Self.spoken(rarity: rarity, era: era))
+        case .locked:
+            Button(action: onUnlock) {
+                row(rarity: String(localized: "Uncommon"), era: "1990s", locked: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(String(localized: "Rarity and era"))
+            .accessibilityValue(String(localized: "Pro"))
+            .accessibilityHint(String(localized: "A Pro feature. Opens subscription options."))
+            .accessibilityAddTraits(.isButton)
+        }
+    }
+
+    static func spoken(rarity: String?, era: String?) -> String {
+        var parts: [String] = []
+        if let rarity { parts.append(String(localized: "Rarity: \(rarity)")) }
+        if let era { parts.append(String(localized: "Era: \(era)")) }
+        parts.append(String(localized: "The AI's read of the photo."))
+        return parts.joined(separator: ". ")
+    }
+
+    private func row(rarity: String?, era: String?, locked: Bool) -> some View {
+        HStack(spacing: 8) {
+            if let rarity {
+                chip(title: String(localized: "Rarity"), value: rarity, systemImage: "sparkles", locked: locked)
+            }
+            if let era {
+                chip(title: String(localized: "Era"), value: era, systemImage: "hourglass", locked: locked)
+            }
+            VStack(spacing: 2) {
+                if locked {
+                    ProBadge()
+                } else {
+                    Text("AI read")
+                        .font(.snapCaption)
+                        .foregroundStyle(Color.snapWarmGray)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .frame(minWidth: 44)
+        }
+    }
+
+    private func chip(title: String, value: String, systemImage: String, locked: Bool) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: locked ? "lock.fill" : systemImage)
+                .snapSymbol(14, weight: .semibold)
+                .foregroundStyle(Color.snapTerracottaText)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.snapCaption)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .lineLimit(1)
+                // Locked, a placeholder bar where the value goes: never a
+                // blurred real word, which would still read as a claim.
+                Text(value)
+                    .font(.dmSans(15, weight: .semibold))
+                    .foregroundStyle(Color.snapEspresso)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .redacted(reason: locked ? .placeholder : [])
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.snapCard)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .shadow(color: Color.snapCardShadow.opacity(0.06), radius: 12, x: 0, y: 4)
+    }
+}
+
+// MARK: - Photo strip (1.9.2)
+
+/// The scan's photos side by side over the hero, when it has close-ups: the
+/// front and each one taken with it. Tapping one puts it in the hero.
+struct ResultPhotoStrip: View {
+    let front: UIImage?
+    let extras: [(kind: ExtraPhotoKind, image: UIImage)]
+    /// Nil is the front photo.
+    @Binding var selected: ExtraPhotoKind?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            thumbnail(front, isSelected: selected == nil,
+                      label: String(localized: "Front", comment: "Extra photo slot: the item photo")) {
+                selected = nil
+            }
+            ForEach(extras, id: \.kind) { extra in
+                thumbnail(extra.image, isSelected: selected == extra.kind, label: extra.kind.title) {
+                    selected = extra.kind
+                }
+            }
+        }
+    }
+
+    private func thumbnail(_ image: UIImage?, isSelected: Bool, label: String,
+                           action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Group {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    Color.snapBorder
+                }
+            }
+            .frame(width: 48, height: 48)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(Color.white.opacity(isSelected ? 1 : 0.5), lineWidth: isSelected ? 2.5 : 1)
+            )
+            .shadow(color: .black.opacity(0.3), radius: 4, x: 0, y: 2)
+        }
+        .buttonStyle(.plain)
+        .snapHitTarget()
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

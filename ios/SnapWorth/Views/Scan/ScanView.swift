@@ -43,6 +43,18 @@ struct ScanView: View {
     /// system alert does not land on top of someone typing. Made once it closes.
     @State private var cameraSetupDeferred = false
 
+    /// The Extra photos switch (1.9.2) — see `ExtraPhotosToggle`.
+    static let extraPhotosKey = "scanExtraPhotosOn"
+    @AppStorage(ScanView.extraPhotosKey) private var extraPhotosOn = false
+    /// The front photo waiting in `ExtraPhotosSheet` for its close-ups. The
+    /// shutter stays claimed (`captureInFlight`) until the tray answers.
+    @State private var frontAwaitingExtras: UIImage?
+    @State private var showExtraPhotos = false
+
+    /// Whether a photo from the shutter or the library goes to the tray
+    /// first. Pro only: the server reads close-ups for no one else.
+    private var usesExtraPhotos: Bool { extraPhotosOn && purchaseService.isSubscribed }
+
     @Environment(\.scenePhase) private var scenePhase
 
     /// Mirrors whether a run is live. `Activity.activities` is the truth — this
@@ -97,7 +109,7 @@ struct ScanView: View {
     /// Anything presented on top of the camera. See the `onChange` below.
     private var isCameraObscured: Bool {
         showResult || showThriftFlip || showNotifPriming || vm.showPaywall || showHaul || showRack
-            || showTypeIt || showDailyGuess
+            || showTypeIt || showDailyGuess || showExtraPhotos
     }
 
     var body: some View {
@@ -270,18 +282,25 @@ struct ScanView: View {
 
                 // No photo needed: for a find already at home, an item behind
                 // glass, or a camera the user has not allowed.
-                Button { showTypeIt = true } label: {
-                    Label("Type it instead", systemImage: "keyboard")
-                        .font(.snapCaption.bold())
-                        .foregroundStyle(Color.snapOnCharcoal)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Color.snapCameraScrim)
-                        .clipShape(Capsule())
+                HStack(spacing: 8) {
+                    Button { showTypeIt = true } label: {
+                        Label("Type it instead", systemImage: "keyboard")
+                            .font(.snapCaption.bold())
+                            .foregroundStyle(Color.snapOnCharcoal)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Color.snapCameraScrim)
+                            .clipShape(Capsule())
+                    }
+                    .disabled(vm.isAnalyzing || captureInFlight)
+                    .snapHitTarget()
+                    .accessibilityHint("Values an item from a description instead of a photo")
+
+                    ExtraPhotosToggle(isOn: $extraPhotosOn, isPro: purchaseService.isSubscribed,
+                                      isDisabled: vm.isAnalyzing || captureInFlight,
+                                      onLocked: openExtraPhotosPaywall)
                 }
-                .disabled(vm.isAnalyzing || captureInFlight)
-                .snapHitTarget()
-                .accessibilityHint("Values an item from a description instead of a photo")
+                .padding(.horizontal, 20)
                 .padding(.top, 8)
 
                 Spacer()
@@ -319,7 +338,11 @@ struct ScanView: View {
                         Task {
                             await vm.loadSelectedPhoto()
                             if let img = vm.capturedImage {
-                                await triggerScan(image: img)
+                                if usesExtraPhotos {
+                                    askForExtras(front: img)
+                                } else {
+                                    await triggerScan(image: img)
+                                }
                             }
                         }
                     }
@@ -405,7 +428,11 @@ struct ScanView: View {
         .onChange(of: cameraManager.capturedImage) { _, image in
             guard let image else { return }
             vm.capturedImage = image
-            Task { await triggerScan(image: image) }
+            if usesExtraPhotos {
+                askForExtras(front: image)
+            } else {
+                Task { await triggerScan(image: image) }
+            }
         }
         // The capture never arrived: the session was not running, or the
         // delegate could not turn the photo into an image. Without this the
@@ -523,6 +550,7 @@ struct ScanView: View {
             showNotifPriming = false
             vm.showPaywall = false
             showDailyGuess = false
+            showExtraPhotos = false
             // `showHaul` is left alone: the Haul cover is already a live
             // camera, and HaulView answers the same notification by going
             // back to its own viewfinder. Closing it would stop a queue of
@@ -566,6 +594,7 @@ struct ScanView: View {
             showNotifPriming = false
             vm.showPaywall = false
             showDailyGuess = false
+            showExtraPhotos = false
             // `showHaul` is left alone. Closing the Haul cover either ends the
             // haul (`finishHaul`, which drops its drafts) or stops its camera
             // under a capture still being processed; neither is something a
@@ -623,6 +652,17 @@ struct ScanView: View {
                                       purchaseService: purchaseService)
         .fullScreenCover(isPresented: $showThriftFlip) {
             ThriftFlipView(purchaseService: purchaseService)
+        }
+        .fullScreenCover(isPresented: $showExtraPhotos) {
+            if let front = frontAwaitingExtras {
+                ExtraPhotosSheet(front: front, onFinish: extrasChosen)
+            }
+        }
+        // Closed by something other than its own buttons — a deep link, the
+        // Control Centre scan — the tray is a Cancel: the shutter comes back
+        // and nothing is scanned.
+        .onChange(of: showExtraPhotos) { _, open in
+            if !open, frontAwaitingExtras != nil { extrasChosen(nil) }
         }
         .modifier(RackPresentation(isPresented: $showRack,
                                    onScanThis: { rackTarget = $0 }))
@@ -815,6 +855,11 @@ struct ScanView: View {
             if purchaseService.isSubscribed { showRack = true }
             return
         }
+        // Bought from the switch: switch it on, which is what was tapped.
+        if vm.paywallTrigger == .extraPhotos {
+            if purchaseService.isSubscribed { extraPhotosOn = true }
+            return
+        }
         guard let photo = vm.takePhotoForResume(purchaseService: purchaseService),
               !captureInFlight else { return }
         captureInFlight = true
@@ -831,7 +876,7 @@ struct ScanView: View {
         if let photo = input.photo {
             captureInFlight = true
             vm.capturedImage = photo
-            Task { await triggerScan(image: photo) }
+            Task { await triggerScan(image: photo, extras: input.extras) }
         } else if let description = input.description {
             Task { await triggerTextScan(description) }
         }
@@ -865,15 +910,45 @@ struct ScanView: View {
         }
     }
 
-    private func triggerScan(image: UIImage, afterPurchase: Bool = false) async {
+    /// The tray, for a photo that would otherwise be scanned now. Holds the
+    /// shutter like a scan does, so nothing else starts while it is up.
+    private func askForExtras(front: UIImage) {
+        captureInFlight = true
+        frontAwaitingExtras = front
+        showExtraPhotos = true
+    }
+
+    /// The tray answered: value the photo with its close-ups, or, after
+    /// Cancel, hand the shutter back with nothing spent.
+    private func extrasChosen(_ extras: ScanExtraPhotos?) {
+        showExtraPhotos = false
+        let front = frontAwaitingExtras
+        frontAwaitingExtras = nil
+        guard let extras, let front else {
+            captureInFlight = false
+            vm.capturedImage = nil
+            cameraManager.capturedImage = nil
+            return
+        }
+        Task { await triggerScan(image: front, extras: extras) }
+    }
+
+    /// The Extra photos switch, tapped by a free user.
+    private func openExtraPhotosPaywall() {
+        vm.paywallTrigger = .extraPhotos
+        vm.showPaywall = true
+    }
+
+    private func triggerScan(image: UIImage, extras: ScanExtraPhotos = .none,
+                             afterPurchase: Bool = false) async {
         // Released on every exit, success or failure, so the shutter comes
         // back exactly once per capture.
         defer { captureInFlight = false }
         // The item the rack pointed at is the one being scanned now.
         rackTarget = nil
         let repository = ScanRepository(context: modelContext)
-        await vm.startScan(image: image, purchaseService: purchaseService, repository: repository,
-                           afterPurchase: afterPurchase)
+        await vm.startScan(image: image, extras: extras, purchaseService: purchaseService,
+                           repository: repository, afterPurchase: afterPurchase)
         // Release the capture the moment it stops being needed. Both the
         // upload (1568px) and the stored copy (1024px) are already encoded by
         // now, and the only view that reads this image is the freeze-frame

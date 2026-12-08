@@ -40,6 +40,13 @@ final class ResultViewModel {
     @ObservationIgnored var scanner: (UIImage, UIImage?) async throws -> ScanAPIResponse = {
         try await ScanAPIClient.shared.scan(image: $0, tagImage: $1)
     }
+    /// The tag re-read of a find that was scanned with a flaw close-up
+    /// (1.9.2): the flaw goes again, so the re-read grades the same damage
+    /// the first answer did. Marked a re-read for the server, which would
+    /// otherwise infer it from the tag alone.
+    @ObservationIgnored var extrasScanner: (UIImage, ScanExtraPhotos) async throws -> ScanAPIResponse = {
+        try await ScanAPIClient.shared.scan(image: $0, extras: $1, reread: true)
+    }
 
     // ── Listing photo cleanup (#91) ──────────────────────────────────────────
     // The cut-out is kept, not just the export: changing marketplace or
@@ -73,8 +80,11 @@ final class ResultViewModel {
     /// why this price" on a fresh result, which is what they paid to see. A
     /// find reopened from My Finds or My Flips is never re-read after a
     /// purchase; its teaser said so, and its panel says why (`FullDetailOffer`).
+    ///
+    /// The locked Rarity and Era row (1.9.2) sells the same detail, and is
+    /// shown only where this re-read can deliver it (`RarityEraRow.content`).
     nonisolated static func rereadsAfterPaywall(trigger: PaywallTrigger, offer: FullDetailOffer) -> Bool {
-        trigger == .valuationDetail && offer == .reread
+        (trigger == .valuationDetail || trigger == .rarityEra) && offer == .reread
     }
 
     /// Re-scan with both photos and replace the estimate in place.
@@ -129,9 +139,16 @@ final class ResultViewModel {
                 return
             }
         }
+        // A flaw close-up kept with the find, decoded from its stored copy
+        // like the item photo.
+        let storedFlaws = await storedFlaw(of: result)
         do {
             let response = try await purchaseService.confirmingSubscription {
-                try await scanner(photo, tagImage)
+                () async throws -> ScanAPIResponse in
+                if let storedFlaws {
+                    return try await extrasScanner(photo, ScanExtraPhotos(tag: tagImage, flaws: storedFlaws))
+                }
+                return try await scanner(photo, tagImage)
             }
             // Served on the free tier all the same: the tag was never read,
             // so this is not the answer the user asked for, and it must not
@@ -145,6 +162,11 @@ final class ResultViewModel {
                 return
             }
             result.applySharpened(response)
+            // The label joins the find's photo strip, as one taken at scan
+            // time would have.
+            var stored = result.extraPhotos ?? StoredExtraPhotos()
+            stored.tag = await ScanAPIClient.encodeForStorage(tagImage)
+            result.extraPhotosData = stored.encoded()
             onApplied()
             Haptics.success()
             // A haptic is the whole of the feedback a sighted user gets, and
@@ -166,6 +188,12 @@ final class ResultViewModel {
             tagError = AppError.from(error).errorDescription
                 ?? String(localized: "That didn't work. Your estimate is unchanged.")
         }
+    }
+
+    /// The flaw close-up kept with `result`, decoded; nil without one.
+    private func storedFlaw(of result: ScanResult) async -> UIImage? {
+        guard let extras = result.extraPhotos, extras.flaws != nil else { return nil }
+        return await extras.images().flaws
     }
 
     /// Re-reads the stored photo so a subscriber gets the panel a free scan

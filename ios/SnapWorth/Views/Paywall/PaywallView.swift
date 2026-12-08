@@ -643,6 +643,13 @@ enum PaywallCopy {
                          leadIcon: "bubble.left.and.bubble.right.fill")
         case .addTag:
             return Pitch(headline: String(localized: "Read the care tag"), leadIcon: "tag.fill")
+        // The tag is the half of it the list already has a row for.
+        case .extraPhotos:
+            return Pitch(headline: String(localized: "Add tag and flaw photos"), leadIcon: "tag.fill")
+        // Era and rarity are part of the breakdown, so its row leads.
+        case .rarityEra:
+            return Pitch(headline: String(localized: "See rarity and era"),
+                         leadIcon: "chart.line.uptrend.xyaxis")
         case .legitCheck:
             return Pitch(headline: String(localized: "Check it before you buy"),
                          leadIcon: "magnifyingglass")

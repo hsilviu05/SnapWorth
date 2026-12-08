@@ -54,6 +54,7 @@ PAYWALL_TRIGGERS: tuple[str, ...] = (
     "ledger_export", "snap_sell", "portfolio_trend", "valuation_detail",
     "trends", "add_tag", "haul", "legit_check", "rack_scan",
     "visual_intelligence", "tag_tips", "store_link", "wrapped", "first_result",
+    "extra_photos", "rarity_era",
 )
 
 #: Device-days that opened any paywall, and per trigger `paywall_views:<t>`.

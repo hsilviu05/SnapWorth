@@ -1794,6 +1794,7 @@ final class ScanPersistenceFailureTests: XCTestCase {
         original.outcomeID = "outcome-1"
         original.legitCheckData = Data([7])
         original.askTagData = Data([8])
+        original.extraPhotosData = Data([9])
 
         let copy = original.detachedCopy()
 
@@ -1828,6 +1829,7 @@ final class ScanPersistenceFailureTests: XCTestCase {
             "valuationDetailData": { $0.valuationDetailData == $1.valuationDetailData },
             "legitCheckData": { $0.legitCheckData == $1.legitCheckData },
             "askTagData": { $0.askTagData == $1.askTagData },
+            "extraPhotosData": { $0.extraPhotosData == $1.extraPhotosData },
         ]
         let entity = try XCTUnwrap(Schema([ScanResult.self]).entitiesByName["ScanResult"])
         XCTAssertEqual(Set(carried.keys), Set(entity.storedProperties.map(\.name)),
@@ -4418,7 +4420,7 @@ final class ValuationDetailTests: XCTestCase {
         for offer in [FullDetailOffer.none, .reread, .teaserNewScansOnly, .scannedBeforePro] {
             for trigger in PaywallTrigger.allCases {
                 XCTAssertEqual(ResultViewModel.rereadsAfterPaywall(trigger: trigger, offer: offer),
-                               trigger == .valuationDetail && offer == .reread,
+                               [.valuationDetail, .rarityEra].contains(trigger) && offer == .reread,
                                "\(trigger.rawValue), \(offer)")
             }
         }
@@ -12061,5 +12063,142 @@ final class TransientScanFailureTests: XCTestCase {
         for error in errors {
             XCTAssertFalse(error.isTransient, "\(error) must not offer Try again")
         }
+    }
+}
+
+// MARK: - Extra photos and Rarity/Era (1.9.2)
+
+final class ExtraPhotosTests: XCTestCase {
+
+    private func text(_ body: Data) -> String { String(decoding: body, as: UTF8.self) }
+
+    // ── What goes on the wire ───────────────────────────────────────────────
+
+    func test_aSinglePhotoScanSendsWhatEveryEarlierBuildSent() {
+        let body = text(ScanAPIClient.buildMultipart(data: Data("ITEM".utf8), boundary: "B"))
+        XCTAssertEqual(body, "--B\r\nContent-Disposition: form-data; name=\"file\"; filename=\"scan.jpg\"\r\n"
+                       + "Content-Type: image/jpeg\r\n\r\nITEM\r\n--B--\r\n")
+    }
+
+    func test_closeUpsGoLabelThenFlawWithTheReReadSaid() {
+        let body = text(ScanAPIClient.buildMultipart(data: Data("ITEM".utf8), tagData: Data("TAG".utf8),
+                                                     flawData: Data("FLAW".utf8), reread: false,
+                                                     boundary: "B"))
+        guard let item = body.range(of: "name=\"file\""),
+              let tag = body.range(of: "name=\"tag\""),
+              let flaw = body.range(of: "name=\"flaws\"") else {
+            return XCTFail("a part is missing:\n\(body)")
+        }
+        XCTAssertTrue(item.lowerBound < tag.lowerBound && tag.lowerBound < flaw.lowerBound,
+                      "the server's addendum names them in this order")
+        XCTAssertTrue(body.contains("name=\"reread\"\r\n\r\n0\r\n"), "a first scan, tallied into /trends")
+        XCTAssertTrue(body.hasSuffix("--B--\r\n"))
+    }
+
+    func test_aReReadSaysSo() {
+        let body = text(ScanAPIClient.buildMultipart(data: Data("ITEM".utf8), tagData: Data("TAG".utf8),
+                                                     reread: true, boundary: "B"))
+        XCTAssertTrue(body.contains("name=\"reread\"\r\n\r\n1\r\n"))
+        XCTAssertFalse(body.contains("name=\"flaws\""))
+    }
+
+    // ── What is kept on the find ────────────────────────────────────────────
+
+    func test_storedCloseUpsRoundTripAndNothingIsNoBlob() async throws {
+        XCTAssertNil(StoredExtraPhotos().encoded(), "a scan without close-ups writes no blob")
+        let none = await StoredExtraPhotos.storing(.none)
+        XCTAssertNil(none)
+
+        let stored = await StoredExtraPhotos.storing(ScanExtraPhotos(flaws: HaulFixtures.photo()))
+        let kept = try XCTUnwrap(stored)
+        XCTAssertNil(kept.tag)
+        XCTAssertEqual(kept.kinds, [.flaws])
+        XCTAssertEqual(StoredExtraPhotos.decode(kept.encoded()), kept)
+        XCTAssertNil(StoredExtraPhotos.decode(Data("not a plist".utf8)))
+        let shown = await kept.decodedForDisplay()
+        XCTAssertEqual(shown.map(\.kind), [.flaws])
+    }
+
+    // ── The scan screen sends them ──────────────────────────────────────────
+
+    @MainActor
+    func test_closeUpsTakeTheirOwnPathAndAreKeptWithTheFind() async throws {
+        ScanEntryPoints.isolateDefaults(in: self)
+        let repository = try ScanEntryPoints.repository()
+        let store = MockPurchaseService(forcedSubscribed: true)
+
+        let vm = ScanViewModel()
+        var single = 0
+        var sent: ScanExtraPhotos?
+        vm.scanner = { _ in single += 1; return HaulFixtures.response() }
+        vm.extrasScanner = { _, extras in sent = extras; return HaulFixtures.response() }
+
+        await vm.startScan(image: HaulFixtures.photo(),
+                           extras: ScanExtraPhotos(tag: HaulFixtures.photo()),
+                           purchaseService: store, repository: repository)
+        XCTAssertEqual(single, 0)
+        XCTAssertNotNil(sent?.tag)
+        XCTAssertNil(sent?.flaws)
+        XCTAssertEqual(vm.scanResult?.extraPhotos?.kinds, [.tag])
+
+        vm.reset()
+        await vm.startScan(image: HaulFixtures.photo(), purchaseService: store, repository: repository)
+        XCTAssertEqual(single, 1, "no close-ups, no change: the single-photo request")
+        XCTAssertNil(vm.scanResult?.extraPhotosData)
+    }
+
+    // ── Rarity and era ──────────────────────────────────────────────────────
+
+    func test_rarityIsTheSupplyReadWorded() {
+        XCTAssertEqual(MarketSupply.allCases.count, 3, "a new token needs a rarity word")
+        var detail = ValuationDetail()
+        detail.supply = "scarce"
+        XCTAssertEqual(detail.rarityLabel, MarketSupply.scarce.rarityLabel)
+        detail.supply = " Abundant "
+        XCTAssertEqual(detail.rarityLabel, MarketSupply.abundant.rarityLabel)
+        detail.supply = "legendary"
+        XCTAssertNil(detail.rarityLabel, "a token this build does not know is dropped, never shown")
+        XCTAssertNotEqual(MarketSupply.scarce.rarityLabel, MarketSupply.moderate.rarityLabel)
+    }
+
+    func test_eraIsShownAsWrittenOrNotAtAll() {
+        var detail = ValuationDetail()
+        XCTAssertNil(detail.shownEra)
+        detail.era = "   "
+        XCTAssertNil(detail.shownEra)
+        detail.era = " 1990s "
+        XCTAssertEqual(detail.shownEra, "1990s")
+    }
+
+    func test_theRowIsShownToProAndLockedOnlyWhereBuyingFillsIt() {
+        var full = ValuationDetail()
+        full.supply = "moderate"
+        full.era = "2010s"
+        var thin = ValuationDetail()
+        thin.confidenceScore = 60
+        XCTAssertTrue(thin.lacksProDetail)
+
+        XCTAssertEqual(RarityEraRow.content(isPro: true, isFreshScan: false, hasPhoto: true, detail: full),
+                       .shown(rarity: MarketSupply.moderate.rarityLabel, era: "2010s"))
+        XCTAssertNil(RarityEraRow.content(isPro: true, isFreshScan: true, hasPhoto: true, detail: thin),
+                     "nothing to show is no row, not an empty one")
+
+        XCTAssertEqual(RarityEraRow.content(isPro: false, isFreshScan: true, hasPhoto: true, detail: thin),
+                       .locked)
+        XCTAssertNil(RarityEraRow.content(isPro: false, isFreshScan: false, hasPhoto: true, detail: thin),
+                     "a reopened find is never re-read, so buying would not fill it")
+        XCTAssertNil(RarityEraRow.content(isPro: false, isFreshScan: true, hasPhoto: false, detail: thin),
+                     "a typed item has no photo to re-read")
+        XCTAssertNil(RarityEraRow.content(isPro: false, isFreshScan: true, hasPhoto: true, detail: nil))
+
+        // The purchase from the locked row re-reads the find, as the panel's does.
+        XCTAssertTrue(ResultViewModel.rereadsAfterPaywall(trigger: .rarityEra, offer: .reread))
+    }
+
+    func test_theNewTriggersAreCountedByTheServer() {
+        XCTAssertEqual(PaywallTrigger.extraPhotos.rawValue, "extra_photos")
+        XCTAssertEqual(PaywallTrigger.rarityEra.rawValue, "rarity_era")
+        XCTAssertEqual(AnalyticsEvent.extraPhotosScanned(tag: true, flaws: false).parameters,
+                       ["tag": "true", "flaws": "false"])
     }
 }

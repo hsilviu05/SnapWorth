@@ -43,6 +43,11 @@ struct ResultView: View {
 
     @State private var vm = ResultViewModel()
     @State private var photo: UIImage?
+    /// The close-ups kept with the find (1.9.2), decoded for the strip.
+    @State private var extraImages: [(kind: ExtraPhotoKind, image: UIImage)] = []
+    /// A label photo came with the scan itself, rather than from this
+    /// sheet's tag re-read — see `offersTagReread`.
+    @State private var tagTakenWithScan = false
     @State private var paidPriceText: String
     @State private var soldPriceText: String
     @State private var feesText: String
@@ -174,11 +179,14 @@ struct ResultView: View {
             GeometryReader { geo in
                 ScrollView {
                     VStack(spacing: 0) {
-                        ResultHeroPhoto(result: result, photo: photo, width: geo.size.width)
+                        ResultHeroPhoto(result: result, photo: photo, width: geo.size.width,
+                                        extras: extraImages)
 
                         ResultValueCard(result: result, covered: priceCovered,
                                         revealed: $priceRevealed, guessText: $quickGuessText,
-                                        revealedRange: $revealedRange, focus: $focusedField)
+                                        revealedRange: $revealedRange, focus: $focusedField,
+                                        rarityEra: rarityEraContent,
+                                        onUnlockRarityEra: { openPaywall(.rarityEra) })
                             .padding(.horizontal, 20)
                             .offset(y: -28)
 
@@ -391,6 +399,8 @@ struct ResultView: View {
             // The decode awaited: the find may have gone meanwhile.
             guard !findWasDeleted else { return }
             vm.prepareShareCard(result: result, photo: photo)
+            await loadExtraPhotos()
+            tagTakenWithScan = extraImages.contains { $0.kind == .tag }
         }
         // The rating request waits for the number. Keyed on the cover, so it
         // runs when a fresh sheet opens uncovered (guess-first off) and again
@@ -688,7 +698,27 @@ struct ResultView: View {
                 valuationDidChange()
                 priceRevealed = true          // the user has seen the first number already
             }
+            // The label joins the strip once the re-read has kept it.
+            await loadExtraPhotos()
         }
+    }
+
+    /// Decodes the find's close-ups for the strip, off the main actor. Read
+    /// here, once, rather than from `body`: the blob holds JPEGs.
+    private func loadExtraPhotos() async {
+        guard !findWasDeleted, let stored = result.extraPhotos else {
+            extraImages = []
+            return
+        }
+        let decoded = await stored.decodedForDisplay()
+        guard !findWasDeleted else { return }
+        extraImages = decoded
+    }
+
+    /// The Rarity and Era row under the estimate (1.9.2).
+    var rarityEraContent: RarityEraRow.Content? {
+        RarityEraRow.content(isPro: isPro, isFreshScan: isFreshScan, hasPhoto: hasPhoto,
+                             detail: result.valuationDetail)
     }
 
     // MARK: - Why this price (#87)
@@ -723,7 +753,11 @@ struct ResultView: View {
     /// The tag re-read is offered on a fresh result only, on the same signal
     /// as the full-breakdown re-read (`FullDetailOffer`), so the two cannot
     /// come apart the day either changes.
-    var offersTagReread: Bool { isFreshScan && hasPhoto }
+    ///
+    /// Not when a label photo came with the scan (1.9.2): the re-read would
+    /// ask for what the estimate already read. One added here by the re-read
+    /// keeps the card, which carries the re-read's outcome.
+    var offersTagReread: Bool { isFreshScan && hasPhoto && !tagTakenWithScan }
 
     /// Whether to ask for a rating once this result is on screen: a fresh
     /// scan, after the price has been uncovered (never while a guess is

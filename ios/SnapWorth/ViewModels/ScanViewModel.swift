@@ -118,6 +118,13 @@ final class ScanViewModel {
         try await ScanAPIClient.shared.scan(description: $0)
     }
 
+    /// The same paid scan with close-ups beside the photo (1.9.2). Only
+    /// reached when there is at least one, so a scan without them goes
+    /// through `scanner` exactly as before.
+    @ObservationIgnored var extrasScanner: (UIImage, ScanExtraPhotos) async throws -> ScanAPIResponse = {
+        try await ScanAPIClient.shared.scan(image: $0, extras: $1, reread: false)
+    }
+
     /// What the result on screen was made from. A typed item has no photo,
     /// so the result sheet offers neither photo re-read (`ResultView.hasPhoto`).
     private(set) var lastScanHadPhoto = true
@@ -142,12 +149,17 @@ final class ScanViewModel {
     }
 
     private enum ScanInput {
-        case photo(UIImage)
+        case photo(UIImage, ScanExtraPhotos)
         case description(String)
 
         var image: UIImage? {
-            if case .photo(let image) = self { return image }
+            if case .photo(let image, _) = self { return image }
             return nil
+        }
+
+        var extras: ScanExtraPhotos {
+            if case .photo(_, let extras) = self { return extras }
+            return .none
         }
     }
 
@@ -156,9 +168,13 @@ final class ScanViewModel {
     ///   for the server to have heard first — otherwise the new subscriber's
     ///   first scan could be read as a free one, off the free allowance and
     ///   without the Pro detail.
-    func startScan(image: UIImage, purchaseService: any PurchaseService, repository: ScanRepository,
+    /// - Parameter extras: the close-ups taken beside the photo. A Pro
+    ///   feature, offered only to subscribers; the server ignores them for
+    ///   anyone else.
+    func startScan(image: UIImage, extras: ScanExtraPhotos = .none,
+                   purchaseService: any PurchaseService, repository: ScanRepository,
                    afterPurchase: Bool = false) async {
-        await run(.photo(image), purchaseService: purchaseService, repository: repository,
+        await run(.photo(image, extras), purchaseService: purchaseService, repository: repository,
                   afterPurchase: afterPurchase)
     }
 
@@ -192,6 +208,7 @@ final class ScanViewModel {
         // the request is in flight instead of between the response and the
         // result sheet. On a failed scan it is simply not used.
         async let storedJPEG = Self.storedCopy(of: image)
+        async let storedExtras = StoredExtraPhotos.storing(input.extras)
         if afterPurchase {
             // Its outcome is not needed here: a server that still refuses
             // answers 402, which `confirmingSubscription` below handles.
@@ -218,7 +235,9 @@ final class ScanViewModel {
             let response = try await purchaseService.confirmingSubscription {
                 () async throws -> ScanAPIResponse in
                 switch input {
-                case .photo(let image):         return try await scanner(image)
+                case .photo(let image, let extras) where !extras.isEmpty:
+                    return try await extrasScanner(image, extras)
+                case .photo(let image, _):      return try await scanner(image)
                 case .description(let text):    return try await textScanner(text)
                 }
             }
@@ -242,6 +261,12 @@ final class ScanViewModel {
                 imageData: jpegData,
                 valuationDetailData: ValuationDetail(response: response)?.encoded()
             )
+            let keptExtras = await storedExtras
+            result.extraPhotosData = keptExtras?.encoded()
+            if !input.extras.isEmpty {
+                Analytics.shared.track(.extraPhotosScanned(tag: input.extras.tag != nil,
+                                                          flaws: input.extras.flaws != nil))
+            }
 
             // Present first, persist second.
             //
@@ -383,11 +408,11 @@ final class ScanViewModel {
                 // itself is released when this returns, and keeping a 12 MP
                 // frame alive behind an alert is the leak that was fixed there.
                 switch input {
-                case .photo(let image):
+                case .photo(let image, let extras):
                     let photo = await Task.detached(priority: .userInitiated) {
                         ScanAPIClient.downscale(image, maxEdge: ScanAPIClient.maxUploadEdge)
                     }.value
-                    inputAwaitingRetry = .photo(photo)
+                    inputAwaitingRetry = .photo(photo, await extras.downscaled())
                 case .description:
                     inputAwaitingRetry = input
                 }
@@ -398,12 +423,12 @@ final class ScanViewModel {
     }
 
     /// What "Try again" sends: the held photo or description, released here.
-    func takeInputForRetry() -> (photo: UIImage?, description: String?) {
+    func takeInputForRetry() -> (photo: UIImage?, extras: ScanExtraPhotos, description: String?) {
         defer { dropRetry() }
         switch inputAwaitingRetry {
-        case .photo(let image):        return (image, nil)
-        case .description(let text):   return (nil, text)
-        case nil:                      return (nil, nil)
+        case .photo(let image, let extras): return (image, extras, nil)
+        case .description(let text):        return (nil, .none, text)
+        case nil:                           return (nil, .none, nil)
         }
     }
 
