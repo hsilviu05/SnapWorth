@@ -149,6 +149,30 @@ struct ExtraPhotosSheet: View {
     }
 }
 
+/// The tray as a cover over the scan screen. A modifier of its own, like
+/// `RackPresentation`, because `ScanView.body`'s chain is at the edge of what
+/// the type checker finishes in time, and two more modifiers inline tipped it.
+struct ExtraPhotosPresentation: ViewModifier {
+    @Binding var isPresented: Bool
+    let front: UIImage?
+    let onFinish: (ScanExtraPhotos?) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .fullScreenCover(isPresented: $isPresented) {
+                if let front {
+                    ExtraPhotosSheet(front: front, onFinish: onFinish)
+                }
+            }
+            // Closed by something other than its own buttons — a deep link,
+            // the Control Centre scan — the tray is a Cancel: the shutter
+            // comes back and nothing is scanned.
+            .onChange(of: isPresented) { _, open in
+                if !open, front != nil { onFinish(nil) }
+            }
+    }
+}
+
 /// The Scan tab's Extra photos switch, beside "Type it instead". On, the
 /// shutter opens `ExtraPhotosSheet` instead of scanning straight away; off,
 /// a scan is one tap as it always was. Kept between launches, so someone who
