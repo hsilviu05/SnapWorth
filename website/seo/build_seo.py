@@ -12,6 +12,7 @@ import html, pathlib, datetime, re, subprocess, sys
 
 from campaigns import APP_ID, MissingProviderToken, app_store
 import build_fees
+import build_worth_i18n
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]          # website/
 OUT = ROOT / "worth"
@@ -407,7 +408,7 @@ def page_html(item, related):
 {SMART_BANNER}<title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
-<meta property="og:type" content="article"><meta property="og:title" content="{e(title)}">
+{build_worth_i18n.alternates(f"/worth/{item['slug']}")}<meta property="og:type" content="article"><meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -445,6 +446,7 @@ def page_html(item, related):
 <a href="/guess">Guess the price: test your eye on ten real items</a>
 <p style="margin:10px 0 0;font-size:15px">What marketplaces take: {fee_links}</p>
 <a href="/worth" style="color:var(--terra-text);font-weight:700;margin-top:8px">See all resale values →</a></div>
+{build_worth_i18n.switcher(f"/worth/{item['slug']}", "en")}
 </div></main>
 {footer()}
 {ANALYTICS}</body></html>"""
@@ -496,7 +498,7 @@ def hub_html():
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {SMART_BANNER}<title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/worth">
-<meta property="og:type" content="website"><meta property="og:title" content="{e(title)}">
+{build_worth_i18n.alternates("/worth")}<meta property="og:type" content="website"><meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{SITE}/worth">
 <meta property="og:image" content="{SITE}/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -514,6 +516,7 @@ def hub_html():
 <p class="hub-game">Or find out how good your eye already is &mdash; <a href="/guess">guess the price on ten of these</a>.</p>
 {blocks}
 {cta('thrift find', 'worth_hub')}
+{build_worth_i18n.switcher("/worth", "en")}
 </div></main>
 {footer()}
 {ANALYTICS}</body></html>"""
@@ -594,6 +597,8 @@ def build():
     pages += [(f"{SITE}/worth/{it['slug']}", OUT / f"{it['slug']}.html") for it in ITEMS]
     # The fee pages (#228), written before the sitemap so each has a lastmod.
     pages += build_fees.build(STYLE, header, footer, ANALYTICS, SMART_BANNER)
+    # The guides in German, Spanish and Romanian: same figures, translated words.
+    pages += build_worth_i18n.build(ITEMS, condition_bounds, STYLE, ANALYTICS, SMART_BANNER, YEAR)
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, path in pages:
@@ -604,6 +609,7 @@ def build():
     (ROOT / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
     print(f"Built {len(ITEMS)} pages + hub + {len(build_fees.PUBLISHED)} fee pages + "
+          f"{len(build_worth_i18n.LANGS)} translations of the guides and hub + "
           f"sitemap ({len(pages)} urls) + robots.txt -> {OUT}")
 
 if __name__ == "__main__":

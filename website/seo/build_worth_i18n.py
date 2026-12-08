@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Generate the /worth guides in German, Spanish and Romanian: /<lang>/worth/<slug>.
+
+The app and its store listing speak these languages; the site spoke English
+only, so a search in German for what a Le Creuset is worth could not find us.
+Fewer sites answer those searches in those languages than in English.
+
+**The figures are the English guide's own.** Every range comes from
+`build_seo.condition_bounds` and the item's condition table, in dollars, the
+way the app shows an estimate (ios/Localization/README.md, "Money"): the
+valuation is in US prices whatever the reader's country, and the page says so
+rather than converting. A conversion at build time would be a rate frozen into
+a committed page, and would read as a local market price, which it is not.
+Only the words come from the locale files in `worth_locales/`.
+
+**Marketplaces are the reader's.** Each locale names the marketplaces people
+there actually sell on (Kleinanzeigen, Wallapop, OLX, Vinted) ahead of the
+item's own list, from which the US-only ones are dropped. The /fees pages are
+not linked: their rates are the US sites'.
+
+Built by `build_seo.py` (which also writes the sitemap); run that, not this.
+"""
+from __future__ import annotations
+
+import html
+import importlib
+import json
+import pathlib
+
+from campaigns import app_store
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]          # website/
+SITE = "https://www.snapworth.eu"
+LANGS = ("de", "es", "ro")
+
+# Marketplaces in an item's English list that a reader in Germany, Spain or
+# Romania cannot sell on.
+US_ONLY = {"Poshmark", "Mercari", "Craigslist", "OfferUp"}
+
+
+def locale(lang: str):
+    return importlib.import_module(f"worth_locales.{lang}")
+
+
+def alternates(path: str) -> str:
+    """hreflang links for a /worth page: English plus every locale, and x-default.
+
+    `path` is the English path, "/worth" or "/worth/<slug>". Every version
+    names all the others and itself, as Google asks.
+    """
+    links = [f'<link rel="alternate" hreflang="en" href="{SITE}{path}">']
+    links += [f'<link rel="alternate" hreflang="{l}" href="{SITE}/{l}{path}">' for l in LANGS]
+    links.append(f'<link rel="alternate" hreflang="x-default" href="{SITE}{path}">')
+    return "\n".join(links) + "\n"
+
+
+def switcher(path: str, current: str) -> str:
+    names = {"en": "English", "de": "Deutsch", "es": "Español", "ro": "Română"}
+    parts = []
+    for l in ("en", *LANGS):
+        href = path if l == "en" else f"/{l}{path}"
+        if l == current:
+            parts.append(f'<strong lang="{l}">{names[l]}</strong>')
+        else:
+            parts.append(f'<a href="{href}" lang="{l}" hreflang="{l}" style="display:inline;margin-right:0">{names[l]}</a>')
+    return '<p class="langs" style="margin-top:10px">' + " · ".join(parts) + "</p>"
+
+
+def platforms(item, loc) -> list[str]:
+    seen, out = set(), []
+    for p in [*loc.LOCAL_PLATFORMS, *item["platforms"]]:
+        if p in US_ONLY or p in seen:
+            continue
+        seen.add(p)
+        out.append(p)
+    return out[:5]
+
+
+def money(low: int, high: int) -> str:
+    return f"${low}–${high}"
+
+
+def header(loc, ct):
+    c = loc.CHROME
+    return (f'<header class="site"><div class="wrap">'
+            f'<a class="logo" href="/"><img src="/favicon-192.png" width="28" height="28" alt="">SnapWorth</a>'
+            f'<a class="nav-cta" href="{html.escape(app_store(ct))}">{html.escape(c["get_app"])}</a>'
+            f'</div></header>')
+
+
+def footer(loc, path, year):
+    c = loc.CHROME
+    return ('<footer class="site"><div class="wrap">'
+            f'<a href="/">{html.escape(c["home"])}</a>'
+            f'<a href="/{loc.LANG}/worth">{html.escape(c["hub"])}</a>'
+            f'<a href="/support">Support</a>'
+            f'<a href="https://api.snapworth.eu/privacy">{html.escape(c["privacy"])}</a>'
+            + switcher(path, loc.LANG) +
+            f'<div style="margin-top:12px">© {year} SnapWorth</div>'
+            '</div></footer>')
+
+
+def cta(loc, ct):
+    c = loc.CHROME
+    return (f'<div class="cta"><h3>{html.escape(c["cta_h"])}</h3>'
+            f'<p>{html.escape(c["cta_p"])}</p>'
+            f'<a href="{html.escape(app_store(ct))}">{html.escape(c["cta_button"])}</a></div>')
+
+
+def head(loc, title, desc, url, path, og_type, ld, style, smart_banner):
+    e = html.escape
+    return f"""<!doctype html><html lang="{loc.LANG}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{smart_banner}<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url}">
+{alternates(path)}<meta property="og:type" content="{og_type}"><meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}">
+<meta property="og:locale" content="{loc.OG_LOCALE}">
+<meta property="og:image" content="{SITE}/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{SITE}/og-image.png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32">
+<style>{style}</style>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+</head><body>"""
+
+
+def page_html(loc, item, related, bounds, style, analytics, smart_banner, year):
+    e = html.escape
+    c = loc.CHROME
+    t = loc.ITEMS[item["slug"]]
+    low, high = bounds(item)
+    path = f"/worth/{item['slug']}"
+    url = f"{SITE}/{loc.LANG}{path}"
+    ct = f"worth_{loc.LANG}_{item['slug']}"
+    desc = c["desc"].format(name=t["name"], range=money(low, high))
+
+    # The labels are translated; the figures beside them are the English
+    # table's, row for row.
+    if len(t["conditions"]) != len(item["conditions"]):
+        raise ValueError(f"{loc.LANG}/{item['slug']}: {len(t['conditions'])} condition "
+                         f"labels for {len(item['conditions'])} rows")
+    rows = "".join(f"<tr><td>{e(label)}</td><td class='val'>{e(v)}</td></tr>"
+                   for label, (_, v) in zip(t["conditions"], item["conditions"]))
+    factors = "".join(f"<li>{e(f)}</li>" for f in t["factors"])
+    plats = "".join(f"<li>{e(p)}</li>" for p in platforms(item, loc))
+    faqs = t["faqs"]
+    faqs_html = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faqs)
+    related_html = "".join(
+        f'<a href="/{loc.LANG}/worth/{r["slug"]}">{e(loc.ITEMS[r["slug"]]["name"])} '
+        f'<span>{money(*bounds(r))}</span></a>' for r in related)
+
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "FAQPage", "inLanguage": loc.LANG, "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+            for q, a in faqs]},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": c["home"], "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": c["hub"], "item": f"{SITE}/{loc.LANG}/worth"},
+            {"@type": "ListItem", "position": 3, "name": t["name"], "item": url}]},
+    ]}
+
+    return head(loc, t["title"], desc, url, path, "article", ld, style, smart_banner) + f"""
+{header(loc, ct)}
+<main><div class="wrap">
+<nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/">{e(c['home'])}</a> › <a href="/{loc.LANG}/worth">{e(c['hub'])}</a> › {e(t['name'])}</nav>
+<h1>{e(t['h1'])}</h1>
+<p class="lede">{e(t['intro'])}</p>
+<div class="range">{e(c['range'].format(range=money(low, high)))}</div>
+
+<h2>{e(c['by_condition'])}</h2>
+<table><thead><tr><th>{e(c['th_condition'])}</th><th style="text-align:right">{e(c['th_resale'])}</th></tr></thead>
+<tbody>{rows}</tbody></table>
+<p class="disclaimer">{e(c['disclaimer'])}</p>
+
+<h2>{e(c['factors_h'])}</h2>
+<ul>{factors}</ul>
+
+<h2>{e(c['platforms_h'])}</h2>
+<ul>{plats}</ul>
+
+{cta(loc, ct)}
+
+<h2>{e(c['faq_h'])}</h2>
+{faqs_html}
+
+<div class="related"><h2>{e(c['related_h'])}</h2>{related_html}
+<a href="/guess">{e(c['guess'])}</a>
+<a href="/{loc.LANG}/worth" style="color:var(--terra-text);font-weight:700;margin-top:8px">{e(c['all'])}</a></div>
+</div></main>
+{footer(loc, path, year)}
+{analytics}</body></html>"""
+
+
+def hub_html(loc, items, bounds, style, analytics, smart_banner, year):
+    e = html.escape
+    c = loc.CHROME
+    url = f"{SITE}/{loc.LANG}/worth"
+    ct = f"worth_{loc.LANG}_hub"
+    cats: dict[str, list] = {}
+    for it in items:
+        cats.setdefault(it["cat"], []).append(it)
+    blocks = ""
+    for cat in sorted(cats):
+        cards = "".join(
+            f'<a href="/{loc.LANG}/worth/{it["slug"]}">{e(loc.ITEMS[it["slug"]]["name"])}'
+            f'<span>{money(*bounds(it))}</span></a>' for it in cats[cat])
+        blocks += f"<h2>{e(loc.CATEGORIES[cat])}</h2><div class='grid'>{cards}</div>"
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": c["home"], "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": c["hub"], "item": url}]},
+        {"@type": "ItemList", "name": c["hub"], "numberOfItems": len(items), "itemListElement": [
+            {"@type": "ListItem", "position": n, "name": loc.ITEMS[it["slug"]]["name"],
+             "url": f"{url}/{it['slug']}"} for n, it in enumerate(items, start=1)]},
+    ]}
+    return head(loc, c["hub_title"], c["hub_desc"], url, "/worth", "website", ld, style, smart_banner) + f"""
+{header(loc, ct)}
+<main><div class="wrap">
+<nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/">{e(c['home'])}</a> › {e(c['hub'])}</nav>
+<h1>{e(c['hub_h1'])}</h1>
+<p class="lede">{e(c['hub_lede'])}</p>
+<p class="disclaimer">{e(c['disclaimer'])}</p>
+{blocks}
+{cta(loc, ct)}
+</div></main>
+{footer(loc, "/worth", year)}
+{analytics}</body></html>"""
+
+
+def build(items, bounds, style, analytics, smart_banner, year):
+    """Write every locale's guides and hub; return (url, path) pairs for the sitemap."""
+    pages = []
+    for lang in LANGS:
+        loc = locale(lang)
+        missing = {it["slug"] for it in items} - set(loc.ITEMS)
+        if missing:
+            raise ValueError(f"worth_locales/{lang}.py has no translation for {sorted(missing)}")
+        out = ROOT / lang / "worth"
+        out.mkdir(parents=True, exist_ok=True)
+        hub = out / "index.html"
+        hub.write_text(hub_html(loc, items, bounds, style, analytics, smart_banner, year),
+                       encoding="utf-8")
+        pages.append((f"{SITE}/{lang}/worth", hub))
+        for i, item in enumerate(items):
+            related = [items[(i + k) % len(items)] for k in (1, 2, 3, 4)]
+            path = out / f"{item['slug']}.html"
+            path.write_text(page_html(loc, item, related, bounds, style, analytics,
+                                      smart_banner, year), encoding="utf-8")
+            pages.append((f"{SITE}/{lang}/worth/{item['slug']}", path))
+    return pages
