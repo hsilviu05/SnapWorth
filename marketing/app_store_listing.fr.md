@@ -31,10 +31,16 @@ read it before pasting, or "no native reader".
 ---
 
 ## App name (30 chars max)
-SnapWorth: Valeur de Revente
+SnapWorth: Scanner Friperie
+
+27 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth: Valeur de Revente`
 
 ## Subtitle (30 chars max)
-Friperie : combien ça vaut ?
+Valeur de revente et prix
+
+25 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`Friperie : combien ça vaut ?`
 
 `friperie` names where the audience shops; `vaut` is the verb they search with.
 
@@ -128,7 +134,10 @@ snapworth.eu
 ---
 
 ## Keywords (100 chars max)
-vintage,occasion,vêtements,revendre,estimation,prix,brocante,vide-grenier,baskets,bénéfice
+vintage,occasion,vêtements,revendre,estimation,combien,brocante,vide-grenier,baskets,bénéfice
+
+96 bytes. **For 1.9.2**: `prix` is now in the subtitle, so `combien` (from the old subtitle's question) takes its place. Was:
+`vintage,occasion,vêtements,revendre,estimation,prix,brocante,vide-grenier,baskets,bénéfice`
 
 No other company's name (Guideline 2.3.7): Vinted and Leboncoin are named in
 the description only. `seconde main` is in the description and the

@@ -64,14 +64,20 @@ either (`app_store_listing.md`, end).
 ---
 
 ## App name (30 chars max)
-SnapWorth 二手估价
+SnapWorth：二手好物扫描仪
+
+17 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth 二手估价`
 
 14 characters. Chinese counts as one character per character, so 30 is
 generous here. The brand stays Latin — it is what the icon says and what the
 12 existing users already have installed.
 
 ## Subtitle (30 chars max)
-拍一张，秒知二手转卖价
+转卖价值与价格查询
+
+9 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`拍一张，秒知二手转卖价`
 
 11 characters. `二手` and `转卖` are the two terms this market searches with;
 `拍一张` says what you do in three characters.

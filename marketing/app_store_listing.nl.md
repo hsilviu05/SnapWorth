@@ -33,10 +33,16 @@ read it before pasting, or "no native reader".
 ---
 
 ## App name (30 chars max)
-SnapWorth: Doorverkoopwaarde
+SnapWorth: Kringloopscanner
+
+27 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth: Doorverkoopwaarde`
 
 ## Subtitle (30 chars max)
-Kringloop: wat is het waard?
+Doorverkoopwaarde & prijscheck
+
+30 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`Kringloop: wat is het waard?`
 
 `kringloop` is where this audience shops and what it types.
 

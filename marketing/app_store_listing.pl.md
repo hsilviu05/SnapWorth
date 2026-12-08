@@ -31,10 +31,16 @@ read it before pasting, or "no native reader".
 ---
 
 ## App name (30 chars max)
-SnapWorth: Wycena Odsprzedaży
+SnapWorth: Skaner z Lumpeksu
+
+28 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth: Wycena Odsprzedaży`
 
 ## Subtitle (30 chars max)
-Lumpeks: ile to jest warte?
+Wartość odsprzedaży i cena
+
+26 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`Lumpeks: ile to jest warte?`
 
 `lumpeks` is the word for a second-hand clothes shop, and what this audience types.
 
@@ -128,7 +134,10 @@ snapworth.eu
 ---
 
 ## Keywords (100 chars max)
-używane,vintage,ubrania,secondhand,ciucholand,okazja,buty,zysk,skaner,cena,odzież,sprzedaż
+używane,vintage,ubrania,secondhand,ciucholand,okazja,buty,zysk,wycena,ile,odzież,sprzedaż
+
+92 bytes. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`używane,vintage,ubrania,secondhand,ciucholand,okazja,buty,zysk,skaner,cena,odzież,sprzedaż`
 
 No other company's name (Guideline 2.3.7): Vinted, OLX and Allegro are named
 in the description only. `wycena`, `odsprzedaży`, `lumpeks` and `warte` are

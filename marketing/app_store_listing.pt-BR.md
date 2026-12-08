@@ -33,10 +33,16 @@ read it before pasting, or "no native reader".
 ---
 
 ## App name (30 chars max)
-SnapWorth: Valor de Revenda
+SnapWorth: Scanner de Brechó
+
+28 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth: Valor de Revenda`
 
 ## Subtitle (30 chars max)
-Brechó: quanto vale isso?
+Valor de Revenda e Preço
+
+24 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`Brechó: quanto vale isso?`
 
 `brechó` is where this audience shops and what it types.
 
@@ -130,7 +136,10 @@ snapworth.eu
 ---
 
 ## Keywords (100 chars max)
-usado,vintage,roupas,revender,avaliação,preço,garimpo,desapego,tênis,lucro,scanner,bazar,achado
+usado,vintage,roupas,revender,avaliação,quanto,garimpo,desapego,tênis,lucro,vale,bazar,achado
+
+96 bytes. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`usado,vintage,roupas,revender,avaliação,preço,garimpo,desapego,tênis,lucro,scanner,bazar,achado`
 
 No other company's name (Guideline 2.3.7): OLX and Enjoei are named in the
 description only. `brechó`, `quanto` and `vale` are in the subtitle.

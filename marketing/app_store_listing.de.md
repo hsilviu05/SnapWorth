@@ -68,14 +68,20 @@ either (`app_store_listing.md`, end).
 ---
 
 ## App name (30 chars max)
-SnapWorth: Wiederverkaufswert
+SnapWorth: Second-Hand-Scanner
+
+30 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`SnapWorth: Wiederverkaufswert`
 
 29 characters. One compound that carries both halves of the search —
 `wiederverkauf` and `wert` — which is what German compounding buys you in a
 30-character field.
 
 ## Subtitle (30 chars max)
-Second Hand Wert scannen
+Wiederverkaufswert, Preischeck
+
+30 characters. **For 1.9.2 (2026-12-08)**: the US listing's new pattern in this language (a thrift/second-hand scanner in the name; resale value and price check in the subtitle), at the owner's request. Machine-translated, not yet read by a native speaker. Was:
+`Second Hand Wert scannen`
 
 24 characters. `Second Hand` is written as two words in German usage and is
 the phrase this market searches with. `Wert` and `scannen` are the other two
