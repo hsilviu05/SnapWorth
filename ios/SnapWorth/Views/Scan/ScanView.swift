@@ -113,6 +113,149 @@ struct ScanView: View {
     }
 
     var body: some View {
+        cameraScreen
+        .sheet(isPresented: $showResult, onDismiss: {
+            // Runs whether the user taps "Done" or swipes down
+            vm.reset()
+            cameraManager.capturedImage = nil
+
+            // Closed by a deep link to another tab: nothing more to show here.
+            if dismissedForRoute {
+                dismissedForRoute = false
+                return
+            }
+
+            // No paywall follows the first result any more: it offers Pro on
+            // a card inside the result (`FirstResultOfferCard`). The
+            // full-screen one that opened here as the sheet closed had 100
+            // views and no trial or purchase in the 28 days to 17 Nov 2026.
+            //
+            // A moment of demonstrated value — prime for notifications once,
+            // only if never decided.
+            Task {
+                if await NotificationManager.shared.shouldPrimeAfterScan() {
+                    showNotifPriming = true
+                }
+            }
+        }) {
+            resultSheet
+        }
+        .sheet(isPresented: $showTypeIt, onDismiss: {
+            // "Add a photo instead": handed to the library path only now, for
+            // the reason the typed scan waits — a paywall the scan raises
+            // while the sheet is still going away is dropped by SwiftUI.
+            if let item = photoAwaitingScan {
+                photoAwaitingScan = nil
+                vm.selectedPhotoItem = item
+                return
+            }
+            guard let description = typedAwaitingScan else { return }
+            typedAwaitingScan = nil
+            Task { await triggerTextScan(description) }
+        }) {
+            TypeItSheet(text: $typedDescription, photoItem: $photoAwaitingScan,
+                        isPro: purchaseService.isSubscribed) { description in
+                typedAwaitingScan = description
+                showTypeIt = false
+            }
+        }
+        .sheet(isPresented: $vm.showPaywall, onDismiss: paywallDismissed) {
+            PaywallView(purchaseService: purchaseService, trigger: vm.paywallTrigger)
+        }
+        .subscriptionUnconfirmedAlert(isPresented: $vm.showSubscriptionUnconfirmed,
+                                      purchaseService: purchaseService)
+        .fullScreenCover(isPresented: $showThriftFlip) {
+            ThriftFlipView(purchaseService: purchaseService)
+        }
+        .modifier(ExtraPhotosPresentation(isPresented: $showExtraPhotos,
+                                          front: frontAwaitingExtras,
+                                          onFinish: extrasChosen))
+        .modifier(RackPresentation(isPresented: $showRack,
+                                   onScanThis: { rackTarget = $0 }))
+        .sheet(isPresented: $showDailyGuess) { DailyGuessView() }
+        // The Daily guess widget. `SnapWorthApp.open` has already posted
+        // `.snapDismissForRoute`, which cleared whatever was over this tab.
+        .onReceive(NotificationCenter.default.publisher(for: .snapOpenDailyGuess)) { _ in
+            showDailyGuess = true
+        }
+        // The trial tip (`TrialTip`), the same way: the tab is already
+        // selected and whatever was over it cleared.
+        .onReceive(NotificationCenter.default.publisher(for: .snapOpenHaul)) { _ in
+            openHaul()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .snapOpenRack)) { _ in
+            openRack()
+        }
+        // `snapworth://pro`, from the App Store. A subscriber already has
+        // what the page was selling, and lands on the camera.
+        .onReceive(NotificationCenter.default.publisher(for: .snapOpenPaywall)) { _ in
+            guard !purchaseService.isSubscribed else { return }
+            vm.paywallTrigger = .storeLink
+            vm.showPaywall = true
+        }
+        // Every way in, the entry row's, a purchase's and the tip's: a
+        // feature that has been opened gets no tip.
+        .onChange(of: showHaul) { _, open in
+            if open { TrialTip.markOpened(.haul) }
+        }
+        .onChange(of: showRack) { _, open in
+            if open { TrialTip.markOpened(.rack) }
+        }
+        .modifier(HaulPresentation(isPresented: $showHaul, session: $haul,
+                                   purchaseService: purchaseService,
+                                   makeRepository: { ScanRepository(context: modelContext) }))
+        .alert("Stay on top of your flips", isPresented: $showNotifPriming) {
+            Button("Enable notifications") {
+                Task {
+                    await NotificationManager.shared.enableFromPriming(
+                        context: modelContext, purchaseService: purchaseService)
+                }
+            }
+            Button("Not now", role: .cancel) {
+                NotificationManager.shared.declinePriming()
+            }
+        } message: {
+            Text("We'll let you know when your monthly recap is ready and remind you to update your ledger. Functional only — no spam, and you can turn these off anytime in Settings.")
+        }
+        .alert("Scan Failed", isPresented: Binding(
+            get: { vm.errorMessage != nil },
+            set: { if !$0 { vm.errorMessage = nil } }
+        )) {
+            // The server no longer serves this build. The message says to
+            // update; this is the way there, rather than a search.
+            if vm.errorOffersUpdate, let store = URL(string: Config.appStoreURL) {
+                Button("Open App Store") {
+                    vm.errorMessage = nil
+                    UIApplication.shared.open(store)
+                }
+            }
+            // A dropped connection or a busy server: the same photo or
+            // description, sent again (`AppError.isTransient`).
+            if vm.canRetry {
+                Button("Try again") { retryFailedScan() }
+            }
+            Button("OK", role: .cancel) {
+                vm.dropRetry()
+                vm.errorMessage = nil
+            }
+        } message: {
+            Text(vm.errorMessage ?? "")
+        }
+        .alert("Camera Error", isPresented: Binding(
+            get: { cameraManager.error != nil },
+            set: { if !$0 { cameraManager.error = nil } }
+        )) {
+            Button("OK", role: .cancel) { cameraManager.error = nil }
+        } message: {
+            Text(cameraManager.error?.errorDescription ?? "")
+        }
+    }
+
+    /// The camera screen and what it reacts to; `body` adds what is presented
+    /// over it. Split for the reason `resultSheet` is: one expression this long
+    /// runs the type checker out of time, and each half solves on its own.
+    @ViewBuilder
+    private var cameraScreen: some View {
         let isAnalyzing = vm.isAnalyzing
         // Read here because PhotosPicker's label closure is @Sendable.
         let selectedPhotoItem = vm.selectedPhotoItem
@@ -599,149 +742,6 @@ struct ScanView: View {
             // haul (`finishHaul`, which drops its drafts) or stops its camera
             // under a capture still being processed; neither is something a
             // notification tap should do to a running haul.
-        }
-        .sheet(isPresented: $showResult, onDismiss: {
-            // Runs whether the user taps "Done" or swipes down
-            vm.reset()
-            cameraManager.capturedImage = nil
-
-            // Closed by a deep link to another tab: nothing more to show here.
-            if dismissedForRoute {
-                dismissedForRoute = false
-                return
-            }
-
-            // No paywall follows the first result any more: it offers Pro on
-            // a card inside the result (`FirstResultOfferCard`). The
-            // full-screen one that opened here as the sheet closed had 100
-            // views and no trial or purchase in the 28 days to 17 Nov 2026.
-            //
-            // A moment of demonstrated value — prime for notifications once,
-            // only if never decided.
-            Task {
-                if await NotificationManager.shared.shouldPrimeAfterScan() {
-                    showNotifPriming = true
-                }
-            }
-        }) {
-            resultSheet
-        }
-        .sheet(isPresented: $showTypeIt, onDismiss: {
-            // "Add a photo instead": handed to the library path only now, for
-            // the reason the typed scan waits — a paywall the scan raises
-            // while the sheet is still going away is dropped by SwiftUI.
-            if let item = photoAwaitingScan {
-                photoAwaitingScan = nil
-                vm.selectedPhotoItem = item
-                return
-            }
-            guard let description = typedAwaitingScan else { return }
-            typedAwaitingScan = nil
-            Task { await triggerTextScan(description) }
-        }) {
-            TypeItSheet(text: $typedDescription, photoItem: $photoAwaitingScan,
-                        isPro: purchaseService.isSubscribed) { description in
-                typedAwaitingScan = description
-                showTypeIt = false
-            }
-        }
-        .sheet(isPresented: $vm.showPaywall, onDismiss: paywallDismissed) {
-            PaywallView(purchaseService: purchaseService, trigger: vm.paywallTrigger)
-        }
-        .subscriptionUnconfirmedAlert(isPresented: $vm.showSubscriptionUnconfirmed,
-                                      purchaseService: purchaseService)
-        .fullScreenCover(isPresented: $showThriftFlip) {
-            ThriftFlipView(purchaseService: purchaseService)
-        }
-        .fullScreenCover(isPresented: $showExtraPhotos) {
-            if let front = frontAwaitingExtras {
-                ExtraPhotosSheet(front: front, onFinish: extrasChosen)
-            }
-        }
-        // Closed by something other than its own buttons — a deep link, the
-        // Control Centre scan — the tray is a Cancel: the shutter comes back
-        // and nothing is scanned.
-        .onChange(of: showExtraPhotos) { _, open in
-            if !open, frontAwaitingExtras != nil { extrasChosen(nil) }
-        }
-        .modifier(RackPresentation(isPresented: $showRack,
-                                   onScanThis: { rackTarget = $0 }))
-        .sheet(isPresented: $showDailyGuess) { DailyGuessView() }
-        // The Daily guess widget. `SnapWorthApp.open` has already posted
-        // `.snapDismissForRoute`, which cleared whatever was over this tab.
-        .onReceive(NotificationCenter.default.publisher(for: .snapOpenDailyGuess)) { _ in
-            showDailyGuess = true
-        }
-        // The trial tip (`TrialTip`), the same way: the tab is already
-        // selected and whatever was over it cleared.
-        .onReceive(NotificationCenter.default.publisher(for: .snapOpenHaul)) { _ in
-            openHaul()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .snapOpenRack)) { _ in
-            openRack()
-        }
-        // `snapworth://pro`, from the App Store. A subscriber already has
-        // what the page was selling, and lands on the camera.
-        .onReceive(NotificationCenter.default.publisher(for: .snapOpenPaywall)) { _ in
-            guard !purchaseService.isSubscribed else { return }
-            vm.paywallTrigger = .storeLink
-            vm.showPaywall = true
-        }
-        // Every way in, the entry row's, a purchase's and the tip's: a
-        // feature that has been opened gets no tip.
-        .onChange(of: showHaul) { _, open in
-            if open { TrialTip.markOpened(.haul) }
-        }
-        .onChange(of: showRack) { _, open in
-            if open { TrialTip.markOpened(.rack) }
-        }
-        .modifier(HaulPresentation(isPresented: $showHaul, session: $haul,
-                                   purchaseService: purchaseService,
-                                   makeRepository: { ScanRepository(context: modelContext) }))
-        .alert("Stay on top of your flips", isPresented: $showNotifPriming) {
-            Button("Enable notifications") {
-                Task {
-                    await NotificationManager.shared.enableFromPriming(
-                        context: modelContext, purchaseService: purchaseService)
-                }
-            }
-            Button("Not now", role: .cancel) {
-                NotificationManager.shared.declinePriming()
-            }
-        } message: {
-            Text("We'll let you know when your monthly recap is ready and remind you to update your ledger. Functional only — no spam, and you can turn these off anytime in Settings.")
-        }
-        .alert("Scan Failed", isPresented: Binding(
-            get: { vm.errorMessage != nil },
-            set: { if !$0 { vm.errorMessage = nil } }
-        )) {
-            // The server no longer serves this build. The message says to
-            // update; this is the way there, rather than a search.
-            if vm.errorOffersUpdate, let store = URL(string: Config.appStoreURL) {
-                Button("Open App Store") {
-                    vm.errorMessage = nil
-                    UIApplication.shared.open(store)
-                }
-            }
-            // A dropped connection or a busy server: the same photo or
-            // description, sent again (`AppError.isTransient`).
-            if vm.canRetry {
-                Button("Try again") { retryFailedScan() }
-            }
-            Button("OK", role: .cancel) {
-                vm.dropRetry()
-                vm.errorMessage = nil
-            }
-        } message: {
-            Text(vm.errorMessage ?? "")
-        }
-        .alert("Camera Error", isPresented: Binding(
-            get: { cameraManager.error != nil },
-            set: { if !$0 { cameraManager.error = nil } }
-        )) {
-            Button("OK", role: .cancel) { cameraManager.error = nil }
-        } message: {
-            Text(cameraManager.error?.errorDescription ?? "")
         }
     }
 
