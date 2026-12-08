@@ -114,7 +114,7 @@ struct ScanView: View {
 
     var body: some View {
         cameraScreen
-        .sheet(isPresented: $showResult, onDismiss: {
+        .snapResultPresentation(isPresented: $showResult, onDismiss: {
             // Runs whether the user taps "Done" or swipes down
             vm.reset()
             cameraManager.capturedImage = nil
@@ -381,11 +381,20 @@ struct ScanView: View {
 
                 Spacer()
 
-                // Viewfinder frame guide — compact = phone, regular = iPad
+                // Viewfinder frame guide — compact = phone, regular = iPad.
+                // The largest square up to that side that the screen has room
+                // for, not a fixed one. iPhone Duo's outer display (466 x 678 pt,
+                // iOS 27.1) is too short for a 300 pt square plus the chrome
+                // above and below it: the column overflowed, was centred, and
+                // the wordmark and free-scan counter went off the top with the
+                // run button cut in half. The priority gives the square its
+                // full size wherever there is room, so the spacers only take
+                // what is left over, as before; where there is not, the square
+                // is what gives way.
                 let viewfinderSide: CGFloat = hSizeClass == .regular ? 320 : 300
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .strokeBorder(Color.snapOnCharcoal.opacity(0.5), lineWidth: 2)
-                    .frame(width: viewfinderSide, height: viewfinderSide)
+                    .aspectRatio(1, contentMode: .fit)
                     .overlay(CornerAccents())
                     // Framing guide is purely visual; the instruction below
                     // carries the same information for VoiceOver.
@@ -402,6 +411,8 @@ struct ScanView: View {
                             CameraPermissionPlaceholder(restricted: false)
                         }
                     }
+                    .frame(maxWidth: viewfinderSide, maxHeight: viewfinderSide)
+                    .layoutPriority(1)
 
                 // Over the video, so on the shared scrim like every other
                 // label in this chrome: straight onto a white shelf, cream at

@@ -155,15 +155,23 @@ private struct SlideView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        // The first layout that fits wins. A short display (the folded iPhone
-        // Duo, landscape) used to cut the body copy off mid-line under the
-        // full-size hero, with nothing to say it scrolled; a smaller hero fits
-        // it there. Accessibility text sizes that fit neither still scroll.
+        // The first layout that fits wins. A short display used to cut the
+        // body copy off mid-line under the full-size hero, with nothing to say
+        // it scrolled. iPhone Duo's outer display (466 x 678 pt, iOS 27.1) is
+        // the shortest: the page dots, the goal picker's reserved space and the
+        // buttons leave the slide about 300 pt, where even the 0.65 hero cut
+        // the headline in half and hid the body. There the hero shrinks
+        // further, then goes, because the copy is what the page is for.
+        // Accessibility text sizes that fit none of these still scroll.
         GeometryReader { proxy in
             ViewThatFits(in: .vertical) {
                 content(heroScale: 1)
                     .frame(minHeight: proxy.size.height)
                 content(heroScale: 0.65)
+                    .frame(minHeight: proxy.size.height)
+                content(heroScale: 0.45)
+                    .frame(minHeight: proxy.size.height)
+                content(heroScale: 0)
                     .frame(minHeight: proxy.size.height)
                 ScrollView(.vertical, showsIndicators: false) {
                     content(heroScale: 1)
@@ -175,14 +183,16 @@ private struct SlideView: View {
 
     private func content(heroScale: CGFloat) -> some View {
         VStack(spacing: 32 * heroScale) {
-            OnboardingHeroView(slide: slide)
-                .scaleEffect((isActive ? 1 : 0.94) * heroScale)
-                .frame(height: OnboardingHeroView.height * heroScale)
-                .opacity(isActive ? 1 : 0.55)
-                .animation(
-                    reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.82),
-                    value: isActive
-                )
+            if heroScale > 0 {
+                OnboardingHeroView(slide: slide)
+                    .scaleEffect((isActive ? 1 : 0.94) * heroScale)
+                    .frame(height: OnboardingHeroView.height * heroScale)
+                    .opacity(isActive ? 1 : 0.55)
+                    .animation(
+                        reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.82),
+                        value: isActive
+                    )
+            }
 
             VStack(spacing: 12) {
                 Text(slide.headline)
@@ -202,7 +212,7 @@ private struct SlideView: View {
             .accessibilityElement(children: .combine)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 24)
+        .padding(.vertical, heroScale < 1 ? 12 : 24)
     }
 }
 
