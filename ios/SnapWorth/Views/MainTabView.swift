@@ -129,20 +129,14 @@ struct MainTabView: View {
         ledgerNeedsUpdateCount > 0 ? Text("\(ledgerNeedsUpdateCount)") : nil
     }
 
-    var body: some View {
+    /// The tabs and the deep links that select one. Split from `body`, whose
+    /// single modifier chain had grown past what the type checker finishes
+    /// in reasonable time.
+    private var routedTabs: some View {
         tabs
         .tint(Color.snapTerracotta)
         .onReceive(NotificationCenter.default.publisher(for: .snapSwitchToScan)) { _ in
             selectedTab = 0
-        }
-        // A deep link that arrives with the announcement up closes it, as
-        // `.snapDismissForRoute` closes every other sheet. The scan route too:
-        // this sheet is not one of `ScanView`'s, so nothing else would.
-        .onReceive(NotificationCenter.default.publisher(for: .snapDismissForRoute)) { _ in
-            announcement = nil
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .snapWidgetOpenScan)) { _ in
-            announcement = nil
         }
         // Widget deep links
         .onReceive(NotificationCenter.default.publisher(for: .snapWidgetOpenScan)) { _ in
@@ -170,6 +164,10 @@ struct MainTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: .snapOpenSettings)) { _ in
             selectedTab = 3
         }
+    }
+
+    var body: some View {
+        routedTabs
         // Every schedule in NotificationManager is idempotent, so rebuilding
         // them on each foreground is the simplest way to keep the daily
         // free-scan reminder honest: after a scan it moves past the next UTC
@@ -194,22 +192,7 @@ struct MainTabView: View {
                 await checkForEarnedReward()
             }
         }
-        .task {
-            // Once per install, after launch has settled, and never on top of
-            // the referral alert: two alerts on one view and only one shows.
-            try? await Task.sleep(for: .seconds(1.5))
-            // One thing by itself per launch. The icon alert is asked second,
-            // and not at all when a sheet opened: `shouldShow` records the
-            // decision as it answers, so asking would spend it unseen.
-            if await presentAnnouncementIfDue(settled: true) { return }
-            let hasFinds = ((try? modelContext.fetchCount(FetchDescriptor<ScanResult>())) ?? 0) > 0
-            guard !LaunchAnnouncement.isAnythingPresented,
-                  AppIconAnnouncement.shouldShow(
-                hasSavedFinds: hasFinds,
-                supportsAlternateIcons: UIApplication.shared.supportsAlternateIcons),
-                  earnedReward == nil else { return }
-            showIconAnnouncement = true
-        }
+        .task { await announceOnLaunch() }
         .alert("Choose your app icon", isPresented: $showIconAnnouncement) {
             Button("Choose icon") { showIconPicker = true }
             Button("Keep this one", role: .cancel) {}
@@ -219,14 +202,9 @@ struct MainTabView: View {
         .sheet(isPresented: $showIconPicker) {
             AppIconPickerSheet()
         }
-        .sheet(item: $announcement) { shown in
-            switch shown {
-            case .whatsNew(let release):
-                WhatsNewView(release: release, purchaseService: purchaseService, isPro: isPro)
-            case .planComparison:
-                PlanComparisonView(purchaseService: purchaseService, source: .launch)
-            }
-        }
+        .modifier(LaunchAnnouncementPresentation(announcement: $announcement,
+                                                 purchaseService: purchaseService,
+                                                 isPro: isPro))
         .alert("You earned a week of Pro",
                isPresented: Binding(get: { earnedReward != nil }, set: { if !$0 { earnedReward = nil } }),
                presenting: earnedReward) { reward in
@@ -238,6 +216,25 @@ struct MainTabView: View {
         } message: { _ in
             Text(ReferralRewardNotice.alertMessage)
         }
+    }
+
+    /// The launch's one thing by itself, if any: What's New or the Free vs
+    /// Pro table, else the one-time icon alert.
+    private func announceOnLaunch() async {
+        // Once per install, after launch has settled, and never on top of
+        // the referral alert: two alerts on one view and only one shows.
+        try? await Task.sleep(for: .seconds(1.5))
+        // One thing by itself per launch. The icon alert is asked second,
+        // and not at all when a sheet opened: `shouldShow` records the
+        // decision as it answers, so asking would spend it unseen.
+        if await presentAnnouncementIfDue(settled: true) { return }
+        let hasFinds = ((try? modelContext.fetchCount(FetchDescriptor<ScanResult>())) ?? 0) > 0
+        guard !LaunchAnnouncement.isAnythingPresented,
+              AppIconAnnouncement.shouldShow(
+            hasSavedFinds: hasFinds,
+            supportsAlternateIcons: UIApplication.shared.supportsAlternateIcons),
+              earnedReward == nil else { return }
+        showIconAnnouncement = true
     }
 
     /// Opens What's New or the Free vs Pro table if one is due, and says
@@ -295,5 +292,36 @@ struct MainTabView: View {
         guard let newest = fresh.max(by: { $0.earnedAt < $1.earnedAt }) else { return }
         ReferralRewardNotice.markAnnounced(fresh)
         earnedReward = newest
+    }
+}
+
+/// The sheet `MainTabView` opens by itself (`LaunchAnnouncement`), in a
+/// modifier of its own to keep that view's body within what the type checker
+/// finishes.
+private struct LaunchAnnouncementPresentation: ViewModifier {
+    @Binding var announcement: LaunchAnnouncement?
+    let purchaseService: any PurchaseService
+    let isPro: Bool
+
+    func body(content: Content) -> some View {
+        content
+            // A deep link that arrives with the announcement up closes it, as
+            // `.snapDismissForRoute` closes every other sheet. The scan route
+            // too: this sheet is not one of `ScanView`'s, so nothing else
+            // would.
+            .onReceive(NotificationCenter.default.publisher(for: .snapDismissForRoute)) { _ in
+                announcement = nil
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .snapWidgetOpenScan)) { _ in
+                announcement = nil
+            }
+            .sheet(item: $announcement) { shown in
+                switch shown {
+                case .whatsNew(let release):
+                    WhatsNewView(release: release, purchaseService: purchaseService, isPro: isPro)
+                case .planComparison:
+                    PlanComparisonView(purchaseService: purchaseService, source: .launch)
+                }
+            }
     }
 }
