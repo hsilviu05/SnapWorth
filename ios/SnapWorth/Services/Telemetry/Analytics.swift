@@ -78,6 +78,9 @@ enum AnalyticsEvent {
     case dailyGuessPlayed(verdict: String, streak: String)
     /// A label close-up was sent with a re-read (#88).
     case tagPhotoAdded(succeeded: Bool)
+    /// A scan answered with close-ups taken beside the item photo (1.9.2):
+    /// which of the two came.
+    case extraPhotosScanned(tag: Bool, flaws: Bool)
 
     // ── Snap → Sell ──────────────────────────────────────────────────
     case listingGenerated(marketplace: String)
@@ -292,6 +295,7 @@ enum AnalyticsEvent {
         case .guessCardShared:      return "guess_card_shared"
         case .dailyGuessPlayed:     return "daily_guess_played"
         case .tagPhotoAdded:        return "tag_photo_added"
+        case .extraPhotosScanned:   return "extra_photos_scanned"
         case .listingGenerated:     return "listing_generated"
         case .listingPhotoCleaned:  return "listing_photo_cleaned"
         case .listingCopied:        return "listing_copied"
@@ -392,6 +396,8 @@ enum AnalyticsEvent {
             return ["with_guess": String(withGuess)]
         case let .tagPhotoAdded(succeeded):
             return ["succeeded": String(succeeded)]
+        case let .extraPhotosScanned(tag, flaws):
+            return ["tag": String(tag), "flaws": String(flaws)]
         case let .guessCardShared(style):
             return ["style": style]
         case let .notificationScheduled(category), let .notificationOpened(category):
@@ -579,6 +585,10 @@ enum PaywallTrigger: String, CaseIterable {
     /// (`FirstResultOfferCard`). A tap, where `.onboarding` was an
     /// impression nobody asked for, so the two rows are not one series.
     case firstResult = "first_result"
+    /// The Extra photos switch on the Scan tab, for a free user (1.9.2).
+    case extraPhotos = "extra_photos"
+    /// The locked Rarity and Era row on a free user's result (1.9.2).
+    case rarityEra = "rarity_era"
 }
 
 // ═══════════════════════════════════════════════════════════════════

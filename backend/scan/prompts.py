@@ -446,6 +446,42 @@ def with_tag_photo(prompt: str) -> str:
     return prompt + TAG_PHOTO_ADDENDUM
 
 
+# A close-up of a flaw, taken with the item photo at scan time (1.9.2). The
+# flaw photo is always last, so its addendum depends on whether a label photo
+# sits between: one string per case rather than one assembled from parts, so
+# each is read, and tested, as the model will see it.
+_FLAWS_RULES = """Use it to grade `condition_grade` and write
+`condition_notes`: say what the flaw is and where it is, and price for it.
+A close-up makes a flaw look bigger than it is, so judge its size against the
+item in the first photo. If it shows no flaw, or shows a different item,
+ignore it and say so in `uncertainty_factors` rather than inventing damage."""
+
+FLAWS_PHOTO_ADDENDUM = """
+
+TWO PHOTOS ARE PROVIDED. The first is the item. The second is a close-up of
+wear or damage on it (a stain, hole, scuff, crack, chip or missing part),
+photographed by the same person at the same time. """ + _FLAWS_RULES
+
+TAG_AND_FLAWS_PHOTO_ADDENDUM = TAG_PHOTO_ADDENDUM.replace(
+    "TWO PHOTOS ARE PROVIDED.", "THREE PHOTOS ARE PROVIDED.", 1) + """
+
+The third photo is a close-up of wear or damage on the item (a stain, hole,
+scuff, crack, chip or missing part). """ + _FLAWS_RULES
+
+
+def with_extra_photos(prompt: str, *, tag: bool, flaws: bool) -> str:
+    """The same prompt, told which close-ups follow the item photo, in the
+    order they are sent: the label, then the flaw. With neither it is the
+    prompt unchanged, and with the label alone it is `with_tag_photo`."""
+    if tag and flaws:
+        return prompt + TAG_AND_FLAWS_PHOTO_ADDENDUM
+    if flaws:
+        return prompt + FLAWS_PHOTO_ADDENDUM
+    if tag:
+        return with_tag_photo(prompt)
+    return prompt
+
+
 #: The longest description `/scan/text` accepts, after sanitising. A product
 #: name with a size and a condition fits in well under this; a paragraph
 #: aimed at the model does not.

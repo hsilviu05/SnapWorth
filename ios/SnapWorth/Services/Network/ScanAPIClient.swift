@@ -510,6 +510,21 @@ struct ValuationDetail: Codable, Equatable {
         }
     }
 
+    /// The Rarity chip's word, from `supply`. Nil when the model gave none
+    /// or a token this build does not know.
+    var rarityLabel: String? {
+        supply.flatMap(MarketSupply.init(serverValue:))?.rarityLabel
+    }
+
+    /// The Era chip's text: the model's period as written ("1990s",
+    /// "2015-2020"), like the facts line. Nil when it gave none.
+    var shownEra: String? {
+        guard let era = era?.trimmingCharacters(in: .whitespacesAndNewlines), !era.isEmpty else {
+            return nil
+        }
+        return era
+    }
+
     func encoded() -> Data? { try? JSONEncoder().encode(self) }
 
     static func decode(_ data: Data?) -> ValuationDetail? {
@@ -684,6 +699,18 @@ enum MarketSupply: String, CaseIterable {
         case .abundant: return String(localized: "abundant supply", comment: "The model's read of supply")
         }
     }
+
+    /// The same read, as the result's Rarity chip words it (1.9.2). Supply is
+    /// "how many comparable units are typically available" (`prompts.py`),
+    /// which is what rarity means to a reseller: no second field, and no
+    /// second guess that could disagree with this one.
+    var rarityLabel: String {
+        switch self {
+        case .scarce:   return String(localized: "Rare", comment: "Rarity chip: the model read supply as scarce")
+        case .moderate: return String(localized: "Uncommon", comment: "Rarity chip: the model read supply as moderate")
+        case .abundant: return String(localized: "Common", comment: "Rarity chip: the model read supply as abundant")
+        }
+    }
 }
 
 /// `category` — the eleven the scan prompt offers the model (`prompts.py`).
@@ -763,6 +790,19 @@ actor ScanAPIClient {
             return try await mockScan(sharpened: tagImage != nil)
         }
         return try await liveScan(image: image, tagImage: tagImage)
+    }
+
+    /// The item photo with the close-ups taken beside it (1.9.2), in one
+    /// model call. `reread` says whether this is a second look at an item
+    /// already scanned, which the server keeps out of `/trends`; without it
+    /// the server takes a tag photo to mean a re-read, which is what every
+    /// build before this one meant by sending one.
+    func scan(image: UIImage, extras: ScanExtraPhotos, reread: Bool) async throws -> ScanAPIResponse {
+        if Config.mockScans {
+            return try await mockScan(sharpened: !extras.isEmpty)
+        }
+        return try await liveScan(image: image, tagImage: extras.tag, flawImage: extras.flaws,
+                                  reread: reread)
     }
 
     /// The longest description `/scan/text` takes (`prompts.MAX_DESCRIPTION`).
@@ -897,7 +937,7 @@ actor ScanAPIClient {
         let boundary = "Boundary-\(UUID().uuidString)"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         // The same body as a scan: one `file` part, and no tag.
-        request.httpBody = buildMultipart(data: jpegData, boundary: boundary)
+        request.httpBody = Self.buildMultipart(data: jpegData, boundary: boundary)
 
         let (data, http) = try await request.sendRetryingAuth(on: session)
         guard (200..<300).contains(http.statusCode) else {
@@ -1036,7 +1076,8 @@ actor ScanAPIClient {
     }
 
     // ── Live ──────────────────────────────────────────────────────────────────
-    private func liveScan(image: UIImage, tagImage: UIImage? = nil) async throws -> ScanAPIResponse {
+    private func liveScan(image: UIImage, tagImage: UIImage? = nil, flawImage: UIImage? = nil,
+                          reread: Bool? = nil) async throws -> ScanAPIResponse {
         guard let jpegData = await Self.encodeForUpload(image) else {
             throw ScanAPIError.imageEncodingFailed
         }
@@ -1045,6 +1086,9 @@ actor ScanAPIClient {
         // further would defeat the point. A failure to encode it is not fatal —
         // the scan proceeds on the item photo alone.
         let tagData = tagImage == nil ? nil : await Self.encodeForUpload(tagImage!)
+        // The same for a flaw: its size against the item is what the model
+        // is asked to judge, and that needs the detail.
+        let flawData = flawImage == nil ? nil : await Self.encodeForUpload(flawImage!)
 
         let endpoint = Config.baseURL.appendingPathComponent("scan")
         var request = URLRequest(url: endpoint)
@@ -1053,7 +1097,8 @@ actor ScanAPIClient {
 
         let boundary = "Boundary-\(UUID().uuidString)"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        request.httpBody = buildMultipart(data: jpegData, tagData: tagData, boundary: boundary)
+        request.httpBody = Self.buildMultipart(data: jpegData, tagData: tagData, flawData: flawData,
+                                               reread: reread, boundary: boundary)
 
         let (data, http) = try await request.sendRetryingAuth(on: session)
 
@@ -1286,7 +1331,9 @@ actor ScanAPIClient {
         }
     }
 
-    private func buildMultipart(data: Data, tagData: Data? = nil, boundary: String) -> Data {
+    /// `/scan`'s body. Internal and static so a test can read what is sent.
+    static func buildMultipart(data: Data, tagData: Data? = nil, flawData: Data? = nil,
+                               reread: Bool? = nil, boundary: String) -> Data {
         var body = Data()
         let crlf = "\r\n"
         func part(name: String, filename: String, payload: Data) {
@@ -1297,10 +1344,17 @@ actor ScanAPIClient {
             body.append(Data(crlf.utf8))
         }
         part(name: "file", filename: "scan.jpg", payload: data)
-        // The field name the backend reads for the label close-up. Omitted
-        // entirely when there is no second photo, so the request is
-        // byte-identical to what every earlier version sent.
+        // The field names the backend reads for the close-ups, label then
+        // flaw. Each is omitted entirely when absent, so a single-photo scan
+        // is byte-identical to what every earlier version sent.
         if let tagData { part(name: "tag", filename: "tag.jpg", payload: tagData) }
+        if let flawData { part(name: "flaws", filename: "flaws.jpg", payload: flawData) }
+        if let reread {
+            body.append(Data("--\(boundary)\(crlf)".utf8))
+            body.append(Data("Content-Disposition: form-data; name=\"reread\"\(crlf)\(crlf)".utf8))
+            body.append(Data((reread ? "1" : "0").utf8))
+            body.append(Data(crlf.utf8))
+        }
         body.append(Data("--\(boundary)--\(crlf)".utf8))
         return body
     }

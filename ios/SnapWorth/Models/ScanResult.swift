@@ -107,6 +107,15 @@ final class ScanResult {
     /// stage: a lightweight migration adds the column empty.
     var askTagData: Data?
 
+    /// The close-ups taken with the item photo (`StoredExtraPhotos`).
+    /// Nil for every find without them, which is every find before 1.9.2.
+    /// Optional, so the column is added empty by a lightweight migration.
+    @Attribute(.externalStorage) var extraPhotosData: Data?
+
+    /// Decoded on every read, JPEGs and all: read it once per sheet, never
+    /// from `body`.
+    var extraPhotos: StoredExtraPhotos? { StoredExtraPhotos.decode(extraPhotosData) }
+
     /// The two things the price path needs from the detail blob — the grade
     /// the model returned and its likely price — memoised by the bytes they
     /// came from.
@@ -294,11 +303,13 @@ final class ScanResult {
             valuationDetailData: valuationDetailData
         )
         // Not init parameters: both are set once a find is sold or shared,
-        // the legit read once one is checked, and Ask Tag once asked.
+        // the legit read once one is checked, Ask Tag once asked, and the
+        // close-ups once the scan that took them has been answered.
         copy.saleCurrency = saleCurrency
         copy.outcomeID = outcomeID
         copy.legitCheckData = legitCheckData
         copy.askTagData = askTagData
+        copy.extraPhotosData = extraPhotosData
         return copy
     }
 

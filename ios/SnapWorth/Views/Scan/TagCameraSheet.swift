@@ -19,6 +19,9 @@ import SwiftUI
 /// no way to use a label photo already in the camera roll, and a failed
 /// capture only vibrated.
 struct TagCameraSheet: View {
+    /// What the close-up is of. The label unless the scan screen's extra
+    /// photos ask for a flaw (1.9.2); only the guide and its words change.
+    var kind: ExtraPhotoKind = .tag
     /// Nil when the user backed out.
     let onCapture: (UIImage?) -> Void
 
@@ -49,6 +52,22 @@ struct TagCameraSheet: View {
         guard !delivered else { return }
         delivered = true
         onCapture(image)
+    }
+
+    private var guideTitle: String {
+        switch kind {
+        case .tag:   return String(localized: "Fill the frame with the label")
+        case .flaws: return String(localized: "Get close to the flaw")
+        }
+    }
+
+    private var guideDetail: String {
+        switch kind {
+        case .tag:
+            return String(localized: "Care tag, size label, sole stamp or serial plate. Hold steady — the small print is the point.")
+        case .flaws:
+            return String(localized: "A stain, hole, scuff, crack or chip. Leave a little of the item around it so its size shows.")
+        }
     }
 
     var body: some View {
@@ -85,16 +104,18 @@ struct TagCameraSheet: View {
                 if cameraUsable {
                     // A tag is wider than it is tall and sits close to the lens;
                     // the guide says "fill this" without a paragraph of copy.
+                    // A flaw is any shape, and wants some of the item around
+                    // it to show its size: a square, not the tag's strip.
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(Color.snapOnCharcoal.opacity(0.6), lineWidth: 2)
-                        .frame(width: 300, height: 190)
+                        .frame(width: kind == .tag ? 300 : 260, height: kind == .tag ? 190 : 260)
                         .accessibilityHidden(true)
 
-                    Text("Fill the frame with the label")
+                    Text(guideTitle)
                         .font(.snapBody)
                         .foregroundStyle(Color.snapOnCharcoal)
                         .padding(.top, 16)
-                    Text("Care tag, size label, sole stamp or serial plate. Hold steady — the small print is the point.")
+                    Text(guideDetail)
                         .font(.snapCaption)
                         .foregroundStyle(Color.snapOnCharcoal.opacity(0.7))
                         .multilineTextAlignment(.center)
@@ -124,7 +145,9 @@ struct TagCameraSheet: View {
                             }
                     }
                     .snapHitTarget()
-                    .accessibilityLabel("Choose the label photo from your library")
+                    .accessibilityLabel(kind == .tag
+                        ? String(localized: "Choose the label photo from your library")
+                        : String(localized: "Choose the flaw photo from your library"))
 
                     Spacer()
 
@@ -143,7 +166,9 @@ struct TagCameraSheet: View {
                     }
                     .disabled(!canShoot)
                     .opacity(canShoot ? 1 : 0.35)
-                    .accessibilityLabel("Take the label photo")
+                    .accessibilityLabel(kind == .tag
+                        ? String(localized: "Take the label photo")
+                        : String(localized: "Take the flaw photo"))
 
                     Spacer()
 
