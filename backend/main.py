@@ -2386,6 +2386,13 @@ async def scan(
     # Optional close-up of the label (#88). Absent for every client before
     # 1.3.5 and for the free tier, which is why nothing below may require it.
     tag: UploadFile | None = File(default=None),
+    # Optional close-up of a flaw (1.9.2), taken with the item photo at scan
+    # time. Pro-only and never load-bearing, exactly like `tag`.
+    flaws: UploadFile | None = File(default=None),
+    # Whether this is a second look at an item already scanned. Sent by 1.9.2
+    # on, which can send a tag with a first scan; absent from earlier builds,
+    # whose tag only ever came from the result screen's re-read.
+    reread: str | None = Form(default=None, max_length=8),
     x_device_id: str = Header(default="anonymous", alias="x-device-id"),
     principal: Principal = Depends(require_auth),
 ) -> ScanResponse:
@@ -2411,23 +2418,9 @@ async def scan(
                         outcome="denied", reason=str(exc))
         raise APIError(400, exc.code, str(exc)) from None
 
-    # The tag photo, when one came with the request. Validated exactly like the
-    # item photo; a bad one is dropped rather than failing the scan, because
-    # the item photo alone still produces the answer the user asked for.
-    tag_bytes: bytes | None = None
-    tag_type = ""
-    if tag is not None and principal.is_pro:
-        # Same bounded read; an oversized tag is a 400 like an oversized item
-        # photo, rather than something the process has to hold first.
-        candidate = await _read_capped(tag)
-        if candidate:
-            try:
-                tag_type = imagevalidation.validate(
-                    candidate, tag.content_type or "application/octet-stream")
-                tag_bytes = candidate
-                metrics.upload_bytes.observe(len(candidate))
-            except imagevalidation.ImageValidationError as exc:
-                log.info("tag photo rejected, scanning the item alone: %s", exc)
+    # The tag and flaw photos, when they came with the request. Pro only.
+    tag_bytes, tag_type = await _read_extra_photo(tag, "tag", principal)
+    flaw_bytes, flaw_type = await _read_extra_photo(flaws, "flaw", principal)
 
     # Gate on rate limit only after validation — bad requests don't burn quota
     await _enforce_limits(principal.subject, _client_ip(request),
@@ -2445,11 +2438,13 @@ async def scan(
     auditlog.record(AuditEvent.SCAN_AUTHORISED, principal.subject, tier=principal.tier)
 
     log.info("scan start", extra={"device": device_short, "size_kb": image_kb,
-                                  "type": content_type, "tag_photo": tag_bytes is not None})
+                                  "type": content_type, "tag_photo": tag_bytes is not None,
+                                  "flaw_photo": flaw_bytes is not None})
     try:
         response, elapsed = await _analyse(image_bytes, content_type,
                                            subject=principal.subject, device_short=device_short,
                                            tag_bytes=tag_bytes, tag_type=tag_type,
+                                           flaw_bytes=flaw_bytes, flaw_type=flaw_type,
                                            deadline=_client_deadline(request),
                                            tier=principal.tier)
     except BaseException:
@@ -2478,11 +2473,45 @@ async def scan(
                  extra={"device": device_short})
         return response
 
-    # A tag photo only ever arrives as the result screen's re-read of an item
-    # already scanned (ResultView `rescan(withTag:)`), so it is counted as the
-    # model call it is but not tallied into /trends a second time.
+    # A re-read is counted as the model call it is but not tallied into
+    # /trends a second time. 1.9.2 on says which it is; before that a tag
+    # photo only ever arrived as the result screen's re-read
+    # (ResultView `rescan(withTag:)`), so its presence is the answer.
     return _deliver_scan(response, elapsed, principal, quota_status,
-                         reread=tag_bytes is not None)
+                         reread=_is_reread(reread, tag_sent=tag_bytes is not None))
+
+
+def _is_reread(flag: str | None, *, tag_sent: bool) -> bool:
+    """`/scan`'s `reread` form field, or for a build that does not send it,
+    whether a tag photo came (see the call site)."""
+    if flag is None:
+        return tag_sent
+    return flag.strip().lower() in ("1", "true", "yes")
+
+
+async def _read_extra_photo(upload: UploadFile | None, name: str,
+                            principal: Principal) -> tuple[bytes | None, str]:
+    """A close-up sent beside the item photo (`tag`, `flaws`), validated
+    exactly like it, as `(bytes, sniffed type)`; `(None, "")` when there is
+    none or the caller is not Pro.
+
+    A bad one is dropped rather than failing the scan, because the item photo
+    alone still produces the answer the user asked for. The bounded read is
+    the item photo's too: an oversized close-up is a 400 like an oversized
+    item photo, rather than something the process has to hold first."""
+    if upload is None or not principal.is_pro:
+        return None, ""
+    candidate = await _read_capped(upload)
+    if not candidate:
+        return None, ""
+    try:
+        sniffed = imagevalidation.validate(
+            candidate, upload.content_type or "application/octet-stream")
+    except imagevalidation.ImageValidationError as exc:
+        log.info("%s photo rejected, scanning without it: %s", name, exc)
+        return None, ""
+    metrics.upload_bytes.observe(len(candidate))
+    return candidate, sniffed
 
 
 def _deliver_scan(response: "ScanResponse", elapsed: float, principal: Principal,
@@ -2668,7 +2697,8 @@ _QUALITY_DECODES = asyncio.Semaphore(2)
 
 async def _analyse(image_bytes: bytes | None, content_type: str, *, subject: str,
                    device_short: str, tag_bytes: bytes | None = None,
-                   tag_type: str = "", count: bool = True,
+                   tag_type: str = "", flaw_bytes: bytes | None = None,
+                   flaw_type: str = "", count: bool = True,
                    deadline: float | None = None,
                    tier: str | None = None,
                    description: str | None = None) -> tuple[ScanResponse, float]:
@@ -2721,13 +2751,17 @@ async def _analyse(image_bytes: bytes | None, content_type: str, *, subject: str
         image_part = {"mime_type": content_type,
                       "data": base64.standard_b64encode(image_bytes).decode()}
         contents = [prompt_text, image_part]
-        if tag_bytes:
-            # Item first, label second — the prompt addendum names them in that
-            # order, and the model has no other way to tell which is which.
-            prompt_text = prompts.with_tag_photo(prompt_text)
-            contents = [prompt_text, image_part,
-                        {"mime_type": tag_type or content_type,
-                         "data": base64.standard_b64encode(tag_bytes).decode()}]
+        if tag_bytes or flaw_bytes:
+            # Item first, then the label, then the flaw — the prompt addendum
+            # names them in that order, and the model has no other way to
+            # tell which is which.
+            prompt_text = prompts.with_extra_photos(
+                prompt_text, tag=bool(tag_bytes), flaws=bool(flaw_bytes))
+            contents = [prompt_text, image_part]
+            for extra, extra_type in ((tag_bytes, tag_type), (flaw_bytes, flaw_type)):
+                if extra:
+                    contents.append({"mime_type": extra_type or content_type,
+                                     "data": base64.standard_b64encode(extra).decode()})
 
     try:
         # `count=False` is the operator testing the service through the bot, so
@@ -2736,10 +2770,12 @@ async def _analyse(image_bytes: bytes | None, content_type: str, *, subject: str
         # about users. At 1-4 real scans a day one test photo moved both.
         if description is not None:
             label = "scan_text" if count else "bot_scan_text"
+        # "with_tag" covers any close-up, a flaw photo included: the label is
+        # what marks the call Pro-only in `/costs` (`opsspend._PRO_LABELS`).
         elif count:
-            label = "scan_with_tag" if tag_bytes else "scan"
+            label = "scan_with_tag" if tag_bytes or flaw_bytes else "scan"
         else:
-            label = "bot_scan_with_tag" if tag_bytes else "bot_scan"
+            label = "bot_scan_with_tag" if tag_bytes or flaw_bytes else "bot_scan"
         raw, usage = await _generate_with_retry(contents, label=label, deadline=deadline,
                                                 tier=tier if count else None)
     except aiconfig.ModelBlocked as exc:
