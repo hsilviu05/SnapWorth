@@ -49,6 +49,7 @@ Please test on this build:
 - [ ] VoiceOver on a result with close-ups: the item name first, then the strip's buttons.
 - [ ] Update over 1.9.1 with finds saved: old finds open normally (the new column migrates without a prompt).
 - [ ] What's New appears once after the update, and not again on relaunch.
+- [ ] Fresh install on a free account: nothing on day one; the next day, after a scan, the Free vs Pro table shows once. A Pro account never sees it.
 
 ---
 
