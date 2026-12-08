@@ -23,6 +23,10 @@ struct MainTabView: View {
     /// The one-time "choose your app icon" alert (`AppIconAnnouncement`).
     @State private var showIconAnnouncement = false
     @State private var showIconPicker = false
+    /// What's New or the Free vs Pro table, opened by itself at most once a
+    /// launch (`LaunchAnnouncement`).
+    @State private var announcement: LaunchAnnouncement?
+    @State private var hasAnnouncedThisLaunch = false
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.modelContext) private var modelContext
@@ -131,6 +135,15 @@ struct MainTabView: View {
         .onReceive(NotificationCenter.default.publisher(for: .snapSwitchToScan)) { _ in
             selectedTab = 0
         }
+        // A deep link that arrives with the announcement up closes it, as
+        // `.snapDismissForRoute` closes every other sheet. The scan route too:
+        // this sheet is not one of `ScanView`'s, so nothing else would.
+        .onReceive(NotificationCenter.default.publisher(for: .snapDismissForRoute)) { _ in
+            announcement = nil
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .snapWidgetOpenScan)) { _ in
+            announcement = nil
+        }
         // Widget deep links
         .onReceive(NotificationCenter.default.publisher(for: .snapWidgetOpenScan)) { _ in
             selectedTab = 0
@@ -165,7 +178,11 @@ struct MainTabView: View {
         // disappears the moment the user goes Pro. Previously schedules were
         // only rebuilt when notifications were first granted.
         .onChange(of: scenePhase) { _, phase in
+            if phase == .background { LaunchAnnouncement.routeArrivedThisForeground = false }
             guard phase == .active else { return }
+            // A return on a later day is when the Free vs Pro table is due, and
+            // a resident app may never be launched again to get there.
+            Task { await presentAnnouncementIfDue() }
             Task {
                 // An expiry produces no `Transaction.updates` event, so a
                 // long-resident session kept painting Pro chrome after the
@@ -181,8 +198,13 @@ struct MainTabView: View {
             // Once per install, after launch has settled, and never on top of
             // the referral alert: two alerts on one view and only one shows.
             try? await Task.sleep(for: .seconds(1.5))
+            // One thing by itself per launch. The icon alert is asked second,
+            // and not at all when a sheet opened: `shouldShow` records the
+            // decision as it answers, so asking would spend it unseen.
+            if await presentAnnouncementIfDue(settled: true) { return }
             let hasFinds = ((try? modelContext.fetchCount(FetchDescriptor<ScanResult>())) ?? 0) > 0
-            guard AppIconAnnouncement.shouldShow(
+            guard !LaunchAnnouncement.isAnythingPresented,
+                  AppIconAnnouncement.shouldShow(
                 hasSavedFinds: hasFinds,
                 supportsAlternateIcons: UIApplication.shared.supportsAlternateIcons),
                   earnedReward == nil else { return }
@@ -197,6 +219,14 @@ struct MainTabView: View {
         .sheet(isPresented: $showIconPicker) {
             AppIconPickerSheet()
         }
+        .sheet(item: $announcement) { shown in
+            switch shown {
+            case .whatsNew(let release):
+                WhatsNewView(release: release, purchaseService: purchaseService, isPro: isPro)
+            case .planComparison:
+                PlanComparisonView(purchaseService: purchaseService, source: .launch)
+            }
+        }
         .alert("You earned a week of Pro",
                isPresented: Binding(get: { earnedReward != nil }, set: { if !$0 { earnedReward = nil } }),
                presenting: earnedReward) { reward in
@@ -208,6 +238,51 @@ struct MainTabView: View {
         } message: { _ in
             Text(ReferralRewardNotice.alertMessage)
         }
+    }
+
+    /// Opens What's New or the Free vs Pro table if one is due, and says
+    /// whether it did.
+    ///
+    /// Not over anything: a deep link that brought the user here, a sheet or
+    /// alert already up, or the referral alert. Each of those leaves the
+    /// announcement due for the next launch or return, rather than spending
+    /// it. `settled` is the launch path, which has already waited; a return
+    /// waits here for the same reason, so a route posted on the way in lands
+    /// first.
+    @discardableResult
+    private func presentAnnouncementIfDue(settled: Bool = false) async -> Bool {
+        if !settled { try? await Task.sleep(for: .seconds(1.5)) }
+        guard !hasAnnouncedThisLaunch, announcement == nil, isClearToAnnounce,
+              earnedReward == nil, !showIconAnnouncement else { return false }
+        // The cached entitlement can trail a renewal or a lapse; the table is
+        // never shown to a subscriber.
+        await purchaseService.refreshEntitlements()
+        let hasFinds = ((try? modelContext.fetchCount(FetchDescriptor<ScanResult>())) ?? 0) > 0
+        let next = LaunchAnnouncement.next(
+            whatsNew: WhatsNew.pending(currentVersion: WhatsNew.currentVersion),
+            comparisonDue: PlanComparison.isDue(isPro: purchaseService.isSubscribed,
+                                                hasSavedFinds: hasFinds))
+        // Again after the wait: a route may have landed, or the launch and
+        // a return may both have got this far.
+        guard let next, !hasAnnouncedThisLaunch, announcement == nil,
+              isClearToAnnounce else { return false }
+        switch next {
+        case .whatsNew(let release):
+            WhatsNew.markSeen(release)
+            Analytics.shared.track(.whatsNewShown(version: release.version))
+        case .planComparison:
+            PlanComparison.markShown()
+        }
+        hasAnnouncedThisLaunch = true
+        announcement = next
+        return true
+    }
+
+    /// Nothing the user came for or is in the middle of would be covered.
+    private var isClearToAnnounce: Bool {
+        !LaunchAnnouncement.routeArrivedThisForeground
+            && !LaunchAnnouncement.isScanInFlight
+            && !LaunchAnnouncement.isAnythingPresented
     }
 
     /// Announces the newest unannounced referral reward, once. Only the newest,

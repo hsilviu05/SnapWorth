@@ -604,7 +604,9 @@ enum PaywallCopy {
         // result, and Settings' own "Upgrade". The offer stays the headline.
         // So does a store link to Pro: the product page or event that sent
         // the user here has already made the pitch.
-        case .onboarding, .settings, .storeLink:
+        // The Free vs Pro table has just listed every row, so the offer
+        // leads, as it does from Settings.
+        case .onboarding, .settings, .storeLink, .comparePlans:
             return nil
         // The first result's card has just named the find and its range;
         // the paywall it opens keeps talking about that find, and leads with
