@@ -83,6 +83,6 @@ Please test on this build:
 
 ### Build 39 — the archive
 
-- **Archive commit:** _to fill in when archived._
-- **Organizer creation date:** _to fill in._
-- **Upload:** _to fill in._
+- **Archive commit:** `0f85e15` on `main` (#500, the squash of everything listed above), built from a clean detached worktree, so the binary is `main`'s code.
+- **Organizer creation date:** 2026-12-08 08:52:54 EET (`SnapWorth-1.9.2-39.xcarchive`), Xcode 27.2 (27B52). The app and its Share, Stickers and Widgets extensions all read 1.9.2 (39).
+- **Upload:** 2026-12-08 14:04:18 EET, from that archive (automatic signing, `xcodebuild -exportArchive` to App Store Connect). Accepted: "Upload succeeded". A first attempt at 13:33 EET stopped before sending anything, because Xcode's App Store Connect sign-in had expired. Not submitted for review.
