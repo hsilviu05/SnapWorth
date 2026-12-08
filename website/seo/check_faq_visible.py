@@ -23,7 +23,10 @@ import pathlib
 import re
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent / "worth"
+WEBSITE = pathlib.Path(__file__).resolve().parent.parent
+ROOT = WEBSITE / "worth"
+# The translated guides (build_worth_i18n.py) carry the same FAQPage markup.
+DIRS = [ROOT, *(WEBSITE / lang / "worth" for lang in ("de", "es", "ro"))]
 LD_JSON = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
 SCRIPTS = re.compile(r"<script.*?</script>", re.S)
 TAGS = re.compile(r"<[^>]+>")
@@ -52,7 +55,7 @@ def faq_pairs(doc: str) -> list[tuple[str, str]]:
 
 
 def main() -> int:
-    pages = sorted(ROOT.glob("*.html"))
+    pages = sorted(p for d in DIRS for p in d.glob("*.html"))
     if not pages:
         print(f"no pages under {ROOT} — did the generator run?")
         return 1
@@ -65,7 +68,7 @@ def main() -> int:
         for question, answer in pairs:
             for label, value in (("question", question), ("answer", answer)):
                 if value and value not in text:
-                    print(f"{page.name}: FAQ {label} is markup-only — "
+                    print(f"{page.relative_to(WEBSITE)}: FAQ {label} is markup-only — "
                           f"{value[:70]!r}")
                     problems += 1
 
