@@ -20798,6 +20798,464 @@
       "sk": "Zisti vzácnosť a obdobie",
       "sv": "Se sällsynthet och era",
       "da": "Se sjældenhed og periode"
+    },
+    "What's New": {
+      "comment": "Title of the sheet shown once after an update, and its Settings row (1.9.2)",
+      "en": "What's New",
+      "ro": "Noutăți",
+      "es": "Novedades",
+      "de": "Neuigkeiten",
+      "zh-Hans": "新功能",
+      "fr": "Nouveautés",
+      "it": "Novità",
+      "pt-BR": "Novidades",
+      "pl": "Nowości",
+      "ja": "新機能",
+      "nl": "Nieuw",
+      "cs": "Novinky",
+      "sk": "Novinky",
+      "sv": "Nyheter",
+      "da": "Nyheder"
+    },
+    "Continue": {
+      "comment": "Button that closes the What's New sheet",
+      "en": "Continue",
+      "ro": "Continuă",
+      "es": "Continuar",
+      "de": "Weiter",
+      "zh-Hans": "继续",
+      "fr": "Continuer",
+      "it": "Continua",
+      "pt-BR": "Continuar",
+      "pl": "Dalej",
+      "ja": "続ける",
+      "nl": "Doorgaan",
+      "cs": "Pokračovat",
+      "sk": "Pokračovať",
+      "sv": "Fortsätt",
+      "da": "Fortsæt"
+    },
+    "Compare Free and Pro": {
+      "comment": "Opens the Free vs Pro table: a button on What's New and a Settings row, free users only. 'Free' is the free plan.",
+      "en": "Compare Free and Pro",
+      "ro": "Compară planul gratuit cu Pro",
+      "es": "Compara el plan gratuito con Pro",
+      "de": "Gratis und Pro vergleichen",
+      "zh-Hans": "比较免费版和 Pro",
+      "fr": "Comparer l'offre gratuite et Pro",
+      "it": "Confronta piano gratuito e Pro",
+      "pt-BR": "Comparar plano grátis e Pro",
+      "pl": "Porównaj plan darmowy i Pro",
+      "ja": "無料プランとProを比べる",
+      "nl": "Vergelijk Gratis en Pro",
+      "cs": "Porovnat bezplatný tarif a Pro",
+      "sk": "Porovnať bezplatný tarif a Pro",
+      "sv": "Jämför Gratis och Pro",
+      "da": "Sammenlign Gratis og Pro"
+    },
+    "Switch on Extra photos on the Scan tab to add a tag or label photo and a flaw photo before you scan. The estimate reads them all.": {
+      "comment": "What's New 1.9.2. 'Extra photos' is the Scan tab switch; 'Scan' is the tab.",
+      "en": "Switch on Extra photos on the Scan tab to add a tag or label photo and a flaw photo before you scan. The estimate reads them all.",
+      "ro": "Pornește Poze extra în fila Scanează ca să adaugi o poză cu eticheta și una cu un defect înainte de scanare. Estimarea le citește pe toate.",
+      "es": "Activa Fotos extra en la pestaña Escanear para añadir una foto de la etiqueta y otra de un defecto antes de escanear. La estimación las lee todas.",
+      "de": "Schalte Extra-Fotos im Tab Scannen ein, um vor dem Scan ein Foto vom Etikett und eins von einem Mangel hinzuzufügen. Die Schätzung liest alle.",
+      "zh-Hans": "在“扫描”页打开“附加照片”，扫描前可以加一张标签照片和一张瑕疵照片。估价会把它们都读一遍。",
+      "fr": "Active Photos en plus dans l'onglet Scanner pour ajouter une photo de l'étiquette et une photo d'un défaut avant de scanner. L'estimation les lit toutes.",
+      "it": "Attiva Foto extra nella scheda Scansiona per aggiungere una foto dell'etichetta e una di un difetto prima della scansione. La stima le legge tutte.",
+      "pt-BR": "Ative Fotos extras na aba Escanear para adicionar uma foto da etiqueta e uma de um defeito antes de escanear. A estimativa lê todas.",
+      "pl": "Włącz Dodatkowe zdjęcia na karcie Skanuj, żeby przed skanem dodać zdjęcie metki i zdjęcie wady. Wycena bierze pod uwagę wszystkie.",
+      "ja": "スキャンタブで「追加写真」をオンにすると、スキャン前にタグ・ラベルと傷・汚れの写真を追加できます。査定はすべての写真を読み取ります。",
+      "nl": "Zet Extra foto's aan op het tabblad Scan om voor het scannen een foto van het label en een van een gebrek toe te voegen. De schatting leest ze allemaal.",
+      "cs": "Zapni Další fotky na kartě Sken a před skenem přidej fotku štítku a fotku vady. Odhad přečte všechny.",
+      "sk": "Zapni Ďalšie fotky na karte Sken a pred skenom pridaj fotku štítku a fotku chyby. Odhad prečíta všetky.",
+      "sv": "Slå på Extra bilder på fliken Skanna för att lägga till en bild på etiketten och en på en skada innan du skannar. Uppskattningen läser alla.",
+      "da": "Slå Ekstra billeder til på fanen Scan for at tilføje et billede af mærket og et af en skade, før du scanner. Vurderingen læser dem alle."
+    },
+    "Pro results now show how rare a find is and roughly when it was made.": {
+      "comment": "What's New 1.9.2, the Rarity and Era row on a result",
+      "en": "Pro results now show how rare a find is and roughly when it was made.",
+      "ro": "Rezultatele Pro arată acum cât de rară e o găselniță și cam când a fost făcută.",
+      "es": "Los resultados Pro ahora muestran lo raro que es un hallazgo y más o menos cuándo se hizo.",
+      "de": "Pro-Ergebnisse zeigen jetzt, wie selten ein Fund ist und ungefähr wann er hergestellt wurde.",
+      "zh-Hans": "Pro 结果现在会显示好物有多稀有，以及大概的年代。",
+      "fr": "Les résultats Pro indiquent désormais la rareté d'une trouvaille et à peu près quand elle a été fabriquée.",
+      "it": "I risultati Pro ora mostrano quanto è rara una scoperta e più o meno quando è stata fatta.",
+      "pt-BR": "Os resultados Pro agora mostram o quão raro é um achado e mais ou menos quando foi feito.",
+      "pl": "Wyniki Pro pokazują teraz, jak rzadkie jest znalezisko i mniej więcej kiedy powstało.",
+      "ja": "Proの結果に、お宝の希少性とおおよその年代が表示されるようになりました。",
+      "nl": "Pro-resultaten laten nu zien hoe zeldzaam een vondst is en ongeveer wanneer hij gemaakt is.",
+      "cs": "Výsledky Pro teď ukazují, jak vzácný nález je a zhruba kdy vznikl.",
+      "sk": "Výsledky Pro teraz ukazujú, aký vzácny je nález a zhruba kedy vznikol.",
+      "sv": "Pro-resultat visar nu hur sällsynt ett fynd är och ungefär när det tillverkades.",
+      "da": "Pro-resultater viser nu, hvor sjældent et fund er, og omtrent hvornår det blev lavet."
+    },
+    "Value items from a photo or a description": {
+      "comment": "Free vs Pro table row",
+      "en": "Value items from a photo or a description",
+      "ro": "Evaluează obiecte dintr-o poză sau o descriere",
+      "es": "Valora artículos con una foto o una descripción",
+      "de": "Sachen per Foto oder Beschreibung bewerten",
+      "zh-Hans": "用照片或描述给物品估价",
+      "fr": "Estimer des articles par photo ou description",
+      "it": "Valuta oggetti da una foto o una descrizione",
+      "pt-BR": "Avaliar itens por foto ou descrição",
+      "pl": "Wyceniaj rzeczy ze zdjęcia lub opisu",
+      "ja": "写真や説明からアイテムを査定",
+      "nl": "Spullen taxeren met een foto of beschrijving",
+      "cs": "Ocenění věcí z fotky nebo popisu",
+      "sk": "Ocenenie vecí z fotky alebo popisu",
+      "sv": "Värdera saker från en bild eller en beskrivning",
+      "da": "Vurder ting ud fra et billede eller en beskrivelse"
+    },
+    "Unlimited": {
+      "comment": "Free vs Pro table cell: Pro has no daily scan limit (fair use stated under the table). Short, a narrow column.",
+      "en": "Unlimited",
+      "ro": "Nelimitat",
+      "es": "Ilimitado",
+      "de": "Unbegrenzt",
+      "zh-Hans": "不限次数",
+      "fr": "Illimité",
+      "it": "Illimitato",
+      "pt-BR": "Ilimitado",
+      "pl": "Bez limitu",
+      "ja": "無制限",
+      "nl": "Onbeperkt",
+      "cs": "Neomezeně",
+      "sk": "Neobmedzene",
+      "sv": "Obegränsat",
+      "da": "Ubegrænset"
+    },
+    "Save every find in My Finds": {
+      "comment": "Free vs Pro table row. 'My Finds' is the tab.",
+      "en": "Save every find in My Finds",
+      "ro": "Salvează fiecare găselniță în Găselnițe",
+      "es": "Guarda cada hallazgo en Mis hallazgos",
+      "de": "Jeden Fund in Meine Funde speichern",
+      "zh-Hans": "每件好物都存进“我的好物”",
+      "fr": "Garder chaque trouvaille dans Mes trouvailles",
+      "it": "Salva ogni scoperta in Le mie scoperte",
+      "pt-BR": "Salvar cada achado em Meus achados",
+      "pl": "Zapisuj każde znalezisko w Moich znaleziskach",
+      "ja": "すべてのお宝をマイお宝に保存",
+      "nl": "Elke vondst bewaren in Mijn vondsten",
+      "cs": "Ukládání každého nálezu do Moje nálezy",
+      "sk": "Ukladanie každého nálezu do Moje nálezy",
+      "sv": "Spara varje fynd i Mina fynd",
+      "da": "Gem hvert fund i Mine fund"
+    },
+    "Thrift Flip profit check": {
+      "comment": "Free vs Pro table row. 'Thrift Flip' is a feature name, never translated.",
+      "en": "Thrift Flip profit check",
+      "ro": "Calculul de profit Thrift Flip",
+      "es": "Cálculo de ganancia de Thrift Flip",
+      "de": "Gewinncheck mit Thrift Flip",
+      "zh-Hans": "Thrift Flip 利润测算",
+      "fr": "Calcul de bénéfice Thrift Flip",
+      "it": "Calcolo del guadagno con Thrift Flip",
+      "pt-BR": "Cálculo de lucro do Thrift Flip",
+      "pl": "Sprawdzanie zysku w Thrift Flip",
+      "ja": "Thrift Flipで利益チェック",
+      "nl": "Winstcheck met Thrift Flip",
+      "cs": "Výpočet zisku v Thrift Flip",
+      "sk": "Výpočet zisku v Thrift Flip",
+      "sv": "Vinstkoll med Thrift Flip",
+      "da": "Gevinsttjek med Thrift Flip"
+    },
+    "1 question a week": {
+      "comment": "Free vs Pro table cell: the free plan's Ask Tag allowance. Short, a narrow column.",
+      "en": "1 question a week",
+      "ro": "1 întrebare pe săptămână",
+      "es": "1 pregunta a la semana",
+      "de": "1 Frage pro Woche",
+      "zh-Hans": "每周 1 个问题",
+      "fr": "1 question par semaine",
+      "it": "1 domanda a settimana",
+      "pt-BR": "1 pergunta por semana",
+      "pl": "1 pytanie tygodniowo",
+      "ja": "週1回の質問",
+      "nl": "1 vraag per week",
+      "cs": "1 otázka týdně",
+      "sk": "1 otázka týždenne",
+      "sv": "1 fråga i veckan",
+      "da": "1 spørgsmål om ugen"
+    },
+    "My Flips profit ledger": {
+      "comment": "Free vs Pro table row. 'My Flips' is the tab.",
+      "en": "My Flips profit ledger",
+      "ro": "Registrul de profit din Flipuri",
+      "es": "Registro de ganancias en Mis reventas",
+      "de": "Gewinnbuch in Meine Flips",
+      "zh-Hans": "“我的转卖”利润账本",
+      "fr": "Registre des bénéfices dans Mes reventes",
+      "it": "Registro dei guadagni in Le mie rivendite",
+      "pt-BR": "Registro de lucros em Minhas revendas",
+      "pl": "Rejestr zysków w Moich flipach",
+      "ja": "マイリセールの利益台帳",
+      "nl": "Winstoverzicht in Mijn flips",
+      "cs": "Přehled zisků v Moje flipy",
+      "sk": "Prehľad ziskov v Moje flipy",
+      "sv": "Vinstliggaren i Mina flippar",
+      "da": "Gevinstoversigten i Mine flips"
+    },
+    "Every sale, and CSV export": {
+      "comment": "Free vs Pro table cell: Pro's ledger shows every sold flip and exports CSV. Short, a narrow column.",
+      "en": "Every sale, and CSV export",
+      "ro": "Toate vânzările și export CSV",
+      "es": "Todas las ventas y CSV",
+      "de": "Alle Verkäufe und CSV-Export",
+      "zh-Hans": "全部销售，可导出 CSV",
+      "fr": "Toutes les ventes et export CSV",
+      "it": "Tutte le vendite ed export CSV",
+      "pt-BR": "Todas as vendas e CSV",
+      "pl": "Wszystkie sprzedaże i CSV",
+      "ja": "すべての販売とCSV書き出し",
+      "nl": "Alle verkopen en CSV-export",
+      "cs": "Všechny prodeje a CSV",
+      "sk": "Všetky predaje a CSV",
+      "sv": "Alla försäljningar och CSV",
+      "da": "Alle salg og CSV-eksport"
+    },
+    "Extra photos — a tag or label and a flaw close-up with each scan": {
+      "comment": "Free vs Pro table row, Pro only (1.9.2). 'Extra photos' is the Scan tab switch.",
+      "en": "Extra photos — a tag or label and a flaw close-up with each scan",
+      "ro": "Poze extra — eticheta și un prim-plan cu un defect la fiecare scanare",
+      "es": "Fotos extra — la etiqueta y un primer plano de un defecto en cada escaneo",
+      "de": "Extra-Fotos — Etikett und eine Nahaufnahme eines Mangels bei jedem Scan",
+      "zh-Hans": "附加照片：每次扫描可加标签和瑕疵特写",
+      "fr": "Photos en plus — l'étiquette et un gros plan d'un défaut à chaque scan",
+      "it": "Foto extra — l'etichetta e un primo piano di un difetto a ogni scansione",
+      "pt-BR": "Fotos extras — a etiqueta e um close de um defeito em cada escaneamento",
+      "pl": "Dodatkowe zdjęcia — metka i zbliżenie wady przy każdym skanie",
+      "ja": "追加写真：スキャンごとにタグ・ラベルと傷・汚れのアップ",
+      "nl": "Extra foto's — het label en een close-up van een gebrek bij elke scan",
+      "cs": "Další fotky — štítek a detail vady u každého skenu",
+      "sk": "Ďalšie fotky — štítok a detail chyby pri každom skene",
+      "sv": "Extra bilder — etiketten och en närbild på en skada vid varje skanning",
+      "da": "Ekstra billeder — mærket og et nærbillede af en skade ved hver scanning"
+    },
+    "Free and Pro": {
+      "comment": "Title of the Free vs Pro table. 'Free' is the free plan.",
+      "en": "Free and Pro",
+      "ro": "Gratuit și Pro",
+      "es": "Gratis y Pro",
+      "de": "Gratis und Pro",
+      "zh-Hans": "免费版和 Pro",
+      "fr": "Gratuit et Pro",
+      "it": "Gratis e Pro",
+      "pt-BR": "Grátis e Pro",
+      "pl": "Darmowy i Pro",
+      "ja": "無料とPro",
+      "nl": "Gratis en Pro",
+      "cs": "Zdarma a Pro",
+      "sk": "Zadarmo a Pro",
+      "sv": "Gratis och Pro",
+      "da": "Gratis og Pro"
+    },
+    "Free": {
+      "comment": "Column heading in the Free vs Pro table: the free plan. Short, a narrow column.",
+      "en": "Free",
+      "ro": "Gratuit",
+      "es": "Gratis",
+      "de": "Gratis",
+      "zh-Hans": "免费版",
+      "fr": "Gratuit",
+      "it": "Gratis",
+      "pt-BR": "Grátis",
+      "pl": "Darmowy",
+      "ja": "無料",
+      "nl": "Gratis",
+      "cs": "Zdarma",
+      "sk": "Zadarmo",
+      "sv": "Gratis",
+      "da": "Gratis"
+    },
+    "included": {
+      "comment": "VoiceOver, Free vs Pro table: a plan has this feature. Read after 'Free:' or 'Pro:'.",
+      "en": "included",
+      "ro": "inclus",
+      "es": "incluido",
+      "de": "enthalten",
+      "zh-Hans": "包含",
+      "fr": "inclus",
+      "it": "incluso",
+      "pt-BR": "incluído",
+      "pl": "w cenie",
+      "ja": "含まれる",
+      "nl": "inbegrepen",
+      "cs": "v ceně",
+      "sk": "v cene",
+      "sv": "ingår",
+      "da": "inkluderet"
+    },
+    "not included": {
+      "comment": "VoiceOver, Free vs Pro table: a plan does not have this feature. Read after 'Free:' or 'Pro:'.",
+      "en": "not included",
+      "ro": "nu e inclus",
+      "es": "no incluido",
+      "de": "nicht enthalten",
+      "zh-Hans": "不包含",
+      "fr": "non inclus",
+      "it": "non incluso",
+      "pt-BR": "não incluído",
+      "pl": "brak",
+      "ja": "含まれない",
+      "nl": "niet inbegrepen",
+      "cs": "není v ceně",
+      "sk": "nie je v cene",
+      "sv": "ingår inte",
+      "da": "ikke inkluderet"
+    },
+    "Free: %@. Pro: %@.": {
+      "comment": "VoiceOver value of a Free vs Pro table row. Each %@ is 'included', 'not included' or the plan's limit, such as '1 a day'.",
+      "en": "Free: %@. Pro: %@.",
+      "ro": "Gratuit: %@. Pro: %@.",
+      "es": "Gratis: %@. Pro: %@.",
+      "de": "Gratis: %@. Pro: %@.",
+      "zh-Hans": "免费版：%@。Pro：%@。",
+      "fr": "Gratuit : %@. Pro : %@.",
+      "it": "Gratis: %@. Pro: %@.",
+      "pt-BR": "Grátis: %@. Pro: %@.",
+      "pl": "Darmowy: %@. Pro: %@.",
+      "ja": "無料：%@。Pro：%@。",
+      "nl": "Gratis: %@. Pro: %@.",
+      "cs": "Zdarma: %@. Pro: %@.",
+      "sk": "Zadarmo: %@. Pro: %@.",
+      "sv": "Gratis: %@. Pro: %@.",
+      "da": "Gratis: %@. Pro: %@."
+    },
+    "%lld a day": {
+      "comment": "Free vs Pro table cell: the free plan's daily scan allowance, e.g. '1 a day'. Short, a narrow column.",
+      "en": {
+        "one": "%lld a day",
+        "other": "%lld a day"
+      },
+      "ro": {
+        "one": "%lld pe zi",
+        "few": "%lld pe zi",
+        "other": "%lld pe zi"
+      },
+      "es": {
+        "one": "%lld al día",
+        "other": "%lld al día"
+      },
+      "de": {
+        "one": "%lld pro Tag",
+        "other": "%lld pro Tag"
+      },
+      "zh-Hans": "每天 %lld 次",
+      "fr": {
+        "one": "%lld par jour",
+        "many": "%lld par jour",
+        "other": "%lld par jour"
+      },
+      "it": {
+        "one": "%lld al giorno",
+        "many": "%lld al giorno",
+        "other": "%lld al giorno"
+      },
+      "pt-BR": {
+        "one": "%lld por dia",
+        "many": "%lld por dia",
+        "other": "%lld por dia"
+      },
+      "pl": {
+        "one": "%lld dziennie",
+        "few": "%lld dziennie",
+        "many": "%lld dziennie",
+        "other": "%lld dziennie"
+      },
+      "ja": "1日%lld回",
+      "nl": {
+        "one": "%lld per dag",
+        "other": "%lld per dag"
+      },
+      "cs": {
+        "one": "%lld denně",
+        "few": "%lld denně",
+        "many": "%lld denně",
+        "other": "%lld denně"
+      },
+      "sk": {
+        "one": "%lld denne",
+        "few": "%lld denne",
+        "many": "%lld denne",
+        "other": "%lld denne"
+      },
+      "sv": {
+        "one": "%lld om dagen",
+        "other": "%lld om dagen"
+      },
+      "da": {
+        "one": "%lld om dagen",
+        "other": "%lld om dagen"
+      }
+    },
+    "Latest %lld sales": {
+      "comment": "Free vs Pro table cell: the free ledger shows only the most recent N sold flips. Short, a narrow column.",
+      "en": {
+        "one": "Latest sale",
+        "other": "Latest %lld sales"
+      },
+      "ro": {
+        "one": "Ultima vânzare",
+        "few": "Ultimele %lld vânzări",
+        "other": "Ultimele %lld de vânzări"
+      },
+      "es": {
+        "one": "Última venta",
+        "other": "Últimas %lld ventas"
+      },
+      "de": {
+        "one": "Letzter Verkauf",
+        "other": "Letzte %lld Verkäufe"
+      },
+      "zh-Hans": "最近 %lld 笔销售",
+      "fr": {
+        "one": "Dernière vente",
+        "many": "%lld dernières ventes",
+        "other": "%lld dernières ventes"
+      },
+      "it": {
+        "one": "Ultima vendita",
+        "many": "Ultime %lld vendite",
+        "other": "Ultime %lld vendite"
+      },
+      "pt-BR": {
+        "one": "Última venda",
+        "many": "Últimas %lld vendas",
+        "other": "Últimas %lld vendas"
+      },
+      "pl": {
+        "one": "Ostatnia sprzedaż",
+        "few": "Ostatnie %lld sprzedaże",
+        "many": "Ostatnie %lld sprzedaży",
+        "other": "Ostatnie %lld sprzedaży"
+      },
+      "ja": "直近%lld件の販売",
+      "nl": {
+        "one": "Laatste verkoop",
+        "other": "Laatste %lld verkopen"
+      },
+      "cs": {
+        "one": "Poslední prodej",
+        "few": "Poslední %lld prodeje",
+        "many": "Posledních %lld prodejů",
+        "other": "Posledních %lld prodejů"
+      },
+      "sk": {
+        "one": "Posledný predaj",
+        "few": "Posledné %lld predaje",
+        "many": "Posledných %lld predajov",
+        "other": "Posledných %lld predajov"
+      },
+      "sv": {
+        "one": "Senaste försäljningen",
+        "other": "Senaste %lld försäljningarna"
+      },
+      "da": {
+        "one": "Seneste salg",
+        "other": "Seneste %lld salg"
+      }
     }
   }
 }

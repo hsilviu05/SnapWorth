@@ -67,6 +67,10 @@ struct SnapWorthApp: App {
         // asynchronously, and a payload arriving while the analytics backend
         // is still unconfigured would be dropped by the no-op `track`.
         CrashReporter.shared.start()
+
+        // Before any view: onboarding finishing is what tells a new install
+        // from an update, and it must not have run yet (`WhatsNew`).
+        WhatsNew.recordLaunch(currentVersion: WhatsNew.currentVersion)
     }
 
     // ── SwiftData container ───────────────────────────────────────────────────
@@ -237,6 +241,7 @@ struct SnapWorthApp: App {
     static func scanSharedImage(_ image: UIImage, origin: SharedImageOrigin,
                                 center: NotificationCenter = .default) {
         Analytics.shared.track(.widgetOpened(source: origin.source.rawValue))
+        LaunchAnnouncement.routeArrivedThisForeground = true
         center.post(name: .snapWidgetOpenScan, object: nil)
         center.post(name: .snapScanSharedImage, object: image,
                     userInfo: [SharedImageOrigin.userInfoKey: origin])
@@ -261,6 +266,7 @@ struct SnapWorthApp: App {
     ///
     /// In-app navigation posts its route directly; it has nothing to dismiss.
     static func open(_ name: Notification.Name, center: NotificationCenter = .default) {
+        LaunchAnnouncement.routeArrivedThisForeground = true
         if name != .snapWidgetOpenScan {
             center.post(name: .snapDismissForRoute, object: nil)
         }

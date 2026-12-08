@@ -226,6 +226,16 @@ enum AnalyticsEvent {
     /// The same card closed without an answer.
     case featureVoteDismissed
 
+    // ── Announcements (1.9.2) ────────────────────────────────────────
+    /// The release notes were shown, once per version, to someone who had
+    /// used the app before updating (`WhatsNew`). `version` is the app's
+    /// marketing version.
+    case whatsNewShown(version: String)
+    /// The Free vs Pro table appeared. `source` is a
+    /// `PlanComparison.Source` raw value. A tap through to the paywall is
+    /// `paywall_viewed{trigger:compare_plans}`.
+    case planComparisonShown(source: String)
+
     // ── Ratings ──────────────────────────────────────────────────────
     /// `ReviewPrompt` asked iOS for a rating prompt. Whether iOS showed one is
     /// not knowable — it answers nothing — so this counts requests, which is
@@ -333,6 +343,8 @@ enum AnalyticsEvent {
         case .notificationStatus:   return "notification_status"
         case .featureVoted:         return "feature_voted"
         case .featureVoteDismissed: return "feature_vote_dismissed"
+        case .whatsNewShown:        return "whats_new_shown"
+        case .planComparisonShown:  return "plan_comparison_shown"
         case .soldListingsOpened:   return "sold_listings_opened"
         case .reviewPromptRequested: return "review_prompt_requested"
         case .persistentStoreFallback: return "persistent_store_fallback"
@@ -412,6 +424,10 @@ enum AnalyticsEvent {
             return ["status": status]
         case let .featureVoted(choice):
             return ["choice": choice]
+        case let .whatsNewShown(version):
+            return ["version": version]
+        case let .planComparisonShown(source):
+            return ["source": source]
         case let .listingGenerated(marketplace), let .listingPhotoCleaned(marketplace),
              let .listingCopied(marketplace), let .listingShared(marketplace),
              let .marketplaceOpened(marketplace):
@@ -589,6 +605,9 @@ enum PaywallTrigger: String, CaseIterable {
     case extraPhotos = "extra_photos"
     /// The locked Rarity and Era row on a free user's result (1.9.2).
     case rarityEra = "rarity_era"
+    /// "See Pro plans" on the Free vs Pro table (`PlanComparisonView`),
+    /// wherever that was opened from.
+    case comparePlans = "compare_plans"
 }
 
 // ═══════════════════════════════════════════════════════════════════
