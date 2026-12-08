@@ -198,6 +198,11 @@ struct ScanView: View {
         .onChange(of: showHaul) { _, open in
             if open { TrialTip.markOpened(.haul) }
         }
+        // What's New and the Free vs Pro table wait for a scan to finish:
+        // presented from above this tab, either would drop its result sheet.
+        .onChange(of: vm.isAnalyzing || captureInFlight) { _, busy in
+            LaunchAnnouncement.isScanInFlight = busy
+        }
         .onChange(of: showRack) { _, open in
             if open { TrialTip.markOpened(.rack) }
         }

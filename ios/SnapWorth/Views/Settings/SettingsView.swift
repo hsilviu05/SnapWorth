@@ -25,6 +25,9 @@ struct SettingsView: View {
     /// in App Store Connect. Redeeming outside the app works too, but only
     /// from the App Store's account page, which nobody finds.
     @State private var showRedeemCode = false
+    /// The Free vs Pro table, and this version's release notes, on request.
+    @State private var showComparison = false
+    @State private var showWhatsNew = false
     @AppStorage(Analytics.enabledKey) private var analyticsEnabled = true
     @AppStorage(SaleSharing.enabledKey) private var shareSalePrices = false
     @AppStorage(SaleSharing.askedKey) private var askedAboutSales = false
@@ -79,6 +82,11 @@ struct SettingsView: View {
 
                 // ── Account ────────────────────────────────────────────────
                 Section("Account") {
+                    if !isPro {
+                        SettingsRow(icon: "rectangle.split.2x1", label: "Compare Free and Pro") {
+                            showComparison = true
+                        }
+                    }
                     if isPro {
                         SettingsRow(icon: "creditcard", label: "Manage subscription") {
                             vm.openURL("https://apps.apple.com/account/subscriptions")
@@ -122,6 +130,9 @@ struct SettingsView: View {
 
                 // ── Support ────────────────────────────────────────────────
                 Section("Support") {
+                    if WhatsNew.release(for: WhatsNew.currentVersion) != nil {
+                        SettingsRow(icon: "sparkles", label: "What's New") { showWhatsNew = true }
+                    }
                     NavigationLink {
                         FeedbackView(initialType: .featureRequest)
                     } label: {
@@ -328,6 +339,14 @@ struct SettingsView: View {
                 Task { await purchaseService.refreshEntitlements() }
             }
         }
+        .sheet(isPresented: $showComparison) {
+            PlanComparisonView(purchaseService: purchaseService, source: .settings)
+        }
+        .sheet(isPresented: $showWhatsNew) {
+            if let release = WhatsNew.release(for: WhatsNew.currentVersion) {
+                WhatsNewView(release: release, purchaseService: purchaseService, isPro: isPro)
+            }
+        }
         .sheet(isPresented: $showInvite) {
             InviteFriendView(status: referral)
         }
@@ -336,6 +355,8 @@ struct SettingsView: View {
         .onReceive(NotificationCenter.default.publisher(for: .snapDismissForRoute)) { _ in
             showPaywall = false
             showInvite = false
+            showComparison = false
+            showWhatsNew = false
         }
         .task { referral = await ReferralAPIClient.shared.status() }
         .alert(vm.noticeTitle, isPresented: $vm.showNotice) {
