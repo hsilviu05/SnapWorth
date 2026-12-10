@@ -71,6 +71,12 @@
             "value" : "Dê um preço com o ${applicationName}"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pôr um preço com o ${applicationName}"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -165,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escaneie um item com o ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digitalizar um artigo com o ${applicationName}"
           }
         },
         "ro" : {
@@ -263,6 +275,12 @@
             "value" : "Avalie um item com o ${applicationName}"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaliar um artigo com o ${applicationName}"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -357,6 +375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quanto vale isso no ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto vale isto no ${applicationName}"
           }
         },
         "ro" : {
