@@ -4,7 +4,8 @@ The app ships in English (`en`, the development language), Romanian (`ro`),
 Spanish (`es`), German (`de`), Simplified Chinese (`zh-Hans`), and since 1.8.1
 French (`fr`), Italian (`it`), Brazilian Portuguese (`pt-BR`), Polish (`pl`),
 Japanese (`ja`) and Dutch (`nl`), and since 1.9.1 Czech (`cs`), Slovak (`sk`),
-Swedish (`sv`) and Danish (`da`).
+Swedish (`sv`) and Danish (`da`), and European Portuguese (`pt-PT`) since
+the release after 1.9.2.
 
 The six added in 1.8.1 have not had a native reader. Their voice follows the
 existing four: informal (tu, tu, você, ty, je; polite です/ます in Japanese),
@@ -15,6 +16,17 @@ The four added in 1.9.1 have not had one either. They are informal too (ty,
 ty, du, du), Czech and Slovak avoid past-tense forms that would need the
 reader's gender, and Tag's own first person is masculine. A find is *nález*,
 *nález*, *fynd* and *fund*; Haul is *Úlovek*, *Úlovok*, *Fångst* and *Fangst*.
+
+European Portuguese has not had a native reader either. It is a separate
+translation, not the Brazilian one respelled: *tu* with its own verb forms
+rather than *você*, continuous forms as *a + infinitive* (*A analisar…*), and
+Apple's European vocabulary — *Definições*, *ecrã bloqueado*, *Atividades em
+direto*, *Tempo de ecrã*, *Fotografias*, *fototeca*, *câmara*, *telemóvel*,
+*partilhar*, *guardar*, *subscrição*. A scan is a *digitalização*, an item an
+*artigo*, a find an *achado*, a flip a *revenda*; Haul is *Lote* in the app and
+*Coleção* in the widgets, Rack scan the *Digitalização do expositor*, a thrift
+run a *ronda de segunda mão*, and fees and shipping *comissões* and *portes*.
+Ask Tag sends `pt-PT`, so its answers come back in European Portuguese too.
 
 ## Where the strings live
 
@@ -143,10 +155,10 @@ A key whose value depends on a count is written with all three:
 ```
 
 English, Spanish, German, Dutch, Swedish and Danish inflect once, at 1, so they need `one` and
-`other`. Romanian needs `few` as well. French, Italian and Brazilian Portuguese
+`other`. Romanian needs `few` as well. French, Italian and both Portugueses
 need `one`, `many` and `other`: CLDR's `many` is for exact millions, which the
-app never counts, so it carries the words of `other`; French and Portuguese put
-0 in `one`. Polish needs all four: `one` (1), `few` (2–4, 22–24, …), `many`
+app never counts, so it carries the words of `other`; French and Brazilian Portuguese
+put 0 in `one`; Italian and European Portuguese put it in `other`. Polish needs all four: `one` (1), `few` (2–4, 22–24, …), `many`
 (0, 5–21, …) and `other`, which only fractions reach and which repeats `many`.
 Czech and Slovak need the same four with other edges: `one` (1), `few` (2–4
 only), `other` (0 and 5 upwards) and `many`, which only fractions reach and

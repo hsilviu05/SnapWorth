@@ -237,6 +237,7 @@ class TestPrices:
         assert assist.language_name("fr") == "French"
         assert assist.language_name("it") == "Italian"
         assert assist.language_name("pt-BR") == "Brazilian Portuguese"
+        assert assist.language_name("pt-PT") == "European Portuguese"
         assert assist.language_name("pl") == "Polish"
         assert assist.language_name("ja") == "Japanese"
         assert assist.language_name("nl") == "Dutch"

@@ -71,6 +71,12 @@
             "value" : " a "
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " a "
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -166,6 +172,12 @@
             "value" : "%@ no seu garimpo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ na tua coleção"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +269,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de lucro este mês %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ de lucro este mês %@"
@@ -357,6 +375,12 @@
             "value" : "%@ escaneados"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ digitalizados"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -452,6 +476,12 @@
             "value" : "%@ neste rolê"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nesta ronda"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -542,6 +572,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ a %@"
@@ -804,6 +840,30 @@
             }
           }
         },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · sequência de %lld dias"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · sequência de %lld dia"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · sequência de %lld dias"
+                }
+              }
+            }
+          }
+        },
         "ro" : {
           "variations" : {
             "plural" : {
@@ -954,6 +1014,12 @@
             "value" : "%@, %@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1047,6 +1113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, lucro desconhecido até você adicionar os preços"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, lucro desconhecido até adicionares os preços"
           }
         },
         "ro" : {
@@ -1144,6 +1216,12 @@
             "value" : "%@. Último dado conhecido: abra o SnapWorth para atualizar."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Último dado conhecido: abre o SnapWorth para atualizar."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1235,6 +1313,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld"
@@ -1474,6 +1558,30 @@
           }
         },
         "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sequência de %lld dias"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sequência de %lld dia"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sequência de %lld dias"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
           "variations" : {
             "plural" : {
               "many" : {
@@ -1809,6 +1917,30 @@
             }
           }
         },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld achados"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld achado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld achados"
+                }
+              }
+            }
+          }
+        },
         "ro" : {
           "variations" : {
             "plural" : {
@@ -2097,6 +2229,30 @@
           }
         },
         "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld revendas vendidas este mês"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld revenda vendida este mês"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld revendas vendidas este mês"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
           "variations" : {
             "plural" : {
               "many" : {
@@ -2432,6 +2588,30 @@
             }
           }
         },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Restam %lld digitalizações grátis hoje"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Resta %lld digitalização grátis hoje"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Restam %lld digitalizações grátis hoje"
+                }
+              }
+            }
+          }
+        },
         "ro" : {
           "variations" : {
             "plural" : {
@@ -2738,6 +2918,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld itens"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld artigos"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld artigo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld artigos"
                 }
               }
             }
@@ -3054,6 +3258,30 @@
             }
           }
         },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vendidos · adiciona os preços"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vendido · adiciona os preços"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vendidos · adiciona os preços"
+                }
+              }
+            }
+          }
+        },
         "ro" : {
           "variations" : {
             "plural" : {
@@ -3203,6 +3431,12 @@
             "value" : "Volte amanhã, ou seja Pro"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volta amanhã, ou passa a Pro"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3294,6 +3528,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palpite do dia"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Palpite do dia"
@@ -3395,6 +3635,12 @@
             "value" : "Feito por hoje. Volte amanhã."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feito por hoje. Volta amanhã."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3488,6 +3734,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descubra quanto vale"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descobre quanto vale"
           }
         },
         "ro" : {
@@ -3586,6 +3838,12 @@
             "value" : "Chute o preço de revenda de um item por dia e mantenha sua sequência."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adivinha o preço de revenda de um artigo por dia e mantém a tua sequência."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3680,6 +3938,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chute hoje para não perder"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adivinha hoje para não perderes"
           }
         },
         "ro" : {
@@ -3778,6 +4042,12 @@
             "value" : "Chute o preço de hoje"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adivinha o preço de hoje"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3871,6 +4141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garimpo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coleção"
           }
         },
         "ro" : {
@@ -3969,6 +4245,12 @@
             "value" : "Valor do garimpo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valor da coleção"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4062,6 +4344,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garimpo na Tela Bloqueada"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coleção no ecrã bloqueado"
           }
         },
         "ro" : {
@@ -4159,6 +4447,12 @@
             "value" : "Garimpo valendo %@, %@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coleção no valor de %@, %@"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4252,6 +4546,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garimpo valendo %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coleção no valor de %@"
           }
         },
         "ro" : {
@@ -4349,6 +4649,12 @@
             "value" : "Quantos escaneamentos grátis você tem hoje."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantas digitalizações grátis tens hoje."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4442,6 +4748,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Último dado conhecido: abra o SnapWorth para atualizar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último dado conhecido: abre o SnapWorth para atualizar"
           }
         },
         "ro" : {
@@ -4539,6 +4851,12 @@
             "value" : "Último escaneado"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última digitalização"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4634,6 +4952,12 @@
             "value" : "Último escaneado, %@, %@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última digitalização, %@, %@"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4724,6 +5048,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último: %@"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Último: %@"
@@ -4824,6 +5154,12 @@
             "value" : "Nenhum achado escaneado ainda"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda sem achados digitalizados"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4917,6 +5253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum achado ainda"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda sem achados"
           }
         },
         "ro" : {
@@ -5014,6 +5356,12 @@
             "value" : "Nenhuma revenda vendida este mês"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda sem revendas vendidas este mês"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5107,6 +5455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem escaneamentos grátis hoje"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem digitalizações grátis hoje"
           }
         },
         "ro" : {
@@ -5204,6 +5558,12 @@
             "value" : "Nenhum escaneamento ainda"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda sem digitalizações"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5297,6 +5657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada escaneado ainda"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda nada digitalizado"
           }
         },
         "ro" : {
@@ -5394,6 +5760,12 @@
             "value" : "Nada escaneado ainda. Toque para escanear seu primeiro achado."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda nada digitalizado. Toca para digitalizar o teu primeiro achado."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5487,6 +5859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada ainda"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda nada"
           }
         },
         "ro" : {
@@ -5584,6 +5962,12 @@
             "value" : "Um toque para escanear qualquer item usado."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um toque para digitalizar qualquer artigo em segunda mão."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5677,6 +6061,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abra o SnapWorth"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o SnapWorth"
           }
         },
         "ro" : {
@@ -5774,6 +6164,12 @@
             "value" : "Abra o SnapWorth com a câmera pronta."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o SnapWorth com a câmara pronta."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5869,6 +6265,12 @@
             "value" : "Abre o SnapWorth com a câmera pronta."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o SnapWorth com a câmara pronta."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5959,6 +6361,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lucro este mês"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lucro este mês"
@@ -6059,6 +6467,12 @@
             "value" : "Scan rápido"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digitalização rápida"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6149,6 +6563,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achados recentes"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Achados recentes"
@@ -6249,6 +6669,12 @@
             "value" : "Escanear"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digitalizar"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6342,6 +6768,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escanear um item"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digitalizar um artigo"
           }
         },
         "ro" : {
@@ -6439,6 +6871,12 @@
             "value" : "Número de escaneamentos ainda indisponível. Abra o SnapWorth."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Número de digitalizações ainda indisponível. Abre o SnapWorth."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6532,6 +6970,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escaneie agora"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digitaliza agora"
           }
         },
         "ro" : {
@@ -6629,6 +7073,12 @@
             "value" : "Escaneie algo para começar"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digitaliza algo para começar"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6722,6 +7172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escaneie algo para começar o rolê"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digitaliza algo para começar a ronda"
           }
         },
         "ro" : {
@@ -6819,6 +7275,12 @@
             "value" : "Escaneie seu primeiro achado"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digitaliza o teu primeiro achado"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6912,6 +7374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escaneamentos restantes"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digitalizações restantes"
           }
         },
         "ro" : {
@@ -7009,6 +7477,12 @@
             "value" : "Veja seu valor total de revenda num relance."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vê o teu valor total de revenda num relance."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7100,6 +7574,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "SnapWorth"
@@ -7200,6 +7680,12 @@
             "value" : "Garimpo do SnapWorth, %@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coleção do SnapWorth, %@"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7293,6 +7779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garimpo do SnapWorth, %@ escaneados, valendo %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coleção do SnapWorth, %@ digitalizados, no valor de %@."
           }
         },
         "ro" : {
@@ -7390,6 +7882,12 @@
             "value" : "Garimpo do SnapWorth, %@, %@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coleção do SnapWorth, %@, %@"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7483,6 +7981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SnapWorth, nenhum achado escaneado ainda"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth, ainda sem achados digitalizados"
           }
         },
         "ro" : {
@@ -7580,6 +8084,12 @@
             "value" : "SnapWorth, nenhum achado ainda. Escaneie algo para começar."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth, ainda sem achados. Digitaliza algo para começar."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7673,6 +8183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SnapWorth. Nada escaneado ainda."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth. Ainda nada digitalizado."
           }
         },
         "ro" : {
@@ -7770,6 +8286,12 @@
             "value" : "Toque para escanear\nseu primeiro achado"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para digitalizar\no teu primeiro achado"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7865,6 +8387,12 @@
             "value" : "As últimas coisas que você escaneou, e quanto valem."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As últimas coisas que digitalizaste, e quanto valem."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7955,6 +8483,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este mês"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este mês"
@@ -8055,6 +8589,12 @@
             "value" : "Rolê de garimpo"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ronda de segunda mão"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8148,6 +8688,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rolê de garimpo em andamento, %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ronda de segunda mão em curso, %@"
           }
         },
         "ro" : {
@@ -8245,6 +8791,12 @@
             "value" : "Rolê de garimpo começado, nada escaneado ainda"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ronda de segunda mão começada, ainda nada digitalizado"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8338,6 +8890,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rolê de garimpo, %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ronda de segunda mão, %@"
           }
         },
         "ro" : {
@@ -8435,6 +8993,12 @@
             "value" : "Rolê de garimpo, %@, valendo %@, começou às %@"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ronda de segunda mão, %@, no valor de %@, começou às %@"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8530,6 +9094,12 @@
             "value" : "Rolê de garimpo, último dado conhecido, nada escaneado ainda"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ronda de segunda mão, último dado conhecido, ainda nada digitalizado"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8623,6 +9193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escaneamentos ilimitados"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digitalizações ilimitadas"
           }
         },
         "ro" : {
@@ -8877,6 +9453,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Escaneamentos ilimitados, sequência de %lld dias escaneando"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Digitalizações ilimitadas, sequência de %lld dias a digitalizar"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Digitalizações ilimitadas, sequência de %lld dia a digitalizar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Digitalizações ilimitadas, sequência de %lld dias a digitalizar"
                 }
               }
             }
@@ -9193,6 +9793,30 @@
             }
           }
         },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ilimitado · sequência de %lld dias"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ilimitado · sequência de %lld dia"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ilimitado · sequência de %lld dias"
+                }
+              }
+            }
+          }
+        },
         "ro" : {
           "variations" : {
             "plural" : {
@@ -9342,6 +9966,12 @@
             "value" : "O que suas revendas vendidas renderam de verdade."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que as tuas revendas vendidas renderam de facto."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9435,6 +10065,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seu garimpo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua coleção"
           }
         },
         "ro" : {
@@ -9532,6 +10168,12 @@
             "value" : "Seu valor total de revenda, sem desbloquear."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu valor total de revenda, sem desbloquear."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9623,6 +10265,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dias seguidos"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "dias seguidos"
@@ -9724,6 +10372,12 @@
             "value" : "decorrido"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "decorrido"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9820,6 +10474,12 @@
             "value" : "escaneamento grátis restante hoje"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "digitalização grátis restante hoje"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9913,6 +10573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "escaneamentos grátis restantes hoje"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "digitalizações grátis restantes hoje"
           }
         },
         "ro" : {
@@ -10172,6 +10838,30 @@
             }
           }
         },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "de %lld revendas"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "de %lld revenda"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "de %lld revendas"
+                }
+              }
+            }
+          }
+        },
         "ro" : {
           "variations" : {
             "plural" : {
@@ -10321,6 +11011,12 @@
             "value" : "nada escaneado ainda"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ainda nada digitalizado"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10412,6 +11108,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "início"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "início"
