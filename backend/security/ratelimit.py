@@ -348,6 +348,12 @@ ASSIST_FREE_WEEKLY_RETRIES = int(os.environ.get("ASSIST_FREE_WEEKLY_RETRIES", "3
 # an hour the app makes. The IP cap still applies to it.
 TRENDS_RATE_MAX_REQUESTS = int(os.environ.get("TRENDS_RATE_MAX_REQUESTS", "60"))
 
+# /barcode (1.10.0) costs no model call, but each uncached lookup spends one of
+# UPCitemdb's trial requests, 100 a day for the whole server. Nobody reads more
+# than a few barcodes an hour before pricing one, so this stops one device, or
+# a leaked token, from spending everyone's lookups.
+BARCODE_RATE_MAX_REQUESTS = int(os.environ.get("BARCODE_RATE_MAX_REQUESTS", "15"))
+
 # Per source IP — the real backstop. Set higher than the free scan cap so
 # shared egress (carrier NAT, office wifi) doesn't punish legitimate users.
 # One bucket for every route that has a limit, authenticated or not.

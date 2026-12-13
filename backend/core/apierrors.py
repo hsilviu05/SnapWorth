@@ -73,6 +73,13 @@ LEGIT_PHOTOS_INVALID = "legit_photos_invalid"
 #: `/scan/text` was sent a description too short, too long or with no
 #: letters in it once sanitised (400).
 DESCRIPTION_INVALID = "description_invalid"
+#: `/barcode` was sent something that is not an EAN or UPC with a valid
+#: check digit (400).
+BARCODE_INVALID = "barcode_invalid"
+#: No barcode source knows the code (404). The app offers to type it instead.
+BARCODE_NOT_FOUND = "barcode_not_found"
+#: No barcode source could be reached, or the lookup quota is spent (503).
+BARCODE_UNAVAILABLE = "barcode_unavailable"
 
 # The upload itself (400). `imagevalidation.ImageValidationError.code`.
 IMAGE_EMPTY = "image_empty"
