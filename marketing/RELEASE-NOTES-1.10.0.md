@@ -79,7 +79,7 @@ Please test on this build:
 - [ ] Xcode 27 (`.xcode-version`), scheme **SnapWorth**, Release, from a clean
       checkout of `main`. Organizer shows **1.10.0 (40)** for the app and all
       three extensions.
-- [ ] Upload once. A re-archive needs 41.
+- [x] Upload once. A re-archive needs 41.
 
 ### 3. TestFlight
 - [ ] 40 has no *Missing Compliance* badge.
@@ -99,6 +99,7 @@ Please test on this build:
 
 ### Build 40 — the archive
 
-- **Archive commit:** _fill in_
-- **Organizer creation date:** _fill in_
-- **Upload:** _fill in_
+- **Archive commit:** `5168c6c` (main after #504), from a clean worktree
+- **Organizer creation date:** 2026-12-13 23:45:11 EET, Xcode 27.2
+- **Upload:** 2026-12-13 23:48:28 EET, accepted, no warnings. App, widgets,
+  share and stickers all 1.10.0 (40). Not submitted for review.
