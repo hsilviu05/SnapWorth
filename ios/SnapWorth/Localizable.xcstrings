@@ -19068,6 +19068,108 @@
         }
       }
     },
+    "Add what posting a sold item cost you, and it comes out of your profit." : {
+      "comment" : "What's New in 1.10.0, detail for \"Shipping in My Flips\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadej, kolik stálo odeslání prodané věci, a odečte se to od zisku."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilføj, hvad det kostede at sende en solgt ting, så trækkes det fra din fortjeneste."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trag ein, was der Versand eines verkauften Artikels gekostet hat – es wird vom Gewinn abgezogen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add what posting a sold item cost you, and it comes out of your profit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade lo que te costó enviar un artículo vendido y se descuenta de tu beneficio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute ce que t'a coûté l'envoi d'un article vendu, et c'est déduit de ton bénéfice."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi quanto ti è costato spedire un articolo venduto e verrà tolto dal profitto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "売れたアイテムの発送にかかった費用を入力すると、利益から差し引かれます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vul in wat het versturen van een verkocht item kostte, en het gaat van je winst af."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj, ile kosztowała wysyłka sprzedanego przedmiotu, a odejmie się to od zysku."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione quanto custou enviar um item vendido, e isso sai do seu lucro."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adiciona quanto te custou enviar um artigo vendido, e isso sai do teu lucro."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaugă cât te-a costat trimiterea unui obiect vândut, iar suma se scade din profit."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadaj, koľko stálo odoslanie predanej veci, a odpočíta sa to od zisku."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till vad det kostade att skicka en såld sak, så dras det från vinsten."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "填入寄出已售物品的花费，它会从利润中扣除。"
+          }
+        }
+      }
+    },
     "Add your %@ profit with Pro" : {
       "comment" : "Locked row on the Year in Finds sheet for free users; opens the paywall. %@ is a year, such as 2026.",
       "extractionState" : "manual",
@@ -43336,6 +43438,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "底价"
+          }
+        }
+      }
+    },
+    "For books, games and DVDs: tap Type it instead, then Scan a barcode, and the title is filled in for you." : {
+      "comment" : "What's New in 1.10.0. \"Type it instead\" and \"Scan a barcode\" are buttons; keep their translations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U knih, her a DVD: klepni na Napsat to, pak na Naskenovat čárový kód a název se vyplní sám."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Til bøger, spil og dvd'er: tryk på Skriv det i stedet og derefter Scan en stregkode, så udfyldes titlen for dig."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Bücher, Spiele und DVDs: Tippe auf „Stattdessen eintippen“ und dann auf „Barcode scannen“ – der Titel wird für dich eingetragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For books, games and DVDs: tap Type it instead, then Scan a barcode, and the title is filled in for you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para libros, juegos y DVD: toca Mejor escríbelo y luego Escanear un código de barras, y el título se rellena solo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les livres, jeux et DVD : touche Écris-le plutôt, puis Scanner un code-barres, et le titre est rempli pour toi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per libri, giochi e DVD: tocca Scrivilo, poi Scansiona un codice a barre, e il titolo si compila da solo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本・ゲーム・DVD は「文字で入力」から「バーコードを読み取る」をタップすると、タイトルが自動で入力されます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor boeken, games en dvd's: tik op Typ het in en dan op Scan een barcode, en de titel wordt voor je ingevuld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Książki, gry i DVD: stuknij Wpisz zamiast tego, a potem Zeskanuj kod kreskowy, a tytuł wpisze się sam."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para livros, jogos e DVDs: toque em Digitar em vez disso e depois em Escanear um código de barras, e o título é preenchido para você."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para livros, jogos e DVDs: toca em Escrever em vez disso e depois em Digitalizar um código de barras, e o título fica preenchido."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pentru cărți, jocuri și DVD-uri: apasă Scrie-l în schimb, apoi Scanează un cod de bare, iar titlul se completează singur."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pri knihách, hrách a DVD: ťukni na Napísať to, potom na Naskenovať čiarový kód a názov sa vyplní sám."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För böcker, spel och dvd:er: tryck på Skriv in det i stället och sedan Skanna en streckkod, så fylls titeln i åt dig."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "书籍、游戏和 DVD：轻点“改为输入文字”，再轻点“扫描条形码”，名称会自动填好。"
           }
         }
       }
@@ -81398,6 +81602,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在利润中计入运费"
+          }
+        }
+      }
+    },
+    "Shipping in My Flips" : {
+      "comment" : "What's New in 1.10.0, title. \"My Flips\" is the ledger tab; keep its translation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doprava v Mých flipech"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt i Mine flips"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versand in Meine Flips"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shipping in My Flips"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envío en Mis reventas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La livraison dans Mes reventes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spedizione in Le mie rivendite"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイリセールに送料"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verzending in Mijn flips"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysyłka w Moich flipach"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frete em Minhas revendas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portes nas Minhas revendas"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transportul în Flipuri"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doprava v Mojich flipoch"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frakt i Mina flippar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“我的转卖”支持运费"
           }
         }
       }
