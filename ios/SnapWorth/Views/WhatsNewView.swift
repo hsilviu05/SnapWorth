@@ -87,6 +87,16 @@ enum WhatsNew {
     /// patch releases) shows nothing, and is recorded as seen.
     static var releases: [Release] {
         [
+            Release(version: "1.10.0", items: [
+                Item(icon: "barcode.viewfinder",
+                     title: String(localized: "Scan a barcode"),
+                     detail: String(localized: "For books, games and DVDs: tap Type it instead, then Scan a barcode, and the title is filled in for you."),
+                     isPro: false),
+                Item(icon: "shippingbox",
+                     title: String(localized: "Shipping in My Flips"),
+                     detail: String(localized: "Add what posting a sold item cost you, and it comes out of your profit."),
+                     isPro: false),
+            ]),
             Release(version: "1.9.2", items: [
                 Item(icon: "photo.stack",
                      title: String(localized: "Extra photos"),

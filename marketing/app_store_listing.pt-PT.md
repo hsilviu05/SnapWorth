@@ -93,6 +93,7 @@ O QUE GANHAS
 • Widgets: o valor da tua coleção no ecrã bloqueado; os teus últimos achados, as digitalizações restantes e o palpite do dia no ecrã principal
 • Palpite do dia: adivinha o preço de revenda de um artigo por dia, sem gastar digitalizações
 • Partilhar com o SnapWorth: partilha uma fotografia ou captura de ecrã de qualquer app e vê quanto vale
+• Códigos de barras: em livros, jogos e DVDs, digitaliza o código de barras e o título fica preenchido para avaliares
 • Ask Tag: uma pergunta grátis por semana ao Tag, a nossa mascote, sobre preço, onde vender ou como anunciar
 
 --------------------------
@@ -119,7 +120,7 @@ O Pro acrescenta:
 • Leitura da etiqueta: fotografa a etiqueta para uma estimativa mais afinada
 • As dicas do Tag em cada achado, e o Ask Tag sem o limite semanal
 • Histórico do valor da coleção e tendências de segunda mão
-• Registo de lucros: quanto pagaste, por quanto vendeste e o lucro depois das comissões, com exportação CSV
+• Registo de lucros: quanto pagaste, por quanto vendeste e o lucro depois das comissões e dos portes, com exportação CSV
 
 Subscrição mensal ou anual; a anual inclui uma experiência grátis, com a duração indicada antes de subscreveres. Cancela quando quiseres nas definições do iPhone.
 

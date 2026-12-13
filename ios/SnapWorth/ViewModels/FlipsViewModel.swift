@@ -390,12 +390,13 @@ final class FlipsViewModel {
         day.calendar = Calendar(identifier: .gregorian)
         day.dateFormat = "yyyy-MM-dd"
 
-        var rows = ["Date,Item,Paid,Sold,Fees,Profit,ROI,Currency"]
+        var rows = ["Date,Item,Paid,Sold,Fees,Shipping,Profit,ROI,Currency"]
         for r in sold {
             let date = r.soldDate.map { day.string(from: $0) } ?? ""
             let paid = r.paidPrice.map { Self.moneyColumn($0) } ?? ""
             let soldStr = r.soldPrice.map { Self.moneyColumn($0) } ?? ""
             let fees = r.feesEstimate.map { Self.moneyColumn($0) } ?? ""
+            let shipping = r.shippingCost.map { Self.moneyColumn($0) } ?? ""
             let profit = r.realizedProfit.map { Self.moneyColumn($0) } ?? ""
             let roi = r.roi.map { Self.roiColumn($0) } ?? ""
             // Only the item name is free text, and only free text is neutered.
@@ -404,7 +405,8 @@ final class FlipsViewModel {
             // entire point of it.
             let cols = [Self.csvEscape(date), Self.csvText(r.itemName),
                         Self.csvEscape(paid), Self.csvEscape(soldStr),
-                        Self.csvEscape(fees), Self.csvEscape(profit),
+                        Self.csvEscape(fees), Self.csvEscape(shipping),
+                        Self.csvEscape(profit),
                         Self.csvEscape(roi), SaleCurrency.of(r, locale: locale)]
             rows.append(cols.joined(separator: ","))
         }

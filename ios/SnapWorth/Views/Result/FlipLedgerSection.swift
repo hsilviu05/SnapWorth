@@ -61,6 +61,7 @@ struct FlipStatusCard: View {
     let result: ScanResult
     @Binding var soldPriceText: String
     @Binding var feesText: String
+    @Binding var shippingText: String
     let focus: FocusState<ResultView.Field?>.Binding
     /// Everything that has to follow a change to the ledger figures — the
     /// sheet's `ledgerDidChange`, which refreshes the widget.
@@ -127,6 +128,7 @@ struct FlipStatusCard: View {
         currencyMenu
         moneyRow(title: "Sold for", text: $soldPriceText, field: .sold)
         moneyRow(title: "Fees (optional)", text: $feesText, field: .fees)
+        moneyRow(title: "Shipping (optional)", text: $shippingText, field: .shipping)
         DatePicker("Sold date", selection: soldDateBinding, in: ...Date(), displayedComponents: .date)
             .font(.dmSans(14, weight: .medium))
             .foregroundStyle(Color.snapEspresso)

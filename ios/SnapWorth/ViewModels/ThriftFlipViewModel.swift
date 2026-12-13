@@ -331,6 +331,7 @@ final class ThriftFlipViewModel {
         // the same rule, so a correction after the save cannot write a
         // different kind of number than the save did.
         result.feesEstimate = Self.ledgerFees(from: calculation)
+        if let calculation { result.shippingCost = Self.ledgerShipping(from: calculation) }
         // In dollars, as everything on this screen is: its fields' "$", the
         // resale price seeded from the dollar estimate, the fee table. Left
         // nil it was read as the region default (#224), and My Flips printed
@@ -361,20 +362,26 @@ final class ThriftFlipViewModel {
 
     /// What goes into `ScanResult.feesEstimate` for a given verdict.
     ///
-    /// Shipping is always included because the user typed it. The platform fee
-    /// only when the fee table had an entry: `feesUnknown` means the verdict
-    /// itself was fee-blind and said so on screen, and its `platformFees` is an
-    /// assumed zero — recording that would turn a stated uncertainty into a
-    /// number the ledger reports as measured.
+    /// The platform fee only, and only when the fee table had an entry:
+    /// `feesUnknown` means the verdict itself was fee-blind and said so on
+    /// screen, and its `platformFees` is an assumed zero — recording that would
+    /// turn a stated uncertainty into a number the ledger reports as measured.
+    /// Shipping has its own field (`ledgerShipping`); it was folded in here
+    /// before the ledger had one.
     ///
-    /// Nil when there is no verdict at all, which leaves the field untouched
-    /// rather than zeroing a fee that was once known.
-    private static func ledgerFees(from calculation: FlipCalculation?) -> Double? {
-        guard let calculation else { return nil }
-        let known = calculation.feesUnknown
-            ? calculation.shippingCost
-            : calculation.platformFees + calculation.shippingCost
-        return NSDecimalNumber(decimal: known).doubleValue
+    /// Nil when there is no verdict at all, or the fees are unknown, which
+    /// leaves the field untouched rather than zeroing a fee that was once known.
+    static func ledgerFees(from calculation: FlipCalculation?) -> Double? {
+        guard let calculation, !calculation.feesUnknown else { return nil }
+        return NSDecimalNumber(decimal: calculation.platformFees).doubleValue
+    }
+
+    /// What goes into `ScanResult.shippingCost`: what the user typed, or nil
+    /// for a blank field, so clearing it after a save clears the row too.
+    static func ledgerShipping(from calculation: FlipCalculation) -> Double? {
+        calculation.shippingCost > 0
+            ? NSDecimalNumber(decimal: calculation.shippingCost).doubleValue
+            : nil
     }
 
     /// Keeps an already-saved ledger row in step with the inputs it came from.
@@ -401,6 +408,7 @@ final class ThriftFlipViewModel {
         if let fees = Self.ledgerFees(from: calculation) {
             result.feesEstimate = fees
         }
+        if let calculation { result.shippingCost = Self.ledgerShipping(from: calculation) }
     }
 
     func reset() {

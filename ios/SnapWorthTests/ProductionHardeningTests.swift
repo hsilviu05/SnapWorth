@@ -5,6 +5,7 @@ import Security
 import SwiftUI
 import XCTest
 import UIKit
+import Vision
 @testable import SnapWorth
 
 // MARK: - Upload image preparation
@@ -1795,6 +1796,7 @@ final class ScanPersistenceFailureTests: XCTestCase {
         original.legitCheckData = Data([7])
         original.askTagData = Data([8])
         original.extraPhotosData = Data([9])
+        original.shippingCost = 3.5
 
         let copy = original.detachedCopy()
 
@@ -1820,6 +1822,7 @@ final class ScanPersistenceFailureTests: XCTestCase {
             "soldPrice": { $0.soldPrice == $1.soldPrice },
             "soldDate": { $0.soldDate == $1.soldDate },
             "feesEstimate": { $0.feesEstimate == $1.feesEstimate },
+            "shippingCost": { $0.shippingCost == $1.shippingCost },
             "notes": { $0.notes == $1.notes },
             "saleCurrency": { $0.saleCurrency == $1.saleCurrency },
             "outcomeID": { $0.outcomeID == $1.outcomeID },
@@ -5715,7 +5718,7 @@ final class FlipsCSVExportTests: XCTestCase {
     @MainActor
     private func row(_ item: ScanResult) -> [String] {
         let lines = FlipsViewModel().csv([item]).components(separatedBy: "\r\n")
-        XCTAssertEqual(lines.first, "Date,Item,Paid,Sold,Fees,Profit,ROI,Currency")
+        XCTAssertEqual(lines.first, "Date,Item,Paid,Sold,Fees,Shipping,Profit,ROI,Currency")
         return (lines.count > 1 ? lines[1] : "").components(separatedBy: ",")
     }
 
@@ -5776,13 +5779,16 @@ final class FlipsCSVExportTests: XCTestCase {
         XCTAssertEqual(cols[2], "8.00")
         XCTAssertEqual(cols[3], "65.00")
         XCTAssertEqual(cols[4], "9.00")
-        XCTAssertEqual(cols[5], "48.00")
+        XCTAssertEqual(cols[5], "", "no shipping recorded leaves the cell empty, not 0.00")
+        XCTAssertEqual(cols[6], "48.00")
     }
 
     @MainActor
     func test_everyMoneyColumnIsTwoDecimalsOnAwkwardInput() {
-        let cols = row(sold("Jacket", paid: 12.345, price: 65.675, fees: 9.005))
-        for index in 2...5 {
+        let item = sold("Jacket", paid: 12.345, price: 65.675, fees: 9.005)
+        item.shippingCost = 3.335
+        let cols = row(item)
+        for index in 2...6 {
             let parts = cols[index].components(separatedBy: ".")
             XCTAssertEqual(parts.count, 2, "column \(index) has no decimal point")
             XCTAssertEqual(parts[1].count, 2, "column \(index) is not at cent scale")
@@ -5795,9 +5801,9 @@ final class FlipsCSVExportTests: XCTestCase {
         // Neutering it would make the loss a text cell and the column would
         // stop summing — which is the reason only free text is neutered.
         let cols = row(sold("Jacket", paid: 40, price: 25, fees: 5))
-        XCTAssertEqual(cols[5], "-20.00")
-        XCTAssertFalse(cols[5].hasPrefix("'"))
-        XCTAssertFalse(cols[5].hasPrefix("\""))
+        XCTAssertEqual(cols[6], "-20.00")
+        XCTAssertFalse(cols[6].hasPrefix("'"))
+        XCTAssertFalse(cols[6].hasPrefix("\""))
     }
 
     @MainActor
@@ -5805,16 +5811,16 @@ final class FlipsCSVExportTests: XCTestCase {
         // 0.4249… exported as "42%", so profit ÷ paid did not give the number
         // in the ROI cell. Two decimals closes it.
         let cols = row(sold("Sweater", paid: 8, price: 65, fees: 9))
-        XCTAssertEqual(cols[6], "600.00%")
+        XCTAssertEqual(cols[7], "600.00%")
 
         let awkward = row(sold("Tee", paid: 47, price: 67, fees: 0))
-        XCTAssertEqual(awkward[6], "42.55%")
+        XCTAssertEqual(awkward[7], "42.55%")
     }
 
     @MainActor
-    func test_theFileIsEightColumnsAndRFC4180Quoted() {
+    func test_theFileIsNineColumnsAndRFC4180Quoted() {
         let cols = row(sold("Nike, Air Max", paid: 10, price: 30))
-        XCTAssertEqual(cols.count, 9, "the quoted comma splits naively into two")
+        XCTAssertEqual(cols.count, 10, "the quoted comma splits naively into two")
         let line = FlipsViewModel().csv([sold("Nike, Air Max", paid: 10, price: 30)])
             .components(separatedBy: "\r\n")[1]
         XCTAssertTrue(line.contains("\"Nike, Air Max\""))
@@ -8355,10 +8361,11 @@ final class ThriftFlipLedgerFeesTests: XCTestCase {
         XCTAssertTrue(vm.saveToLedger(repository: try repository()))
 
         let saved = try XCTUnwrap(vm.scanResult)
-        let expected = NSDecimalNumber(
-            decimal: calculation.platformFees + calculation.shippingCost).doubleValue
-        XCTAssertEqual(expected, 12.2, accuracy: storageRounding, "sanity: $7.20 + $5")
+        let expected = NSDecimalNumber(decimal: calculation.platformFees).doubleValue
+        XCTAssertEqual(expected, 7.2, accuracy: storageRounding, "sanity: 13.6% of $50 + $0.40")
         XCTAssertEqual(try XCTUnwrap(saved.feesEstimate), expected, accuracy: storageRounding)
+        // Shipping has its own column now, rather than being folded into fees.
+        XCTAssertEqual(try XCTUnwrap(saved.shippingCost), 5, accuracy: storageRounding)
         XCTAssertEqual(saved.paidPrice, 10)
     }
 
@@ -8411,9 +8418,9 @@ final class ThriftFlipLedgerFeesTests: XCTestCase {
 
     func test_aFeeBlindVerdictIsNotRecordedAsMeasured() {
         // `feesUnknown` means the table had no entry and the verdict said so;
-        // its `platformFees` is an assumed zero. `saveToLedger` records only
-        // the shipping the user typed in that case, so a stated uncertainty
-        // does not become a number the ledger reports as fact.
+        // its `platformFees` is an assumed zero. `saveToLedger` records no fee
+        // in that case, only the shipping the user typed, so a stated
+        // uncertainty does not become a number the ledger reports as fact.
         //
         // Asserted on the calculation rather than through the view model: every
         // marketplace in the picker currently has a fee entry, so the branch is
@@ -8427,6 +8434,57 @@ final class ThriftFlipLedgerFeesTests: XCTestCase {
                                        fee: MarketplaceFees.fee(for: .ebay))
         XCTAssertFalse(known.feesUnknown)
         XCTAssertGreaterThan(known.platformFees, 0)
+
+        XCTAssertNil(ThriftFlipViewModel.ledgerFees(from: blind))
+        XCTAssertEqual(ThriftFlipViewModel.ledgerShipping(from: blind), 5)
+    }
+}
+
+// ── Shipping in My Flips (poll round 2026-11) ────────────────────────────────
+
+final class LedgerShippingTests: XCTestCase {
+
+    private func sold(paid: Double, price: Double, fees: Double?,
+                      shipping: Double?) -> ScanResult {
+        let result = ScanResult(itemName: "Item", brand: "B", category: "clothing",
+                                conditionNotes: "Good", valueLow: 40, valueHigh: 60,
+                                confidence: "High", soldListingsCount: 0,
+                                listingTitle: "T", listingDescription: "D",
+                                paidPrice: paid, statusRaw: "sold", soldPrice: price,
+                                soldDate: Date(), feesEstimate: fees)
+        result.shippingCost = shipping
+        return result
+    }
+
+    func test_shippingComesOutOfProfit() {
+        XCTAssertEqual(sold(paid: 10, price: 50, fees: 7.2, shipping: 5).realizedProfit,
+                       Decimal(50) - Decimal(10) - Decimal(7.2) - Decimal(5))
+    }
+
+    func test_aFlipSavedBeforeShippingIsUnchanged() {
+        // Nil on every row written before the field existed, read as 0.
+        XCTAssertEqual(sold(paid: 10, price: 50, fees: 12.2, shipping: nil).realizedProfit,
+                       Decimal(50) - Decimal(10) - Decimal(12.2))
+    }
+
+    func test_anInfiniteShippingHasNoProfit() {
+        // The same guard the other amounts have: `Decimal(.infinity)` traps.
+        XCTAssertNil(sold(paid: 10, price: 50, fees: nil, shipping: .infinity).realizedProfit)
+    }
+
+    func test_theDetachedCopyKeepsShipping() {
+        XCTAssertEqual(sold(paid: 10, price: 50, fees: nil, shipping: 4.5)
+            .detachedCopy().shippingCost, 4.5)
+    }
+
+    @MainActor
+    func test_theCSVHasAShippingColumn() {
+        let lines = FlipsViewModel().csv([sold(paid: 10, price: 50, fees: 7.2, shipping: 5)])
+            .components(separatedBy: "\r\n")
+        let header = lines[0].components(separatedBy: ",")
+        let row = lines[1].components(separatedBy: ",")
+        let column = try! XCTUnwrap(header.firstIndex(of: "Shipping"))
+        XCTAssertEqual(row[column], "5.00")
     }
 }
 
@@ -8474,17 +8532,21 @@ final class ThriftFlipSavedRowSyncTests: XCTestCase {
                        "the ledger row still holds the price the user corrected")
     }
 
-    func test_correctingTheShippingReachesTheFeesToo() throws {
-        // The stored fee is shipping plus the platform's cut, so the other
-        // three inputs move it as well as the shop price does.
+    func test_correctingTheShippingReachesTheRow() throws {
+        // Shipping is stored on its own, so correcting it moves the row's
+        // shipping and leaves the platform's cut where it was.
         defer { AppLaunchState.reset() }
         let vm = try savedFlip()
-        let before = try XCTUnwrap(vm.scanResult?.feesEstimate)
+        let feesBefore = try XCTUnwrap(vm.scanResult?.feesEstimate)
+        XCTAssertEqual(try XCTUnwrap(vm.scanResult?.shippingCost), 5, accuracy: 0.0001)
 
         vm.shippingText = "15"
 
-        let after = try XCTUnwrap(vm.scanResult?.feesEstimate)
-        XCTAssertEqual(after - before, 10, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(vm.scanResult?.shippingCost), 15, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(vm.scanResult?.feesEstimate), feesBefore, accuracy: 0.0001)
+
+        vm.shippingText = ""
+        XCTAssertNil(vm.scanResult?.shippingCost, "a cleared shipping field clears the row's")
     }
 
     func test_clearingTheFieldLeavesTheLastSavedValue() throws {
@@ -11160,7 +11222,7 @@ final class LedgerCurrencyTests: XCTestCase {
         let rows = [sold(paid: 20, price: 100, currency: "RON", on: day(9, 1)),
                     sold(paid: 8, price: 20, currency: "USD", on: day(9, 2))]
         let lines = FlipsViewModel().csv(rows, locale: ro).components(separatedBy: "\r\n")
-        XCTAssertEqual(lines[0], "Date,Item,Paid,Sold,Fees,Profit,ROI,Currency")
+        XCTAssertEqual(lines[0], "Date,Item,Paid,Sold,Fees,Shipping,Profit,ROI,Currency")
         XCTAssertEqual(lines[1].components(separatedBy: ",").last, "RON")
         XCTAssertEqual(lines[2].components(separatedBy: ",").last, "USD")
     }
@@ -12200,5 +12262,45 @@ final class ExtraPhotosTests: XCTestCase {
         XCTAssertEqual(PaywallTrigger.rarityEra.rawValue, "rarity_era")
         XCTAssertEqual(AnalyticsEvent.extraPhotosScanned(tag: true, flaws: false).parameters,
                        ["tag": "true", "flaws": "false"])
+    }
+}
+
+// ── Barcode lookup (poll round 2026-11) ──────────────────────────────────────
+
+final class BarcodeLookupTests: XCTestCase {
+
+    func test_theServerCodesAreWordedHere() {
+        let notFound = ScanAPIError.serverError(404, "No match", code: "barcode_not_found")
+        let invalid = ScanAPIError.serverError(400, "Not a barcode", code: "barcode_invalid")
+        let down = ScanAPIError.serverError(503, "Unavailable", code: "barcode_unavailable")
+        XCTAssertEqual(BarcodeLookup.message(for: notFound),
+                       String(localized: "No match for that barcode. Type the title instead."))
+        XCTAssertEqual(BarcodeLookup.message(for: invalid),
+                       String(localized: "That isn't a barcode SnapWorth can look up."))
+        XCTAssertEqual(BarcodeLookup.message(for: down),
+                       String(localized: "Barcode lookup isn't available right now. Type the title instead."))
+        // Anything else, a dropped connection included, reads as unavailable
+        // rather than showing the server's English sentence.
+        XCTAssertEqual(BarcodeLookup.message(for: URLError(.notConnectedToInternet)),
+                       BarcodeLookup.message(for: down))
+        XCTAssertEqual(BarcodeLookup.message(for: ScanAPIError.rateLimited(detail: "x", retryAfter: 60)),
+                       BarcodeLookup.message(for: down))
+    }
+
+    func test_theAnswerDecodes() throws {
+        let body = Data("""
+        {"code": "9780261102217", "kind": "book", "title": "The Hobbit",
+         "description": "Book: The Hobbit by J.R.R. Tolkien", "source": "open_library"}
+        """.utf8)
+        let match = try JSONDecoder().decode(BarcodeMatch.self, from: body)
+        XCTAssertEqual(match.description, "Book: The Hobbit by J.R.R. Tolkien")
+        XCTAssertTrue(ScanAPIClient.isSendableDescription(match.description))
+    }
+
+    @MainActor
+    func test_onlyUPCEIsNamedApartFromAnEAN() {
+        XCTAssertEqual(BarcodeScannerView.Coordinator.name(of: .upce), "upce")
+        XCTAssertEqual(BarcodeScannerView.Coordinator.name(of: .ean8), "ean8")
+        XCTAssertEqual(BarcodeScannerView.Coordinator.name(of: .ean13), "ean13")
     }
 }

@@ -35,6 +35,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from scan import aiconfig
 from scan import assist as assist_module
+from scan import barcode as barcode_module
 from core import fxlive
 from core import apierrors
 from core import background
@@ -80,6 +81,7 @@ from ops.observability import RequestContextMiddleware, configure_production_log
 from billing.quota import FREE_SCANS_PER_DAY, ScanQuota
 from security.ratelimit import (
     ASSIST_DAILY_MAX_REQUESTS,
+    BARCODE_RATE_MAX_REQUESTS,
     ASSIST_FREE_WEEKLY_MAX,
     ASSIST_FREE_WEEKLY_RETRIES,
     ASSIST_FREE_WINDOW_SECS,
@@ -948,6 +950,7 @@ ASSIST_FREE_BUCKET = "assist_free"
 ASSIST_FREE_RETRY_BUCKET = "assist_free_retry"
 TRENDS_BUCKET = "trends"
 RATES_BUCKET = "rates"
+BARCODE_BUCKET = "barcode"
 DATA_DELETION_BUCKET = "forget"
 
 
@@ -1772,7 +1775,7 @@ def privacy():
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy Policy — SnapWorth</title><style>{_STYLE}</style></head><body>
 <h1>Privacy Policy</h1>
-<p>Last updated: November 9, 2026</p>
+<p>Last updated: December 13, 2026</p>
 <p>SnapWorth ("we", "our", or "us") operates the SnapWorth mobile application.
 This page informs you of our policies regarding the collection, use, and
 disclosure of personal data when you use our Service.</p>
@@ -1899,6 +1902,10 @@ condition than the scan shows; and the brand and model the AI identified with
 the titles of sold listings found for it, to check that they are the same
 product. Never the photo, and never your device identifier, name, email
 address or location.</p>
+<p><strong>Open Library and UPCitemdb.</strong> When you scan a barcode, our
+server sends its digits, and nothing else, to Open Library (for a book's ISBN)
+or UPCitemdb (for other products) to look up what it is. They never receive
+the photo, your device identifier, name, email address or location.</p>
 <p><strong>TelemetryDeck.</strong> Receives the anonymous usage events described
 above. It never receives photos, item names, prices, or identifiers.</p>
 <p><strong>RevenueCat.</strong> Produces our subscription figures, such as
@@ -3550,6 +3557,54 @@ async def rates(
         raise APIError(503, apierrors.AI_UNAVAILABLE,
                        "Exchange rates are unavailable right now.")
     return RatesResponse(**table)
+
+
+class BarcodeRequest(BaseModel):
+    """Digits VisionKit read, and its name for the symbology, which only
+    matters to tell an 8-digit UPC-E from an EAN-8."""
+    code: str = Field(max_length=20)
+    symbology: str | None = Field(default=None, max_length=40)
+
+
+class BarcodeResponse(BaseModel):
+    """What the code names, worded for the Type it instead field. The user
+    reads it and taps Get the value; nothing is priced here."""
+    code: str
+    kind: str
+    title: str
+    description: str
+    source: str
+
+
+@app.post("/barcode", response_model=BarcodeResponse,
+          dependencies=[Depends(_refuse_outdated_build)])
+async def barcode(
+    request: Request,
+    req: BarcodeRequest,
+    principal: Principal = Depends(require_auth),
+) -> BarcodeResponse:
+    """A book, game or DVD barcode into a description (`scan/barcode.py`).
+
+    Free for everyone and spends no scan: the price comes from `/scan/text`,
+    once the user has seen what the barcode was matched to.
+    """
+    await _enforce_limits(principal.subject, _client_ip(request),
+                          bucket=BARCODE_BUCKET, limit=BARCODE_RATE_MAX_REQUESTS)
+    try:
+        code = barcode_module.normalise(req.code, req.symbology)
+    except barcode_module.BarcodeInvalid:
+        raise APIError(400, apierrors.BARCODE_INVALID,
+                       "That isn't a barcode SnapWorth can look up.") from None
+    try:
+        product = await barcode_module.lookup(code)
+    except barcode_module.LookupUnavailable:
+        raise APIError(503, apierrors.BARCODE_UNAVAILABLE,
+                       "Barcode lookup is unavailable right now. Type the title instead.") from None
+    if product is None:
+        raise APIError(404, apierrors.BARCODE_NOT_FOUND,
+                       "No match for that barcode. Type the title instead.")
+    return BarcodeResponse(code=code, kind=product.kind, title=product.title,
+                           description=product.description, source=product.source)
 
 
 @app.get("/trends", response_model=TrendsResponse,

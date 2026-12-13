@@ -31,8 +31,13 @@ final class ScanResult {
     /// What the item eventually sold for.
     var soldPrice: Double?
     var soldDate: Date?
-    /// Selling/shipping fees the user expects — treated as 0 in profit math.
+    /// Selling fees the user expects — treated as 0 in profit math when nil.
+    /// Flips saved before `shippingCost` existed may have shipping folded in
+    /// here; that money is still subtracted once, so their profit is unchanged.
     var feesEstimate: Double?
+    /// What posting the item cost the seller. Optional and additive, like the
+    /// rest of the ledger: nil on every flip saved before it, read as 0.
+    var shippingCost: Double?
     var notes: String?
 
     // ── Shared sale outcomes (#224) ───────────────────────────────────────
@@ -304,9 +309,11 @@ final class ScanResult {
         )
         // Not init parameters: both are set once a find is sold or shared,
         // the legit read once one is checked, Ask Tag once asked, and the
-        // close-ups once the scan that took them has been answered.
+        // close-ups once the scan that took them has been answered, shipping
+        // once a sold flip records it.
         copy.saleCurrency = saleCurrency
         copy.outcomeID = outcomeID
+        copy.shippingCost = shippingCost
         copy.legitCheckData = legitCheckData
         copy.askTagData = askTagData
         copy.extraPhotosData = extraPhotosData
@@ -571,7 +578,7 @@ final class ScanResult {
         set { statusRaw = newValue.rawValue }
     }
 
-    /// Realized profit: soldPrice − pricePaid − fees. Uses `Decimal` so money
+    /// Realized profit: soldPrice − pricePaid − fees − shipping. Uses `Decimal` so money
     /// math is exact. Nil unless the item is sold **and** a paid price is known
     /// — we never guess profit from a missing cost basis.
     var realizedProfit: Decimal? {
@@ -579,8 +586,10 @@ final class ScanResult {
         // `Decimal(Double.infinity)` is a precondition failure, and this runs
         // at launch (the widget seed). About 309 pasted digits parsed to
         // infinity before `MoneyInput.ceiling`; a row saved then has no profit.
-        guard sold.isFinite, paid.isFinite, (feesEstimate ?? 0).isFinite else { return nil }
-        return Decimal(sold) - Decimal(paid) - Decimal(feesEstimate ?? 0)
+        let fees = feesEstimate ?? 0
+        let shipping = shippingCost ?? 0
+        guard sold.isFinite, paid.isFinite, fees.isFinite, shipping.isFinite else { return nil }
+        return Decimal(sold) - Decimal(paid) - Decimal(fees) - Decimal(shipping)
     }
 
     /// ROI as a fraction (0.5 == +50%). Nil when the paid price is unknown or
