@@ -51,6 +51,7 @@ struct ResultView: View {
     @State private var paidPriceText: String
     @State private var soldPriceText: String
     @State private var feesText: String
+    @State private var shippingText: String
     @FocusState private var focusedField: Field?
     @State private var showShareSheet = false
     @State private var showShareChoice = false
@@ -76,7 +77,7 @@ struct ResultView: View {
 
     /// Which money field has the keyboard. Internal: the ledger cards
     /// (`FlipLedgerSection.swift`) take a binding to the sheet's focus.
-    enum Field { case paid, sold, fees, guess }
+    enum Field { case paid, sold, fees, shipping, guess }
 
     // ── Guess before the estimate ─────────────────────────────────────────────
     @AppStorage(GuessFirst.key) private var guessFirst = GuessFirst.defaultOn
@@ -133,6 +134,7 @@ struct ResultView: View {
         _paidPriceText = State(initialValue: gone ? "" : Self.moneyField(result.paidPrice))
         _soldPriceText = State(initialValue: gone ? "" : Self.moneyField(result.soldPrice))
         _feesText      = State(initialValue: gone ? "" : Self.moneyField(result.feesEstimate))
+        _shippingText  = State(initialValue: gone ? "" : Self.moneyField(result.shippingCost))
         _soldAtProfitOnOpen = State(initialValue: gone ? true : Self.isSaleAtProfit(result))
         _offersFirstResultCard = State(initialValue: FirstResultOffer.isOffered(
             isPro: purchaseService.isSubscribed, isFreshScan: isFreshScan,
@@ -284,7 +286,8 @@ struct ResultView: View {
                             .padding(.top, 12)
 
                         FlipStatusCard(result: result, soldPriceText: $soldPriceText,
-                                       feesText: $feesText, focus: $focusedField,
+                                       feesText: $feesText, shippingText: $shippingText,
+                                       focus: $focusedField,
                                        onLedgerChange: ledgerDidChange)
                             .padding(.horizontal, 20)
                             .padding(.top, 12)
@@ -478,6 +481,12 @@ struct ResultView: View {
             SaleCurrency.pin(result)
             if newValue.isEmpty { result.feesEstimate = nil }
             else if let parsed = MoneyInput.parse(newValue) { result.feesEstimate = parsed }
+            ledgerDidChange()
+        }
+        .onChange(of: shippingText) { _, newValue in
+            SaleCurrency.pin(result)
+            if newValue.isEmpty { result.shippingCost = nil }
+            else if let parsed = MoneyInput.parse(newValue) { result.shippingCost = parsed }
             ledgerDidChange()
         }
         // The Currency menu, and `SaleCurrency.pin`. The cached share card

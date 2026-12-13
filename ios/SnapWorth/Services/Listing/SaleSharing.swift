@@ -44,7 +44,7 @@ enum SaleCurrency {
     static func of(_ result: ScanResult, locale: Locale = .current) -> String {
         if let code = result.saleCurrency, all.contains(code) { return code }
         let hasAmount = result.paidPrice != nil || result.soldPrice != nil
-            || result.feesEstimate != nil
+            || result.feesEstimate != nil || result.shippingCost != nil
         return hasAmount ? unstated : regionDefault(locale: locale)
     }
 

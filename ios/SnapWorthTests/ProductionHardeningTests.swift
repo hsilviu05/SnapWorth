@@ -5715,7 +5715,7 @@ final class FlipsCSVExportTests: XCTestCase {
     @MainActor
     private func row(_ item: ScanResult) -> [String] {
         let lines = FlipsViewModel().csv([item]).components(separatedBy: "\r\n")
-        XCTAssertEqual(lines.first, "Date,Item,Paid,Sold,Fees,Profit,ROI,Currency")
+        XCTAssertEqual(lines.first, "Date,Item,Paid,Sold,Fees,Shipping,Profit,ROI,Currency")
         return (lines.count > 1 ? lines[1] : "").components(separatedBy: ",")
     }
 
@@ -8355,10 +8355,11 @@ final class ThriftFlipLedgerFeesTests: XCTestCase {
         XCTAssertTrue(vm.saveToLedger(repository: try repository()))
 
         let saved = try XCTUnwrap(vm.scanResult)
-        let expected = NSDecimalNumber(
-            decimal: calculation.platformFees + calculation.shippingCost).doubleValue
-        XCTAssertEqual(expected, 12.2, accuracy: storageRounding, "sanity: $7.20 + $5")
+        let expected = NSDecimalNumber(decimal: calculation.platformFees).doubleValue
+        XCTAssertEqual(expected, 7.2, accuracy: storageRounding, "sanity: 13.6% of $50 + $0.40")
         XCTAssertEqual(try XCTUnwrap(saved.feesEstimate), expected, accuracy: storageRounding)
+        // Shipping has its own column now, rather than being folded into fees.
+        XCTAssertEqual(try XCTUnwrap(saved.shippingCost), 5, accuracy: storageRounding)
         XCTAssertEqual(saved.paidPrice, 10)
     }
 
@@ -8411,9 +8412,9 @@ final class ThriftFlipLedgerFeesTests: XCTestCase {
 
     func test_aFeeBlindVerdictIsNotRecordedAsMeasured() {
         // `feesUnknown` means the table had no entry and the verdict said so;
-        // its `platformFees` is an assumed zero. `saveToLedger` records only
-        // the shipping the user typed in that case, so a stated uncertainty
-        // does not become a number the ledger reports as fact.
+        // its `platformFees` is an assumed zero. `saveToLedger` records no fee
+        // in that case, only the shipping the user typed, so a stated
+        // uncertainty does not become a number the ledger reports as fact.
         //
         // Asserted on the calculation rather than through the view model: every
         // marketplace in the picker currently has a fee entry, so the branch is
@@ -8427,6 +8428,57 @@ final class ThriftFlipLedgerFeesTests: XCTestCase {
                                        fee: MarketplaceFees.fee(for: .ebay))
         XCTAssertFalse(known.feesUnknown)
         XCTAssertGreaterThan(known.platformFees, 0)
+
+        XCTAssertNil(ThriftFlipViewModel.ledgerFees(from: blind))
+        XCTAssertEqual(ThriftFlipViewModel.ledgerShipping(from: blind), 5)
+    }
+}
+
+// ── Shipping in My Flips (poll round 2026-11) ────────────────────────────────
+
+final class LedgerShippingTests: XCTestCase {
+
+    private func sold(paid: Double, price: Double, fees: Double?,
+                      shipping: Double?) -> ScanResult {
+        let result = ScanResult(itemName: "Item", brand: "B", category: "clothing",
+                                conditionNotes: "Good", valueLow: 40, valueHigh: 60,
+                                confidence: "High", soldListingsCount: 0,
+                                listingTitle: "T", listingDescription: "D",
+                                paidPrice: paid, statusRaw: "sold", soldPrice: price,
+                                soldDate: Date(), feesEstimate: fees)
+        result.shippingCost = shipping
+        return result
+    }
+
+    func test_shippingComesOutOfProfit() {
+        XCTAssertEqual(sold(paid: 10, price: 50, fees: 7.2, shipping: 5).realizedProfit,
+                       Decimal(50) - Decimal(10) - Decimal(7.2) - Decimal(5))
+    }
+
+    func test_aFlipSavedBeforeShippingIsUnchanged() {
+        // Nil on every row written before the field existed, read as 0.
+        XCTAssertEqual(sold(paid: 10, price: 50, fees: 12.2, shipping: nil).realizedProfit,
+                       Decimal(50) - Decimal(10) - Decimal(12.2))
+    }
+
+    func test_anInfiniteShippingHasNoProfit() {
+        // The same guard the other amounts have: `Decimal(.infinity)` traps.
+        XCTAssertNil(sold(paid: 10, price: 50, fees: nil, shipping: .infinity).realizedProfit)
+    }
+
+    func test_theDetachedCopyKeepsShipping() {
+        XCTAssertEqual(sold(paid: 10, price: 50, fees: nil, shipping: 4.5)
+            .detachedCopy().shippingCost, 4.5)
+    }
+
+    @MainActor
+    func test_theCSVHasAShippingColumn() {
+        let lines = FlipsViewModel().csv([sold(paid: 10, price: 50, fees: 7.2, shipping: 5)])
+            .components(separatedBy: "\r\n")
+        let header = lines[0].components(separatedBy: ",")
+        let row = lines[1].components(separatedBy: ",")
+        let column = try! XCTUnwrap(header.firstIndex(of: "Shipping"))
+        XCTAssertEqual(row[column], "5.00")
     }
 }
 
@@ -8474,17 +8526,21 @@ final class ThriftFlipSavedRowSyncTests: XCTestCase {
                        "the ledger row still holds the price the user corrected")
     }
 
-    func test_correctingTheShippingReachesTheFeesToo() throws {
-        // The stored fee is shipping plus the platform's cut, so the other
-        // three inputs move it as well as the shop price does.
+    func test_correctingTheShippingReachesTheRow() throws {
+        // Shipping is stored on its own, so correcting it moves the row's
+        // shipping and leaves the platform's cut where it was.
         defer { AppLaunchState.reset() }
         let vm = try savedFlip()
-        let before = try XCTUnwrap(vm.scanResult?.feesEstimate)
+        let feesBefore = try XCTUnwrap(vm.scanResult?.feesEstimate)
+        XCTAssertEqual(try XCTUnwrap(vm.scanResult?.shippingCost), 5, accuracy: 0.0001)
 
         vm.shippingText = "15"
 
-        let after = try XCTUnwrap(vm.scanResult?.feesEstimate)
-        XCTAssertEqual(after - before, 10, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(vm.scanResult?.shippingCost), 15, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(vm.scanResult?.feesEstimate), feesBefore, accuracy: 0.0001)
+
+        vm.shippingText = ""
+        XCTAssertNil(vm.scanResult?.shippingCost, "a cleared shipping field clears the row's")
     }
 
     func test_clearingTheFieldLeavesTheLastSavedValue() throws {
@@ -11160,7 +11216,7 @@ final class LedgerCurrencyTests: XCTestCase {
         let rows = [sold(paid: 20, price: 100, currency: "RON", on: day(9, 1)),
                     sold(paid: 8, price: 20, currency: "USD", on: day(9, 2))]
         let lines = FlipsViewModel().csv(rows, locale: ro).components(separatedBy: "\r\n")
-        XCTAssertEqual(lines[0], "Date,Item,Paid,Sold,Fees,Profit,ROI,Currency")
+        XCTAssertEqual(lines[0], "Date,Item,Paid,Sold,Fees,Shipping,Profit,ROI,Currency")
         XCTAssertEqual(lines[1].components(separatedBy: ",").last, "RON")
         XCTAssertEqual(lines[2].components(separatedBy: ",").last, "USD")
     }
