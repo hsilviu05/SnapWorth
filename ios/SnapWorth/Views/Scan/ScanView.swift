@@ -1,6 +1,9 @@
 import SwiftUI
 import PhotosUI
 import SwiftData
+import AVFoundation
+import Vision
+import VisionKit
 
 struct ScanView: View {
     let purchaseService: any PurchaseService
@@ -994,6 +997,8 @@ struct TypeItSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
+    @State private var showBarcodeScanner = false
+    @State private var barcode: BarcodeLookup = .idle
 
     private var canSend: Bool { ScanAPIClient.isSendableDescription(text) }
 
@@ -1039,8 +1044,12 @@ struct TypeItSheet: View {
                             }
                         }
 
+                    if BarcodeScannerView.isSupported {
+                        barcodeRow
+                    }
+
                     PrimaryButton(title: "Get the value") { submit() }
-                        .disabled(!canSend)
+                        .disabled(!canSend || barcode == .lookingUp)
 
                     if !isPro {
                         Text("Uses today's free scan.")
@@ -1079,11 +1088,205 @@ struct TypeItSheet: View {
         .onChange(of: photoItem) { _, item in
             if item != nil { dismiss() }
         }
+        .fullScreenCover(isPresented: $showBarcodeScanner) {
+            BarcodeScannerSheet { read in
+                showBarcodeScanner = false
+                if let read { lookUp(read) }
+            }
+        }
+    }
+
+    /// "Scan a barcode" (1.10.0): a book, game or DVD read into the field
+    /// above, for the user to check before it is priced. The lookup is free;
+    /// only "Get the value" spends a scan.
+    @ViewBuilder
+    private var barcodeRow: some View {
+        Button {
+            focused = false
+            showBarcodeScanner = true
+        } label: {
+            Label("Scan a barcode", systemImage: "barcode.viewfinder")
+                .font(.snapBodyMedium)
+                .foregroundStyle(Color.snapTerracottaText)
+                .frame(maxWidth: .infinity)
+        }
+        .disabled(barcode == .lookingUp)
+        .snapHitTarget()
+        .accessibilityHint("Reads the barcode on a book, game or DVD and fills in what it is")
+
+        switch barcode {
+        case .idle:
+            EmptyView()
+        case .lookingUp:
+            HStack(spacing: 8) {
+                ProgressView()
+                Text("Looking up the barcode…")
+            }
+            .font(.snapCaption)
+            .foregroundStyle(Color.snapWarmGray)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
+        case .found:
+            Text("Found it. Check the description, then tap Get the value.")
+                .font(.snapCaption)
+                .foregroundStyle(Color.snapSageText)
+                .fixedSize(horizontal: false, vertical: true)
+        case .failed(let message):
+            Text(message)
+                .font(.snapCaption)
+                .foregroundStyle(Color.snapTerracottaText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func lookUp(_ read: BarcodeRead) {
+        barcode = .lookingUp
+        Task {
+            do {
+                let match = try await ScanAPIClient.shared.lookupBarcode(
+                    code: read.payload, symbology: read.symbology)
+                text = String(match.description.prefix(ScanAPIClient.maxDescriptionLength))
+                barcode = .found
+                Haptics.success()
+                UIAccessibility.post(notification: .announcement, argument: match.description)
+            } catch {
+                barcode = .failed(BarcodeLookup.message(for: error))
+                UIAccessibility.post(notification: .announcement,
+                                     argument: BarcodeLookup.message(for: error))
+            }
+        }
     }
 
     private func submit() {
         guard canSend else { return }
         onSubmit(text.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+}
+
+// MARK: - Barcode
+
+/// Where the Type it sheet's barcode lookup stands.
+enum BarcodeLookup: Equatable {
+    case idle, lookingUp, found
+    case failed(String)
+
+    /// The server's codes, worded here: its `detail` is English, and a
+    /// translated app would show it as written.
+    static func message(for error: Error) -> String {
+        switch (error as? ScanAPIError)?.apiCode {
+        case "barcode_not_found":
+            return String(localized: "No match for that barcode. Type the title instead.")
+        case "barcode_invalid":
+            return String(localized: "That isn't a barcode SnapWorth can look up.")
+        default:
+            return String(localized: "Barcode lookup isn't available right now. Type the title instead.")
+        }
+    }
+}
+
+/// What VisionKit read: the digits, and its name for the symbology.
+struct BarcodeRead: Equatable {
+    let payload: String
+    let symbology: String
+}
+
+/// The camera, full screen, until one barcode is read or Cancel.
+struct BarcodeScannerSheet: View {
+    let onFinish: (BarcodeRead?) -> Void
+
+    var body: some View {
+        NavigationStack {
+            ZStack(alignment: .bottom) {
+                if BarcodeScannerView.isAvailable {
+                    BarcodeScannerView { read in onFinish(read) }
+                        .ignoresSafeArea()
+                    Text("Point the camera at the barcode")
+                        .font(.snapCaption.bold())
+                        .foregroundStyle(Color.snapOnCharcoal)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color.snapCameraScrim)
+                        .clipShape(Capsule())
+                        .padding(.bottom, 40)
+                } else {
+                    // Supported hardware with the camera refused or restricted.
+                    Color.snapCharcoal.ignoresSafeArea()
+                    CameraPermissionPlaceholder(
+                        restricted: AVCaptureDevice.authorizationStatus(for: .video) == .restricted)
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { onFinish(nil) }
+                        .foregroundStyle(Color.snapOnCharcoal)
+                }
+            }
+        }
+    }
+}
+
+/// VisionKit's live scanner, set to the retail barcodes books, games and
+/// discs carry. Reports the first one it recognises, once.
+struct BarcodeScannerView: UIViewControllerRepresentable {
+    let onRead: (BarcodeRead) -> Void
+
+    /// The hardware can run it at all (A12 and later).
+    static var isSupported: Bool { DataScannerViewController.isSupported }
+    /// And may right now: camera allowed, not restricted.
+    static var isAvailable: Bool { DataScannerViewController.isAvailable }
+
+    func makeUIViewController(context: Context) -> DataScannerViewController {
+        let scanner = DataScannerViewController(
+            recognizedDataTypes: [.barcode(symbologies: [.ean13, .ean8, .upce])],
+            qualityLevel: .balanced,
+            recognizesMultipleItems: false,
+            isHighFrameRateTrackingEnabled: false,
+            isHighlightingEnabled: true)
+        scanner.delegate = context.coordinator
+        try? scanner.startScanning()
+        return scanner
+    }
+
+    func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {}
+
+    static func dismantleUIViewController(_ scanner: DataScannerViewController,
+                                          coordinator: Coordinator) {
+        scanner.stopScanning()
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(onRead: onRead) }
+
+    @MainActor
+    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        let onRead: (BarcodeRead) -> Void
+        private var reported = false
+
+        init(onRead: @escaping (BarcodeRead) -> Void) { self.onRead = onRead }
+
+        func dataScanner(_ scanner: DataScannerViewController,
+                         didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            guard !reported else { return }
+            for item in addedItems {
+                guard case .barcode(let code) = item,
+                      let payload = code.payloadStringValue, !payload.isEmpty else { continue }
+                reported = true
+                scanner.stopScanning()
+                Haptics.selection()
+                onRead(BarcodeRead(payload: payload,
+                                   symbology: Self.name(of: code.observation.symbology)))
+                return
+            }
+        }
+
+        /// The server's names (`scan/barcode.py`): only UPC-E changes how
+        /// the digits are read.
+        static func name(of symbology: VNBarcodeSymbology) -> String {
+            switch symbology {
+            case .upce: return "upce"
+            case .ean8: return "ean8"
+            default:    return "ean13"
+            }
+        }
     }
 }
 

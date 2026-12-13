@@ -841,6 +841,31 @@ actor ScanAPIClient {
         return try JSONDecoder().decode(ScanAPIResponse.self, from: data)
     }
 
+    /// What a barcode names, worded for the Type it instead field (`/barcode`).
+    /// Free and spends no scan: the price comes from `scan(description:)`
+    /// once the user has seen the match. `symbology` is VisionKit's name for
+    /// what it read, which the server needs to tell a UPC-E from an EAN-8.
+    func lookupBarcode(code: String, symbology: String) async throws -> BarcodeMatch {
+        if Config.mockScans {
+            try await Task.sleep(for: .seconds(0.8))
+            // The mock's sample is what the server would send, in English as
+            // the server's descriptions are; only the description is shown.
+            let sample = "Book: The Hobbit by J.R.R. Tolkien, HarperCollins, 1991"
+            return BarcodeMatch(code: code, kind: "book", title: sample, description: sample)
+        }
+        var request = URLRequest(url: Config.baseURL.appendingPathComponent("barcode"))
+        request.httpMethod = "POST"
+        try await request.requireBearerToken()
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(["code": code, "symbology": symbology])
+
+        let (data, http) = try await request.sendRetryingAuth(on: session)
+        guard (200..<300).contains(http.statusCode) else {
+            throw ScanAPIError.from(http, data: data)
+        }
+        return try JSONDecoder().decode(BarcodeMatch.self, from: data)
+    }
+
     /// Legit check (#90): two to four close-ups, one model call, a read on
     /// whether they show the usual signs of a replica. `brand`, `itemName`
     /// and `category` are what the item scan identified; the server fences
@@ -1398,6 +1423,15 @@ enum APIErrorDetail {
     }
 }
 
+/// `/barcode`'s answer. `kind` is "book" or "product"; `description` fits
+/// `maxDescriptionLength` and goes into the Type it instead field as it is.
+struct BarcodeMatch: Decodable, Equatable {
+    let code: String
+    let kind: String
+    let title: String
+    let description: String
+}
+
 enum ScanAPIError: LocalizedError {
     /// Status, `detail`, and the body's `code` when it had one. Defaulted, so
     /// a `serverError(402, "…")` built by hand is one from a server that sent
@@ -1467,6 +1501,12 @@ enum ScanAPIError: LocalizedError {
         case .imageEncodingFailed:
             return "That photo couldn't be prepared for analysis. Please try taking it again."
         }
+    }
+
+    /// The body's `code` (`core/apierrors.py`), when the server sent one.
+    var apiCode: String? {
+        if case .serverError(_, _, let code) = self { return code }
+        return nil
     }
 
     /// Status code, retained for analytics and paywall routing.

@@ -5,6 +5,7 @@ import Security
 import SwiftUI
 import XCTest
 import UIKit
+import Vision
 @testable import SnapWorth
 
 // MARK: - Upload image preparation
@@ -12256,5 +12257,45 @@ final class ExtraPhotosTests: XCTestCase {
         XCTAssertEqual(PaywallTrigger.rarityEra.rawValue, "rarity_era")
         XCTAssertEqual(AnalyticsEvent.extraPhotosScanned(tag: true, flaws: false).parameters,
                        ["tag": "true", "flaws": "false"])
+    }
+}
+
+// ── Barcode lookup (poll round 2026-11) ──────────────────────────────────────
+
+final class BarcodeLookupTests: XCTestCase {
+
+    func test_theServerCodesAreWordedHere() {
+        let notFound = ScanAPIError.serverError(404, "No match", code: "barcode_not_found")
+        let invalid = ScanAPIError.serverError(400, "Not a barcode", code: "barcode_invalid")
+        let down = ScanAPIError.serverError(503, "Unavailable", code: "barcode_unavailable")
+        XCTAssertEqual(BarcodeLookup.message(for: notFound),
+                       String(localized: "No match for that barcode. Type the title instead."))
+        XCTAssertEqual(BarcodeLookup.message(for: invalid),
+                       String(localized: "That isn't a barcode SnapWorth can look up."))
+        XCTAssertEqual(BarcodeLookup.message(for: down),
+                       String(localized: "Barcode lookup isn't available right now. Type the title instead."))
+        // Anything else, a dropped connection included, reads as unavailable
+        // rather than showing the server's English sentence.
+        XCTAssertEqual(BarcodeLookup.message(for: URLError(.notConnectedToInternet)),
+                       BarcodeLookup.message(for: down))
+        XCTAssertEqual(BarcodeLookup.message(for: ScanAPIError.rateLimited(detail: "x", retryAfter: 60)),
+                       BarcodeLookup.message(for: down))
+    }
+
+    func test_theAnswerDecodes() throws {
+        let body = Data("""
+        {"code": "9780261102217", "kind": "book", "title": "The Hobbit",
+         "description": "Book: The Hobbit by J.R.R. Tolkien", "source": "open_library"}
+        """.utf8)
+        let match = try JSONDecoder().decode(BarcodeMatch.self, from: body)
+        XCTAssertEqual(match.description, "Book: The Hobbit by J.R.R. Tolkien")
+        XCTAssertTrue(ScanAPIClient.isSendableDescription(match.description))
+    }
+
+    @MainActor
+    func test_onlyUPCEIsNamedApartFromAnEAN() {
+        XCTAssertEqual(BarcodeScannerView.Coordinator.name(of: .upce), "upce")
+        XCTAssertEqual(BarcodeScannerView.Coordinator.name(of: .ean8), "ean8")
+        XCTAssertEqual(BarcodeScannerView.Coordinator.name(of: .ean13), "ean13")
     }
 }
