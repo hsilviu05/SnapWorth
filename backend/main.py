@@ -1775,7 +1775,7 @@ def privacy():
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy Policy — SnapWorth</title><style>{_STYLE}</style></head><body>
 <h1>Privacy Policy</h1>
-<p>Last updated: November 9, 2026</p>
+<p>Last updated: December 13, 2026</p>
 <p>SnapWorth ("we", "our", or "us") operates the SnapWorth mobile application.
 This page informs you of our policies regarding the collection, use, and
 disclosure of personal data when you use our Service.</p>
@@ -1902,6 +1902,10 @@ condition than the scan shows; and the brand and model the AI identified with
 the titles of sold listings found for it, to check that they are the same
 product. Never the photo, and never your device identifier, name, email
 address or location.</p>
+<p><strong>Open Library and UPCitemdb.</strong> When you scan a barcode, our
+server sends its digits, and nothing else, to Open Library (for a book's ISBN)
+or UPCitemdb (for other products) to look up what it is. They never receive
+the photo, your device identifier, name, email address or location.</p>
 <p><strong>TelemetryDeck.</strong> Receives the anonymous usage events described
 above. It never receives photos, item names, prices, or identifiers.</p>
 <p><strong>RevenueCat.</strong> Produces our subscription figures, such as

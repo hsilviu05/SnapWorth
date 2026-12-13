@@ -24,7 +24,7 @@ struct PrivacyPolicyView: View {
 /// Change this and `backend/main.py`'s `/privacy` together.
 /// `PrivacyPolicyDisclosureTests` fails if a processor goes missing.
 enum PrivacyPolicy {
-    static let updated = "November 9, 2026"
+    static let updated = "December 13, 2026"
 
     /// Every third party that receives user data, by the name a reader would
     /// recognise. The test asserts each appears in `sections`.
@@ -75,6 +75,8 @@ enum PrivacyPolicy {
             Apple (DeviceCheck). Receives the device token described above, and stores two bits against your hardware so a reinstall does not reset the free allowance.
 
             TypeSafe (Jev). May receive text about an item to answer a yes/no check on it: when you ask for a listing draft, the draft's title and description with the item name, brand, category and condition it was written from, to check that it does not claim the item is authentic or in better condition than the scan shows; and the brand and model the AI identified with the titles of sold listings found for it, to check that they are the same product. Never the photo, and never your device identifier, name, email address or location.
+
+            Open Library and UPCitemdb. When you scan a barcode, our server sends its digits, and nothing else, to Open Library (for a book's ISBN) or UPCitemdb (for other products) to look up what it is. They never receive the photo, your device identifier, name, email address or location.
 
             TelemetryDeck. Receives the anonymous usage events described above. It never receives photos, item names, prices, or identifiers.
 

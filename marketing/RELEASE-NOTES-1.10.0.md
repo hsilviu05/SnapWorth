@@ -37,9 +37,9 @@ the build reaches testers or review. The reviewer will try the barcode button.
 Privacy: only the barcode digits go from the server to Open Library or
 UPCitemdb, with no device or user identifier. Nothing new is collected from
 the user, so App Privacy is unchanged. The camera permission and its purpose
-string are the ones the app already has. The Privacy Policy's list of third
-parties should name Open Library and UPCitemdb as barcode lookup services;
-add that to the served policy before release.
+string are the ones the app already has. The Privacy Policy, both the served
+copy and the one in the app, now names Open Library and UPCitemdb as service
+providers, dated December 13, 2026.
 
 ### TestFlight — What to Test
 
