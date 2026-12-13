@@ -64,12 +64,15 @@ enum AskTagThread {
 
     /// The app's language as `/assist` names it, or English.
     static func languageCode(_ preferred: [String] = Bundle.main.preferredLocalizations) -> String {
-        let supported = ["en", "ro", "es", "de", "zh-Hans", "fr", "it", "pt-BR", "pl", "ja", "nl",
-                         "cs", "sk", "sv", "da"]
+        let supported = ["en", "ro", "es", "de", "zh-Hans", "fr", "it", "pt-BR", "pt-PT", "pl", "ja",
+                         "nl", "cs", "sk", "sv", "da"]
         guard let first = preferred.first else { return "en" }
         if supported.contains(first) { return first }
         if first.hasPrefix("zh") { return "zh-Hans" }
-        if first.hasPrefix("pt") { return "pt-BR" }
+        // Bare "pt" is Apple's older name for Brazilian Portuguese; every other
+        // regional Portuguese (pt-AO, pt-MZ, …) is written the European way.
+        if first == "pt" || first.hasPrefix("pt-BR") || first.hasPrefix("pt_BR") { return "pt-BR" }
+        if first.hasPrefix("pt") { return "pt-PT" }
         let base = String(first.prefix { $0 != "-" && $0 != "_" })
         return supported.contains(base) ? base : "en"
     }

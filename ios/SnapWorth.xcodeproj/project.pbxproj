@@ -848,6 +848,7 @@
 				fr,
 				it,
 				"pt-BR",
+				"pt-PT",
 				pl,
 				ja,
 				nl,

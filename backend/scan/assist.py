@@ -50,6 +50,7 @@ LANGUAGES = {
     "fr": "French",
     "it": "Italian",
     "pt-BR": "Brazilian Portuguese",
+    "pt-PT": "European Portuguese",
     "pl": "Polish",
     "ja": "Japanese",
     "nl": "Dutch",

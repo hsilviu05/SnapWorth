@@ -71,6 +71,12 @@
             "value" : "Não foi possível ler esta imagem"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler esta imagem"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -162,6 +168,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -263,6 +275,12 @@
             "value" : "Abra o SnapWorth para ver quanto vale."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o SnapWorth para veres quanto vale."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -354,6 +372,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronto para avaliar"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pronto para avaliar"
@@ -455,6 +479,12 @@
             "value" : "Salvo no SnapWorth"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado no SnapWorth"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -549,6 +579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvando…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A guardar…"
           }
         },
         "ro" : {
@@ -647,6 +683,12 @@
             "value" : "Toque na notificação para ver quanto vale."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca na notificação para veres quanto vale."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -743,6 +785,12 @@
             "value" : "Toque para ver quanto vale."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para veres quanto vale."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -837,6 +885,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tente compartilhar uma foto ou uma captura de tela."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimenta partilhar uma fotografia ou uma captura de ecrã."
           }
         },
         "ro" : {

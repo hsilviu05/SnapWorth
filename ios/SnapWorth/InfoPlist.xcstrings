@@ -71,6 +71,12 @@
             "value" : "SnapWorth"
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth"
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -162,6 +168,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SnapWorth"
+          }
+        },
+        "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "SnapWorth"
@@ -263,6 +275,12 @@
             "value" : "O SnapWorth usa sua câmera para fotografar itens, para podermos identificá-los e estimar o valor de revenda."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O SnapWorth usa a tua câmara para fotografar artigos, para os podermos identificar e estimar o seu valor de revenda."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -359,6 +377,12 @@
             "value" : "Permita que o SnapWorth salve em Fotos os cards de compartilhamento e as fotos de anúncio sem fundo."
           }
         },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite que o SnapWorth guarde em Fotografias os cartões para partilhar e as fotografias de anúncio sem fundo."
+          }
+        },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
@@ -453,6 +477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O SnapWorth permite escolher fotos da sua biblioteca para escanear o valor de revenda."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O SnapWorth permite-te escolher fotografias da tua fototeca para digitalizar o valor de revenda."
           }
         },
         "ro" : {
