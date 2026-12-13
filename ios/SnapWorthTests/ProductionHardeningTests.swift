@@ -1796,6 +1796,7 @@ final class ScanPersistenceFailureTests: XCTestCase {
         original.legitCheckData = Data([7])
         original.askTagData = Data([8])
         original.extraPhotosData = Data([9])
+        original.shippingCost = 3.5
 
         let copy = original.detachedCopy()
 
@@ -1821,6 +1822,7 @@ final class ScanPersistenceFailureTests: XCTestCase {
             "soldPrice": { $0.soldPrice == $1.soldPrice },
             "soldDate": { $0.soldDate == $1.soldDate },
             "feesEstimate": { $0.feesEstimate == $1.feesEstimate },
+            "shippingCost": { $0.shippingCost == $1.shippingCost },
             "notes": { $0.notes == $1.notes },
             "saleCurrency": { $0.saleCurrency == $1.saleCurrency },
             "outcomeID": { $0.outcomeID == $1.outcomeID },
@@ -5777,13 +5779,16 @@ final class FlipsCSVExportTests: XCTestCase {
         XCTAssertEqual(cols[2], "8.00")
         XCTAssertEqual(cols[3], "65.00")
         XCTAssertEqual(cols[4], "9.00")
-        XCTAssertEqual(cols[5], "48.00")
+        XCTAssertEqual(cols[5], "", "no shipping recorded leaves the cell empty, not 0.00")
+        XCTAssertEqual(cols[6], "48.00")
     }
 
     @MainActor
     func test_everyMoneyColumnIsTwoDecimalsOnAwkwardInput() {
-        let cols = row(sold("Jacket", paid: 12.345, price: 65.675, fees: 9.005))
-        for index in 2...5 {
+        let item = sold("Jacket", paid: 12.345, price: 65.675, fees: 9.005)
+        item.shippingCost = 3.335
+        let cols = row(item)
+        for index in 2...6 {
             let parts = cols[index].components(separatedBy: ".")
             XCTAssertEqual(parts.count, 2, "column \(index) has no decimal point")
             XCTAssertEqual(parts[1].count, 2, "column \(index) is not at cent scale")
@@ -5796,9 +5801,9 @@ final class FlipsCSVExportTests: XCTestCase {
         // Neutering it would make the loss a text cell and the column would
         // stop summing — which is the reason only free text is neutered.
         let cols = row(sold("Jacket", paid: 40, price: 25, fees: 5))
-        XCTAssertEqual(cols[5], "-20.00")
-        XCTAssertFalse(cols[5].hasPrefix("'"))
-        XCTAssertFalse(cols[5].hasPrefix("\""))
+        XCTAssertEqual(cols[6], "-20.00")
+        XCTAssertFalse(cols[6].hasPrefix("'"))
+        XCTAssertFalse(cols[6].hasPrefix("\""))
     }
 
     @MainActor
@@ -5806,16 +5811,16 @@ final class FlipsCSVExportTests: XCTestCase {
         // 0.4249… exported as "42%", so profit ÷ paid did not give the number
         // in the ROI cell. Two decimals closes it.
         let cols = row(sold("Sweater", paid: 8, price: 65, fees: 9))
-        XCTAssertEqual(cols[6], "600.00%")
+        XCTAssertEqual(cols[7], "600.00%")
 
         let awkward = row(sold("Tee", paid: 47, price: 67, fees: 0))
-        XCTAssertEqual(awkward[6], "42.55%")
+        XCTAssertEqual(awkward[7], "42.55%")
     }
 
     @MainActor
-    func test_theFileIsEightColumnsAndRFC4180Quoted() {
+    func test_theFileIsNineColumnsAndRFC4180Quoted() {
         let cols = row(sold("Nike, Air Max", paid: 10, price: 30))
-        XCTAssertEqual(cols.count, 9, "the quoted comma splits naively into two")
+        XCTAssertEqual(cols.count, 10, "the quoted comma splits naively into two")
         let line = FlipsViewModel().csv([sold("Nike, Air Max", paid: 10, price: 30)])
             .components(separatedBy: "\r\n")[1]
         XCTAssertTrue(line.contains("\"Nike, Air Max\""))
