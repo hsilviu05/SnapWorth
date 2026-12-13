@@ -4,6 +4,7 @@ import SwiftData
 import AVFoundation
 import Vision
 import VisionKit
+import os
 
 struct ScanView: View {
     let purchaseService: any PurchaseService
@@ -1193,12 +1194,15 @@ struct BarcodeRead: Equatable {
 /// The camera, full screen, until one barcode is read or Cancel.
 struct BarcodeScannerSheet: View {
     let onFinish: (BarcodeRead?) -> Void
+    /// Set once the cover is on screen: `startScanning()` throws when called
+    /// before the scanner's view is in a window, and `try?` would swallow it.
+    @State private var onScreen = false
 
     var body: some View {
         NavigationStack {
             ZStack(alignment: .bottom) {
                 if BarcodeScannerView.isAvailable {
-                    BarcodeScannerView { read in onFinish(read) }
+                    BarcodeScannerView(shouldScan: onScreen) { read in onFinish(read) }
                         .ignoresSafeArea()
                     Text("Point the camera at the barcode")
                         .font(.snapCaption.bold())
@@ -1222,12 +1226,15 @@ struct BarcodeScannerSheet: View {
                 }
             }
         }
+        .onAppear { onScreen = true }
     }
 }
 
 /// VisionKit's live scanner, set to the retail barcodes books, games and
 /// discs carry. Reports the first one it recognises, once.
 struct BarcodeScannerView: UIViewControllerRepresentable {
+    /// Starts the camera once true; see `BarcodeScannerSheet.onScreen`.
+    let shouldScan: Bool
     let onRead: (BarcodeRead) -> Void
 
     /// The hardware can run it at all (A12 and later).
@@ -1243,11 +1250,18 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
             isHighFrameRateTrackingEnabled: false,
             isHighlightingEnabled: true)
         scanner.delegate = context.coordinator
-        try? scanner.startScanning()
         return scanner
     }
 
-    func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {}
+    func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
+        guard shouldScan, !scanner.isScanning, !context.coordinator.reported else { return }
+        do {
+            try scanner.startScanning()
+        } catch {
+            Logger(subsystem: "eu.snapworth.app", category: "barcode")
+                .error("scanner did not start: \(String(describing: error), privacy: .public)")
+        }
+    }
 
     static func dismantleUIViewController(_ scanner: DataScannerViewController,
                                           coordinator: Coordinator) {
@@ -1259,7 +1273,8 @@ struct BarcodeScannerView: UIViewControllerRepresentable {
     @MainActor
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
         let onRead: (BarcodeRead) -> Void
-        private var reported = false
+        /// One code per presentation: VisionKit keeps reporting what it sees.
+        private(set) var reported = false
 
         init(onRead: @escaping (BarcodeRead) -> Void) { self.onRead = onRead }
 
