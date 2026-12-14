@@ -1796,6 +1796,7 @@ final class ScanPersistenceFailureTests: XCTestCase {
         original.legitCheckData = Data([7])
         original.askTagData = Data([8])
         original.extraPhotosData = Data([9])
+        original.originalIdentity = "Patagonia · Better Sweater"
         original.shippingCost = 3.5
 
         let copy = original.detachedCopy()
@@ -1833,6 +1834,7 @@ final class ScanPersistenceFailureTests: XCTestCase {
             "legitCheckData": { $0.legitCheckData == $1.legitCheckData },
             "askTagData": { $0.askTagData == $1.askTagData },
             "extraPhotosData": { $0.extraPhotosData == $1.extraPhotosData },
+            "originalIdentity": { $0.originalIdentity == $1.originalIdentity },
         ]
         let entity = try XCTUnwrap(Schema([ScanResult.self]).entitiesByName["ScanResult"])
         XCTAssertEqual(Set(carried.keys), Set(entity.storedProperties.map(\.name)),
@@ -12419,7 +12421,9 @@ final class ThriftFlipPayUpToAndOutcomeTests: XCTestCase {
     func test_aBlankOrBadTargetIsBreakEven() {
         let vm = viewModel(ladder: false)
         vm.resalePriceText = "100"
-        for target in ["", "abc", "-5"] {
+        // A typed minus is not part of an amount (`MoneyInput`), so "-5" is
+        // a $5 target, not a negative one.
+        for target in ["", "abc"] {
             vm.targetProfitText = target
             XCTAssertEqual(vm.targetProfit, 0, target)
             XCTAssertEqual(vm.maxPurchasePrice, 86, target)
