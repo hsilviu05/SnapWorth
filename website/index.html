@@ -1527,6 +1527,62 @@ section.tag-spot { outline-offset: -6px; border-radius: 0; }
   font-size: 14.5px; color: var(--warm-gray); }
 @media (max-width: 640px) { .shots { padding: 60px 0 56px; } }
 
+/* ── Real finds: four guide items with their photos ─────────────────────── */
+.ex { padding: 88px 0 80px; background: var(--card); }
+.ex-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.ex-h2 { font-family: 'Fraunces', serif; font-size: clamp(30px, 3.6vw, 46px); font-weight: 900;
+  line-height: 1.08; letter-spacing: -1px; color: var(--ink); margin: 34px 0 12px; max-width: 760px; }
+.ex-p { font-size: 17px; line-height: 1.65; color: var(--ink-2); margin: 0 0 40px; max-width: 640px; }
+.ex-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.ex-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+  overflow: hidden; display: flex; flex-direction: column; }
+.ex-card figure { margin: 0; }
+.ex-card img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; }
+.ex-card figcaption { font-size: 11px; line-height: 1.4; color: var(--text-muted); padding: 6px 16px 0; }
+.ex-card figcaption a { color: inherit; }
+.ex-body { padding: 14px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+.ex-kicker { font-size: 11px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase;
+  color: var(--terra-text); }
+.ex-card h3 { font-family: 'Fraunces', serif; font-size: 21px; font-weight: 800; color: var(--ink);
+  margin: 6px 0 4px; line-height: 1.2; }
+.ex-range { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 900; color: var(--ink);
+  font-variant-numeric: tabular-nums; margin: 0 0 12px; }
+.ex-label { font-size: 11px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase;
+  color: var(--warm-gray); margin: 0 0 6px; }
+.ex-factors { margin: 0 0 14px; padding-left: 18px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.ex-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 0 0 18px; }
+.ex-table th, .ex-table td { padding: 7px 0; border-bottom: 1px solid var(--border); text-align: left;
+  font-weight: 400; color: var(--ink-2); }
+.ex-table td { text-align: right; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums;
+  white-space: nowrap; padding-left: 10px; }
+.ex-table tr:last-child th, .ex-table tr:last-child td { border-bottom: none; }
+.ex-acts { margin-top: auto; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.ex-flip { font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  background: var(--terra-fill); color: #fff; border: 1px solid var(--terra-fill);
+  padding: 10px 16px; border-radius: 999px; }
+.ex-flip:hover { filter: brightness(1.08); }
+.ex-guide { font-size: 14px; font-weight: 600; color: var(--terra-text); text-decoration: none; }
+.ex-guide:hover { text-decoration: underline; }
+.ex-table caption { position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; }
+.ex-note { font-size: 13px; line-height: 1.6; color: var(--text-muted); margin: 26px 0 0; max-width: 820px; }
+.ex-note a { color: inherit; }
+@media (max-width: 1080px) { .ex-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) {
+  .ex { padding: 60px 0 56px; }
+  .ex-grid { grid-template-columns: 1fr; }
+}
+
+/* The hero demo's photo thumbnail and its hand-off to Thrift Flip. */
+.pf-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.pf-thumb { overflow: hidden; }
+.hd-flip { font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  background: transparent; border: none; padding: 4px 2px; color: #FAF7F4;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(250,247,244,.4); }
+.hd-flip:hover { text-decoration-color: #FAF7F4; }
+.tf-from { font-size: 14px; line-height: 1.5; color: var(--sage-text); margin: 2px 0 0; min-height: 0; }
+.tf-from:empty { display: none; }
+
 /* ── FAQ ────────────────────────────────────────────────────────────────── */
 .faq { background: var(--bg); padding: 88px 0 96px; }
 .faq-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
@@ -1747,17 +1803,17 @@ details[open] .faq-x::after { transform: rotate(90deg); }
                      the demo must never disagree with the rest of the site. -->
                 <div class="app-scroll" id="sd-screen" aria-live="polite">
                   <div class="pf-item">
-                    <div class="pf-thumb" id="sd-thumb">&#129509;</div>
+                    <div class="pf-thumb" id="sd-thumb"><img src="finds/nike-air-max-90-thumb.webp" width="160" height="160" alt=""></div>
                     <div>
-                      <div class="app-name" id="sd-name">Carhartt Detroit Jacket</div>
+                      <div class="app-name" id="sd-name">Nike Air Max 90</div>
                       <div class="app-meta" id="sd-meta">Identified from one photo</div>
                     </div>
                   </div>
                   <div class="app-card sd-est">
                     <div class="app-card-label">Estimated resale</div>
-                    <div class="sd-range" id="sd-range">$45&ndash;$150</div>
+                    <div class="sd-range" id="sd-range">$40&ndash;$120</div>
                     <div class="sd-conf">
-                      <div class="sd-conf-bar"><span id="sd-conf-fill" style="width:82%"></span></div>
+                      <div class="sd-conf-bar"><span id="sd-conf-fill" style="width:80%"></span></div>
                       <span class="sd-conf-label" id="sd-conf">High confidence</span>
                     </div>
                   </div>
@@ -1824,15 +1880,19 @@ details[open] .faq-x::after { transform: rotate(90deg); }
                data-tag-tour="1" data-tag-tip="Tap a find and I&rsquo;ll tag it: an AI-estimated resale range and a verdict.">
             <span class="hd-try-label">Try a find</span>
             <div class="hd-try-chips">
+              <!-- data-flip is the guide's middle condition row, mid-point, whole
+                   dollars: what "Run the numbers" puts in Thrift Flip's resale
+                   box. check_homepage_ranges.py holds it to the guide. -->
               <button type="button" class="sd-chip" aria-pressed="true"
-                data-emoji="&#129509;" data-slug="carhartt-detroit-jacket" data-name="Carhartt Detroit Jacket" data-range="$45&ndash;$150" data-conf="High confidence" data-fill="82">Carhartt jacket</button>
+                data-photo="finds/nike-air-max-90-thumb.webp" data-slug="nike-air-max-90" data-name="Nike Air Max 90" data-range="$40&ndash;$120" data-conf="High confidence" data-fill="80" data-flip="68">Air Max 90</button>
               <button type="button" class="sd-chip" aria-pressed="false"
-                data-emoji="&#127858;" data-slug="le-creuset-dutch-oven" data-name="Le Creuset Dutch Oven" data-range="$70&ndash;$250" data-conf="High confidence" data-fill="85">Le Creuset</button>
+                data-photo="finds/le-creuset-dutch-oven-thumb.webp" data-slug="le-creuset-dutch-oven" data-name="Le Creuset Dutch Oven" data-range="$70&ndash;$250" data-conf="High confidence" data-fill="85" data-flip="135">Le Creuset</button>
               <button type="button" class="sd-chip" aria-pressed="false"
-                data-emoji="&#128086;" data-slug="levis-501-vintage" data-name="Vintage Levi&rsquo;s 501" data-range="$20&ndash;$90" data-conf="Medium confidence" data-fill="58">Levi&rsquo;s 501</button>
+                data-photo="finds/levis-501-vintage-thumb.webp" data-slug="levis-501-vintage" data-name="Vintage Levi&rsquo;s 501" data-range="$20&ndash;$90" data-conf="Medium confidence" data-fill="58" data-flip="45">Levi&rsquo;s 501</button>
               <button type="button" class="sd-chip" aria-pressed="false"
-                data-emoji="&#129379;" data-slug="kitchenaid-stand-mixer" data-name="KitchenAid Stand Mixer" data-range="$120&ndash;$300" data-conf="High confidence" data-fill="80">KitchenAid</button>
+                data-photo="finds/kitchenaid-stand-mixer-thumb.webp" data-slug="kitchenaid-stand-mixer" data-name="KitchenAid Stand Mixer" data-range="$120&ndash;$300" data-conf="High confidence" data-fill="80" data-flip="175">KitchenAid</button>
             </div>
+            <button type="button" class="hd-flip" id="hd-flip">Run the numbers on this find &darr;</button>
           </div>
           </div><!-- /.hd-try-row -->
           <p class="hd-caption">A range and a verdict, not an appraisal. Fees are approximate; the sale price is never guaranteed.</p>
@@ -1923,6 +1983,133 @@ details[open] .faq-x::after { transform: rotate(90deg); }
 
        Rendered with real default values in the HTML, so with JavaScript off it
        still reads as a worked example rather than a set of empty boxes. -->
+  <!-- Real finds. Photos are Wikimedia Commons images under the licences
+       credited on each card (the same ones the app's Daily Guess uses and
+       credits). Every figure is the /worth guide's own, and
+       check_homepage_ranges.py holds them to it. data-flip is the middle
+       condition row's mid-point, the value "Run the numbers" hands Thrift Flip. -->
+  <section class="ex" id="real-finds">
+    <div class="ex-wrap">
+      <div class="tf-rule">
+        <span class="l">Real finds</span>
+        <span class="r">Priced by condition</span>
+      </div>
+      <h2 class="ex-h2">Same item, three conditions, three prices.</h2>
+      <p class="ex-p">Condition moves resale value more than anything else. Here&rsquo;s what four common thrift finds typically resell for, what pushes the price up or down, and what you&rsquo;d keep after fees.</p>
+      <div class="ex-grid">
+        <article class="ex-card" data-example="nike-air-max-90">
+          <figure>
+            <img src="finds/nike-air-max-90.webp" width="640" height="480" loading="lazy" alt="A pair of white, grey and infrared-red Nike Air Max 90 sneakers in their box">
+            <figcaption>Photo: <a href="https://commons.wikimedia.org/wiki/File:Nike_Air_Max_90_Infrared_(4805905007).jpg" target="_blank" rel="noopener">Christian H.</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener license">CC BY 2.0</a></figcaption>
+          </figure>
+          <div class="ex-body">
+            <div class="ex-kicker">Sneakers</div>
+            <h3>Nike Air Max 90</h3>
+            <p class="ex-range">$40&ndash;$120</p>
+            <p class="ex-label">What moves the price</p>
+            <ul class="ex-factors">
+              <li>Colorway and collaborations</li>
+              <li>Deadstock vs. worn</li>
+              <li>Original box included</li>
+            </ul>
+            <table class="ex-table">
+              <caption>Nike Air Max 90 resale by condition</caption>
+              <tr><th scope="row">Deadstock / unworn</th><td>$90&ndash;$120</td></tr>
+              <tr><th scope="row">Good</th><td>$55&ndash;$80</td></tr>
+              <tr><th scope="row">Used</th><td>$40&ndash;$50</td></tr>
+            </table>
+            <div class="ex-acts">
+              <button type="button" class="ex-flip" data-flip="68" data-name="Nike Air Max 90">Run the numbers &darr;</button>
+              <a class="ex-guide" href="/worth/nike-air-max-90">Full guide &rarr;</a>
+            </div>
+          </div>
+        </article>
+        <article class="ex-card" data-example="coach-leather-handbag">
+          <figure>
+            <img src="finds/coach-leather-handbag.webp" width="640" height="480" loading="lazy" alt="A grey-taupe Coach leather handbag with a top handle, on a chair">
+            <figcaption>Photo: <a href="https://commons.wikimedia.org/wiki/File:Coach_-_The_Borough_Bag_in_Retro_Glove_Tan_Leather.JPG" target="_blank" rel="noopener">Kristiane Cyrus</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener license">CC BY-SA 3.0</a></figcaption>
+          </figure>
+          <div class="ex-body">
+            <div class="ex-kicker">Handbags</div>
+            <h3>Coach Leather Handbag</h3>
+            <p class="ex-range">$40&ndash;$150</p>
+            <p class="ex-label">What moves the price</p>
+            <ul class="ex-factors">
+              <li>Full leather vs. coated canvas</li>
+              <li>Vintage &rsquo;Made in USA&rsquo; creed patch</li>
+              <li>Hardware tarnish</li>
+            </ul>
+            <table class="ex-table">
+              <caption>Coach Leather Handbag resale by condition</caption>
+              <tr><th scope="row">Vintage leather / excellent</th><td>$110&ndash;$150</td></tr>
+              <tr><th scope="row">Good</th><td>$60&ndash;$95</td></tr>
+              <tr><th scope="row">Worn</th><td>$40&ndash;$55</td></tr>
+            </table>
+            <div class="ex-acts">
+              <button type="button" class="ex-flip" data-flip="78" data-name="Coach Leather Handbag">Run the numbers &darr;</button>
+              <a class="ex-guide" href="/worth/coach-leather-handbag">Full guide &rarr;</a>
+            </div>
+          </div>
+        </article>
+        <article class="ex-card" data-example="levis-501-vintage">
+          <figure>
+            <img src="finds/levis-501-vintage.webp" width="640" height="853" loading="lazy" alt="A pair of light-wash, ripped Levi&rsquo;s 501 jeans laid flat on a wooden floor">
+            <figcaption>Photo: <a href="https://commons.wikimedia.org/wiki/File:Levi%27s_501.jpg" target="_blank" rel="noopener">Köttbulleledaren</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener license">CC BY-SA 4.0</a></figcaption>
+          </figure>
+          <div class="ex-body">
+            <div class="ex-kicker">Vintage denim</div>
+            <h3>Vintage Levi&rsquo;s 501 Jeans</h3>
+            <p class="ex-range">$20&ndash;$90</p>
+            <p class="ex-label">What moves the price</p>
+            <ul class="ex-factors">
+              <li>Made in USA vs. imported</li>
+              <li>Big-E red tab (pre-1971)</li>
+              <li>Selvedge denim</li>
+            </ul>
+            <table class="ex-table">
+              <caption>Vintage Levi&rsquo;s 501 Jeans resale by condition</caption>
+              <tr><th scope="row">Vintage / made in USA</th><td>$60&ndash;$90</td></tr>
+              <tr><th scope="row">Good modern pair</th><td>$35&ndash;$55</td></tr>
+              <tr><th scope="row">Worn / flawed</th><td>$20&ndash;$30</td></tr>
+            </table>
+            <div class="ex-acts">
+              <button type="button" class="ex-flip" data-flip="45" data-name="Vintage Levi&rsquo;s 501 Jeans">Run the numbers &darr;</button>
+              <a class="ex-guide" href="/worth/levis-501-vintage">Full guide &rarr;</a>
+            </div>
+          </div>
+        </article>
+        <article class="ex-card" data-example="kitchenaid-stand-mixer">
+          <figure>
+            <img src="finds/kitchenaid-stand-mixer.webp" width="640" height="631" loading="lazy" alt="A dark red KitchenAid Artisan stand mixer with a steel bowl">
+            <figcaption>Photo: <a href="https://commons.wikimedia.org/wiki/File:Red_KitchenAid_Artisan.jpg" target="_blank" rel="noopener">BenFrantzDale</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener license">CC BY-SA 2.0</a></figcaption>
+          </figure>
+          <div class="ex-body">
+            <div class="ex-kicker">Kitchen</div>
+            <h3>KitchenAid Stand Mixer</h3>
+            <p class="ex-range">$120&ndash;$300</p>
+            <p class="ex-label">What moves the price</p>
+            <ul class="ex-factors">
+              <li>Working motor and gears</li>
+              <li>Included attachments (bowl, whisk, dough hook, extras)</li>
+              <li>Color (popular and discontinued colors)</li>
+            </ul>
+            <table class="ex-table">
+              <caption>KitchenAid Stand Mixer resale by condition</caption>
+              <tr><th scope="row">Excellent / extra attachments</th><td>$220&ndash;$300</td></tr>
+              <tr><th scope="row">Good working</th><td>$150&ndash;$200</td></tr>
+              <tr><th scope="row">Cosmetic wear</th><td>$120&ndash;$145</td></tr>
+            </table>
+            <div class="ex-acts">
+              <button type="button" class="ex-flip" data-flip="175" data-name="KitchenAid Stand Mixer">Run the numbers &darr;</button>
+              <a class="ex-guide" href="/worth/kitchenaid-stand-mixer">Full guide &rarr;</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <p class="ex-note">Ranges reflect typical US secondhand prices from our <a href="/worth">resale guides</a>. They&rsquo;re a guide, not an appraisal or a record of actual sales. In the app, SnapWorth&rsquo;s AI estimates a range for your item from your photo. The Le Creuset photo in the demo above is by <a href="https://commons.wikimedia.org/wiki/File:LC_classic_(2).jpg" target="_blank" rel="noopener">Melissa Highton</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener license">CC BY-SA 4.0</a>. All photos via Wikimedia Commons.</p>
+    </div>
+  </section>
+
   <section class="tf" id="thrift-flip" data-tag-tour="2"
            data-tag-tip="Type what the shop wants. Thrift Flip takes off the marketplace&rsquo;s cut and shipping and shows what&rsquo;s left.">
     <div class="tf-wrap">
@@ -1967,6 +2154,7 @@ details[open] .faq-x::after { transform: rotate(90deg); }
               <span class="tf-money"><span class="sym">$</span><input type="text" inputmode="decimal" id="tf-ship" value="8" aria-label="Shipping cost in dollars"></span>
             </label>
           </div>
+          <p class="tf-from" id="tf-from" aria-live="polite"></p>
         </div>
       </div>
 
@@ -2194,6 +2382,10 @@ details[open] .faq-x::after { transform: rotate(90deg); }
             <p>Each scan returns a price range and a confidence level, drawn from the AI&rsquo;s broad knowledge of what things typically resell for &mdash; not live marketplace comps, and not an appraisal. Clear photos of tags and logos get the best results. Treat it as a fast gut-check at the rack, not a guaranteed sale price.</p>
           </details>
           <details>
+            <summary>How does SnapWorth work out a price?<span class="faq-x" aria-hidden="true"></span></summary>
+            <p>From your photo, the AI identifies the item: brand, model, material and, where it can see them, era and condition. Then it estimates what items like it typically resell for, as a range with a confidence level. What an item actually sells for still depends on demand, its condition, the marketplace you pick and timing, so it&rsquo;s an estimate, not a guaranteed price.</p>
+          </details>
+          <details>
             <summary>Is it really free?<span class="faq-x" aria-hidden="true"></span></summary>
             <p>Yes &mdash; one free scan a day, forever. No account, no card. Pro removes the daily limit and adds the AI listing writer: $4.99 a month, or $39.99 a year with a free trial; its length is shown before you subscribe.</p>
           </details>
@@ -2210,6 +2402,10 @@ details[open] .faq-x::after { transform: rotate(90deg); }
             <p>On your device. Your finds are saved locally &mdash; searchable, sortable by value, with a running portfolio total. See the <a href="https://api.snapworth.eu/privacy" target="_blank" rel="noopener">privacy policy</a> for the full picture.</p>
           </details>
           <details>
+            <summary>Are my photos stored?<span class="faq-x" aria-hidden="true"></span></summary>
+            <p>No. Photos are processed in real time and never stored on our servers, and there&rsquo;s no account to tie them to. Your scan history stays on your device.</p>
+          </details>
+          <details>
             <summary>Is there an Android version?<span class="faq-x" aria-hidden="true"></span></summary>
             <p>SnapWorth is iPhone-only today. Follow <a href="https://x.com/snapworthapp" target="_blank" rel="noopener">@snapworthapp</a> to hear it first if that changes.</p>
           </details>
@@ -2221,12 +2417,17 @@ details[open] .faq-x::after { transform: rotate(90deg); }
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
     {"@type":"Question","name":"What is SnapWorth?","acceptedAnswer":{"@type":"Answer","text":"An iPhone app that estimates what a secondhand item will resell for. Take a photo and it gives a price range with a confidence level, plus a listing draft for the marketplace you sell on. It's built for thrift-store shoppers and resellers deciding what's worth buying."}},
     {"@type":"Question","name":"How accurate are the estimates?","acceptedAnswer":{"@type":"Answer","text":"Each scan returns a price range and a confidence level, drawn from the AI's broad knowledge of what things typically resell for — not live marketplace comps, and not an appraisal. Clear photos of tags and logos get the best results."}},
+    {"@type":"Question","name":"How does SnapWorth work out a price?","acceptedAnswer":{"@type":"Answer","text":"From your photo, the AI identifies the item: brand, model, material and, where it can see them, era and condition. Then it estimates what items like it typically resell for, as a range with a confidence level. What an item actually sells for still depends on demand, its condition, the marketplace you pick and timing, so it's an estimate, not a guaranteed price."}},
     {"@type":"Question","name":"Is it really free?","acceptedAnswer":{"@type":"Answer","text":"Yes — one free scan a day, forever, with no account and no card. Pro removes the daily limit and adds the AI listing writer: $4.99 a month, or $39.99 a year with a free trial; its length is shown before you subscribe."}},
     {"@type":"Question","name":"What can I scan?","acceptedAnswer":{"@type":"Answer","text":"Anything secondhand: clothing, shoes, bags, kitchenware, electronics, furniture and collectibles."}},
     {"@type":"Question","name":"Which marketplaces does it cover?","acceptedAnswer":{"@type":"Answer","text":"Listing drafts are written for Poshmark, Mercari, Depop, eBay, Vinted, Facebook Marketplace, OLX, Kleinanzeigen and 闲鱼 (Xianyu), each in that marketplace's own voice, and Thrift Flip runs the profit math with each one's real seller fees."}},
     {"@type":"Question","name":"Where does my scan history live?","acceptedAnswer":{"@type":"Answer","text":"On your device. Your finds are saved locally — searchable, sortable by value, with a running portfolio total."}},
+    {"@type":"Question","name":"Are my photos stored?","acceptedAnswer":{"@type":"Answer","text":"No. Photos are processed in real time and never stored on our servers, and there's no account to tie them to. Your scan history stays on your device."}},
     {"@type":"Question","name":"Is there an Android version?","acceptedAnswer":{"@type":"Answer","text":"SnapWorth is iPhone-only today."}}
   ]}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Organization","name":"SnapWorth","url":"https://www.snapworth.eu/","logo":"https://www.snapworth.eu/apple-touch-icon.png","sameAs":["https://x.com/snapworthapp","https://www.instagram.com/snapworth.app/","https://www.tiktok.com/@snapworthapp"]}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"MobileApplication","name":"SnapWorth","url":"https://www.snapworth.eu/","operatingSystem":"iOS","applicationCategory":"ShoppingApplication","description":"An iPhone app that photographs a secondhand item and gives an AI estimate of its resale value: a price range with a confidence level, plus a listing draft. One free scan a day; Pro is $4.99 a month or $39.99 a year.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
@@ -2332,7 +2533,7 @@ details[open] .faq-x::after { transform: rotate(90deg); }
     var sdChips = document.querySelectorAll(".sd-chip");
     var sdTimer = null;
     var sdApply = function (chip) {
-      document.getElementById("sd-thumb").innerHTML = chip.getAttribute("data-emoji");
+      document.getElementById("sd-thumb").firstElementChild.src = chip.getAttribute("data-photo");
       document.getElementById("sd-name").innerHTML  = chip.getAttribute("data-name");
       document.getElementById("sd-range").innerHTML = chip.getAttribute("data-range");
       document.getElementById("sd-conf").textContent = chip.getAttribute("data-conf");
@@ -2670,6 +2871,36 @@ details[open] .faq-x::after { transform: rotate(90deg); }
   [paidEl, resaleEl, shipEl].forEach(function (el) {
     el.addEventListener("input", render);
   });
+
+  /* "Run the numbers" on the hero demo and the Real finds cards: put the
+     find's resale in, say where it came from, and hand the visitor the one
+     box only they can fill, the shop price. The input event goes through the
+     listener above and also cancels the verdict count-up. */
+  var fromEl = $("tf-from");
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function flipFrom(name, value) {
+    resaleEl.value = value;
+    resaleEl.dispatchEvent(new Event("input", { bubbles: true }));
+    fromEl.textContent = "Resale set to $" + value + ", the middle of the " + name +
+      " guide\u2019s good-condition range. Now enter what the shop wants for it.";
+    /* The inputs, not the section's top: on a phone the heading and the
+       marketplace chips fill the screen, and the box to type in is below it. */
+    paidEl.closest(".tf-inputs").scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+    paidEl.focus({ preventScroll: true });
+    paidEl.select();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".ex-flip"), function (btn) {
+    btn.addEventListener("click", function () {
+      flipFrom(btn.getAttribute("data-name"), btn.getAttribute("data-flip"));
+    });
+  });
+  var heroFlip = $("hd-flip");
+  if (heroFlip) {
+    heroFlip.addEventListener("click", function () {
+      var chip = document.querySelector('.sd-chip[aria-pressed="true"]');
+      if (chip) flipFrom(chip.getAttribute("data-name"), chip.getAttribute("data-flip"));
+    });
+  }
 
   render();
 })();
