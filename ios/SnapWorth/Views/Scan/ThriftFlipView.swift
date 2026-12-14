@@ -21,9 +21,17 @@ struct ThriftFlipView: View {
 
     @State private var vm = ThriftFlipViewModel()
     @State private var capture: CaptureRequest?
+    @State private var showScenarioPaywall = false
     @FocusState private var focusedField: Field?
 
-    private enum Field { case purchase, resale, shipping }
+    /// The marketplace last picked here, restored over the region default.
+    /// Empty until the user first picks one.
+    @AppStorage("thriftFlip.marketplace") private var savedMarketplace = ""
+    /// The target profit last typed for "Pay up to"; a goal, not a per-item
+    /// figure, so it carries across items and launches.
+    @AppStorage("thriftFlip.targetProfit") private var savedTargetProfit = ""
+
+    private enum Field { case purchase, resale, shipping, target }
 
     var body: some View {
         NavigationStack {
@@ -72,6 +80,16 @@ struct ThriftFlipView: View {
         .sheet(isPresented: $vm.showPaywall) {
             PaywallView(purchaseService: purchaseService, trigger: .scanLimit)
         }
+        .sheet(isPresented: $showScenarioPaywall) {
+            PaywallView(purchaseService: purchaseService, trigger: .flipOutcomes)
+        }
+        .onAppear {
+            if let saved = Marketplace(rawValue: savedMarketplace) {
+                vm.selectedMarketplace = saved
+            }
+            vm.targetProfitText = savedTargetProfit
+        }
+        .onChange(of: vm.targetProfitText) { _, new in savedTargetProfit = new }
         .subscriptionUnconfirmedAlert(isPresented: $vm.showSubscriptionUnconfirmed,
                                       purchaseService: purchaseService)
     }
@@ -141,7 +159,11 @@ struct ThriftFlipView: View {
             }
             marketplacePicker
             inputsCard
+            if let maxPrice = vm.maxPurchasePrice {
+                payUpToCard(maxPrice)
+            }
             verdictSection
+            scenariosSection
             // Free as well as Pro: My Flips already takes free users' items
             // from ResultView, and its sold-flip cap is the real gate.
             if let calc = vm.calculation, calc.isProfitable, !vm.didSaveToLedger {
@@ -188,6 +210,7 @@ struct ThriftFlipView: View {
                     Button {
                         Haptics.selection()
                         vm.selectedMarketplace = marketplace
+                        savedMarketplace = marketplace.rawValue
                     } label: {
                         Text(marketplace.displayName)
                             .font(.dmSans(13, weight: .semibold))
@@ -256,11 +279,125 @@ struct ThriftFlipView: View {
 
             labeledMoneyRow("Expected resale", text: $vm.resalePriceText, field: .resale)
             labeledMoneyRow("Shipping (optional)", text: $vm.shippingText, field: .shipping)
+            labeledMoneyRow("Target profit (optional)", text: $vm.targetProfitText, field: .target)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.snapCard)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    // MARK: - Pay up to
+
+    /// The most to pay at the rail, from the resale price, the fees, the
+    /// shipping and the target profit. Shown before the shop price is typed,
+    /// because it is the number that decides whether to pick the item up.
+    private func payUpToCard(_ maxPrice: Decimal) -> some View {
+        let target = vm.targetProfit
+        let line: String
+        let reachable = maxPrice >= 0
+        if !reachable {
+            line = target > 0
+                ? String(localized: "Even a free find won't make \(ThriftFlipViewModel.money(target)) at this resale price.")
+                : String(localized: "This resale price doesn't cover the fees and shipping.")
+        } else if target > 0 {
+            line = String(localized: "Pay up to \(ThriftFlipViewModel.money(maxPrice)) to make \(ThriftFlipViewModel.money(target)).")
+        } else {
+            line = String(localized: "Pay up to \(ThriftFlipViewModel.money(maxPrice)) to break even.")
+        }
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Pay up to")
+                    .snapSectionHeader()
+                Spacer()
+                if reachable {
+                    Text(ThriftFlipViewModel.money(maxPrice))
+                        .font(.dmSans(18, weight: .bold))
+                        .foregroundStyle(Color.snapEspresso)
+                        .accessibilityHidden(true)
+                }
+            }
+            Text(line)
+                .font(.snapCaption)
+                .foregroundStyle(Color.snapWarmGray)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.snapCard)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        // The sentence carries the amount; the large figure is a repeat.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(line)
+    }
+
+    // MARK: - Outcomes
+
+    /// Net profit at the floor, expected and best-case prices of the
+    /// estimate's ladder. Pro, because the ladder is: a free scan arrives
+    /// without it, so a free user sees what it would show and the way in.
+    @ViewBuilder
+    private var scenariosSection: some View {
+        if !vm.scenarios.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Profit by outcome")
+                    .snapSectionHeader()
+                ForEach(vm.scenarios) { scenario in
+                    scenarioRow(scenario)
+                }
+                Text("At the estimate's price points, with your shop price, fees and shipping.")
+                    .font(.snapCaption)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.snapCard)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        } else if !purchaseService.isSubscribed, vm.calculation != nil {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("Profit by outcome")
+                        .snapSectionHeader()
+                    Spacer()
+                    ProBadge()
+                }
+                Text("See your profit at the floor, expected and best-case price.")
+                    .font(.snapBody)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("See Pro plans") { showScenarioPaywall = true }
+                    .font(.dmSans(14, weight: .semibold))
+                    .foregroundStyle(Color.snapTerracottaText)
+                    .snapHitTarget()
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.snapCard)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+    }
+
+    private func scenarioRow(_ scenario: ThriftFlipViewModel.Scenario) -> some View {
+        let calc = scenario.calculation
+        let resale = ThriftFlipViewModel.money(calc.resalePrice)
+        let net = ThriftFlipViewModel.signedMoney(calc.netProfit)
+        return HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(scenario.label)
+                    .font(.dmSans(14, weight: scenario.kind == .expected ? .semibold : .medium))
+                    .foregroundStyle(Color.snapEspresso)
+                Text(String(localized: "Resale \(resale)"))
+                    .font(.snapCaption)
+                    .foregroundStyle(Color.snapWarmGray)
+            }
+            Spacer()
+            Text(net)
+                .font(.dmSans(16, weight: .bold))
+                .foregroundStyle(calc.isProfitable ? Color.snapSageText : Color.snapTerracottaText)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "\(scenario.label): resale \(resale), net profit \(net)"))
     }
 
     // MARK: - Verdict

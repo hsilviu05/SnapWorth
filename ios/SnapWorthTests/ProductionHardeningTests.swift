@@ -1796,6 +1796,7 @@ final class ScanPersistenceFailureTests: XCTestCase {
         original.legitCheckData = Data([7])
         original.askTagData = Data([8])
         original.extraPhotosData = Data([9])
+        original.originalIdentity = "Patagonia · Better Sweater"
         original.shippingCost = 3.5
 
         let copy = original.detachedCopy()
@@ -1833,6 +1834,7 @@ final class ScanPersistenceFailureTests: XCTestCase {
             "legitCheckData": { $0.legitCheckData == $1.legitCheckData },
             "askTagData": { $0.askTagData == $1.askTagData },
             "extraPhotosData": { $0.extraPhotosData == $1.extraPhotosData },
+            "originalIdentity": { $0.originalIdentity == $1.originalIdentity },
         ]
         let entity = try XCTUnwrap(Schema([ScanResult.self]).entitiesByName["ScanResult"])
         XCTAssertEqual(Set(carried.keys), Set(entity.storedProperties.map(\.name)),
@@ -12302,5 +12304,263 @@ final class BarcodeLookupTests: XCTestCase {
         XCTAssertEqual(BarcodeScannerView.Coordinator.name(of: .upce), "upce")
         XCTAssertEqual(BarcodeScannerView.Coordinator.name(of: .ean8), "ean8")
         XCTAssertEqual(BarcodeScannerView.Coordinator.name(of: .ean13), "ean13")
+    }
+}
+
+// ── 1.11: Pay up to, profit by outcome, region default, Not this item? ──────
+
+final class MaxPurchasePriceTests: XCTestCase {
+
+    private func ebay() -> MarketplaceFee? { MarketplaceFees.defaults[.ebay] }
+
+    func test_solvesTheFlipForThePurchasePrice() throws {
+        // eBay on $100: 13.6% + $0.40 = $14.00. 100 − 14 − 8 − 30 = 48.
+        let max = try XCTUnwrap(FlipMath.maxPurchasePrice(
+            resalePrice: 100, shippingCost: 8, targetProfit: 30, fee: ebay()))
+        XCTAssertEqual(max, 48)
+        // Paying exactly that leaves exactly the target.
+        let calc = FlipMath.calculate(resalePrice: 100, purchasePrice: max,
+                                      shippingCost: 8, fee: ebay())
+        XCTAssertEqual(calc.netProfit, 30)
+    }
+
+    func test_roundsDownSoTheTargetIsNeverMissedByAFraction() throws {
+        // 13.6% of 45.55 is 6.1948, + 0.40: the exact answer is 38.9552.
+        let max = try XCTUnwrap(FlipMath.maxPurchasePrice(
+            resalePrice: Decimal(string: "45.55")!, shippingCost: 0, targetProfit: 0, fee: ebay()))
+        XCTAssertEqual(max, Decimal(string: "38.95"))
+        let calc = FlipMath.calculate(resalePrice: Decimal(string: "45.55")!, purchasePrice: max,
+                                      shippingCost: 0, fee: ebay())
+        XCTAssertGreaterThanOrEqual(calc.netProfit, 0)
+    }
+
+    func test_usesTheMarketplacesLowPriceRules() throws {
+        // Poshmark's flat $2.95 under $15, and eBay's $0.30 order fee at $10.
+        XCTAssertEqual(FlipMath.maxPurchasePrice(resalePrice: 10, shippingCost: 0, targetProfit: 0,
+                                                 fee: MarketplaceFees.defaults[.poshmark]),
+                       Decimal(string: "7.05"))
+        XCTAssertEqual(FlipMath.maxPurchasePrice(resalePrice: 10, shippingCost: 0, targetProfit: 0,
+                                                 fee: ebay()),
+                       Decimal(string: "8.34"))
+    }
+
+    func test_noCommissionMarketplacesAndAMissingFeeChargeNothing() {
+        XCTAssertEqual(FlipMath.maxPurchasePrice(resalePrice: 40, shippingCost: 5, targetProfit: 10,
+                                                 fee: MarketplaceFees.defaults[.vinted]), 25)
+        XCTAssertEqual(FlipMath.maxPurchasePrice(resalePrice: 40, shippingCost: 5, targetProfit: 10,
+                                                 fee: nil), 25)
+    }
+
+    func test_negativeWhenNoShopPriceReachesTheTarget() throws {
+        let max = try XCTUnwrap(FlipMath.maxPurchasePrice(
+            resalePrice: 10, shippingCost: 0, targetProfit: 20, fee: ebay()))
+        XCTAssertLessThan(max, 0)
+    }
+
+    func test_nothingWithoutAResalePrice() {
+        XCTAssertNil(FlipMath.maxPurchasePrice(resalePrice: 0, shippingCost: 0, targetProfit: 0,
+                                               fee: ebay()))
+    }
+
+    func test_negativeInputsAreTreatedAsZero() {
+        XCTAssertEqual(FlipMath.maxPurchasePrice(resalePrice: 40, shippingCost: -5, targetProfit: -10,
+                                                 fee: nil), 40)
+    }
+}
+
+final class MarketplaceRegionDefaultTests: XCTestCase {
+    func test_eachMarketStartsWhereItsSellersAre() {
+        let cases: [(String, Marketplace)] = [
+            ("ro_RO", .olx), ("pl_PL", .olx), ("pt_PT", .olx),
+            ("de_DE", .kleinanzeigen),
+            ("fr_FR", .vinted), ("es_ES", .vinted), ("it_IT", .vinted), ("nl_NL", .vinted),
+            ("zh_CN", .xianyu),
+            ("en_US", .ebay), ("en_GB", .ebay), ("de_AT", .ebay), ("ja_JP", .ebay),
+        ]
+        for (id, expected) in cases {
+            XCTAssertEqual(Marketplace.regionDefault(locale: Locale(identifier: id)), expected, id)
+        }
+    }
+
+    func test_noRegionIsEBay() {
+        XCTAssertEqual(Marketplace.regionDefault(locale: Locale(identifier: "en")), .ebay)
+    }
+}
+
+@MainActor
+final class ThriftFlipPayUpToAndOutcomeTests: XCTestCase {
+
+    private func viewModel(ladder: Bool) -> ThriftFlipViewModel {
+        var detail = ValuationDetail()
+        detail.conditionGrade = "good"
+        detail.confidenceScore = 70
+        if ladder {
+            detail.worstCase = 55
+            detail.expected = 80
+            detail.bestCase = 110
+        }
+        let vm = ThriftFlipViewModel()
+        vm.scanResult = ScanResult(itemName: "Detroit jacket", brand: "Carhartt",
+                                   category: "clothing", conditionNotes: "Good",
+                                   valueLow: 55, valueHigh: 110, confidence: "High",
+                                   soldListingsCount: 0, listingTitle: "T", listingDescription: "D",
+                                   valuationDetailData: detail.encoded())
+        vm.selectedMarketplace = .ebay
+        return vm
+    }
+
+    func test_payUpToIsThereBeforeTheShopPrice() {
+        let vm = viewModel(ladder: false)
+        vm.resalePriceText = "100"
+        vm.shippingText = "8"
+        vm.targetProfitText = "30"
+        XCTAssertNil(vm.calculation, "no verdict yet")
+        XCTAssertEqual(vm.maxPurchasePrice, 48)
+    }
+
+    func test_aBlankOrBadTargetIsBreakEven() {
+        let vm = viewModel(ladder: false)
+        vm.resalePriceText = "100"
+        // A typed minus is not part of an amount (`MoneyInput`), so "-5" is
+        // a $5 target, not a negative one.
+        for target in ["", "abc"] {
+            vm.targetProfitText = target
+            XCTAssertEqual(vm.targetProfit, 0, target)
+            XCTAssertEqual(vm.maxPurchasePrice, 86, target)
+        }
+    }
+
+    func test_payUpToFollowsTheMarketplace() {
+        let vm = viewModel(ladder: false)
+        vm.resalePriceText = "100"
+        vm.selectedMarketplace = .vinted
+        XCTAssertEqual(vm.maxPurchasePrice, 100)
+    }
+
+    func test_threeOutcomesFromTheLadder() throws {
+        let vm = viewModel(ladder: true)
+        vm.shelfPriceText = "40"
+        vm.shippingText = "8"
+        let outcomes = vm.scenarios
+        XCTAssertEqual(outcomes.map(\.kind), [.low, .expected, .high])
+        XCTAssertEqual(outcomes.map(\.calculation.resalePrice), [55, 80, 110])
+        // Each is exactly the verdict's own maths at that price.
+        for outcome in outcomes {
+            XCTAssertEqual(outcome.calculation, FlipMath.calculate(
+                resalePrice: outcome.calculation.resalePrice, purchasePrice: 40,
+                shippingCost: 8, fee: MarketplaceFees.defaults[.ebay]))
+        }
+    }
+
+    func test_noOutcomesWithoutAShopPriceOrALadder() {
+        let withLadder = viewModel(ladder: true)
+        XCTAssertTrue(withLadder.scenarios.isEmpty, "no shop price yet")
+        let free = viewModel(ladder: false)
+        free.shelfPriceText = "10"
+        XCTAssertTrue(free.scenarios.isEmpty, "a free scan has no ladder")
+        XCTAssertNil(free.scenarioPrices)
+    }
+
+    func test_theTargetSurvivesNewItem() {
+        let vm = viewModel(ladder: false)
+        vm.targetProfitText = "25"
+        vm.reset()
+        XCTAssertEqual(vm.targetProfitText, "25")
+    }
+}
+
+@MainActor
+final class IdentityCorrectionTests: XCTestCase {
+
+    private func response(_ fixture: String) throws -> ScanAPIResponse {
+        try JSONDecoder().decode(ScanAPIResponse.self,
+                                 from: ScanContractTests.contractData(fixture))
+    }
+
+    func test_theCorrectionIsSentAndTheAnswerApplied() async throws {
+        let store = ResyncStub(subscribed: true, resync: .confirmed)
+        let vm = ResultViewModel()
+        let full = try response("scan-response.json")
+        var sent: String?
+        vm.identityScanner = { _, _, identity in sent = identity; return full }
+        let find = SubscriberPaywallTests.thinFind()
+        let firstRead = "\(find.brand) · \(find.itemName)"
+        var applied = 0
+        await vm.correctIdentity("  Carhartt Detroit jacket \n", photo: UIImage(), result: find,
+                                 purchaseService: store) { applied += 1 }
+        XCTAssertEqual(sent, "Carhartt Detroit jacket")
+        XCTAssertEqual(applied, 1)
+        XCTAssertEqual(find.itemName, full.itemName)
+        XCTAssertEqual(find.originalIdentity, firstRead)
+        XCTAssertNotNil(vm.identitySuccess)
+        XCTAssertNil(vm.identityError)
+        XCTAssertFalse(vm.isRescanning)
+    }
+
+    func test_theFirstReadIsKeptAcrossASecondCorrection() async throws {
+        let store = ResyncStub(subscribed: true, resync: .confirmed)
+        let vm = ResultViewModel()
+        vm.identityScanner = { _, _, _ in try self.response("scan-response.json") }
+        let find = SubscriberPaywallTests.thinFind()
+        let firstRead = "\(find.brand) · \(find.itemName)"
+        await vm.correctIdentity("Levi's 501", photo: UIImage(), result: find,
+                                 purchaseService: store) {}
+        await vm.correctIdentity("Levi's 505", photo: UIImage(), result: find,
+                                 purchaseService: store) {}
+        XCTAssertEqual(find.originalIdentity, firstRead)
+    }
+
+    func test_aFreeAnswerIsNotShownAsTheCorrection() async throws {
+        let store = ResyncStub(subscribed: true, resync: .confirmed)
+        let vm = ResultViewModel()
+        let free = try response("scan-response-free.json")
+        vm.identityScanner = { _, _, _ in free }
+        let find = SubscriberPaywallTests.thinFind()
+        let name = find.itemName
+        await vm.correctIdentity("Coach handbag", photo: UIImage(), result: find,
+                                 purchaseService: store) { XCTFail("applied") }
+        XCTAssertEqual(find.itemName, name)
+        XCTAssertNil(find.originalIdentity)
+        XCTAssertNotNil(vm.identityError)
+    }
+
+    func test_nothingUnsendableOrConcurrentReachesTheServer() async {
+        let store = ResyncStub(subscribed: true, resync: .confirmed)
+        let vm = ResultViewModel()
+        var scans = 0
+        vm.identityScanner = { _, _, _ in scans += 1; throw AppError.network }
+        for text in ["", "ab", "123", String(repeating: "a", count: 201)] {
+            await vm.correctIdentity(text, photo: UIImage(), result: SubscriberPaywallTests.thinFind(),
+                                     purchaseService: store) {}
+        }
+        vm.isRescanning = true
+        await vm.correctIdentity("Nike Air Max 90", photo: UIImage(),
+                                 result: SubscriberPaywallTests.thinFind(), purchaseService: store) {}
+        XCTAssertEqual(scans, 0)
+        XCTAssertEqual(store.resyncCalls, 0)
+    }
+
+    func test_aFailureLeavesTheFindAlone() async {
+        let store = ResyncStub(subscribed: true, resync: .confirmed)
+        let vm = ResultViewModel()
+        vm.identityScanner = { _, _, _ in throw AppError.network }
+        let find = SubscriberPaywallTests.thinFind()
+        let name = find.itemName
+        await vm.correctIdentity("Nike Air Max 90", photo: UIImage(), result: find,
+                                 purchaseService: store) { XCTFail("applied") }
+        XCTAssertEqual(find.itemName, name)
+        XCTAssertNil(find.originalIdentity)
+        XCTAssertNotNil(vm.identityError)
+    }
+
+    func test_theMultipartCarriesTheIdentityOnOneLine() throws {
+        let body = ScanAPIClient.buildMultipart(data: Data("x".utf8), reread: true,
+                                                identity: "Löwe\nlamp", boundary: "B")
+        let text = try XCTUnwrap(String(data: body, encoding: .utf8))
+        XCTAssertTrue(text.contains("name=\"identity\"\r\n\r\nLöwe lamp\r\n"))
+        XCTAssertTrue(text.contains("name=\"reread\"\r\n\r\n1\r\n"))
+        // Without one, the body is what every earlier build sent.
+        XCTAssertEqual(ScanAPIClient.buildMultipart(data: Data("x".utf8), boundary: "B"),
+                       ScanAPIClient.buildMultipart(data: Data("x".utf8), identity: nil, boundary: "B"))
     }
 }

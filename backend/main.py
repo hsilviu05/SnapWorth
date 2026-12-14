@@ -36,6 +36,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from scan import aiconfig
 from scan import assist as assist_module
 from scan import barcode as barcode_module
+from scan import categories as categories_module
 from core import fxlive
 from core import apierrors
 from core import background
@@ -2400,6 +2401,10 @@ async def scan(
     # on, which can send a tag with a first scan; absent from earlier builds,
     # whose tag only ever came from the result screen's re-read.
     reread: str | None = Form(default=None, max_length=8),
+    # What the item actually is, typed by the person after a wrong read
+    # (1.11). Sent only with a re-read; cleaned exactly like `/scan/text`'s
+    # description, and a 400 on the same terms.
+    identity: str | None = Form(default=None, max_length=1000),
     x_device_id: str = Header(default="anonymous", alias="x-device-id"),
     principal: Principal = Depends(require_auth),
 ) -> ScanResponse:
@@ -2412,6 +2417,10 @@ async def scan(
     # *part* header that no client sends, so it never fired.
     image_bytes = await _read_capped(file)
     image_kb = len(image_bytes) // 1024
+
+    # Before anything is reserved or read further: a bad correction is the
+    # client's mistake and must not cost the allowance.
+    corrected = _clean_description(identity) if identity is not None else None
 
     # Validate what the bytes *are*, not what the client claimed. The sniffed
     # type is what we forward, so a mislabelled-but-valid image still works.
@@ -2453,7 +2462,7 @@ async def scan(
                                            tag_bytes=tag_bytes, tag_type=tag_type,
                                            flaw_bytes=flaw_bytes, flaw_type=flaw_type,
                                            deadline=_client_deadline(request),
-                                           tier=principal.tier)
+                                           tier=principal.tier, identity=corrected)
     except BaseException:
         # `quota_status` carries the UTC day the reservation was counted
         # against. Recomputing the day here refunded the wrong counter for a
@@ -2480,12 +2489,19 @@ async def scan(
                  extra={"device": device_short})
         return response
 
+    if corrected is not None:
+        metrics.identity_corrections.inc(
+            category=categories_module.normalise(response.category))
     # A re-read is counted as the model call it is but not tallied into
     # /trends a second time. 1.9.2 on says which it is; before that a tag
     # photo only ever arrived as the result screen's re-read
-    # (ResultView `rescan(withTag:)`), so its presence is the answer.
+    # (ResultView `rescan(withTag:)`), so its presence is the answer. A
+    # corrected identity is a re-read whatever the flag says: it is a name
+    # someone typed, which `_deliver_scan` keeps out of /trends for the same
+    # reason it keeps out a typed scan.
     return _deliver_scan(response, elapsed, principal, quota_status,
-                         reread=_is_reread(reread, tag_sent=tag_bytes is not None))
+                         reread=corrected is not None
+                         or _is_reread(reread, tag_sent=tag_bytes is not None))
 
 
 def _is_reread(flag: str | None, *, tag_sent: bool) -> bool:
@@ -2708,7 +2724,8 @@ async def _analyse(image_bytes: bytes | None, content_type: str, *, subject: str
                    flaw_type: str = "", count: bool = True,
                    deadline: float | None = None,
                    tier: str | None = None,
-                   description: str | None = None) -> tuple[ScanResponse, float]:
+                   description: str | None = None,
+                   identity: str | None = None) -> tuple[ScanResponse, float]:
     """The scan itself: model call, parse, normalise, clamp, score.
 
     Everything between "the upload is valid and allowed" and "charge for it":
@@ -2724,6 +2741,9 @@ async def _analyse(image_bytes: bytes | None, content_type: str, *, subject: str
     `description` replaces the photo (`/scan/text`): pass `image_bytes=None`
     and an already-sanitised description. There is then nothing to measure,
     no tag, and confidence is capped below High (`confidence.DESCRIBED_CEILING`).
+
+    `identity` is the person's correction of what the photo shows, already
+    sanitised (`_clean_description`). Photo scans only.
     """
 
     t0 = time.monotonic()
@@ -2769,6 +2789,9 @@ async def _analyse(image_bytes: bytes | None, content_type: str, *, subject: str
                 if extra:
                     contents.append({"mime_type": extra_type or content_type,
                                      "data": base64.standard_b64encode(extra).decode()})
+        if identity is not None:
+            prompt_text = prompts.with_identity(prompt_text, identity)
+            contents[0] = prompt_text
 
     try:
         # `count=False` is the operator testing the service through the bot, so

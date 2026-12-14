@@ -93,6 +93,30 @@ enum Marketplace: String, CaseIterable, Identifiable {
             return URL(string: "https://www.kleinanzeigen.de/")!
         }
     }
+
+    /// Where someone in the phone's region most likely sells: the marketplace
+    /// a picker starts on before the user has chosen one. eBay, which every
+    /// picker started on, is the answer for the US and anywhere not listed.
+    ///
+    /// Only regions where one marketplace here is plainly the default for a
+    /// private seller. Austria, Switzerland and the UK are left on eBay rather
+    /// than guessed: their usual answers (willhaben, Ricardo) are not in
+    /// this list, and the UK splits between eBay and Vinted.
+    static func regionDefault(locale: Locale = .current) -> Marketplace {
+        switch locale.region?.identifier {
+        case "DE":
+            return .kleinanzeigen
+        case "RO", "PL", "PT", "BG", "UA", "KZ":
+            return .olx
+        case "FR", "ES", "IT", "NL", "BE", "LU", "LT", "LV", "CZ", "SK", "HU",
+             "HR", "SI", "SE", "DK", "FI", "IE", "GR":
+            return .vinted
+        case "CN":
+            return .xianyu
+        default:
+            return .ebay
+        }
+    }
 }
 
 // ── Sold listings search ──────────────────────────────────────────────────────
