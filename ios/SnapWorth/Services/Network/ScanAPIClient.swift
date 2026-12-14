@@ -805,6 +805,20 @@ actor ScanAPIClient {
                                   reread: reread)
     }
 
+    /// A re-read of an item the person says was named wrongly (1.11):
+    /// `identity` is what it actually is, as they typed it, and the close-ups
+    /// kept with the find go again so the re-read sees what the first one
+    /// saw. The server cleans `identity` as it cleans a description, so
+    /// `isSendableDescription` is the test for it too.
+    func scan(image: UIImage, extras: ScanExtraPhotos, identity: String) async throws -> ScanAPIResponse {
+        if Config.mockScans {
+            return try await mockScan(sharpened: true)
+        }
+        return try await liveScan(image: image, tagImage: extras.tag, flawImage: extras.flaws,
+                                  reread: true,
+                                  identity: identity.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
     /// The longest description `/scan/text` takes (`prompts.MAX_DESCRIPTION`).
     /// The server refuses past it rather than truncating, so the field stops
     /// here.
@@ -1102,7 +1116,7 @@ actor ScanAPIClient {
 
     // ── Live ──────────────────────────────────────────────────────────────────
     private func liveScan(image: UIImage, tagImage: UIImage? = nil, flawImage: UIImage? = nil,
-                          reread: Bool? = nil) async throws -> ScanAPIResponse {
+                          reread: Bool? = nil, identity: String? = nil) async throws -> ScanAPIResponse {
         guard let jpegData = await Self.encodeForUpload(image) else {
             throw ScanAPIError.imageEncodingFailed
         }
@@ -1123,7 +1137,8 @@ actor ScanAPIClient {
         let boundary = "Boundary-\(UUID().uuidString)"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         request.httpBody = Self.buildMultipart(data: jpegData, tagData: tagData, flawData: flawData,
-                                               reread: reread, boundary: boundary)
+                                               reread: reread, identity: identity,
+                                               boundary: boundary)
 
         let (data, http) = try await request.sendRetryingAuth(on: session)
 
@@ -1358,7 +1373,8 @@ actor ScanAPIClient {
 
     /// `/scan`'s body. Internal and static so a test can read what is sent.
     static func buildMultipart(data: Data, tagData: Data? = nil, flawData: Data? = nil,
-                               reread: Bool? = nil, boundary: String) -> Data {
+                               reread: Bool? = nil, identity: String? = nil,
+                               boundary: String) -> Data {
         var body = Data()
         let crlf = "\r\n"
         func part(name: String, filename: String, payload: Data) {
@@ -1374,11 +1390,19 @@ actor ScanAPIClient {
         // is byte-identical to what every earlier version sent.
         if let tagData { part(name: "tag", filename: "tag.jpg", payload: tagData) }
         if let flawData { part(name: "flaws", filename: "flaws.jpg", payload: flawData) }
-        if let reread {
+        func field(name: String, value: String) {
             body.append(Data("--\(boundary)\(crlf)".utf8))
-            body.append(Data("Content-Disposition: form-data; name=\"reread\"\(crlf)\(crlf)".utf8))
-            body.append(Data((reread ? "1" : "0").utf8))
+            body.append(Data("Content-Disposition: form-data; name=\"\(name)\"\(crlf)\(crlf)".utf8))
+            body.append(Data(value.utf8))
             body.append(Data(crlf.utf8))
+        }
+        if let reread { field(name: "reread", value: reread ? "1" : "0") }
+        // UTF-8 as typed: a brand is as often "Löwe" or "李宁" as "Levi's".
+        // A line break would end the part early, so it is folded to a space;
+        // the server collapses whitespace anyway.
+        if let identity {
+            field(name: "identity", value: identity.components(separatedBy: .newlines)
+                .joined(separator: " "))
         }
         body.append(Data("--\(boundary)--\(crlf)".utf8))
         return body

@@ -78,6 +78,13 @@ enum AnalyticsEvent {
     case dailyGuessPlayed(verdict: String, streak: String)
     /// A label close-up was sent with a re-read (#88).
     case tagPhotoAdded(succeeded: Bool)
+    /// A re-read with the user's correction of what the item is (1.11). No
+    /// text, ever: the categories before and after from `ScanCategory`,
+    /// whether the brand changed, and which way the expected price moved —
+    /// enough to see which categories get misread and what fixing it does to
+    /// the number, without anything the user typed.
+    case identityCorrected(succeeded: Bool, before: ScanCategory?, after: ScanCategory?,
+                           brandChanged: Bool, valueMove: String)
     /// A scan answered with close-ups taken beside the item photo (1.9.2):
     /// which of the two came.
     case extraPhotosScanned(tag: Bool, flaws: Bool)
@@ -305,6 +312,7 @@ enum AnalyticsEvent {
         case .guessCardShared:      return "guess_card_shared"
         case .dailyGuessPlayed:     return "daily_guess_played"
         case .tagPhotoAdded:        return "tag_photo_added"
+        case .identityCorrected:    return "identity_corrected"
         case .extraPhotosScanned:   return "extra_photos_scanned"
         case .listingGenerated:     return "listing_generated"
         case .listingPhotoCleaned:  return "listing_photo_cleaned"
@@ -408,6 +416,12 @@ enum AnalyticsEvent {
             return ["with_guess": String(withGuess)]
         case let .tagPhotoAdded(succeeded):
             return ["succeeded": String(succeeded)]
+        case let .identityCorrected(succeeded, before, after, brandChanged, valueMove):
+            var p = ["succeeded": String(succeeded), "brand_changed": String(brandChanged),
+                     "value_move": valueMove]
+            if let before { p["category_before"] = before.rawValue }
+            if let after { p["category_after"] = after.rawValue }
+            return p
         case let .extraPhotosScanned(tag, flaws):
             return ["tag": String(tag), "flaws": String(flaws)]
         case let .guessCardShared(style):
@@ -608,6 +622,10 @@ enum PaywallTrigger: String, CaseIterable {
     /// "See Pro plans" on the Free vs Pro table (`PlanComparisonView`),
     /// wherever that was opened from.
     case comparePlans = "compare_plans"
+    /// "Not this item?" on a free user's result (1.11): the corrected re-read.
+    case fixItem = "fix_item"
+    /// The locked "Profit by outcome" card in Thrift Flip (1.11).
+    case flipOutcomes = "flip_outcomes"
 }
 
 // ═══════════════════════════════════════════════════════════════════

@@ -345,6 +345,13 @@ image_processing_duration = _histogram(
 upload_rejected = _counter(
     "snapworth_upload_rejected_total", "Uploads rejected by validation", ("reason",))
 
+# Re-reads with a corrected identity (1.11), by the category the model gave
+# the corrected item. Labels from the server's own category list only, never
+# the typed text: which items get corrected, without storing what anyone typed.
+identity_corrections = _counter(
+    "snapworth_identity_corrections_total",
+    "Scans re-read with a user-corrected identity", ("category",))
+
 # Cache. There was also a `cache_operations` counter here that nothing ever
 # incremented; a dashboard built on it would have read a flat zero. Removed
 # rather than wired into every Redis call: `cache_degraded` is the signal the

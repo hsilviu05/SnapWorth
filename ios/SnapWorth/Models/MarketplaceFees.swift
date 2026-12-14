@@ -411,4 +411,27 @@ enum FlipMath {
             feesUnknown: fee == nil
         )
     }
+
+    /// The most a shop price can be and still leave `targetProfit` after a
+    /// sale at `resalePrice`: `calculate` solved for the purchase price.
+    ///
+    /// Exact rather than searched for, because no marketplace in the table
+    /// charges on what the seller paid — fees depend on the resale price
+    /// alone, so they are a constant here.
+    ///
+    /// Rounded *down* to the cent: the fee maths carries fractions of a cent
+    /// (13.6% of $45.55), and rounding up would quote a price that misses the
+    /// target by that fraction. Negative when no shop price reaches the
+    /// target, which the caller says in words. Nil without a resale price.
+    static func maxPurchasePrice(resalePrice: Decimal,
+                                 shippingCost: Decimal,
+                                 targetProfit: Decimal,
+                                 fee: MarketplaceFee?) -> Decimal? {
+        guard resalePrice > 0 else { return nil }
+        let platformFees: Decimal = fee.map { $0.fees(on: resalePrice) } ?? 0
+        var exact = resalePrice - platformFees - max(0, shippingCost) - max(0, targetProfit)
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &exact, 2, .down)
+        return rounded
+    }
 }

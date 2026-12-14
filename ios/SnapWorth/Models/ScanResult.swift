@@ -117,6 +117,14 @@ final class ScanResult {
     /// Optional, so the column is added empty by a lightweight migration.
     @Attribute(.externalStorage) var extraPhotosData: Data?
 
+    /// What the AI first called this item — "Brand · Name" — kept when the
+    /// user corrects it (1.11, `ResultViewModel.correctIdentity`). Written
+    /// once, at the first correction, and never overwritten, so it is the
+    /// model's own read however many times the name is fixed. On the device
+    /// only; nothing sends it. Optional, so the
+    /// column is added empty by a lightweight migration.
+    var originalIdentity: String?
+
     /// Decoded on every read, JPEGs and all: read it once per sheet, never
     /// from `body`.
     var extraPhotos: StoredExtraPhotos? { StoredExtraPhotos.decode(extraPhotosData) }
@@ -317,6 +325,7 @@ final class ScanResult {
         copy.legitCheckData = legitCheckData
         copy.askTagData = askTagData
         copy.extraPhotosData = extraPhotosData
+        copy.originalIdentity = originalIdentity
         return copy
     }
 

@@ -645,6 +645,13 @@ enum PaywallCopy {
                          leadIcon: "bubble.left.and.bubble.right.fill")
         case .addTag:
             return Pitch(headline: String(localized: "Read the care tag"), leadIcon: "tag.fill")
+        // Both re-price from the breakdown's data, so its row leads.
+        case .fixItem:
+            return Pitch(headline: String(localized: "Re-value the right item"),
+                         leadIcon: "chart.line.uptrend.xyaxis")
+        case .flipOutcomes:
+            return Pitch(headline: String(localized: "See every outcome"),
+                         leadIcon: "chart.line.uptrend.xyaxis")
         // The tag is the half of it the list already has a row for.
         case .extraPhotos:
             return Pitch(headline: String(localized: "Add tag and flaw photos"), leadIcon: "tag.fill")

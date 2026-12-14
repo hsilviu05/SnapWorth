@@ -8,7 +8,9 @@ final class ResultViewModel {
     var shareCard: UIImage?
 
     // ── Snap → Sell ────────────────────────────────────────────────────────────
-    var selectedMarketplace: Marketplace = .ebay
+    /// The region's usual marketplace (`Marketplace.regionDefault`), so a
+    /// listing is drafted for where the user most likely sells.
+    var selectedMarketplace: Marketplace = Marketplace.regionDefault()
     var generatedListing: GeneratedListing?
     var isGeneratingListing: Bool = false
     var listingError: String?
@@ -47,6 +49,16 @@ final class ResultViewModel {
     @ObservationIgnored var extrasScanner: (UIImage, ScanExtraPhotos) async throws -> ScanAPIResponse = {
         try await ScanAPIClient.shared.scan(image: $0, extras: $1, reread: true)
     }
+
+    /// The corrected re-read (1.11): the stored photo, the close-ups kept
+    /// with the find, and what the user says the item is. A test replaces it.
+    @ObservationIgnored var identityScanner: (UIImage, ScanExtraPhotos, String) async throws -> ScanAPIResponse = {
+        try await ScanAPIClient.shared.scan(image: $0, extras: $1, identity: $2)
+    }
+    /// Why the corrected re-read failed — see `correctIdentity`.
+    var identityError: String?
+    /// Set when a corrected re-read has replaced the estimate.
+    var identitySuccess: String?
 
     // ── Listing photo cleanup (#91) ──────────────────────────────────────────
     // The cut-out is kept, not just the export: changing marketplace or
@@ -186,6 +198,100 @@ final class ResultViewModel {
                 return
             }
             tagError = AppError.from(error).errorDescription
+                ?? String(localized: "That didn't work. Your estimate is unchanged.")
+        }
+    }
+
+    /// "Not this item?": re-reads the stored photo with what the user says
+    /// the item is, and replaces the estimate with the answer.
+    ///
+    /// The tag re-read's rules, for the same reasons: one re-read at a time,
+    /// Pro (the entitlement is re-synced first, since this is most often
+    /// tapped straight from its paywall), and a free-tier answer — one the
+    /// server stripped — is refused rather than shown as the corrected
+    /// estimate. The close-ups kept with the find go again, so the re-read
+    /// grades what the first one graded.
+    ///
+    /// The AI's first read is kept in `originalIdentity` before anything is
+    /// replaced, once, so it survives a second correction.
+    func correctIdentity(_ identity: String, photo: UIImage?, result: ScanResult,
+                         purchaseService: any PurchaseService,
+                         onApplied: () -> Void) async {
+        guard !isRescanning else { return }
+        let typed = identity.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard ScanAPIClient.isSendableDescription(typed) else { return }
+        guard let photo else {
+            identityError = String(localized: "The original photo is no longer available for this find.")
+            return
+        }
+        isRescanning = true
+        defer { isRescanning = false }
+        identityError = nil
+        identitySuccess = nil
+        let background = BackgroundScanActivity.begin("Identity correction")
+        defer { background.end() }
+        if !Config.mockScans {
+            switch await purchaseService.resyncEntitlement() {
+            case .confirmed:
+                break
+            case .notSubscribed:
+                identityError = String(localized: "That didn't work. Your estimate is unchanged.")
+                return
+            case .unreachable(let reason, let error):
+                Analytics.shared.track(.entitlementSyncFailed(reason: reason))
+                Haptics.failure()
+                identityError = error.errorDescription
+                    ?? String(localized: "That didn't work. Your estimate is unchanged.")
+                return
+            case .failed(let reason):
+                Analytics.shared.track(.entitlementSyncFailed(reason: reason))
+                showSubscriptionUnconfirmed = true
+                return
+            }
+        }
+        let extras = await result.extraPhotos?.images() ?? ScanExtraPhotos.none
+        let before = ScanCategory(normalizing: result.category)
+        let brandBefore = result.brand
+        let likelyBefore = result.currentPriceRange.likely
+        func track(_ succeeded: Bool, after: ScanCategory? = nil, brandChanged: Bool = false,
+                   valueMove: String = "none") {
+            Analytics.shared.track(.identityCorrected(
+                succeeded: succeeded, before: before, after: after,
+                brandChanged: brandChanged, valueMove: valueMove))
+        }
+        do {
+            let response = try await purchaseService.confirmingSubscription {
+                try await identityScanner(photo, extras, typed)
+            }
+            guard response.freeScansRemaining == nil,
+                  ValuationDetail(response: response)?.lacksProDetail != true else {
+                Haptics.failure()
+                track(false)
+                identityError = String(localized: "That didn't work. Your estimate is unchanged.")
+                return
+            }
+            if result.originalIdentity == nil {
+                result.originalIdentity = SoldListingsSearch.unknownBrands.contains(
+                    brandBefore.lowercased()) ? result.itemName : "\(brandBefore) · \(result.itemName)"
+            }
+            result.applySharpened(response)
+            onApplied()
+            Haptics.success()
+            identitySuccess = String(localized: "Re-valued as you described it. Estimate updated.")
+            UIAccessibility.post(notification: .announcement, argument: identitySuccess ?? "")
+            let likelyAfter = result.currentPriceRange.likely
+            track(true, after: ScanCategory(normalizing: response.category),
+                  brandChanged: brandBefore.caseInsensitiveCompare(response.brand) != .orderedSame,
+                  valueMove: likelyAfter > likelyBefore ? "up"
+                      : likelyAfter < likelyBefore ? "down" : "same")
+        } catch {
+            Haptics.failure()
+            track(false)
+            if AppError.from(error) == .subscriptionUnconfirmed {
+                showSubscriptionUnconfirmed = true
+                return
+            }
+            identityError = AppError.from(error).errorDescription
                 ?? String(localized: "That didn't work. Your estimate is unchanged.")
         }
     }

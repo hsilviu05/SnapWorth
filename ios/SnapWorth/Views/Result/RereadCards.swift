@@ -206,3 +206,100 @@ struct WhyThisPriceCard: View {
         }
     }
 }
+
+/// "Not this item?" (1.11): the user types what the item actually is, and
+/// the stored photo is re-read with that as its identity. Collapsed to one
+/// line until asked for, because most reads are right and this sits on every
+/// fresh result. The re-read is `ResultViewModel.correctIdentity`.
+struct FixItemCard: View {
+    let vm: ResultViewModel
+    let isPro: Bool
+    /// Runs the re-read with the typed identity.
+    let onCorrect: (String) -> Void
+    let onPaywall: (PaywallTrigger) -> Void
+
+    @State private var isOpen = false
+    @State private var text = ""
+    @FocusState private var fieldFocused: Bool
+
+    private var sendable: Bool { ScanAPIClient.isSendableDescription(text) }
+    /// Open, or still carrying the outcome of a re-read.
+    private var expanded: Bool { isOpen || vm.identityError != nil || vm.identitySuccess != nil }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if expanded {
+                HStack {
+                    Text("Not this item?")
+                        .snapSectionHeader()
+                    Spacer()
+                    if !isPro { ProBadge() }
+                }
+                Text("Type the brand and model, and we'll re-value it from the same photo.")
+                    .font(.snapBody)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .fixedSize(horizontal: false, vertical: true)
+                TextField("e.g. Carhartt Detroit jacket", text: $text)
+                    .font(.dmSans(15, weight: .medium))
+                    .foregroundStyle(Color.snapEspresso)
+                    .textInputAutocapitalization(.words)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .focused($fieldFocused)
+                    .padding(12)
+                    .background(Color.snapBackground)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .onChange(of: text) { _, new in
+                        // The server's own cap (`prompts.MAX_DESCRIPTION`).
+                        if new.count > ScanAPIClient.maxDescriptionLength {
+                            text = String(new.prefix(ScanAPIClient.maxDescriptionLength))
+                        }
+                    }
+                    .accessibilityLabel("What the item is")
+
+                if let error = vm.identityError {
+                    Text(error)
+                        .font(.snapCaption)
+                        .foregroundStyle(Color.snapTerracottaText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let success = vm.identitySuccess {
+                    Label(success, systemImage: "checkmark.circle.fill")
+                        .font(.snapCaption)
+                        .foregroundStyle(Color.snapSageText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                PrimaryButton(title: vm.isRescanning ? "Re-reading…" : "Re-value") {
+                    guard !vm.isRescanning else { return }
+                    fieldFocused = false
+                    if isPro {
+                        vm.identityError = nil
+                        onCorrect(text)
+                    } else {
+                        onPaywall(.fixItem)
+                    }
+                }
+                .disabled(vm.isRescanning || (isPro && !sendable))
+            } else {
+                Button {
+                    isOpen = true
+                    fieldFocused = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "pencil")
+                        Text("Not this item? Fix it")
+                    }
+                    .font(.dmSans(14, weight: .semibold))
+                    .foregroundStyle(Color.snapTerracottaText)
+                }
+                .buttonStyle(.plain)
+                .snapHitTarget()
+            }
+        }
+        .padding(expanded ? 20 : 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(expanded ? Color.snapCard : Color.clear)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+}

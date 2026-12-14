@@ -21,7 +21,9 @@ final class ThriftFlipViewModel {
     // `syncSavedLedgerRow`. All four, not just the shop price: the fees stored
     // with the row are computed from the resale price, the shipping and the
     // marketplace as well.
-    var selectedMarketplace: Marketplace = .ebay {
+    /// Starts on the region's usual marketplace; the view then restores the
+    /// user's own last choice over it (`ThriftFlipView.savedMarketplace`).
+    var selectedMarketplace: Marketplace = Marketplace.regionDefault() {
         didSet { syncSavedLedgerRow() }
     }
     /// What the item costs in the shop — the purchase price. From OCR or manual.
@@ -36,6 +38,10 @@ final class ThriftFlipViewModel {
     var shippingText = "" {
         didSet { syncSavedLedgerRow() }
     }
+    /// The profit the user wants from a flip, for "Pay up to"; blank == 0,
+    /// which makes the figure the break-even shop price. Not part of the
+    /// ledger row, so it re-syncs nothing.
+    var targetProfitText = ""
 
     // ── OCR ────────────────────────────────────────────────────────────────────
     var isReadingTag = false
@@ -261,6 +267,81 @@ final class ThriftFlipViewModel {
         }
     }
 
+    // ── Pay up to ───────────────────────────────────────────────────────────────
+
+    /// The most the shop price can be for the flip to clear the target profit,
+    /// or break even with no target. Needs only the resale price, so it is
+    /// there before the shop price is typed — the question it answers is the
+    /// one asked at the rail. Negative when nothing reaches the target.
+    var maxPurchasePrice: Decimal? {
+        guard let resale = Self.decimal(resalePriceText), resale > 0 else { return nil }
+        return FlipMath.maxPurchasePrice(
+            resalePrice: resale,
+            shippingCost: Self.decimal(shippingText) ?? 0,
+            targetProfit: targetProfit,
+            fee: MarketplaceFees.fee(for: selectedMarketplace)
+        )
+    }
+
+    /// The parsed target; blank or unparseable is no target.
+    var targetProfit: Decimal { max(0, Self.decimal(targetProfitText) ?? 0) }
+
+    // ── Price scenarios ─────────────────────────────────────────────────────────
+
+    /// One outcome of the flip at a point on the estimate's price ladder.
+    struct Scenario: Equatable, Identifiable {
+        enum Kind: CaseIterable { case low, expected, high }
+        let kind: Kind
+        let calculation: FlipCalculation
+        var id: Kind { kind }
+
+        /// The ladder's own names for the three points
+        /// (`ValuationDetail.ladder`), so the two screens agree.
+        var label: String {
+            switch kind {
+            case .low:      return String(localized: "Floor", comment: "Price ladder row")
+            case .expected: return String(localized: "Expected", comment: "Price ladder row")
+            case .high:     return String(localized: "Best case", comment: "Price ladder row")
+            }
+        }
+    }
+
+    /// The three ladder prices the scan came with, scaled for condition as
+    /// the headline range is. Nil unless all three are there: the server
+    /// sends the ladder to Pro only, and two points of three are not a range
+    /// of outcomes.
+    var scenarioPrices: [Scenario.Kind: Decimal]? {
+        guard let result = scanResult, let detail = result.valuationDetail,
+              let low = detail.worstCase, let expected = detail.expected,
+              let high = detail.bestCase,
+              [low, expected, high].allSatisfy({ $0.isFinite && $0 > 0 })
+        else { return nil }
+        let factor = result.conditionPriceFactor
+        func cents(_ value: Double) -> Decimal {
+            var exact = Decimal(value) * factor
+            var rounded = Decimal()
+            NSDecimalRound(&rounded, &exact, 2, .plain)
+            return rounded
+        }
+        return [.low: cents(low), .expected: cents(expected), .high: cents(high)]
+    }
+
+    /// Net profit at each ladder price, with the shop price, shipping and
+    /// marketplace the verdict uses. Empty until there is a shop price, or
+    /// when the scan carried no ladder.
+    var scenarios: [Scenario] {
+        guard let prices = scenarioPrices,
+              let purchase = Self.decimal(shelfPriceText) else { return [] }
+        let shipping = Self.decimal(shippingText) ?? 0
+        let fee = MarketplaceFees.fee(for: selectedMarketplace)
+        return Scenario.Kind.allCases.compactMap { kind in
+            guard let price = prices[kind] else { return nil }
+            return Scenario(kind: kind, calculation: FlipMath.calculate(
+                resalePrice: price, purchasePrice: purchase,
+                shippingCost: shipping, fee: fee))
+        }
+    }
+
     func trackVerdict() {
         guard let calculation else { return }
         Analytics.shared.track(.thriftFlipCalculated(verdict: calculation.isProfitable ? "profit" : "loss"))
@@ -423,6 +504,7 @@ final class ThriftFlipViewModel {
         shelfPriceText = ""
         resalePriceText = ""
         shippingText = ""
+        // `targetProfitText` stays: it is the user's goal, not this item's.
         ocrNote = nil
         didSaveToLedger = false
         saveError = nil

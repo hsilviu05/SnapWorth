@@ -237,6 +237,12 @@ struct ResultView: View {
                                 .padding(.horizontal, 20)
                                 .padding(.bottom, 8)
 
+                            // Beside the tag card: both re-read the same
+                            // photo to correct what it was read as.
+                            fixItemCard
+                                .padding(.horizontal, 20)
+                                .padding(.bottom, 8)
+
                             // On every result, fresh or reopened: a read
                             // rewrites nothing, it adds a note. Inside the
                             // cover's branch only for the layout, whose gaps
@@ -658,6 +664,33 @@ struct ResultView: View {
             AddTagCard(vm: vm, isPro: isPro,
                        onAddTag: { showTagCamera = true },
                        onPaywall: openPaywall)
+        }
+    }
+
+    // MARK: - Not this item? (1.11)
+
+    /// On the same terms as the tag re-read: a fresh result with its photo.
+    /// A find reopened weeks later is not re-priced from here.
+    var offersIdentityFix: Bool { isFreshScan && hasPhoto }
+
+    @ViewBuilder
+    private var fixItemCard: some View {
+        if offersIdentityFix {
+            FixItemCard(vm: vm, isPro: isPro,
+                        onCorrect: correctIdentity,
+                        onPaywall: openPaywall)
+        }
+    }
+
+    /// The corrected re-read; the work and its rules are
+    /// `ResultViewModel.correctIdentity`.
+    private func correctIdentity(_ identity: String) {
+        Task {
+            await vm.correctIdentity(identity, photo: photo, result: result,
+                                     purchaseService: purchaseService) {
+                valuationDidChange()
+                priceRevealed = true
+            }
         }
     }
 
