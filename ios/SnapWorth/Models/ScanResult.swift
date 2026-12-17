@@ -58,6 +58,14 @@ final class ScanResult {
     /// from `conditionNotes`, so the estimate they show is unchanged.
     var conditionRaw: String?
 
+    /// What a photo can't show (1.11), as the user ticked it: the raw values
+    /// of `ConditionIssue`, comma-separated. Optional and additive like
+    /// `conditionRaw`; nil on every older record and on any find nobody
+    /// ticked. The price never reads it: ticking writes `condition`, and the
+    /// estimate re-scales from that exactly as a chip tap does. It is kept so
+    /// the boxes show what was ticked when the find is reopened.
+    var conditionIssuesRaw: String?
+
     // ── Portfolio (1.2.2) ──────────────────────────────────────────────────────
     // Both optional, both additive: no renames and no non-optional field without
     // a default, so this stays inside SwiftData's automatic lightweight
@@ -427,6 +435,31 @@ final class ScanResult {
         condition.priceMultiplier / baselineCondition.priceMultiplier
     }
 
+    /// The boxes ticked under "What a photo can't show".
+    var conditionIssues: Set<ConditionIssue> {
+        get {
+            Set((conditionIssuesRaw ?? "").split(separator: ",")
+                .compactMap { ConditionIssue(rawValue: String($0)) })
+        }
+        set {
+            conditionIssuesRaw = newValue.isEmpty ? nil
+                : ConditionIssue.allCases.filter { newValue.contains($0) }.map(\.rawValue)
+                    .joined(separator: ",")
+        }
+    }
+
+    /// Ticks or unticks one issue, and sets the condition to the AI's grade
+    /// stepped down once per ticked issue. Counted from the AI's read, not
+    /// from the current chip, so unticking everything returns to the read
+    /// and ticking twice in a row never compounds. A chip picked by hand
+    /// before is replaced: the boxes are the later, more specific answer.
+    func setConditionIssue(_ issue: ConditionIssue, present: Bool) {
+        var issues = conditionIssues
+        if present { issues.insert(issue) } else { issues.remove(issue) }
+        conditionIssues = issues
+        condition = baselineCondition.steppedDown(issues.count)
+    }
+
     /// True when the user has picked a condition other than the one the AI
     /// read, so a surface printing the AI's grade must not present it as
     /// current.
@@ -634,6 +667,29 @@ enum PricingRules {
 
 // MARK: - Resale condition
 
+/// Something a photo can't show (1.11), ticked by the user under the
+/// condition chips. Each one ticked lowers the condition a grade
+/// (`ScanResult.setConditionIssue`). Raw values are persisted in
+/// `ScanResult.conditionIssuesRaw`; never renamed.
+enum ConditionIssue: String, CaseIterable, Identifiable {
+    case stainsOrSmell
+    case damaged
+    case missingParts
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .stainsOrSmell:
+            return String(localized: "Stains, smell or pet hair", comment: "Condition issue a photo can't show")
+        case .damaged:
+            return String(localized: "Damaged or not working", comment: "Condition issue a photo can't show")
+        case .missingParts:
+            return String(localized: "Missing parts or pieces", comment: "Condition issue a photo can't show")
+        }
+    }
+}
+
 /// User-selectable resale condition. Condition is the single biggest lever on
 /// secondhand price, so the selector re-scales the AI's estimate against these
 /// multipliers (anchored to the `.good` thrift baseline). Raw values are
@@ -655,6 +711,14 @@ enum Condition: String, CaseIterable, Identifiable {
         case .good:    return String(localized: "Good", comment: "Condition grade")
         case .used:    return String(localized: "Used", comment: "Condition grade")
         }
+    }
+
+    /// `steps` grades worse, stopping at `.used`. `allCases` runs best to
+    /// worst.
+    func steppedDown(_ steps: Int) -> Condition {
+        let all = Condition.allCases
+        guard let index = all.firstIndex(of: self) else { return self }
+        return all[min(index + max(steps, 0), all.count - 1)]
     }
 
     /// Price multiplier relative to the `.good` secondhand baseline (== 1.0).

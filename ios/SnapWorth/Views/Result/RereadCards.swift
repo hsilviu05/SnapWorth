@@ -211,11 +211,19 @@ struct WhyThisPriceCard: View {
 /// the stored photo is re-read with that as its identity. Collapsed to one
 /// line until asked for, because most reads are right and this sits on every
 /// fresh result. The re-read is `ResultViewModel.correctIdentity`.
+///
+/// "Could also be" (1.11) sits at the top of it: up to two other names the
+/// scan says the item may have. Seeing them is free; tapping one is the same
+/// corrected re-read as typing it, so it is Pro on the same terms.
 struct FixItemCard: View {
     let vm: ResultViewModel
     let isPro: Bool
+    /// The scan's `alternativeIdentities`.
+    var alternatives: [String] = []
     /// Runs the re-read with the typed identity.
     let onCorrect: (String) -> Void
+    /// Runs the re-read with one of `alternatives`.
+    var onChooseAlternative: (String) -> Void = { _ in }
     let onPaywall: (PaywallTrigger) -> Void
 
     @State private var isOpen = false
@@ -223,11 +231,18 @@ struct FixItemCard: View {
     @FocusState private var fieldFocused: Bool
 
     private var sendable: Bool { ScanAPIClient.isSendableDescription(text) }
+    /// Only names the server would take back as a correction.
+    private var choices: [String] {
+        Array(alternatives.filter(ScanAPIClient.isSendableDescription).prefix(2))
+    }
     /// Open, or still carrying the outcome of a re-read.
     private var expanded: Bool { isOpen || vm.identityError != nil || vm.identitySuccess != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if !choices.isEmpty {
+                couldAlsoBe
+            }
             if expanded {
                 HStack {
                     Text("Not this item?")
@@ -297,9 +312,57 @@ struct FixItemCard: View {
                 .snapHitTarget()
             }
         }
-        .padding(expanded ? 20 : 4)
+        .padding(boxed ? 20 : 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(expanded ? Color.snapCard : Color.clear)
+        .background(boxed ? Color.snapCard : Color.clear)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+
+    /// A card once it has more than the one-line way in.
+    private var boxed: Bool { expanded || !choices.isEmpty }
+
+    private var couldAlsoBe: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Could also be")
+                    .snapSectionHeader()
+                Spacer()
+                if !isPro { ProBadge() }
+            }
+            Text("Tap the right one and we'll re-value it from the same photo.")
+                .font(.snapCaption)
+                .foregroundStyle(Color.snapWarmGray)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(choices, id: \.self) { name in
+                Button {
+                    guard !vm.isRescanning else { return }
+                    if isPro {
+                        vm.identityError = nil
+                        onChooseAlternative(name)
+                    } else {
+                        onPaywall(.fixItem)
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(name)
+                            .font(.dmSans(15, weight: .medium))
+                            .foregroundStyle(Color.snapEspresso)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .foregroundStyle(Color.snapTerracottaText)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.snapBackground)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .disabled(vm.isRescanning)
+                .accessibilityLabel(Text("Re-value as \(name)"))
+            }
+        }
     }
 }

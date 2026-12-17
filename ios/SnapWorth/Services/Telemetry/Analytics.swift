@@ -82,9 +82,18 @@ enum AnalyticsEvent {
     /// text, ever: the categories before and after from `ScanCategory`,
     /// whether the brand changed, and which way the expected price moved —
     /// enough to see which categories get misread and what fixing it does to
-    /// the number, without anything the user typed.
+    /// the number, without anything the user typed. `via` is how the name
+    /// was given: `typed`, or `alternative` for a "Could also be" choice.
     case identityCorrected(succeeded: Bool, before: ScanCategory?, after: ScanCategory?,
-                           brandChanged: Bool, valueMove: String)
+                           brandChanged: Bool, valueMove: String, via: IdentityCorrectionSource)
+    /// Haul's "Offer for the lot" (1.11) was shown, with how many valued
+    /// items the haul had. Never an amount.
+    case lotOfferShown(items: Int)
+    /// The answer to "Where did you hear about SnapWorth?" (1.11), asked
+    /// once; nil when it was skipped. One fixed value, never text.
+    case heardAbout(source: HeardAboutSource?)
+    /// A box under "What a photo can't show" was ticked or unticked (1.11).
+    case conditionIssueMarked(issue: ConditionIssue, present: Bool)
     /// A scan answered with close-ups taken beside the item photo (1.9.2):
     /// which of the two came.
     case extraPhotosScanned(tag: Bool, flaws: Bool)
@@ -313,6 +322,9 @@ enum AnalyticsEvent {
         case .dailyGuessPlayed:     return "daily_guess_played"
         case .tagPhotoAdded:        return "tag_photo_added"
         case .identityCorrected:    return "identity_corrected"
+        case .conditionIssueMarked: return "condition_issue_marked"
+        case .heardAbout:           return "heard_about"
+        case .lotOfferShown:        return "lot_offer_shown"
         case .extraPhotosScanned:   return "extra_photos_scanned"
         case .listingGenerated:     return "listing_generated"
         case .listingPhotoCleaned:  return "listing_photo_cleaned"
@@ -416,12 +428,18 @@ enum AnalyticsEvent {
             return ["with_guess": String(withGuess)]
         case let .tagPhotoAdded(succeeded):
             return ["succeeded": String(succeeded)]
-        case let .identityCorrected(succeeded, before, after, brandChanged, valueMove):
+        case let .identityCorrected(succeeded, before, after, brandChanged, valueMove, via):
             var p = ["succeeded": String(succeeded), "brand_changed": String(brandChanged),
-                     "value_move": valueMove]
+                     "value_move": valueMove, "via": via.rawValue]
             if let before { p["category_before"] = before.rawValue }
             if let after { p["category_after"] = after.rawValue }
             return p
+        case let .lotOfferShown(items):
+            return ["items": items >= 10 ? "10+" : String(items)]
+        case let .heardAbout(source):
+            return ["source": source?.rawValue ?? "skipped"]
+        case let .conditionIssueMarked(issue, present):
+            return ["issue": issue.rawValue, "present": String(present)]
         case let .extraPhotosScanned(tag, flaws):
             return ["tag": String(tag), "flaws": String(flaws)]
         case let .guessCardShared(style):
@@ -544,6 +562,14 @@ enum ScanFailureReason: String {
 }
 
 /// Where the daily free-scan reminder was switched on.
+/// How a corrected identity was given (`identity_corrected`'s `via`).
+enum IdentityCorrectionSource: String {
+    /// Typed into "Not this item?".
+    case typed
+    /// One of the scan's "Could also be" names, tapped.
+    case alternative
+}
+
 enum ReminderOptInSource: String {
     /// "Remind me" beside the next free scan's time, on the Scan tab once
     /// the allowance is spent.

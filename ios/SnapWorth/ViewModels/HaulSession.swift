@@ -748,7 +748,9 @@ final class HaulSession {
 
     // ── Figures ──────────────────────────────────────────────────────────
 
-    private var valuedResults: [ScanResult] { items.compactMap(\.result) }
+    /// The finds that have a value, in capture order. Read by the lot
+    /// offer as well as the figures below.
+    var valuedResults: [ScanResult] { items.compactMap(\.result) }
 
     /// The sum of each valued item's expected price — `portfolioValue`,
     /// through the same `HistoryViewModel.total(of:)` as My Finds and the

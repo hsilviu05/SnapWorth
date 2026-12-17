@@ -968,6 +968,7 @@ final class LenientScanFieldTests: XCTestCase {
         case .material:              return s(r.material)
         case .valuationSource:       return s(r.valuationSource.rawValue)
         case .promptVersion:         return s(r.promptVersion)
+        case .alternativeIdentities: return .list(r.alternativeIdentities)
         }
     }
 
@@ -12562,5 +12563,218 @@ final class IdentityCorrectionTests: XCTestCase {
         // Without one, the body is what every earlier build sent.
         XCTAssertEqual(ScanAPIClient.buildMultipart(data: Data("x".utf8), boundary: "B"),
                        ScanAPIClient.buildMultipart(data: Data("x".utf8), identity: nil, boundary: "B"))
+    }
+}
+
+// ── 1.11: Reddit asks and the lot offer ─────────────────────────────────────
+
+final class LotOfferTests: XCTestCase {
+
+    /// A find priced `low`–`high` with the model's likely price `likely`, at
+    /// the `good` baseline so no condition factor applies.
+    private func find(_ name: String, low: Double, high: Double, likely: Double,
+                      confidence: String = "High") -> ScanResult {
+        var detail = ValuationDetail()
+        detail.confidenceScore = 70
+        detail.conditionGrade = "good"
+        detail.likely = likely
+        return ScanResult(itemName: name, brand: "Unknown", category: "other",
+                          conditionNotes: "Good", valueLow: low, valueHigh: high,
+                          confidence: confidence, soldListingsCount: 0,
+                          listingTitle: "T", listingDescription: "D",
+                          valuationDetailData: detail.encoded())
+    }
+
+    func test_theOfferIsWhatTheItemsLeaveLessTheProfit() throws {
+        let a = find("Jacket", low: 20, high: 60, likely: 30)
+        let b = find("Boots", low: 10, high: 30, likely: 20)
+        let offer = LotOffer.make(results: [a, b], fee: nil, shippingPerItem: 0, targetProfit: 10)
+        XCTAssertEqual(offer.totalResale, 50)
+        XCTAssertEqual(offer.totalNet, 50)
+        XCTAssertEqual(offer.maxOffer, 40)
+        XCTAssertEqual(offer.includedCount, 2)
+    }
+
+    func test_eachItemPaysItsOwnFeeAndShipping() throws {
+        let fee = MarketplaceFees.defaults[.ebay]
+        let a = find("Jacket", low: 20, high: 60, likely: 30)
+        let b = find("Boots", low: 10, high: 30, likely: 20)
+        let offer = LotOffer.make(results: [a, b], fee: fee, shippingPerItem: 5, targetProfit: 0)
+        let expected = try XCTUnwrap(FlipMath.maxPurchasePrice(
+            resalePrice: 30, shippingCost: 5, targetProfit: 0, fee: fee))
+            + XCTUnwrap(FlipMath.maxPurchasePrice(
+                resalePrice: 20, shippingCost: 5, targetProfit: 0, fee: fee))
+        XCTAssertEqual(offer.maxOffer, expected)
+        XCTAssertLessThan(expected, 40, "fees and shipping come off")
+    }
+
+    func test_aLowConfidenceItemCountsAtItsLowEstimate() {
+        let sure = find("Jacket", low: 20, high: 60, likely: 30)
+        let doubtful = find("Watch", low: 15, high: 400, likely: 120, confidence: "Low")
+        let offer = LotOffer.make(results: [sure, doubtful], fee: nil,
+                                  shippingPerItem: 0, targetProfit: 0)
+        XCTAssertEqual(offer.lines.map(\.resale), [30, 15])
+        XCTAssertEqual(offer.lines.map(\.countedAtLow), [false, true])
+        XCTAssertEqual(offer.maxOffer, 45)
+    }
+
+    func test_aLeftOutItemLeavesTheOffer() {
+        let a = find("Jacket", low: 20, high: 60, likely: 30)
+        let b = find("Boots", low: 10, high: 30, likely: 20)
+        let offer = LotOffer.make(results: [a, b], excluded: [b.id], fee: nil,
+                                  shippingPerItem: 0, targetProfit: 0)
+        XCTAssertEqual(offer.lines.count, 2, "still listed, so it can be put back")
+        XCTAssertEqual(offer.includedCount, 1)
+        XCTAssertEqual(offer.maxOffer, 30)
+    }
+
+    func test_noOfferWithEverythingLeftOut_andANegativeOneWhenNothingReachesTheProfit() {
+        let a = find("Jacket", low: 20, high: 60, likely: 30)
+        let none = LotOffer.make(results: [a], excluded: [a.id], fee: nil,
+                                 shippingPerItem: 0, targetProfit: 0)
+        XCTAssertNil(none.maxOffer)
+        let short = LotOffer.make(results: [a], fee: nil, shippingPerItem: 0, targetProfit: 50)
+        XCTAssertEqual(short.maxOffer, -20)
+    }
+
+    func test_anItemThatCostsMoreToShipThanItSellsForLosesMoney() {
+        let cheap = find("Mug", low: 2, high: 4, likely: 3)
+        let offer = LotOffer.make(results: [cheap], fee: nil, shippingPerItem: 5, targetProfit: 0)
+        XCTAssertEqual(offer.lines.first?.net, -2)
+    }
+}
+
+final class ConditionIssueTests: XCTestCase {
+
+    private func find(grade: String) -> ScanResult {
+        var detail = ValuationDetail()
+        detail.confidenceScore = 70
+        detail.conditionGrade = grade
+        return ScanResult(itemName: "Lamp", brand: "Unknown", category: "home",
+                          conditionNotes: "Good", valueLow: 40, valueHigh: 80,
+                          confidence: "High", soldListingsCount: 0,
+                          listingTitle: "T", listingDescription: "D",
+                          valuationDetailData: detail.encoded())
+    }
+
+    func test_stepsDownStopAtUsed() {
+        XCTAssertEqual(Condition.new.steppedDown(1), .likeNew)
+        XCTAssertEqual(Condition.likeNew.steppedDown(2), .used)
+        XCTAssertEqual(Condition.good.steppedDown(3), .used)
+        XCTAssertEqual(Condition.good.steppedDown(0), .good)
+        XCTAssertEqual(Condition.used.steppedDown(1), .used)
+    }
+
+    func test_eachTickIsAStepFromTheAIsRead_andUntickingGoesBack() {
+        let item = find(grade: "likeNew")
+        let before = item.currentPriceRange.high
+        item.setConditionIssue(.stainsOrSmell, present: true)
+        XCTAssertEqual(item.condition, .good)
+        XCTAssertLessThan(item.currentPriceRange.high, before)
+        item.setConditionIssue(.damaged, present: true)
+        XCTAssertEqual(item.condition, .used)
+        item.setConditionIssue(.damaged, present: true)
+        XCTAssertEqual(item.condition, .used, "ticking twice does not compound")
+        item.setConditionIssue(.stainsOrSmell, present: false)
+        item.setConditionIssue(.damaged, present: false)
+        XCTAssertEqual(item.condition, .likeNew)
+        XCTAssertEqual(item.currentPriceRange.high, before)
+        XCTAssertNil(item.conditionIssuesRaw)
+    }
+
+    func test_theTicksAreKeptForReopening() {
+        let item = find(grade: "good")
+        item.setConditionIssue(.missingParts, present: true)
+        item.setConditionIssue(.stainsOrSmell, present: true)
+        XCTAssertEqual(item.conditionIssuesRaw, "stainsOrSmell,missingParts")
+        XCTAssertEqual(item.conditionIssues, [.stainsOrSmell, .missingParts])
+    }
+
+    func test_anOlderRecordHasNoTicks() {
+        XCTAssertTrue(find(grade: "good").conditionIssues.isEmpty)
+    }
+}
+
+final class CouldAlsoBeTests: XCTestCase {
+
+    private func decode(_ extra: String) throws -> ScanAPIResponse {
+        let json = """
+        {"item_name": "Seiko 5 SNK807", "brand": "Seiko", "category": "jewelry",
+         "condition_notes": "Good", "est_value_low_usd": 60, "est_value_high_usd": 120,
+         "confidence": "Medium", "listing_title": "T", "listing_description": "D",
+         "confidence_score": 60\(extra)}
+        """
+        return try JSONDecoder().decode(ScanAPIResponse.self, from: Data(json.utf8))
+    }
+
+    func test_theAlternativesAreKeptWithTheFind() throws {
+        let response = try decode(#", "alternative_identities": ["Seiko 5 SNK809"]"#)
+        XCTAssertEqual(response.alternativeIdentities, ["Seiko 5 SNK809"])
+        let detail = try XCTUnwrap(ValuationDetail(response: response))
+        XCTAssertEqual(detail.alternativeIdentities, ["Seiko 5 SNK809"])
+        let stored = try XCTUnwrap(ValuationDetail.decode(detail.encoded()))
+        XCTAssertEqual(stored.alternativeIdentities, ["Seiko 5 SNK809"])
+    }
+
+    func test_noneAbsentOrMistyped() throws {
+        XCTAssertEqual(try decode("").alternativeIdentities, [])
+        XCTAssertEqual(try decode(#", "alternative_identities": "nope""#).alternativeIdentities, [])
+        XCTAssertNil(ValuationDetail(response: try decode(""))?.alternativeIdentities)
+    }
+
+    func test_theyAreNotPanelContent() throws {
+        var detail = ValuationDetail()
+        detail.alternativeIdentities = ["Seiko 5 SNK809"]
+        XCTAssertTrue(detail.isEmpty)
+        XCTAssertTrue(detail.lacksProDetail)
+    }
+}
+
+final class UploadProgressTests: XCTestCase {
+    func test_theFractionIsBoundedAndZeroWhenTheTotalIsUnknown() {
+        XCTAssertEqual(UploadProgressDelegate.fraction(sent: 50, expected: 200), 0.25)
+        XCTAssertEqual(UploadProgressDelegate.fraction(sent: 300, expected: 200), 1)
+        XCTAssertEqual(UploadProgressDelegate.fraction(sent: 10, expected: 0), 0)
+        XCTAssertEqual(UploadProgressDelegate.fraction(sent: 10, expected: -1), 0)
+    }
+}
+
+final class HeardAboutQuestionTests: XCTestCase {
+    private var defaults: UserDefaults!
+    private let suite = "HeardAboutQuestionTests"
+
+    override func setUp() {
+        super.setUp()
+        defaults = UserDefaults(suiteName: suite)
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: suite)
+        super.tearDown()
+    }
+
+    func test_dueOnTheFirstThreeResultsOnly() {
+        for (count, due) in [(0, false), (1, true), (3, true), (4, false)] {
+            defaults.set(count, forKey: ScanTally.countKey)
+            XCTAssertEqual(HeardAboutQuestion.isDue(defaults: defaults), due, "after \(count) scans")
+        }
+    }
+
+    func test_anAnswerOrASkipClosesItForGood() {
+        defaults.set(1, forKey: ScanTally.countKey)
+        HeardAboutQuestion.answer(nil, defaults: defaults)
+        XCTAssertFalse(HeardAboutQuestion.isDue(defaults: defaults))
+        defaults.removePersistentDomain(forName: suite)
+        defaults.set(2, forKey: ScanTally.countKey)
+        HeardAboutQuestion.answer(.reddit, defaults: defaults)
+        XCTAssertFalse(HeardAboutQuestion.isDue(defaults: defaults))
+    }
+
+    func test_theEventCarriesOneFixedValue() {
+        XCTAssertEqual(AnalyticsEvent.heardAbout(source: .appStoreSearch).parameters,
+                       ["source": "app_store_search"])
+        XCTAssertEqual(AnalyticsEvent.heardAbout(source: nil).parameters, ["source": "skipped"])
+        XCTAssertEqual(AnalyticsEvent.heardAbout(source: .reddit).name, "heard_about")
     }
 }
