@@ -8,6 +8,10 @@ final class ScanViewModel {
     // ── State ─────────────────────────────────────────────────────────
     var capturedImage: UIImage?
     var isAnalyzing: Bool = false
+    /// How much of the photo has gone while it is still going (1.11), for
+    /// the analysing overlay; nil before the first byte, once all have gone,
+    /// and on a typed scan.
+    var uploadFraction: Double?
     var scanResult: ScanResult?
 
     /// What the "Scan Failed" alert says, and whether it offers the App Store
@@ -125,6 +129,17 @@ final class ScanViewModel {
         try await ScanAPIClient.shared.scan(image: $0, extras: $1, reread: false)
     }
 
+    /// Feeds `uploadFraction` from URLSession's delegate queue. A fraction
+    /// of 1 clears it: the photo has gone and the rest is the model.
+    private var uploadReporter: @Sendable (Double) -> Void {
+        { [weak self] fraction in
+            Task { @MainActor in
+                guard let self, self.isAnalyzing else { return }
+                self.uploadFraction = fraction >= 1 ? nil : fraction
+            }
+        }
+    }
+
     /// What the result on screen was made from. A typed item has no photo,
     /// so the result sheet offers neither photo re-read (`ResultView.hasPhoto`).
     private(set) var lastScanHadPhoto = true
@@ -199,7 +214,7 @@ final class ScanViewModel {
         isAnalyzing = true
         errorMessage = nil
         saveFailed = false
-        defer { isAnalyzing = false }
+        defer { isAnalyzing = false; uploadFraction = nil }
         // The request and the save, if the phone locks mid-scan.
         let background = BackgroundScanActivity.begin("Scan")
         defer { background.end() }
@@ -234,11 +249,13 @@ final class ScanViewModel {
         do {
             let response = try await purchaseService.confirmingSubscription {
                 () async throws -> ScanAPIResponse in
-                switch input {
-                case .photo(let image, let extras) where !extras.isEmpty:
-                    return try await extrasScanner(image, extras)
-                case .photo(let image, _):      return try await scanner(image)
-                case .description(let text):    return try await textScanner(text)
+                try await ScanUploadProgress.$report.withValue(uploadReporter) {
+                    switch input {
+                    case .photo(let image, let extras) where !extras.isEmpty:
+                        return try await extrasScanner(image, extras)
+                    case .photo(let image, _):      return try await scanner(image)
+                    case .description(let text):    return try await textScanner(text)
+                    }
                 }
             }
             // The estimate is in, so the race is decided here: a match that has

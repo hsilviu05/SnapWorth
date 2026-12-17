@@ -1171,6 +1171,16 @@ _model = aiconfig.build_model()
 # default, so check a scan's `prompt_version` after changing it.
 SCAN_PROMPT_VERSION = os.environ.get("SCAN_PROMPT_VERSION", prompts.DEFAULT_PROMPT_VERSION)
 
+# The rack scan's prompt, chosen the same way (`prompts.RACK_PROMPTS`).
+# `RACK_PROMPT_VERSION=rack-v1` rolls back the 1.11 neutral wording.
+RACK_PROMPT_VERSION = os.environ.get("RACK_PROMPT_VERSION",
+                                     prompts.DEFAULT_RACK_PROMPT_VERSION)
+
+# "Could also be" (`prompts.ALTERNATIVES_ADDENDUM`). On unless set to 0, read
+# at startup like the prompt version. Off, scans carry an empty
+# `alternative_identities` and the app shows nothing.
+SCAN_ALTERNATIVES = os.environ.get("SCAN_ALTERNATIVES", "1").strip() != "0"
+
 
 # ── Response schema ──────────────────────────────────────────────────────────
 class ScanResponse(BaseModel):
@@ -1276,6 +1286,13 @@ class ScanResponse(BaseModel):
     uncertainty_factors: list[str] = Field(default_factory=list)
     improve_estimate: list[str] = Field(default_factory=list)
     value_drivers: list[str] = Field(default_factory=list)
+
+    # "Could also be" (1.11): at most two other names the item may have,
+    # most likely first, each written like `item_name`. Empty when the
+    # identification is certain, on a typed or corrected scan, and when
+    # `SCAN_ALTERNATIVES` is off. Served on every tier: seeing them is free;
+    # re-valuing with one is the Pro identity correction (`identity` on /scan).
+    alternative_identities: list[str] = Field(default_factory=list)
 
     # Remaining free scans after this one. Optional and omitted for Pro or when
     # the quota store is unreachable: the client must fall back to its own count
@@ -2792,6 +2809,9 @@ async def _analyse(image_bytes: bytes | None, content_type: str, *, subject: str
         if identity is not None:
             prompt_text = prompts.with_identity(prompt_text, identity)
             contents[0] = prompt_text
+        elif SCAN_ALTERNATIVES:
+            prompt_text = prompts.with_alternatives(prompt_text)
+            contents[0] = prompt_text
 
     try:
         # `count=False` is the operator testing the service through the bot, so
@@ -3018,6 +3038,7 @@ async def _analyse(image_bytes: bytes | None, content_type: str, *, subject: str
         uncertainty_factors=val.uncertainty_factors,
         improve_estimate=val.improve_estimate,
         value_drivers=val.value_drivers,
+        alternative_identities=val.alternative_identities,
         valuation_source="model",
         prompt_version=prompt_version,
     )
@@ -4193,7 +4214,8 @@ async def rack(
     await _refuse_if_paused(principal.subject)
     auditlog.record(AuditEvent.RACK_AUTHORISED, principal.subject, tier=principal.tier)
 
-    contents: list = [prompts.RACK_PROMPT_V1,
+    rack_prompt, rack_version = prompts.get_rack_prompt(RACK_PROMPT_VERSION)
+    contents: list = [rack_prompt,
                       {"mime_type": content_type,
                        "data": base64.standard_b64encode(image_bytes).decode()}]
     deadline = _client_deadline(request)
@@ -4236,7 +4258,7 @@ async def rack(
         "device": auditlog.pseudonymise(principal.subject),
         "candidates": len(candidates)})
     return RackResponse(candidates=[RackCandidate(**c) for c in candidates],
-                        prompt_version=prompts.RACK_PROMPT_VERSION)
+                        prompt_version=rack_version)
 
 
 def _safe_float(value: object) -> float:

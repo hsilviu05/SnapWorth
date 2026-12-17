@@ -825,7 +825,7 @@ struct ScanView: View {
             RareFindAppraisalView(lines: appraisal.statusLines)
                 .transition(.opacity)
         } else {
-            AnalyzingOverlay()
+            AnalyzingOverlay(uploadFraction: vm.uploadFraction)
                 .transition(.opacity)
         }
     }

@@ -137,6 +137,8 @@ class Valuation:
     uncertainty_factors: list[str] = field(default_factory=list)
     improve_estimate: list[str] = field(default_factory=list)
     value_drivers: list[str] = field(default_factory=list)
+    #: "Could also be" — see `_alternatives`.
+    alternative_identities: list[str] = field(default_factory=list)
     listing_title: str = ""
     listing_description: str = ""
     was_clamped: bool = False
@@ -196,6 +198,32 @@ def _string_list(value: object, field_name: str) -> list[str]:
         cleaned = _text(item, MAX_LIST_ENTRY, field_name)
         if cleaned:
             out.append(cleaned)
+    return out
+
+
+MAX_ALTERNATIVES = 2
+
+
+def _alternatives(data: dict) -> list[str]:
+    """`alternative_identities`, held to what the addendum asked for.
+
+    At most two, none when the model called its identification certain (an
+    alternative then contradicts the name above it), and never the name it
+    already gave or a repeat — the model writes those when it has nothing,
+    and each would be a button that re-values the same item."""
+    if _enum(data.get("identification_certainty"), _CERTAINTY) == "certain":
+        return []
+    named = str(data.get("item_name") or "").strip().casefold()
+    out: list[str] = []
+    seen = {named}
+    for entry in _string_list(data.get("alternative_identities"), "alternative_identities"):
+        key = entry.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(entry)
+        if len(out) == MAX_ALTERNATIVES:
+            break
     return out
 
 
@@ -314,6 +342,7 @@ def normalise(data: dict, *, image_quality: ImageQuality | None = None) -> Valua
         uncertainty_factors=_string_list(data.get("uncertainty_factors"), "uncertainty_factors"),
         improve_estimate=_string_list(data.get("improve_estimate"), "improve_estimate"),
         value_drivers=_string_list(data.get("value_drivers"), "value_drivers"),
+        alternative_identities=_alternatives(data),
         listing_title=promptsafety.sanitize_text(
             data.get("listing_title", ""), promptsafety.MAX_ITEM_NAME, "listing_title"),
         listing_description=promptsafety.sanitize_text(

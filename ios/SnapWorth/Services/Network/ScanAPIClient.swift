@@ -113,6 +113,10 @@ struct ScanAPIResponse: Decodable {
     /// `ValuationDetail.promptVersion`, so that an exported sale can be scored
     /// against the prompt that made its estimate (#214).
     let promptVersion: String?
+    /// "Could also be" (1.11): at most two other names the item may have,
+    /// most likely first. Empty when the read was certain, on a corrected or
+    /// typed scan, and from a server older than the field.
+    let alternativeIdentities: [String]
 
     /// `CaseIterable` so the lenient-decoding tests (#222) cover every key,
     /// including one added after them.
@@ -148,6 +152,7 @@ struct ScanAPIResponse: Decodable {
         case size, era, material
         case valuationSource     = "valuation_source"
         case promptVersion       = "prompt_version"
+        case alternativeIdentities = "alternative_identities"
     }
 
     init(from decoder: Decoder) throws {
@@ -196,6 +201,7 @@ struct ScanAPIResponse: Decodable {
             c.lenient(String.self, forKey: .valuationSource))
         promptVersion       = c.lenient(String.self, forKey: .promptVersion)
             .flatMap { $0.isEmpty ? nil : $0 }
+        alternativeIdentities = c.lenient([String].self, forKey: .alternativeIdentities) ?? []
     }
 
     /// Memberwise init retained for mocks and previews.
@@ -214,7 +220,7 @@ struct ScanAPIResponse: Decodable {
          authenticityReasoning: String? = nil, demand: String? = nil, supply: String? = nil,
          conditionGrade: String? = nil, size: String? = nil, era: String? = nil,
          material: String? = nil, valuationSource: ValuationSource = .model,
-         promptVersion: String? = nil) {
+         promptVersion: String? = nil, alternativeIdentities: [String] = []) {
         self.itemName = itemName
         self.brand = brand
         self.category = category
@@ -249,6 +255,7 @@ struct ScanAPIResponse: Decodable {
         self.material = material
         self.valuationSource = valuationSource
         self.promptVersion = promptVersion
+        self.alternativeIdentities = alternativeIdentities
     }
 }
 
@@ -356,6 +363,14 @@ struct ValuationDetail: Codable, Equatable {
     /// every free blob full). Nil on every blob written before the field.
     var likely: Double?
 
+    /// "Could also be" (1.11), as the scan sent it; nil when it sent none
+    /// and on every blob written before the field. Optional for the reason
+    /// `confidenceReasonCodes` is. Not panel content: it is shown beside
+    /// "Not this item?", on every tier, so it is kept out of `isEmpty` and
+    /// `lacksProDetail`. A re-read replaces the blob, and a corrected one
+    /// carries none, so the choices go once one is taken.
+    var alternativeIdentities: [String]?
+
     var source: ValuationSource { valuationSource ?? .model }
 
     /// Nil when the response carried nothing beyond the v1 fields, so an old
@@ -386,6 +401,7 @@ struct ValuationDetail: Codable, Equatable {
         material = r.material
         valuationSource = r.valuationSource == .comps ? .comps : nil
         promptVersion = r.promptVersion
+        alternativeIdentities = r.alternativeIdentities.isEmpty ? nil : r.alternativeIdentities
         guard !isEmpty else { return nil }
     }
 
@@ -1140,7 +1156,8 @@ actor ScanAPIClient {
                                                reread: reread, identity: identity,
                                                boundary: boundary)
 
-        let (data, http) = try await request.sendRetryingAuth(on: session)
+        let (data, http) = try await request.sendRetryingAuth(
+            on: session, delegate: ScanUploadProgress.report.map(UploadProgressDelegate.init))
 
         guard (200..<300).contains(http.statusCode) else {
             throw ScanAPIError.from(http, data: data)
@@ -1540,5 +1557,40 @@ enum ScanAPIError: LocalizedError {
         case .rateLimited:              return 429
         case .imageEncodingFailed:      return nil
         }
+    }
+}
+
+// MARK: - Upload progress (1.11)
+
+/// Told how much of a photo scan's request has gone, 0 to 1. Set with
+/// `ScanUploadProgress.$report.withValue` around the one scan whose screen
+/// shows it, so Haul's two uploads at a time and every re-read report
+/// nothing and need no parameter. A task-local, so it follows the call
+/// through `confirmingSubscription` without changing its signature.
+enum ScanUploadProgress {
+    @TaskLocal static var report: (@Sendable (Double) -> Void)?
+}
+
+/// Reports a request body's progress as a fraction, for the analysing
+/// overlay. Implements only `didSendBodyData`: a task delegate that answered
+/// authentication challenges would take server trust away from the session's
+/// `CertificatePinningDelegate`.
+final class UploadProgressDelegate: NSObject, URLSessionTaskDelegate, Sendable {
+    private let report: @Sendable (Double) -> Void
+
+    init(_ report: @escaping @Sendable (Double) -> Void) {
+        self.report = report
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
+                    totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+        report(Self.fraction(sent: totalBytesSent, expected: totalBytesExpectedToSend))
+    }
+
+    /// 0 to 1, and 0 when the total is unknown, which URLSession reports as
+    /// a non-positive expected size.
+    static func fraction(sent: Int64, expected: Int64) -> Double {
+        guard expected > 0 else { return 0 }
+        return min(1, max(0, Double(sent) / Double(expected)))
     }
 }

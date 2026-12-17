@@ -555,6 +555,44 @@ def with_identity(prompt: str, identity: str) -> str:
     return prompt + IDENTITY_ADDENDUM + "\n\n" + promptsafety.fence(identity)
 
 
+# Appended to a photo scan's prompt (1.11, "Could also be" on a result).
+# Reddit resellers' complaint about antiques and electronics was that the hard
+# part is the exact maker and model, and that a single confident name gets
+# checked by hand anyway. Up to two close alternatives let the person pick the
+# right one, and picking one is the identity correction above.
+#
+# Asked for as the *last* key, after the prices and the listing, so the model
+# has already committed to the name and the prices it would have given
+# without this addendum before it writes a word of it. An addendum rather
+# than a field in each prompt body, like the photo addenda, so the bodies the
+# eval baselines are measured against stay byte-identical, and so it can be
+# switched off without a prompt version (`SCAN_ALTERNATIVES=0`).
+ALTERNATIVES_ADDENDUM = """
+
+ONE MORE OUTPUT KEY. After `listing_description`, as the last key of the JSON
+object, add:
+  "alternative_identities": ["Up to two other specific items this could be, most likely first"]
+- Fill it only when `identification_certainty` is probable or uncertain, and
+  only with items a reseller could genuinely confuse this one with from these
+  photos: a sister model, a near-identical design from another maker, another
+  era of the same line.
+- Write each entry the way you wrote `item_name`, with its brand. Never a
+  vaguer version of your own answer, and never your own answer again.
+- When `identification_certainty` is certain, or nothing plausible fits,
+  return an empty list. An empty list is a correct answer.
+- It changes nothing above it: name and price the item you think most likely,
+  exactly as you otherwise would."""
+
+
+def with_alternatives(prompt: str) -> str:
+    """The same prompt, asked for up to two alternative identifications.
+
+    Goes after any extra-photo addendum and never with `with_identity`: once
+    the person has said what the item is, offering them other names is
+    noise."""
+    return prompt + ALTERNATIVES_ADDENDUM
+
+
 def get_prompt(version: str | None = None) -> tuple[str, str]:
     """Return `(prompt_text, resolved_version)`. Falls back to the default."""
     key = (version or DEFAULT_PROMPT_VERSION).strip().lower()
@@ -666,7 +704,6 @@ def legit_prompt(slots: list[str], *, item: str) -> str:
 # and places more reliably than a format invented here. `rack.validate`
 # converts them to the 0-1 {x, y, width, height} the app draws with.
 
-RACK_PROMPT_VERSION = "rack-v1"
 
 RACK_PROMPT_V1 = """You are a professional secondhand reseller walking a thrift store. You are looking at one photo of a rack, rail, shelf, table or bin with many items on it. Your job is to point out the items most worth picking up for a closer look, because they are likely to resell well in the United States.
 
@@ -700,3 +737,42 @@ Return ONLY a JSON object, no markdown fences, no commentary:
 }
 
 `box_2d` is four integers from 0 to 1000: the top, left, bottom and right edges of the item, as fractions of the image height and width times 1000. Prices are plain numbers in US dollars."""
+
+
+# rack-v2 (1.11): the same prompt, asked neutrally. A reseller on r/Flipping
+# found that asking a model to "find the valuable item" in a shelf photo makes
+# it pick the priciest-looking thing and exaggerate it, and that asking
+# whether there is one does not. v1 asked for "the items most worth picking
+# up", which is the leading form. v2 asks whether any item is, says that
+# ordinary items should be left out however tidy they look, and keeps every
+# rule and the output schema as they were, so `rack.validate` and the app are
+# unchanged. v1 stays for rollback (`RACK_PROMPT_VERSION=rack-v1`) and for
+# `eval.rack` comparisons.
+RACK_PROMPT_V2 = RACK_PROMPT_V1.replace(
+    "Your job is to point out the items most worth picking up for a closer "
+    "look, because they are likely to resell well in the United States.",
+    "Your job is to say whether any item in it is worth picking up for a "
+    "closer look because it is likely to resell well in the United States, "
+    "and if so, which. Most racks hold nothing special: judge each item on "
+    "what you can see, not on which one looks the most expensive.",
+).replace(
+    "or no single item stands out as worth a closer look, return no "
+    "candidates.",
+    "or nothing in it is likely to resell well, return no candidates.",
+)
+assert RACK_PROMPT_V2 != RACK_PROMPT_V1
+
+RACK_PROMPTS: dict[str, str] = {
+    "rack-v1": RACK_PROMPT_V1,
+    "rack-v2": RACK_PROMPT_V2,
+}
+DEFAULT_RACK_PROMPT_VERSION = "rack-v2"
+
+
+def get_rack_prompt(version: str | None = None) -> tuple[str, str]:
+    """Return `(prompt_text, resolved_version)`. Falls back to the default,
+    as `get_prompt` does."""
+    key = (version or DEFAULT_RACK_PROMPT_VERSION).strip().lower()
+    if key not in RACK_PROMPTS:
+        key = DEFAULT_RACK_PROMPT_VERSION
+    return RACK_PROMPTS[key], key

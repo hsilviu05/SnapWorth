@@ -914,6 +914,10 @@ private struct HaulSummaryView: View {
                     .accessibilityElement(children: .combine)
                 }
 
+                if session.valuedCount > 0 {
+                    HaulLotOfferSection(results: session.valuedResults)
+                }
+
                 PrimaryButton(title: "Share haul", action: onShare)
                     .disabled(session.valuedCount == 0)
                 GhostButton(title: "Share as slideshow", action: onShareSlideshow)
@@ -931,6 +935,9 @@ private struct HaulSummaryView: View {
             }
             .padding(20)
         }
+        // The lot offer's two number fields use the decimal pad, which has
+        // no return key.
+        .scrollDismissesKeyboard(.interactively)
         .background(Color.snapBackground.ignoresSafeArea())
         .accessibilityAddTraits(.isModal)
         .onAppear { session.didReachSummary() }
@@ -982,6 +989,206 @@ private struct HaulSummaryView: View {
             }
         }
         .padding(.top, 24)
+    }
+}
+
+/// "Offer for the lot" (1.11): the most to pay for everything in the haul
+/// at once, for a box or a table bought as one. The maths is `LotOffer`.
+///
+/// Marketplace and target profit are Thrift Flip's own saved choices, so a
+/// person who has set them once gets the same assumptions here; changing them
+/// here changes them there.
+private struct HaulLotOfferSection: View {
+    let results: [ScanResult]
+
+    @AppStorage("thriftFlip.marketplace") private var savedMarketplace = ""
+    @AppStorage("thriftFlip.targetProfit") private var targetProfitText = ""
+    @AppStorage("haul.lotShippingPerItem") private var shippingText = ""
+    @State private var excluded: Set<UUID> = []
+    @State private var showsItems = false
+    @State private var tracked = false
+    @FocusState private var focused: Field?
+
+    private enum Field { case target, shipping }
+
+    private var marketplace: Marketplace {
+        Marketplace(rawValue: savedMarketplace) ?? Marketplace.regionDefault()
+    }
+
+    private var offer: LotOffer {
+        LotOffer.make(results: results, excluded: excluded,
+                      fee: MarketplaceFees.fee(for: marketplace),
+                      shippingPerItem: max(0, MoneyInput.decimal(shippingText) ?? 0),
+                      targetProfit: max(0, MoneyInput.decimal(targetProfitText) ?? 0))
+    }
+
+    var body: some View {
+        let offer = offer
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Offer for the lot")
+                .snapSectionHeader()
+
+            headline(offer)
+
+            VStack(spacing: 10) {
+                moneyField("Profit you want", text: $targetProfitText, field: .target)
+                moneyField("Shipping per item", text: $shippingText, field: .shipping)
+                HStack {
+                    Text("Selling on")
+                        .font(.snapBody)
+                        .foregroundStyle(Color.snapWarmGray)
+                    Spacer()
+                    Menu {
+                        ForEach(Marketplace.allCases) { option in
+                            Button(option.displayName) {
+                                Haptics.selection()
+                                savedMarketplace = option.rawValue
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(marketplace.displayName)
+                            Image(systemName: "chevron.up.chevron.down")
+                                .imageScale(.small)
+                        }
+                        .font(.dmSans(15, weight: .semibold))
+                        .foregroundStyle(Color.snapTerracottaText)
+                    }
+                    .snapHitTarget()
+                    .accessibilityLabel("Selling on")
+                    .accessibilityValue(marketplace.displayName)
+                }
+            }
+
+            if offer.lines.contains(where: \.countedAtLow) {
+                Label("Items marked low confidence count at their low estimate.",
+                      systemImage: "exclamationmark.circle")
+                    .font(.snapCaption)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            DisclosureGroup(isExpanded: $showsItems) {
+                VStack(spacing: 0) {
+                    ForEach(offer.lines) { line in
+                        lineRow(line, included: !excluded.contains(line.id))
+                    }
+                }
+                .padding(.top, 8)
+            } label: {
+                Text("What's in the offer")
+                    .font(.dmSans(15, weight: .semibold))
+                    .foregroundStyle(Color.snapEspresso)
+            }
+            .tint(Color.snapWarmGray)
+
+            Text("An estimate from your scans, not a promise of what they'll sell for.")
+                .font(.snapCaption)
+                .foregroundStyle(Color.snapWarmGray)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .snapCard()
+        .onAppear { trackOnce() }
+    }
+
+    @ViewBuilder
+    private func headline(_ offer: LotOffer) -> some View {
+        if let max = offer.maxOffer, max > 0 {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Offer up to")
+                    .font(.snapCaption)
+                    .foregroundStyle(Color.snapWarmGray)
+                Text(verbatim: HistoryViewModel.money(max))
+                    .font(.fraunces(28, weight: .bold, relativeTo: .title))
+                    .foregroundStyle(Color.snapSageText)
+                    .contentTransition(.numericText())
+                Text("\(offer.includedCount) items")
+                    .font(.snapBodyMedium)
+                    .foregroundStyle(Color.snapEspresso)
+                Text("Sold one by one: about \(HistoryViewModel.money(offer.totalResale)) before fees and shipping.")
+                    .font(.snapBody)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+        } else if offer.maxOffer != nil {
+            Text("These items won't clear that profit at any price. Lower the profit, or leave out the items that lose money.")
+                .font(.snapBodyMedium)
+                .foregroundStyle(Color.snapTerracottaText)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            Text("Every item is left out. Add one back to see an offer.")
+                .font(.snapBody)
+                .foregroundStyle(Color.snapWarmGray)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func moneyField(_ title: LocalizedStringKey, text: Binding<String>,
+                            field: Field) -> some View {
+        HStack {
+            Text(title)
+                .font(.snapBody)
+                .foregroundStyle(Color.snapWarmGray)
+            Spacer()
+            TextField("0", text: text)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .font(.dmSans(15, weight: .semibold))
+                .foregroundStyle(Color.snapEspresso)
+                .frame(maxWidth: 110)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(Color.snapBackground)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .focused($focused, equals: field)
+                .accessibilityLabel(Text(title))
+        }
+    }
+
+    private func lineRow(_ line: LotOffer.Line, included: Bool) -> some View {
+        Button {
+            Haptics.selection()
+            if included { excluded.insert(line.id) } else { excluded.remove(line.id) }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Image(systemName: included ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(included ? Color.snapSageText : Color.snapWarmGray)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: line.name)
+                        .font(.snapBody)
+                        .foregroundStyle(included ? Color.snapEspresso : Color.snapWarmGray)
+                        .lineLimit(2)
+                    if line.countedAtLow {
+                        Text("Low confidence: counted at its low estimate")
+                            .font(.snapCaption)
+                            .foregroundStyle(Color.snapTerracottaText)
+                    }
+                }
+                Spacer(minLength: 8)
+                Text(verbatim: HistoryViewModel.money(line.net))
+                    .font(.dmSans(15, weight: .semibold))
+                    .foregroundStyle(line.net < 0 ? Color.snapTerracottaText : Color.snapEspresso)
+                    .monospacedDigit()
+                    .strikethrough(!included)
+            }
+            .padding(.vertical, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(included ? Text("In the offer") : Text("Left out"))
+        .accessibilityHint("Adds or leaves out this item")
+    }
+
+    /// Once per summary, with only a count: how big the lots are.
+    private func trackOnce() {
+        guard !tracked else { return }
+        tracked = true
+        Analytics.shared.track(.lotOfferShown(items: results.count))
     }
 }
 

@@ -200,7 +200,7 @@ class TestServedAsV21:
     def test_the_switch_sends_v21_and_says_so(self, monkeypatch):
         result, calls = _scan(monkeypatch, V21_PAYLOAD)
         assert result.status_code == 200
-        assert calls[0].args[0][0] == V21
+        assert calls[0].args[0][0] == prompts.with_alternatives(V21)
         assert result.json()["prompt_version"] == "v2.1"
 
     def test_the_v1_range_is_derived_on_the_server(self, monkeypatch):

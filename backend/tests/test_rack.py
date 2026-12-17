@@ -88,7 +88,7 @@ class TestWhatReachesTheModel:
         assert r.status_code == 200
         assert model.await_count == 1
         contents = model.await_args.args[0]
-        assert contents[0] == prompts.RACK_PROMPT_V1
+        assert contents[0] == prompts.RACK_PROMPT_V2
         assert contents[1]["mime_type"] == "image/jpeg"
 
     def test_the_prompt_says_an_empty_list_is_an_answer(self):
@@ -101,7 +101,7 @@ class TestTheRead:
         r, _ = post_rack("rack-ok")
         assert r.status_code == 200
         body = r.json()
-        assert body["prompt_version"] == prompts.RACK_PROMPT_VERSION
+        assert body["prompt_version"] == prompts.DEFAULT_RACK_PROMPT_VERSION
         first, second = body["candidates"]
         assert first["rank"] == 1 and second["rank"] == 2
         # [ymin, xmin, ymax, xmax] on 0-1000 → 0-1 {x, y, width, height}.
@@ -235,3 +235,24 @@ class TestTheReviewScore:
         # The first box's left edge: x = 0.05 of 200 px, y from 0.1 to 0.6 of 100.
         r, g, b = marked.getpixel((11, 40))
         assert r > 150 and g < 140, "no pin outline where the first box starts"
+
+
+class TestNeutralWording:
+    """rack-v2 (1.11) asks whether any item is worth a look rather than for
+    "the items most worth picking up", the leading form that makes a model
+    pick the priciest-looking thing. Everything else is v1's."""
+
+    def test_v2_asks_whether_not_which(self):
+        assert "most worth picking up" not in prompts.RACK_PROMPT_V2
+        assert "say whether any item in it is worth picking up" in prompts.RACK_PROMPT_V2
+        assert "not on which one looks the most expensive" in prompts.RACK_PROMPT_V2
+
+    def test_v2_keeps_the_rules_and_the_schema(self):
+        for line in ("An empty list is a correct answer", "At most three",
+                     "Only items you can actually see", '"box_2d"', '"why"'):
+            assert line in prompts.RACK_PROMPT_V2
+
+    def test_v2_is_the_default_and_v1_stays_for_rollback(self):
+        assert prompts.get_rack_prompt(None) == (prompts.RACK_PROMPT_V2, "rack-v2")
+        assert prompts.get_rack_prompt("rack-v1") == (prompts.RACK_PROMPT_V1, "rack-v1")
+        assert prompts.get_rack_prompt("nonsense") == (prompts.RACK_PROMPT_V2, "rack-v2")
