@@ -1799,6 +1799,7 @@ final class ScanPersistenceFailureTests: XCTestCase {
         original.extraPhotosData = Data([9])
         original.originalIdentity = "Patagonia · Better Sweater"
         original.shippingCost = 3.5
+        original.conditionIssuesRaw = "damaged"
 
         let copy = original.detachedCopy()
 
@@ -1836,6 +1837,7 @@ final class ScanPersistenceFailureTests: XCTestCase {
             "askTagData": { $0.askTagData == $1.askTagData },
             "extraPhotosData": { $0.extraPhotosData == $1.extraPhotosData },
             "originalIdentity": { $0.originalIdentity == $1.originalIdentity },
+            "conditionIssuesRaw": { $0.conditionIssuesRaw == $1.conditionIssuesRaw },
         ]
         let entity = try XCTUnwrap(Schema([ScanResult.self]).entitiesByName["ScanResult"])
         XCTAssertEqual(Set(carried.keys), Set(entity.storedProperties.map(\.name)),

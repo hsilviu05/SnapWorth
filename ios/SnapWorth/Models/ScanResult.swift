@@ -326,7 +326,7 @@ final class ScanResult {
         // Not init parameters: both are set once a find is sold or shared,
         // the legit read once one is checked, Ask Tag once asked, and the
         // close-ups once the scan that took them has been answered, shipping
-        // once a sold flip records it.
+        // once a sold flip records it, the photo-blind flaws once ticked.
         copy.saleCurrency = saleCurrency
         copy.outcomeID = outcomeID
         copy.shippingCost = shippingCost
@@ -334,6 +334,7 @@ final class ScanResult {
         copy.askTagData = askTagData
         copy.extraPhotosData = extraPhotosData
         copy.originalIdentity = originalIdentity
+        copy.conditionIssuesRaw = conditionIssuesRaw
         return copy
     }
 
