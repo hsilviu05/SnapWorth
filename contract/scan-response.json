@@ -50,6 +50,7 @@
   "value_drivers": [
     "navy is a common colourway"
   ],
+  "alternative_identities": [],
   "free_scans_remaining": null,
   "valuation_source": "model",
   "prompt_version": "v2"

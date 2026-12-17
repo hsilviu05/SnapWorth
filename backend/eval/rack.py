@@ -94,20 +94,21 @@ def _draw(photo: Path, candidates: list[dict], out: Path) -> None:
     image.save(out, quality=85)
 
 
-async def _run(photos: list[Path], out: Path) -> list[dict]:
+async def _run(photos: list[Path], out: Path, version: str | None = None) -> list[dict]:
     from scan import aiconfig
     from main import _extract_json
 
     model = aiconfig.build_model()
+    prompt_text, prompt_version = prompts.get_rack_prompt(version)
     results: list[dict] = []
     for photo in photos:
         data = photo.read_bytes()
         mime = "image/png" if photo.suffix.lower() == ".png" else "image/jpeg"
         started = time.monotonic()
-        row: dict = {"photo": photo.name, "prompt_version": prompts.RACK_PROMPT_VERSION}
+        row: dict = {"photo": photo.name, "prompt_version": prompt_version}
         try:
             response = await model.generate_content_async(
-                [prompts.RACK_PROMPT_V1,
+                [prompt_text,
                  {"mime_type": mime, "data": base64.standard_b64encode(data).decode()}])
             row["candidates"] = rack.validate(_extract_json(aiconfig.extract_text(response)))
             _draw(photo, row["candidates"], out / f"{photo.stem}.jpg")
@@ -126,6 +127,10 @@ def main(argv: list[str] | None = None) -> int:
     run = sub.add_parser("run", help="run the prompt over a folder of rack photos")
     run.add_argument("--photos", type=Path, required=True)
     run.add_argument("--out", type=Path, required=True)
+    run.add_argument("--prompt", default=None,
+                     help=f"rack prompt version, one of {', '.join(prompts.RACK_PROMPTS)} "
+                          f"(default {prompts.DEFAULT_RACK_PROMPT_VERSION}); run both "
+                          "into separate --out folders to compare them")
     sc = sub.add_parser("score", help="score a filled-in review file")
     sc.add_argument("review", type=Path)
     args = parser.parse_args(argv)
@@ -140,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"no photos in {args.photos}", file=sys.stderr)
         return 2
     args.out.mkdir(parents=True, exist_ok=True)
-    results = asyncio.run(_run(photos, args.out))
+    results = asyncio.run(_run(photos, args.out, args.prompt))
     (args.out / "results.json").write_text(json.dumps(results, indent=2) + "\n")
     print(f"wrote {args.out / 'results.json'} and one marked-up copy a photo")
     return 0

@@ -82,5 +82,5 @@ class TestServedAsV22:
     def test_the_switch_sends_v22_and_says_so(self, monkeypatch):
         result, calls = _scan(monkeypatch, V21_PAYLOAD, version="v2.2")
         assert result.status_code == 200
-        assert calls[0].args[0][0] == V22
+        assert calls[0].args[0][0] == prompts.with_alternatives(V22)
         assert result.json()["prompt_version"] == "v2.2"
