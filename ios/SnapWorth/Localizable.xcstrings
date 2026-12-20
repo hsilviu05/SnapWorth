@@ -22835,6 +22835,108 @@
         }
       }
     },
+    "At the end of a haul, see the most to pay for everything together, after each item's fees and shipping." : {
+      "comment" : "What's New (1.11): detail for Offer for the lot on the Haul summary (Pro). 'Haul' as translated for the Haul tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na konci úlovku uvidíš, kolik nejvýš zaplatit za všechno dohromady, po poplatcích a poštovném za každou věc."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Til sidst i en fangst kan du se, hvad du højst bør betale for det hele samlet, efter hver tings gebyrer og forsendelse."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am Ende eines Stapels siehst du, wie viel du höchstens für alles zusammen zahlen solltest – nach Gebühren und Versand jedes Artikels."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At the end of a haul, see the most to pay for everything together, after each item's fees and shipping."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al terminar un lote, ve lo máximo que pagar por todo junto, tras las comisiones y el envío de cada artículo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À la fin d'un lot, vois combien payer au maximum pour le tout, après les frais et l'envoi de chaque article."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla fine di un lotto, vedi quanto pagare al massimo per tutto insieme, al netto di commissioni e spedizione di ogni articolo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まとめスキャンの最後に、各品物の手数料と送料を引いたうえで、全部まとめて支払える上限額がわかります。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aan het eind van een stapel zie je hoeveel je maximaal voor alles samen betaalt, na de kosten en verzending van elk item."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na koniec partii zobaczysz, ile najwięcej zapłacić za całość, po opłatach i wysyłce każdej rzeczy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fim de um lote, veja o máximo a pagar por tudo junto, já descontadas as taxas e o frete de cada item."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fim de um lote, vê o máximo a pagar por tudo junto, já descontadas as taxas e os portes de cada artigo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La finalul unui lot, vezi cât să plătești maximum pe toate împreună, după comisioanele și transportul fiecărui obiect."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na konci úlovku uvidíš, koľko najviac zaplatiť za všetko spolu, po poplatkoch a poštovnom za každú vec."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I slutet av en fångst ser du det högsta du bör betala för allt tillsammans, efter varje saks avgifter och frakt."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批量扫描结束后，查看整批最多该付多少，已扣除每件物品的手续费和运费。"
+          }
+        }
+      }
+    },
     "At the estimate's price points, with your shop price, fees and shipping." : {
       "comment" : "Footnote under Profit by outcome.",
       "extractionState" : "manual",
@@ -51199,6 +51301,210 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在识别…"
+          }
+        }
+      }
+    },
+    "If the photo could be another item, the result shows up to two other matches. Re-valuing as one of them is Pro." : {
+      "comment" : "What's New (1.11): detail for Could also be. Seeing the names is free; re-valuing is Pro.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud by fotka mohla ukazovat jinou věc, výsledek nabídne až dvě další shody. Nové ocenění podle jedné z nich je v Pro."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvis billedet kan være en anden ting, viser resultatet op til to andre bud. At værdisætte igen som et af dem er Pro."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Könnte das Foto auch etwas anderes zeigen, nennt das Ergebnis bis zu zwei weitere Treffer. Die Neubewertung als einer davon ist Pro."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the photo could be another item, the result shows up to two other matches. Re-valuing as one of them is Pro."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la foto podría ser otro artículo, el resultado muestra hasta dos coincidencias más. Revalorarlo como una de ellas es Pro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la photo pourrait montrer un autre article, le résultat propose jusqu'à deux autres correspondances. Réestimer avec l'une d'elles est Pro."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se la foto potrebbe essere un altro articolo, il risultato mostra fino a due altre corrispondenze. Rivalutarlo come una di queste è Pro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真が別の品物の可能性もある場合、結果に最大2件の候補が表示されます。候補で再査定するには Pro が必要です。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als de foto ook een ander item kan zijn, toont het resultaat tot twee andere mogelijkheden. Opnieuw waarderen als een daarvan is Pro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli na zdjęciu może być inna rzecz, wynik pokaże do dwóch innych dopasowań. Ponowna wycena jako jedno z nich jest w Pro."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a foto puder ser outro item, o resultado mostra até duas outras opções. Reavaliar como uma delas é Pro."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a fotografia puder ser outro artigo, o resultado mostra até duas outras opções. Reavaliar como uma delas é Pro."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dacă poza ar putea fi alt obiect, rezultatul arată până la două alte potriviri. Reevaluarea ca unul dintre ele e Pro."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ak by fotka mohla ukazovať inú vec, výsledok ponúkne až dve ďalšie zhody. Nové ocenenie podľa jednej z nich je v Pro."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om fotot kan vara en annan sak visar resultatet upp till två andra träffar. Att värdera om som en av dem ingår i Pro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果照片可能是别的物品，结果会列出最多两个其他可能。按其中一个重新估价需要 Pro。"
+          }
+        }
+      }
+    },
+    "In Thrift Flip, see the most you can pay for an item and still make the profit you want." : {
+      "comment" : "What's New (1.11): detail for Pay up to, the Thrift Flip price ceiling.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V Thrift Flip uvidíš nejvyšší cenu, za kterou se ti věc ještě vyplatí koupit s požadovaným ziskem."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I Thrift Flip kan du se, hvad du højst kan betale for en ting og stadig få den fortjeneste, du vil have."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Thrift Flip siehst du, wie viel du höchstens für einen Artikel zahlen kannst, um noch den gewünschten Gewinn zu machen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Thrift Flip, see the most you can pay for an item and still make the profit you want."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Thrift Flip, ve lo máximo que puedes pagar por un artículo y aun así ganar lo que quieres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Thrift Flip, vois combien tu peux payer au maximum un article tout en faisant le bénéfice voulu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Thrift Flip vedi quanto puoi pagare al massimo un articolo e guadagnare comunque quanto vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thrift Flip で、希望の利益を出すために支払える上限額がわかります。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Thrift Flip zie je hoeveel je maximaal voor een item kunt betalen en toch de winst maakt die je wilt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W Thrift Flip zobaczysz, ile najwięcej możesz zapłacić za rzecz, żeby nadal zarobić tyle, ile chcesz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Thrift Flip, veja o máximo que você pode pagar por um item e ainda ter o lucro que quer."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Thrift Flip, vê o máximo que podes pagar por um artigo e ainda ter o lucro que queres."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "În Thrift Flip vezi cât poți plăti maximum pe un obiect ca să faci profitul pe care îl vrei."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V Thrift Flip uvidíš najvyššiu cenu, za ktorú sa ti vec ešte oplatí kúpiť s požadovaným ziskom."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I Thrift Flip ser du det högsta du kan betala för en sak och ändå få den vinst du vill ha."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Thrift Flip 中查看一件物品最多能付多少，仍能赚到你想要的利润。"
           }
         }
       }
@@ -100447,6 +100753,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thrift Flip 利润测算"
+          }
+        }
+      }
+    },
+    "Tick stains, damage or missing parts, and the estimate drops to match." : {
+      "comment" : "What's New (1.11): detail for What a photo can't show, the condition ticks under a result.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaškrtni skvrny, poškození nebo chybějící díly a odhad se podle toho sníží."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sæt flueben ved pletter, skader eller manglende dele, så falder skønnet tilsvarende."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hake Flecken, Schäden oder fehlende Teile an, und die Schätzung sinkt entsprechend."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tick stains, damage or missing parts, and the estimate drops to match."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marca manchas, daños o piezas que faltan, y la estimación baja en consecuencia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coche taches, dégâts ou pièces manquantes, et l'estimation baisse en conséquence."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segna macchie, danni o parti mancanti, e la stima scende di conseguenza."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シミ、破損、部品の欠けにチェックを入れると、見積もりがそれに合わせて下がります。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vink vlekken, schade of ontbrekende onderdelen aan, en de schatting daalt mee."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaznacz plamy, uszkodzenia lub brakujące części, a wycena odpowiednio spadnie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marque manchas, danos ou peças faltando, e a estimativa cai de acordo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assinala manchas, danos ou peças em falta, e a estimativa desce em conformidade."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bifează pete, defecte sau piese lipsă, iar estimarea scade pe măsură."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaškrtni škvrny, poškodenie alebo chýbajúce diely a odhad sa podľa toho zníži."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bocka i fläckar, skador eller delar som saknas, så sjunker uppskattningen därefter."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "勾选污渍、损坏或缺件，估价会相应降低。"
           }
         }
       }
