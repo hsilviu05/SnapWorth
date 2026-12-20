@@ -83,10 +83,10 @@ Please test on this build:
 - [ ] CI green on that commit.
 
 ### 2. Archive
-- [ ] Xcode 27 (`.xcode-version`), scheme **SnapWorth**, Release, from a clean
+- [x] Xcode 27 (`.xcode-version`), scheme **SnapWorth**, Release, from a clean
       checkout of `main`. Organizer shows **1.11.0 (41)** for the app and all
       three extensions.
-- [ ] Upload once. A re-archive needs 42.
+- [x] Upload once. A re-archive needs 42.
 
 ### 3. TestFlight
 - [ ] 41 has no *Missing Compliance* badge.
@@ -111,6 +111,8 @@ Please test on this build:
 
 ### Build 41 — the archive
 
-- **Archive commit:**
-- **Organizer creation date:**
-- **Upload:**
+- **Archive commit:** `31eb82c` (main after #512), from a clean worktree
+- **Organizer creation date:** 2026-12-20 18:29:55 EET, Xcode 27.3 (27C47)
+- **Upload:** 2026-12-20 18:32:58 EET, accepted, no warnings, delivery
+  `db6b256f-9e07-4f75-b7cb-ce28a571c883`. App, widgets, share and stickers
+  all 1.11.0 (41). Not submitted for review.
