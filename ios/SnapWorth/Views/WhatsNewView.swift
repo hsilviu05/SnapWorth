@@ -87,6 +87,24 @@ enum WhatsNew {
     /// patch releases) shows nothing, and is recorded as seen.
     static var releases: [Release] {
         [
+            Release(version: "1.11.0", items: [
+                Item(icon: "tag",
+                     title: String(localized: "Pay up to"),
+                     detail: String(localized: "In Thrift Flip, see the most you can pay for an item and still make the profit you want."),
+                     isPro: false),
+                Item(icon: "questionmark.circle",
+                     title: String(localized: "Could also be"),
+                     detail: String(localized: "If the photo could be another item, the result shows up to two other matches. Re-valuing as one of them is Pro."),
+                     isPro: false),
+                Item(icon: "checklist",
+                     title: String(localized: "What a photo can't show"),
+                     detail: String(localized: "Tick stains, damage or missing parts, and the estimate drops to match."),
+                     isPro: false),
+                Item(icon: "basket",
+                     title: String(localized: "Offer for the lot"),
+                     detail: String(localized: "At the end of a haul, see the most to pay for everything together, after each item's fees and shipping."),
+                     isPro: true),
+            ]),
             Release(version: "1.10.0", items: [
                 Item(icon: "barcode.viewfinder",
                      title: String(localized: "Scan a barcode"),
