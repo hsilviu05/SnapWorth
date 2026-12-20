@@ -42,6 +42,8 @@ struct ResultView: View {
 
 
     @State private var vm = ResultViewModel()
+    /// "Where did you hear about SnapWorth?" is up — see `HeardAboutQuestion`.
+    @State private var asksHeardAbout = false
     @State private var photo: UIImage?
     /// The close-ups kept with the find (1.9.2), decoded for the strip.
     @State private var extraImages: [(kind: ExtraPhotoKind, image: UIImage)] = []
@@ -329,6 +331,14 @@ struct ResultView: View {
                                 .padding(.top, 12)
                         }
 
+                        if asksHeardAbout {
+                            HeardAboutCard(onSkip: {
+                                withAnimation(.easeInOut(duration: 0.25)) { asksHeardAbout = false }
+                            })
+                            .padding(.horizontal, 20)
+                            .padding(.top, 12)
+                        }
+
                         footer
                             .padding(.top, 20)
                             .padding(.bottom, 40)
@@ -431,6 +441,16 @@ struct ResultView: View {
             vm.prepareShareCard(result: result, photo: photo)
             await loadExtraPhotos()
             tagTakenWithScan = extraImages.contains { $0.kind == .tag }
+        }
+        // The attribution question, on one of the first three results once
+        // the number is showing. Not beside the first result's Pro offer,
+        // for the reason the review prompt below is not: one ask per screen.
+        // Only ever raised here; the card's skip takes it down.
+        .onChange(of: priceCovered, initial: true) { _, covered in
+            guard !asksHeardAbout, isFreshScan, !covered,
+                  !(offersFirstResultCard && !isPro),
+                  HeardAboutQuestion.isDue() else { return }
+            asksHeardAbout = true
         }
         // The rating request waits for the number. Keyed on the cover, so it
         // runs when a fresh sheet opens uncovered (guess-first off) and again
@@ -572,12 +592,63 @@ struct ResultView: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Condition")
             .accessibilityValue(result.condition.label)
+
+            conditionIssues
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.snapCard)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .shadow(color: Color.snapCardShadow.opacity(0.08), radius: 24, x: 0, y: 8)
+    }
+
+    /// "What a photo can't show" (1.11): stains and smells, damage, missing
+    /// pieces. Each tick lowers the condition a grade from the AI's read
+    /// (`ScanResult.setConditionIssue`), and the estimate moves with it.
+    private var conditionIssues: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("What a photo can't show")
+                .font(.dmSans(13, weight: .semibold))
+                .foregroundStyle(Color.snapEspresso)
+                .padding(.top, 4)
+            ForEach(ConditionIssue.allCases) { issue in
+                conditionIssueRow(issue)
+            }
+        }
+    }
+
+    private func conditionIssueRow(_ issue: ConditionIssue) -> some View {
+        let ticked = result.conditionIssues.contains(issue)
+        return Button {
+            Haptics.selection()
+            result.setConditionIssue(issue, present: !ticked)
+            valuationDidChange()
+            Analytics.shared.track(.conditionIssueMarked(issue: issue, present: !ticked))
+            UIAccessibility.post(
+                notification: .announcement,
+                argument: priceCovered
+                    ? result.condition.label
+                    : String(localized: "\(result.condition.label). Estimate \(result.formattedRange)")
+            )
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: ticked ? "checkmark.square.fill" : "square")
+                    .snapSymbol(18)
+                    .foregroundStyle(ticked ? Color.snapTerracottaText : Color.snapWarmGray)
+                    .accessibilityHidden(true)
+                Text(issue.label)
+                    .font(.snapBody)
+                    .foregroundStyle(Color.snapEspresso)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .snapHitTarget()
+        .accessibilityLabel(issue.label)
+        .accessibilityHint("Lowers the condition a step and re-prices the estimate")
+        .accessibilityAddTraits(ticked ? [.isButton, .isSelected] : .isButton)
     }
 
     private func conditionChip(_ condition: Condition) -> some View {
@@ -677,17 +748,19 @@ struct ResultView: View {
     private var fixItemCard: some View {
         if offersIdentityFix {
             FixItemCard(vm: vm, isPro: isPro,
-                        onCorrect: correctIdentity,
+                        alternatives: result.valuationDetail?.alternativeIdentities ?? [],
+                        onCorrect: { correctIdentity($0) },
+                        onChooseAlternative: { correctIdentity($0, via: .alternative) },
                         onPaywall: openPaywall)
         }
     }
 
     /// The corrected re-read; the work and its rules are
     /// `ResultViewModel.correctIdentity`.
-    private func correctIdentity(_ identity: String) {
+    private func correctIdentity(_ identity: String, via: IdentityCorrectionSource = .typed) {
         Task {
             await vm.correctIdentity(identity, photo: photo, result: result,
-                                     purchaseService: purchaseService) {
+                                     purchaseService: purchaseService, via: via) {
                 valuationDidChange()
                 priceRevealed = true
             }

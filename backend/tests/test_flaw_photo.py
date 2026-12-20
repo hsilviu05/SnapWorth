@@ -53,13 +53,15 @@ class TestFlawPhotoReachesTheModel:
         result, calls = scan_request(flaws=FLAW, device="flaw-two")
         assert result.status_code == 200
         assert images_sent(calls) == [ITEM, FLAW]
-        assert calls[0].args[0][0].endswith(prompts.FLAWS_PHOTO_ADDENDUM)
+        assert calls[0].args[0][0].endswith(
+            prompts.FLAWS_PHOTO_ADDENDUM + prompts.ALTERNATIVES_ADDENDUM)
 
     def test_item_then_tag_then_flaw_when_both_come(self):
         result, calls = scan_request(tag=TAG, flaws=FLAW, device="flaw-three")
         assert result.status_code == 200
         assert images_sent(calls) == [ITEM, TAG, FLAW], "the order the addendum names"
-        assert calls[0].args[0][0].endswith(prompts.TAG_AND_FLAWS_PHOTO_ADDENDUM)
+        assert calls[0].args[0][0].endswith(
+            prompts.TAG_AND_FLAWS_PHOTO_ADDENDUM + prompts.ALTERNATIVES_ADDENDUM)
 
     def test_one_model_call_for_three_photos(self):
         _, calls = scan_request(tag=TAG, flaws=FLAW, device="flaw-cost")
@@ -76,7 +78,8 @@ class TestFlawPhotoIsNeverLoadBearing:
     def test_a_corrupt_flaw_beside_a_good_tag_leaves_the_tag_prompt(self):
         _, calls = scan_request(tag=TAG, flaws=b"", device="flaw-empty")
         assert images_sent(calls) == [ITEM, TAG]
-        assert calls[0].args[0][0].endswith(prompts.TAG_PHOTO_ADDENDUM)
+        assert calls[0].args[0][0].endswith(
+            prompts.TAG_PHOTO_ADDENDUM + prompts.ALTERNATIVES_ADDENDUM)
 
     def test_free_tier_extras_are_ignored(self):
         result, calls = scan_request(tag=TAG, flaws=FLAW, pro=False, device="flaw-free")

@@ -1081,6 +1081,12 @@ struct TagMascot: View {
 // ═══════════════════════════════════════════════════════════════════
 
 struct AnalyzingOverlay: View {
+    /// How much of the photo has gone, 0 to 1 (1.11), while it is still
+    /// going; nil once it has, and wherever nothing reports it. On cellular
+    /// in a shop the upload can be most of the wait, and a spinner said
+    /// nothing about which part was slow.
+    var uploadFraction: Double? = nil
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var messageIndex = 0
     @State private var opacity: Double = 1
@@ -1101,6 +1107,14 @@ struct AnalyzingOverlay: View {
     ]
     /// Tag's face for each message above, in the same order.
     private let moods: [TagMascot.Mood] = [.happy, .wow, .happy, .joy]
+
+    /// Past `slowAfter`: the connection, if the photo is still going, since
+    /// then nothing else can be the reason.
+    private var slowMessage: String {
+        uploadFraction != nil
+            ? String(localized: "Slow connection. Still sending your photo.")
+            : String(localized: "Taking a bit longer than usual. Hang tight.")
+    }
 
     var body: some View {
         ZStack {
@@ -1145,8 +1159,21 @@ struct AnalyzingOverlay: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 24)
 
+                if let uploadFraction {
+                    VStack(spacing: 6) {
+                        ProgressView(value: uploadFraction)
+                            .tint(Color.snapOnCharcoal)
+                            .frame(maxWidth: 200)
+                        Text("Sending your photo… \(uploadFraction.formatted(.percent.precision(.fractionLength(0))))")
+                            .font(.dmSans(13, weight: .medium))
+                            .foregroundStyle(Color.snapOnCharcoal.opacity(0.8))
+                            .monospacedDigit()
+                    }
+                    .transition(.opacity)
+                }
+
                 if isSlow {
-                    Text("Taking a bit longer than usual. Hang tight.")
+                    Text(slowMessage)
                         .font(.dmSans(13, weight: .medium))
                         // Same ink and ground as the caption above, for the
                         // contrast reasons given there.
@@ -1161,7 +1188,7 @@ struct AnalyzingOverlay: View {
             // VoiceOver user gets silence for the whole 3–6s analysis.
             .accessibilityElement(children: .combine)
             .accessibilityLabel(isSlow
-                ? String(localized: "Taking a bit longer than usual. Hang tight.")
+                ? slowMessage
                 : String(localized:
                     "\(messages[messageIndex]) Photo captured — you can lower your phone."))
             .accessibilityAddTraits(.updatesFrequently)

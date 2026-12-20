@@ -84,6 +84,7 @@
 		AA0000000000000000229A09 /* FlipLedgerSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000229A0A /* FlipLedgerSection.swift */; };
 		AA0000000000000000229A0B /* ResultValueSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000229A0C /* ResultValueSection.swift */; };
 		AA0000000000000000229A0D /* RereadCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000229A0E /* RereadCards.swift */; };
+		AA0000000000000000511A01 /* HeardAboutCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000511A02 /* HeardAboutCard.swift */; };
 		AA0000000000000000447A01 /* TagTipsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000447A02 /* TagTipsCard.swift */; };
 		AA0000000000000000448A07 /* AskTagView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000448A08 /* AskTagView.swift */; };
 		ADD1EC0000000000000000A3 /* TelemetryDeck in Frameworks */ = {isa = PBXBuildFile; productRef = ADD1EC0000000000000000A2 /* TelemetryDeck */; };
@@ -115,6 +116,7 @@
 		FEED000000000000000000B1 /* ListingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEED000000000000000000A1 /* ListingService.swift */; };
 		FEED000000000000000000B2 /* PriceTagOCR.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEED000000000000000000A2 /* PriceTagOCR.swift */; };
 		FEED000000000000000000B3 /* MarketplaceFees.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEED000000000000000000A3 /* MarketplaceFees.swift */; };
+		AA0000000000000000511A03 /* LotOffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000511A04 /* LotOffer.swift */; };
 		FEED000000000000000000B4 /* ThriftFlipViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEED000000000000000000A4 /* ThriftFlipViewModel.swift */; };
 		FEED000000000000000000B5 /* ThriftFlipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEED000000000000000000A5 /* ThriftFlipView.swift */; };
 		FEED000000000000000091B1 /* ListingPhotoCleanup.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEED000000000000000091A1 /* ListingPhotoCleanup.swift */; };
@@ -255,6 +257,7 @@
 		AA0000000000000000229A0A /* FlipLedgerSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlipLedgerSection.swift; sourceTree = "<group>"; };
 		AA0000000000000000229A0C /* ResultValueSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultValueSection.swift; sourceTree = "<group>"; };
 		AA0000000000000000229A0E /* RereadCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RereadCards.swift; sourceTree = "<group>"; };
+		AA0000000000000000511A02 /* HeardAboutCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeardAboutCard.swift; sourceTree = "<group>"; };
 		AA0000000000000000447A02 /* TagTipsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagTipsCard.swift; sourceTree = "<group>"; };
 		AA0000000000000000448A08 /* AskTagView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskTagView.swift; sourceTree = "<group>"; };
 		ADD1EC0000000000000000B1 /* Analytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analytics.swift; sourceTree = "<group>"; };
@@ -286,6 +289,7 @@
 		FEED000000000000000000A1 /* ListingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingService.swift; sourceTree = "<group>"; };
 		FEED000000000000000000A2 /* PriceTagOCR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceTagOCR.swift; sourceTree = "<group>"; };
 		FEED000000000000000000A3 /* MarketplaceFees.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketplaceFees.swift; sourceTree = "<group>"; };
+		AA0000000000000000511A04 /* LotOffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LotOffer.swift; sourceTree = "<group>"; };
 		FEED000000000000000000A4 /* ThriftFlipViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThriftFlipViewModel.swift; sourceTree = "<group>"; };
 		FEED000000000000000000A5 /* ThriftFlipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThriftFlipView.swift; sourceTree = "<group>"; };
 		FEED000000000000000091A1 /* ListingPhotoCleanup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingPhotoCleanup.swift; sourceTree = "<group>"; };
@@ -409,6 +413,7 @@
 				AA0000000000000000229A02 /* FullDetailOffer.swift */,
 				AA000000000000000F125A02 /* FirstResultOffer.swift */,
 				AA0000000000000000229A0E /* RereadCards.swift */,
+				AA0000000000000000511A02 /* HeardAboutCard.swift */,
 				AA0000000000000000447A02 /* TagTipsCard.swift */,
 				AA0000000000000000448A08 /* AskTagView.swift */,
 				AA0000000000000000229A08 /* SnapSellSection.swift */,
@@ -588,6 +593,7 @@
 				AA00000000000000000000C6 /* ScanResult.swift */,
 				AA0000000000000000000110 /* AppError.swift */,
 				FEED000000000000000000A3 /* MarketplaceFees.swift */,
+				AA0000000000000000511A04 /* LotOffer.swift */,
 				1ED6E4000000000000000002 /* LedgerMath.swift */,
 				AA0000000000000000452B02 /* ThriftWrapped.swift */,
 				AA0000000000000000452B08 /* ProPayback.swift */,
@@ -979,6 +985,7 @@
 				FEED000000000000000093B1 /* HaulSession.swift in Sources */,
 				FEED000000000000000093B2 /* HaulView.swift in Sources */,
 				FEED000000000000000000B3 /* MarketplaceFees.swift in Sources */,
+				AA0000000000000000511A03 /* LotOffer.swift in Sources */,
 				1ED6E4000000000000000001 /* LedgerMath.swift in Sources */,
 				AA0000000000000000452B01 /* ThriftWrapped.swift in Sources */,
 				AA0000000000000000452B07 /* ProPayback.swift in Sources */,
@@ -1013,6 +1020,7 @@
 				AA00000000000000000000E5 /* ScanView.swift in Sources */,
 				AA00000000000000000000E7 /* ResultView.swift in Sources */,
 				AA0000000000000000229A0D /* RereadCards.swift in Sources */,
+				AA0000000000000000511A01 /* HeardAboutCard.swift in Sources */,
 				AA0000000000000000447A01 /* TagTipsCard.swift in Sources */,
 				AA0000000000000000448A07 /* AskTagView.swift in Sources */,
 				AA0000000000000000229A0B /* ResultValueSection.swift in Sources */,

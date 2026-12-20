@@ -216,6 +216,7 @@ final class ResultViewModel {
     /// replaced, once, so it survives a second correction.
     func correctIdentity(_ identity: String, photo: UIImage?, result: ScanResult,
                          purchaseService: any PurchaseService,
+                         via: IdentityCorrectionSource = .typed,
                          onApplied: () -> Void) async {
         guard !isRescanning else { return }
         let typed = identity.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -257,7 +258,7 @@ final class ResultViewModel {
                    valueMove: String = "none") {
             Analytics.shared.track(.identityCorrected(
                 succeeded: succeeded, before: before, after: after,
-                brandChanged: brandChanged, valueMove: valueMove))
+                brandChanged: brandChanged, valueMove: valueMove, via: via))
         }
         do {
             let response = try await purchaseService.confirmingSubscription {

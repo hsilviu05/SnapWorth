@@ -227,8 +227,13 @@ extension URLRequest {
     ///
     /// Exactly one retry. If a freshly minted token is also rejected, the
     /// problem is not staleness and looping would only multiply the failure.
-    func sendRetryingAuth(on session: URLSession) async throws -> (Data, HTTPURLResponse) {
-        let (data, response) = try await session.data(for: self)
+    ///
+    /// `delegate` is a task delegate for both attempts, for upload progress
+    /// (`UploadProgressDelegate`). It implements no challenge method, so
+    /// server trust still reaches the session's pinning delegate.
+    func sendRetryingAuth(on session: URLSession,
+                          delegate: (any URLSessionTaskDelegate)? = nil) async throws -> (Data, HTTPURLResponse) {
+        let (data, response) = try await session.data(for: self, delegate: delegate)
         guard let http = response as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
         }
@@ -247,7 +252,7 @@ extension URLRequest {
             return (data, http)
         }
 
-        let (retryData, retryResponse) = try await session.data(for: retry)
+        let (retryData, retryResponse) = try await session.data(for: retry, delegate: delegate)
         guard let retryHTTP = retryResponse as? HTTPURLResponse else {
             throw URLError(.badServerResponse)
         }

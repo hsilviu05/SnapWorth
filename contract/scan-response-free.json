@@ -33,6 +33,7 @@
   "uncertainty_factors": [],
   "improve_estimate": [],
   "value_drivers": [],
+  "alternative_identities": [],
   "free_scans_remaining": 0,
   "valuation_source": "model",
   "prompt_version": "v2"
