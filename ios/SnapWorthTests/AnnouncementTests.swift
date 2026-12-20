@@ -57,10 +57,13 @@ final class WhatsNewTests: XCTestCase {
     }
 
     /// Compared as numbers: "1.10.0" is after "1.9.2", which a string
-    /// comparison gets backwards.
+    /// comparison gets backwards. Pinned to two versions that both have
+    /// notes, so the next release's bump doesn't turn it into a test of
+    /// whichever version happens to be newest.
     func test_versionsCompareNumerically() {
+        XCTAssertNotNil(WhatsNew.release(for: "1.9.2"))
         defaults.set("1.10.0", forKey: WhatsNew.lastVersionKey)
-        XCTAssertNil(WhatsNew.pending(currentVersion: withNotes, defaults: defaults))
+        XCTAssertNil(WhatsNew.pending(currentVersion: "1.9.2", defaults: defaults))
     }
 
     func test_aVersionWithoutNotesIsRecordedAndQuiet() {
