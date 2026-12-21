@@ -149,4 +149,4 @@ httpx==0.29.0
 # `enable_online_checks` is left False in `appstorestatus.py`: it makes the
 # verifier fetch OCSP, which puts a second network dependency inside what is
 # otherwise a signature check against a pinned root.
-app-store-server-library[async]==3.1.2
+app-store-server-library[async]==4.0.0
