@@ -93,6 +93,17 @@ ul{margin:0 0 16px 20px;}li{margin-bottom:6px;}
 details{border-bottom:1px solid var(--border);padding:14px 0;}
 summary{font-weight:600;cursor:pointer;color:var(--ink);}
 details p{margin:10px 0 0;color:var(--text-muted);}
+.quick-cta{margin:4px 0 8px;}
+.quick-cta a{display:inline-block;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:11px 20px;border-radius:12px;}
+.mbar,.mbar-space{display:none;}
+@media(max-width:767px){
+  .mbar-space{display:block;height:84px;}
+  .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:12px;right:12px;bottom:12px;z-index:90;background:var(--band);border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 8px 28px rgba(0,0,0,.28);}
+  .mbar-txt{display:flex;flex-direction:column;min-width:0;}
+  .mbar-txt strong{font-family:'Fraunces',serif;font-size:15px;color:#FAF7F4;}
+  .mbar-txt span{font-size:11.5px;color:rgba(250,247,244,.6);white-space:nowrap;}
+  .mbar a{flex:0 0 auto;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:11px;}
+}
 footer.site{border-top:1px solid var(--border);margin-top:40px;padding:28px 0;font-size:14px;color:var(--warm-gray);}
 footer.site .wrap{display:flex;flex-wrap:wrap;column-gap:18px;}
 footer.site a{color:var(--warm-gray);display:inline-block;padding:6px 0;}
@@ -111,6 +122,7 @@ footer.site .wrap>div,footer.site .wrap>p{flex-basis:100%;}
 <h1>Wie viel ist ein Patagonia Better Sweater gebraucht wert?</h1>
 <p class="lede">Die Better-Sweater-Fleecejacke von Patagonia ist ein Dauerbrenner im Wiederverkauf: Der Ruf der Marke für Reparaturen und die stetige Nachfrage halten die Gebrauchtpreise hoch, besonders bei klassischen Farben.</p>
 <div class="range">Wiederverkaufswert: $25–$85, je nach Zustand</div>
+<p class="quick-cta"><a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=worth_de_patagonia-better-sweater&amp;mt=8">Prüf dein Stück kostenlos per Foto</a></p>
 
 <h2>Wiederverkaufswert nach Zustand</h2>
 <table><thead><tr><th>Zustand</th><th style="text-align:right">Typischer Preis</th></tr></thead>
@@ -133,6 +145,7 @@ footer.site .wrap>div,footer.site .wrap>p{flex-basis:100%;}
 <a href="/de/worth" style="color:var(--terra-text);font-weight:700;margin-top:8px">Alle Wiederverkaufswerte ansehen →</a></div>
 </div></main>
 <footer class="site"><div class="wrap"><a href="/">Startseite</a><a href="/de/worth">Wiederverkaufswerte</a><a href="/support">Support</a><a href="https://api.snapworth.eu/privacy">Datenschutz</a><p class="langs" style="margin-top:10px"><a href="/worth/patagonia-better-sweater" lang="en" hreflang="en" style="display:inline;margin-right:0">English</a> · <strong lang="de">Deutsch</strong> · <a href="/es/worth/patagonia-better-sweater" lang="es" hreflang="es" style="display:inline;margin-right:0">Español</a> · <a href="/ro/worth/patagonia-better-sweater" lang="ro" hreflang="ro" style="display:inline;margin-right:0">Română</a></p><div style="margin-top:12px">© 2026 SnapWorth</div></div></footer>
+<div class="mbar-space"></div><div class="mbar"><span class="mbar-txt"><strong>SnapWorth</strong><span>Kostenlos · 1 Scan pro Tag · iPhone</span></span><a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=worth_de_patagonia-better-sweater&amp;mt=8">App laden</a></div>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body></html>

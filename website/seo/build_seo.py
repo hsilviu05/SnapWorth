@@ -274,6 +274,17 @@ ul{margin:0 0 16px 20px;}li{margin-bottom:6px;}
 details{border-bottom:1px solid var(--border);padding:14px 0;}
 summary{font-weight:600;cursor:pointer;color:var(--ink);}
 details p{margin:10px 0 0;color:var(--text-muted);}
+.quick-cta{margin:4px 0 8px;}
+.quick-cta a{display:inline-block;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:11px 20px;border-radius:12px;}
+.mbar,.mbar-space{display:none;}
+@media(max-width:767px){
+  .mbar-space{display:block;height:84px;}
+  .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:12px;right:12px;bottom:12px;z-index:90;background:var(--band);border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 8px 28px rgba(0,0,0,.28);}
+  .mbar-txt{display:flex;flex-direction:column;min-width:0;}
+  .mbar-txt strong{font-family:'Fraunces',serif;font-size:15px;color:#FAF7F4;}
+  .mbar-txt span{font-size:11.5px;color:rgba(250,247,244,.6);white-space:nowrap;}
+  .mbar a{flex:0 0 auto;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:11px;}
+}
 footer.site{border-top:1px solid var(--border);margin-top:40px;padding:28px 0;font-size:14px;color:var(--warm-gray);}
 footer.site .wrap{display:flex;flex-wrap:wrap;column-gap:18px;}
 footer.site a{color:var(--warm-gray);display:inline-block;padding:6px 0;}
@@ -284,6 +295,9 @@ footer.site .wrap>div,footer.site .wrap>p{flex-basis:100%;}
 .grid a span{display:block;font-size:13px;color:var(--sage-text);font-weight:700;margin-top:4px;}
 @media(max-width:600px){h1{font-size:32px;}.grid{grid-template-columns:1fr;}}
 """
+
+# The same line as the homepage's sticky bar (index.html, `.mcta-txt`).
+MOBILE_BAR_SUB = "Free · 1 scan a day · iPhone"
 
 def header(ct):
     return (f'<header class="site"><div class="wrap">'
@@ -327,12 +341,21 @@ def page_html(item, related):
     # on 1 January every title would have read as a year out of date. The year
     # stays in the meta description and the H1, where truncation does not bite
     # and where it is worth having.
-    title = (f"How Much Are {base(name)} Worth to Resell?" if is_plural(item)
-             else f"How Much Is a {base(name)} Worth to Resell?")
+    #
+    # The range is in the title now (2026-12). Search Console showed the guides
+    # at an average position of 9.2 with 0.5% of impressions clicked: a result
+    # that asks "How much is it worth?" and makes you click to find out loses
+    # to one that answers in the link. The figure comes from the same
+    # `condition_bounds` as the page, so the title cannot disagree with it, and
+    # every title stays at or near 60 characters ("Resale" is what a narrow
+    # SERP cuts, after the number).
+    verb = "Are" if is_plural(item) else "Is a"
+    title = f"How Much {verb} {base(name)} Worth? ${RANGE_LOW}–${RANGE_HIGH} Resale"
     # `condition_bounds`, like the headline and the JSON-LD answer. This still
     # formatted the dataset's own `low`/`high`, so the meta description a search
     # result shows disagreed with the page behind it on 13 of the 16 items.
-    desc = f"{name} resale value is typically ${RANGE_LOW}–${RANGE_HIGH} depending on condition. See what affects the price, where to sell, and how to check your own item."
+    desc = (f"{name} resale value: ${RANGE_LOW}–${RANGE_HIGH} used. Prices by condition, "
+            f"what raises them, where it sells best, and a free photo check for yours.")
     url = f"{SITE}/worth/{item['slug']}"
     ct = f"worth_{item['slug']}"
 
@@ -427,6 +450,7 @@ def page_html(item, related):
 <h1>{e(question(item))}</h1>
 <p class="lede">{e(item['intro'])}</p>
 <div class="range">Resale value: ${RANGE_LOW}–${RANGE_HIGH}, by condition</div>
+{build_worth_i18n.quick_cta(ct, "Check yours free with a photo")}
 
 <h2>{e(name)} resale value by condition</h2>
 <table><thead><tr><th>Condition</th><th style="text-align:right">Typical resale</th></tr></thead>
@@ -451,6 +475,7 @@ def page_html(item, related):
 {build_worth_i18n.switcher(f"/worth/{item['slug']}", "en")}
 </div></main>
 {footer()}
+{build_worth_i18n.mobile_bar(ct, "Get the app", MOBILE_BAR_SUB)}
 {ANALYTICS}</body></html>"""
 
 def hub_html():
@@ -465,8 +490,9 @@ def hub_html():
             f'<span>${condition_bounds(it)[0]}–${condition_bounds(it)[1]}</span></a>'
             for it in cats[cat])
         blocks += f"<h2>{e(cat)}</h2><div class='grid'>{cards}</div>"
-    title = "Resale Value Guides — What Your Thrift Finds Are Worth"
-    desc = "Free resale value guides for popular secondhand items — clothing, shoes, bags, and home goods. See typical prices, what affects value, and where to sell."
+    title = f"What Is It Worth? {len(ITEMS)} Free Resale Value Guides"
+    desc = ("Typical secondhand prices for Levi's, Nike, Coach, Le Creuset, Pyrex and more, "
+            "by condition, with what affects value and where to sell. Free, no sign-up.")
     # The hub had no structured data at all. An ItemList describes what it
     # actually is — an index of 16 guides — and the BreadcrumbList matches the
     # trail rendered below it.
@@ -521,6 +547,7 @@ def hub_html():
 {build_worth_i18n.switcher("/worth", "en")}
 </div></main>
 {footer()}
+{build_worth_i18n.mobile_bar('worth_hub', "Get the app", MOBILE_BAR_SUB)}
 {ANALYTICS}</body></html>"""
 
 def _git(*args: str) -> str:

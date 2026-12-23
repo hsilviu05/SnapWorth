@@ -107,6 +107,35 @@ def cta(loc, ct):
             f'<a href="{html.escape(app_store(ct))}">{html.escape(c["cta_button"])}</a></div>')
 
 
+def quick_cta(ct, label):
+    """The download button under the headline range.
+
+    The closing CTA sits below the table, the factors and the platform list,
+    so a reader who came from search for the number got it in the range box
+    and left: 89% of visits were one page. This puts the next step beside the
+    answer, where that reader already is.
+    """
+    return (f'<p class="quick-cta"><a href="{html.escape(app_store(ct))}">'
+            f'{html.escape(label)}</a></p>')
+
+
+def mobile_bar(ct, label, sub):
+    """A download bar pinned to the bottom on phones, like the homepage's.
+
+    The header's "Get the app" scrolls away within a screen. Hidden at 768px
+    and up, where the header is in view for longer and there is no thumb reach
+    to design for. No script: unlike the homepage there is no hero button for
+    it to give way to.
+    """
+    e = html.escape
+    # Placed after the footer: the spacer keeps the bar off its last line. The
+    # bottom padding it stands in for would have landed on every page sharing
+    # the stylesheet, /guess included.
+    return (f'<div class="mbar-space"></div><div class="mbar"><span class="mbar-txt"><strong>SnapWorth</strong>'
+            f'<span>{e(sub)}</span></span>'
+            f'<a href="{e(app_store(ct))}">{e(label)}</a></div>')
+
+
 def head(loc, title, desc, url, path, og_type, ld, style, smart_banner):
     e = html.escape
     return f"""<!doctype html><html lang="{loc.LANG}"><head>
@@ -170,6 +199,7 @@ def page_html(loc, item, related, bounds, style, analytics, smart_banner, year):
 <h1>{e(t['h1'])}</h1>
 <p class="lede">{e(t['intro'])}</p>
 <div class="range">{e(c['range'].format(range=money(low, high)))}</div>
+{quick_cta(ct, c['quick_cta'])}
 
 <h2>{e(c['by_condition'])}</h2>
 <table><thead><tr><th>{e(c['th_condition'])}</th><th style="text-align:right">{e(c['th_resale'])}</th></tr></thead>
@@ -192,6 +222,7 @@ def page_html(loc, item, related, bounds, style, analytics, smart_banner, year):
 <a href="/{loc.LANG}/worth" style="color:var(--terra-text);font-weight:700;margin-top:8px">{e(c['all'])}</a></div>
 </div></main>
 {footer(loc, path, year)}
+{mobile_bar(ct, c['get_app'], c['bar_sub'])}
 {analytics}</body></html>"""
 
 
@@ -228,6 +259,7 @@ def hub_html(loc, items, bounds, style, analytics, smart_banner, year):
 {cta(loc, ct)}
 </div></main>
 {footer(loc, "/worth", year)}
+{mobile_bar(ct, c['get_app'], c['bar_sub'])}
 {analytics}</body></html>"""
 
 
