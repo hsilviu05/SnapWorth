@@ -296,6 +296,22 @@ footer.site .wrap>div,footer.site .wrap>p{flex-basis:100%;}
 @media(max-width:600px){h1{font-size:32px;}.grid{grid-template-columns:1fr;}}
 """
 
+# Titles for guides whose searchers don't use the page's own name, from
+# Search Console's queries (16 months to 2026-12-23). Each keeps the range.
+#   Coach: "coach resale value", "coach bag resale value", "coach purse ..."
+#     (the most-searched item terms on the site); nobody typed "leather handbag".
+#   Lululemon: "used lululemon align leggings" and "... used", together 40
+#     impressions at positions 15-21.
+#   Ray-Ban: "ray ban resale value", "how much are used ray bans worth".
+#   Dr. Martens: 639 impressions and no click; searched as "doc martens
+#     resale value".
+SEARCH_TITLES = {
+    "coach-leather-handbag": "Coach Bag Resale Value: {range} for a Used Coach Purse",
+    "lululemon-align-leggings": "Used Lululemon Align Leggings: Resale Value {range}",
+    "ray-ban-wayfarer-sunglasses": "Ray-Ban Wayfarer Resale Value: {range} Used",
+    "dr-martens-1460-boots": "Doc Martens 1460 Resale Value: {range} Used",
+}
+
 # The same line as the homepage's sticky bar (index.html, `.mcta-txt`).
 MOBILE_BAR_SUB = "Free · 1 scan a day · iPhone"
 
@@ -346,11 +362,22 @@ def page_html(item, related):
     # at an average position of 9.2 with 0.5% of impressions clicked: a result
     # that asks "How much is it worth?" and makes you click to find out loses
     # to one that answers in the link. The figure comes from the same
-    # `condition_bounds` as the page, so the title cannot disagree with it, and
-    # every title stays at or near 60 characters ("Resale" is what a narrow
-    # SERP cuts, after the number).
-    verb = "Are" if is_plural(item) else "Is a"
-    title = f"How Much {verb} {base(name)} Worth? ${RANGE_LOW}–${RANGE_HIGH} Resale"
+    # `condition_bounds` as the page, so the title cannot disagree with it. No
+    # title passes 60 characters: " Resale" is added only where it fits.
+    #
+    # "Used" because that is the word the searches carry ("how much is a used
+    # kitchenaid mixer worth", "used lululemon align leggings"); a "Vintage"
+    # item already says it. A guide whose searchers name the item differently
+    # from its page gets its own title in SEARCH_TITLES.
+    rng = f"${RANGE_LOW}–${RANGE_HIGH}"
+    if item["slug"] in SEARCH_TITLES:
+        title = SEARCH_TITLES[item["slug"]].format(range=rng)
+    else:
+        verb = "Are" if is_plural(item) else "Is a"
+        used = "" if base(name).startswith("Vintage") else "Used "
+        title = f"How Much {verb} {used}{base(name)} Worth? {rng}"
+        if len(title) + len(" Resale") <= 60:
+            title += " Resale"
     # `condition_bounds`, like the headline and the JSON-LD answer. This still
     # formatted the dataset's own `low`/`high`, so the meta description a search
     # result shows disagreed with the page behind it on 13 of the 16 items.
