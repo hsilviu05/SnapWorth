@@ -447,7 +447,7 @@ a{color:var(--terra-text);}
    Everything is disabled under prefers-reduced-motion. */
 @media (prefers-reduced-motion: no-preference){
   @keyframes riseIn{from{opacity:.001;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
-  h1,.lede,.crumbs,table,h2,p,ul,.cta,.related{animation:riseIn .5s cubic-bezier(.22,.61,.36,1) both}
+  h1,.lede,.crumbs,table,h2,p,ul,.cta,.related,.price-card,.hero .find{animation:riseIn .5s cubic-bezier(.22,.61,.36,1) both}
   .crumbs{animation-delay:.02s} h1{animation-delay:.06s} .lede{animation-delay:.12s}
   table{animation-delay:.18s}
   .cta{animation-delay:.24s}
@@ -468,7 +468,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 h1,h2{text-wrap:balance;}
 .lede{text-wrap:pretty;}
 .wrap{max-width:760px;margin:0 auto;padding:0 20px;}
-header.site{border-bottom:1px solid var(--border);background:var(--bg);}
+header.site{border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--bg) 86%,transparent);position:sticky;top:0;z-index:50;-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);}
 header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;}
 .logo{display:inline-flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:var(--ink);text-decoration:none;}
 .logo img{display:block;border-radius:22%;}
@@ -483,16 +483,32 @@ p{margin-bottom:16px;}
 .hub-game{margin-top:10px;font-size:15px;color:var(--warm-gray);}
 .hub-game a{color:var(--terra-text);font-weight:600;}
 .range{display:inline-block;background:var(--sage-dim);color:var(--sage-text);font-weight:700;font-family:'Fraunces',serif;font-size:22px;padding:6px 16px;border-radius:12px;margin:6px 0 8px;}
+/* Guide hero: the question, the answer and the next step, with the item's
+   photo beside them where there is one. */
+.hero{display:grid;gap:28px;align-items:center;margin-bottom:8px;}
+.hero.has-photo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);}
+.hero:not(.has-photo) .price-card{max-width:480px;}
+.hero .find{margin:0;}
+.hero .find img{width:100%;max-height:none;aspect-ratio:4/5;object-fit:cover;box-shadow:0 18px 40px -18px rgba(28,20,16,.35);}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px;margin-top:20px;box-shadow:0 1px 0 rgba(28,20,16,.03),0 14px 30px -20px rgba(28,20,16,.25);}
+.pc-kicker{font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--warm-gray);}
+.price-card .range{display:block;background:none;padding:0;margin:4px 0 14px;font-size:40px;line-height:1.1;letter-spacing:-.5px;color:var(--sage-text);}
+.price-card .quick-cta{margin:0;}
+.price-card .quick-cta a{display:block;text-align:center;}
+td .bar{display:inline-block;vertical-align:middle;width:72px;height:6px;border-radius:3px;background:var(--sage-dim);margin-right:12px;overflow:hidden;}
+td .bar i{display:block;height:100%;border-radius:3px;background:var(--sage-text);opacity:.75;}
+main ul li::marker{color:var(--terra-text);}
+@media(max-width:700px){.hero.has-photo{grid-template-columns:1fr;}.hero .find img{aspect-ratio:3/2;}.price-card .range{font-size:34px;}td .bar{width:32px;margin-right:8px;}}
 table{width:100%;border-collapse:collapse;margin:8px 0 4px;}
 th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);}
 th{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--warm-gray);}
-td.val{font-weight:700;color:var(--sage-text);text-align:right;}
+td.val{font-weight:700;color:var(--sage-text);text-align:right;white-space:nowrap;}
 ul{margin:0 0 16px 20px;}li{margin-bottom:6px;}
-.cta{background:var(--band);border-radius:20px;padding:28px;margin:36px 0;text-align:center;}
+.cta{background:radial-gradient(120% 140% at 0% 0%,#3A2418 0%,var(--band) 55%);border-radius:24px;padding:32px 28px;margin:40px 0;text-align:center;box-shadow:0 24px 48px -28px rgba(28,20,16,.6);}
 .cta h3{font-family:'Fraunces',serif;color:#fff;font-size:24px;font-weight:600;margin-bottom:8px;}
 .cta p{color:#C0B6AB;margin-bottom:18px;}
 .cta a{display:inline-block;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:12px;}
-.related{background:var(--card);border-radius:16px;padding:22px 24px;margin:28px 0;}
+.related{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px 24px;margin:28px 0;}
 .related h2{font-size:20px;margin:0 0 10px;}
 .related a{display:block;padding:6px 0;}
 details{border-bottom:1px solid var(--border);padding:14px 0;}
@@ -672,7 +688,7 @@ def page_html(item, related):
     url = f"{SITE}/worth/{item['slug']}"
     ct = f"worth_{item['slug']}"
 
-    rows = "".join(f"<tr><td>{e(c)}</td><td class='val'>{e(v)}</td></tr>" for c, v in item["conditions"])
+    rows = build_worth_i18n.tier_rows(item["conditions"])
     factors = "".join(f"<li>{e(f)}</li>" for f in item["factors"])
     # A marketplace with a fee page links to it (#228): the guide answers
     # "what is it worth", the fee page "what do I keep".
@@ -760,16 +776,13 @@ def page_html(item, related):
 {header(ct)}
 <main><div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/worth">Resale Values</a> › {e(name)}</nav>
-<h1>{e(question(item))}</h1>
-<p class="lede">{e(item['intro'])}</p>
-<div class="range">Resale value: {rng}, by condition</div>
-{build_worth_i18n.quick_cta(ct, "Check yours free with a photo")}
+{build_worth_i18n.hero(f"<h1>{e(question(item))}</h1><p class='lede'>{e(item['intro'])}</p>" + build_worth_i18n.price_card("Resale value by condition", rng, ct, "Check yours free with a photo"), photo_html(item))}
 
 <h2>{e(name)} resale value by condition</h2>
 <table><thead><tr><th>Condition</th><th style="text-align:right">Typical resale</th></tr></thead>
 <tbody>{rows}</tbody></table>
 <p class="disclaimer">Ranges reflect typical US secondhand prices and are a guide, not an appraisal. Actual value varies by demand, timing, and platform fees.</p>
-{photo_html(item)}
+
 <h2>What affects the resale value of {e(obj(item))}</h2>
 <ul>{factors}</ul>
 
@@ -863,6 +876,39 @@ def hub_html():
 {build_worth_i18n.mobile_bar('worth_hub', "Get the app", MOBILE_BAR_SUB)}
 {ANALYTICS}</body></html>"""
 
+def llms_full():
+    """/llms-full.txt: every guide's figures and facts as plain text.
+
+    /llms.txt (hand-written) says what SnapWorth is; this is the dataset behind
+    the guides, for an assistant answering "what is a used X worth" that would
+    rather read a list than parse 36 pages. Generated from ITEMS like the pages,
+    so it cannot disagree with them, and with no App Store link: it is a
+    reference, and the campaign table has one llms row, on llms.txt.
+    """
+    out = [
+        "# SnapWorth resale value guides: full data",
+        "",
+        "> Typical US secondhand resale prices for popular thrift and resale items, by condition,",
+        "> with what moves the price and where each sells. From the guides at https://www.snapworth.eu/worth.",
+        "> These are typical ranges for guidance, not appraisals and not live sold-listing data.",
+        "> SnapWorth itself (the iPhone app that estimates a resale range from a photo) is described in",
+        "> https://www.snapworth.eu/llms.txt.",
+        "",
+    ]
+    for it in sorted(ITEMS, key=lambda i: (i["cat"], i["name"])):
+        lo, hi = condition_bounds(it)
+        out += [f"## {it['name']}", "",
+                f"- Guide: {SITE}/worth/{it['slug']}",
+                f"- Category: {it['cat']}",
+                f"- Typical resale value: {usd(lo)}–{usd(hi)}, depending on condition",
+                "- By condition: " + "; ".join(f"{c} {v}" for c, v in it["conditions"]),
+                "- What affects the price: " + "; ".join(it["factors"]),
+                "- Where it sells: " + ", ".join(it["platforms"]),
+                "", it["intro"], ""]
+        for q, a in it["faqs"]:
+            out += [f"Q: {q}", f"A: {a}", ""]
+    return "\n".join(out).rstrip() + "\n"
+
 def _git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT.parent, capture_output=True,
                           text=True, check=True).stdout.strip()
@@ -924,6 +970,7 @@ def build():
         (OUT / f"{item['slug']}.html").write_text(page_html(item, related), encoding="utf-8")
     # hub
     (OUT / "index.html").write_text(hub_html(), encoding="utf-8")
+    (ROOT / "llms-full.txt").write_text(llms_full(), encoding="utf-8")
     # sitemap
     # `lastmod` per URL, from git: see `lastmod`.
     #
