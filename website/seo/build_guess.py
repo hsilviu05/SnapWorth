@@ -50,7 +50,8 @@ def rounds() -> list[dict]:
     out = []
     for item in ITEMS:
         for label, span in item["conditions"]:
-            figures = [int(n) for n in re.findall(r"\d+", span)]
+            # Thousands commas kept with their digits, as in condition_bounds.
+            figures = [int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*\d|\d", span)]
             if len(figures) != 2:
                 continue
             low, high = min(figures), max(figures)

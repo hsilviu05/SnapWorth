@@ -77,7 +77,7 @@ def platforms(item, loc) -> list[str]:
 
 
 def money(low: int, high: int) -> str:
-    return f"${low}–${high}"
+    return f"${low:,}–${high:,}"
 
 
 def header(loc, ct):

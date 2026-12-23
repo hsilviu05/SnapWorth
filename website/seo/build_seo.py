@@ -96,7 +96,78 @@ ITEMS = [
          factors=["Full leather vs. coated canvas", "Vintage 'Made in USA' creed patch", "Hardware tarnish", "Interior condition and smell", "Authenticity (serial/creed)"],
          platforms=["Poshmark", "eBay", "Mercari", "Vestiaire"],
          faqs=[("Are vintage Coach bags valuable?", "Many vintage all-leather Coach bags (e.g. the Willis or Bonnie Cashin era) resell well above modern coated-canvas styles."),
-               ("How do I authenticate a Coach bag?", "Check the interior creed patch and serial number, stitching quality, and hardware. Photos of these details raise buyer trust and price.")]),
+               ("How do I authenticate a Coach bag?", "Check the interior creed patch and serial number, stitching quality, and hardware. Photos of these details raise buyer trust and price."),
+               ('How much should I sell my Coach bag for?', 'Price it from recent sold listings for the same model, material and condition, then list a little above the middle of those sales to leave room for offers. Most used Coach bags land between $40 and $150; full-leather vintage and current leather styles like the Tabby and Rogue can go higher.'),
+               ('Do Coach crossbody bags hold their value?', 'Leather crossbodies hold value reasonably well: a current Tabby crossbody commonly resells for around $90–$220, and small vintage leather styles such as the Dinky often bring $50–$175. Signature-canvas and outlet crossbodies usually sell for much less.'),
+               ('Does minor wear matter on a secondhand Coach bag?', "A little, not a lot. Light scuffs and normal softening of the leather are expected on vintage Coach and still leave a bag in the good range. Cracked or dry leather, stains in the lining, broken hardware or a missing strap matter far more. Show any wear clearly in photos so buyers don't ask for a discount later."),
+               ('What is the best place to sell Coach purses online?', 'eBay usually reaches the most buyers and suits vintage leather Coach; Poshmark and Mercari work well for current styles. For a high-value bag, a consignment site can get a better price in return for a larger fee.')],
+         sections=[{'h2': 'Coach models and what they resell for',
+                    'paras': ['Most used Coach bags sell in the $40–$150 range, but the model matters more than the logo. '
+                              'Older all-leather bags and a few current leather lines sell well above that, while '
+                              'signature-canvas and outlet pieces usually sell below it. These are typical US sold prices for '
+                              'complete bags in good condition; excellent examples and sought-after colors sit at the top.',
+                              'Current styles such as the Tabby and Rogue are the exception to the overall range: they are '
+                              'recent, full-price leather bags, so they resell higher than most vintage Coach.'],
+                    'bullets': [],
+                    'table': [('Model', 'Typical used price'),
+                              ('Rogue (current, leather)', '$300–$650'),
+                              ('Tabby 20 / Tabby 26 (current)', '$90–$220'),
+                              ('Bonnie Cashin era (1962–1974)', '$175–$600+'),
+                              ('Vintage Willis', '$80–$200'),
+                              ('Vintage Court bag', '$50–$150 (restored up to about $200)'),
+                              ('Signature C canvas (2000s)', '$20–$60'),
+                              ('Outlet-made styles', '$15–$50')]},
+                   {'h2': 'How to work out what your Coach bag is worth',
+                    'paras': ['You can get a realistic number in a few minutes by identifying the bag and then comparing it '
+                              'with bags like it that actually sold.'],
+                    'bullets': ['Find the model: read the creed patch inside the bag. On most bags made from 1994 on, the last '
+                                'four or more digits after the dash are the style number — search "Coach" plus that number to '
+                                'find the model name.',
+                                'Check the material: full leather is worth noticeably more than coated signature canvas with '
+                                'leather trim.',
+                                'Grade the condition honestly: look at corners, handle edges, strap attachments, the lining, '
+                                'hardware and any smell. Dry or cracked leather puts a bag at the bottom of its range.',
+                                "Note what's included: the original detachable strap, hang tag and dust bag all help.",
+                                'Compare sold prices, not asking prices: on eBay, filter to Sold items; on Poshmark and '
+                                'Mercari, filter to sold listings. Use the middle of what you find, not the highest outlier.',
+                                'Or snap a photo with SnapWorth for an estimated range with a confidence level.'],
+                    'table': []},
+                   {'h2': 'How to tell how old a Coach bag is',
+                    'paras': ['The creed patch — the stamped leather square inside most Coach bags — is the quickest way to '
+                              'date one. Coach has never published a key, so collector guides agree on the layouts but can '
+                              'differ by a year here and there.',
+                              'A creed number on its own does not prove a bag is genuine: counterfeits often copy real '
+                              'numbers, so check stitching, leather and hardware too.'],
+                    'bullets': ['Made in New York City or Made in the United States on the creed: older production, which '
+                                'generally sells for more.',
+                                '1960s bags often have no serial number at all; Bonnie Cashin designed for Coach from 1962 to '
+                                '1974.',
+                                '1970s–1980s: numbers made only of digits, unique to each bag.',
+                                'From 1994: a letter, one or two digits, a letter, a dash and four digits. The first letter is '
+                                'the month (A = January, skipping I), the digit is the year, the second letter is the factory '
+                                'and the last four digits are the style — so K8P-9870 is a Court bag (style 9870) from October '
+                                '1998.',
+                                'Later 1990s and 2000s creeds name other countries — Costa Rica, Puerto Rico, Italy and then '
+                                'Asia — as production moved overseas.',
+                                '2014–2016: many creeds were left blank, with the style number on a small white fabric tag in '
+                                'a seam or pocket.',
+                                'An F at the start of the style number usually means the bag was made for Coach Outlet, which '
+                                'sells for less than full-price lines.'],
+                    'table': []},
+                   {'h2': 'Where to sell a Coach bag',
+                    'paras': ['Where you sell depends on the bag. Vintage leather finds collectors on eBay; current styles '
+                              'like the Tabby move quickly on Poshmark and Mercari; higher-value bags such as the Rogue can be '
+                              'worth consigning.'],
+                    'bullets': ['eBay: the widest audience and the best place to research sold prices; strong for vintage '
+                                'Coach and rarer colors.',
+                                'Poshmark and Mercari: easy listing and plenty of Coach shoppers, especially for current and '
+                                'casual styles.',
+                                'Vestiaire Collective and other consignment sites: worth considering for higher-priced bags, '
+                                'in exchange for a larger fee.',
+                                'Facebook Marketplace: local cash sales with no shipping, best for lower-value bags.',
+                                'Coach (Re)Loved: trade an eligible bag in at a Coach store for Coach credit, not cash. Outlet '
+                                'bags are not accepted.'],
+                    'table': []}]),
     dict(slug="le-creuset-dutch-oven", name="Le Creuset Dutch Oven", cat="Home",
          intro="Le Creuset enameled Dutch ovens hold value exceptionally well. Discontinued colors and larger sizes can approach retail prices secondhand.",
          conditions=[("Excellent / rare color", "$180–$250"), ("Good", "$110–$160"), ("Chipped enamel", "$70–$95")],
@@ -153,11 +224,161 @@ ITEMS = [
          platforms=["Depop", "eBay", "Etsy", "Grailed"],
          faqs=[("How do I know if a band tee is truly vintage?", "Single-stitch hems, tag brands like Brockum, Giant, or Anvil, and a soft, worn feel indicate true vintage. Reprints use modern double-stitch and tags."),
                ("Which band tees sell for the most?", "Rare metal, rap, and grunge tour tees from the '80s–'90s command the highest prices, especially in larger sizes.")]),
+    dict(slug='nike-dunk-low', name='Nike Dunk Low', cat='Shoes',
+         intro="The Nike Dunk Low is everywhere on the resale market. General releases like the 'Panda' now trade below retail, so condition, box and colorway decide what a pair brings.",
+         conditions=[('Deadstock / unworn', '$65–$95'), ('Good', '$45–$60'), ('Worn / creased', '$25–$40')],
+         factors=['Colorway (general releases vs. limited and SB pairs)', 'Deadstock vs. worn', 'Toe-box creasing and heel drag', 'Original box with matching label', "Size (common men's sizes sell fastest)"],
+         platforms=['StockX', 'GOAT', 'eBay', 'Mercari'],
+         faqs=[('Are Panda Dunks still worth anything?', "Yes, but less than retail for most sizes. The black-and-white 'Panda' was restocked so often that deadstock pairs usually sell under the $115 retail price, and worn pairs sell for less."), ('How do I show my Dunks are authentic?', 'Photograph the size tag inside the shoe and the box label; the style code on both should match. Clear shots of the stitching, Swoosh and insole help buyers trust the pair.')]),
+    dict(slug='air-jordan-1', name='Air Jordan 1', cat='Shoes',
+         intro='The Air Jordan 1 has the deepest resale market of any sneaker, but prices split sharply: limited and collaboration pairs sell for many times retail, while most general-release Highs now trade near or below it.',
+         conditions=[('Deadstock / unworn', '$100–$160'), ('Good', '$65–$95'), ('Worn', '$40–$60')],
+         factors=['High, Mid or Low (Retro High OG pairs are worth the most, Mids the least)', "Colorway and whether it's a limited release", 'Deadstock vs. worn', 'Creasing, sole wear and heel drag', 'Original box and extra laces'],
+         platforms=['StockX', 'GOAT', 'eBay', 'Grailed'],
+         faqs=[('Why are some Jordan 1s worth so much more?', 'Release size. Retro High OG pairs retail at $180, and widely produced colorways often resell below that, while limited pairs and collaborations like Off-White or Travis Scott can sell for thousands.'), ('How do I tell a real Jordan 1 from a fake?', 'Check the Wings logo on the collar, the stitching, the shape of the toe box and the size tag. Photos of the size tag and box label help buyers trust the pair, and fakes are common.')]),
+    dict(slug='new-balance-550', name='New Balance 550', cat='Shoes',
+         intro='The New Balance 550, a 1989 basketball shoe revived in 2020, is a steady secondhand seller. Clean white leather pairs move quickly, and collaborations bring the most.',
+         conditions=[('Deadstock / unworn', '$80–$110'), ('Good', '$45–$70'), ('Worn', '$25–$40')],
+         factors=['Colorway and collaborations (Aimé Leon Dore pairs lead)', 'Deadstock vs. worn', 'Yellowing or scuffing on the white leather and sole', 'Creasing across the toe', 'Size and original box'],
+         platforms=['StockX', 'eBay', 'GOAT', 'Depop'],
+         faqs=[('Which New Balance 550s are worth the most?', 'Collaborations, especially Aimé Leon Dore, sell for well above general releases. Most standard colorways trade close to the roughly $120 retail price new and lower once worn.'), ('Do worn 550s still sell?', 'Yes, if the leather is clean. Wipe down the uppers and midsole before photographing, and show any creasing or yellowing honestly.')]),
+    dict(slug='adidas-samba', name='Adidas Samba', cat='Shoes',
+         intro='The Adidas Samba, first made as an indoor football shoe, became one of the biggest sneaker trends of recent years. The Samba OG with its gum sole is the version resale buyers look for.',
+         conditions=[('Deadstock / unworn', '$75–$100'), ('Good', '$45–$65'), ('Worn', '$25–$40')],
+         factors=['Samba OG vs. other Samba versions', 'Colorway (classic black or white with gum sole, plus limited colors)', 'Collaborations (Wales Bonner pairs sell highest)', 'Suede T-toe and leather condition', 'Gum sole wear and discoloration'],
+         platforms=['Depop', 'StockX', 'eBay', 'Poshmark'],
+         faqs=[('Is the Samba OG worth more than other Sambas?', 'Usually yes. The Samba OG, with its suede T-toe overlay and gum sole, is the model the trend is about, so it outsells versions like the Samba Classic or ADV.'), ('How do I tell a real Samba OG?', "Check the gold 'Samba' lettering on the side, clean stitching on the three stripes and T-toe, and the size tag inside the tongue. Clear photos of these details build buyer trust.")]),
+    dict(slug='ugg-classic-boots', name='UGG Classic Boots', cat='Shoes',
+         intro='UGG Classic boots sell secondhand every winter. The Classic Mini and Ultra Mini are the most wanted, and clean sheepskin with little matting holds value best.',
+         conditions=[('Like new', '$70–$100'), ('Good', '$40–$60'), ('Worn / stained', '$20–$35')],
+         factors=['Style (Ultra Mini and Mini lead, then Short and Tall)', 'Water or salt stains on the suede', 'Matting of the sheepskin lining', 'Heel wear and collapsed shape', 'Season (demand is highest in fall and winter)'],
+         platforms=['Poshmark', 'eBay', 'Mercari', 'Depop'],
+         faqs=[('How do I prove my UGGs are authentic?', 'Photograph the security label inside the boot (newer pairs have a QR code you can scan), the heel logo and the sheepskin lining. Fakes often use synthetic fleece instead of real twin-face sheepskin.'), ('Can I clean UGGs before selling?', "Yes. Brushing the suede and treating water spots with a suede cleaner can lift the price, but don't machine-wash them, which can shrink and stiffen the sheepskin.")]),
+    dict(slug='arcteryx-beta-jacket', name="Arc'teryx Beta Jacket", cat='Clothing',
+         intro="Arc'teryx Beta shells hold their value better than almost any rain jacket. Gore-Tex construction and cult status keep demand steady, and the Beta AR sells for noticeably more than the lighter Beta LT.",
+         conditions=[('Like new', '$300–$400'), ('Good', '$200–$280'), ('Worn', '$120–$180')],
+         factors=['Exact model (Beta AR sells above Beta LT and the base Beta)', 'Membrane condition (delamination or peeling seam tape kills value)', 'Colorway (black and current seasonal colors move fastest)', 'Size (M and L sell quickest)', 'Interior labels and care tag present'],
+         platforms=['eBay', 'Grailed', 'Poshmark', 'Facebook Marketplace'],
+         faqs=[("How do I tell a real Arc'teryx Beta from a fake?", "Look at the embroidered bird logo for clean, precise stitching, check that the care tag's font and spacing match genuine tags, and make sure the seam tape inside is complete. Smooth, solid-feeling zippers are another good sign."), ('Is a Beta jacket with peeling seam tape still sellable?', "Yes, but at a steep discount. Buyers treat delamination bubbles and peeling tape as the end of the shell's waterproofing, so price it as a worn piece and show the damage clearly in photos.")]),
+    dict(slug='canada-goose-parka', name='Canada Goose Parka', cat='Clothing',
+         intro="A Canada Goose parka is one of the highest-value outerwear pieces on the resale market. Iconic models like the Langford, Wyndham and Expedition sell for hundreds even when worn, as long as buyers can trust they're authentic.",
+         conditions=[('Like new', '$550–$750'), ('Good', '$400–$530'), ('Worn', '$250–$380')],
+         factors=["Model (Langford and Wyndham lead, then Expedition and women's Shelburne)", 'Authenticity proof (hologram label, Arctic disc patch, style number)', 'Down loft and any leaks or tears', 'Hood trim condition', 'Season (demand climbs as winter approaches)'],
+         platforms=['eBay', 'Poshmark', 'The RealReal', 'Grailed'],
+         faqs=[('How can I tell if a Canada Goose parka is real?', 'Parkas made since Fall 2017 carry a hologram label showing a polar bear. Also check the Arctic disc patch for crisp, even stitching, and find the style number at the top of the white care label. No single tell is enough on its own.'), ('Do parkas with real fur trim sell differently?', 'Canada Goose stopped making products with fur at the end of 2022, so older coyote-trimmed parkas are no longer made. Some buyers seek them out and others avoid fur, so list the trim type clearly.')]),
+    dict(slug='barbour-waxed-jacket', name='Barbour Waxed Jacket', cat='Clothing',
+         intro='Barbour waxed cotton jackets like the Bedale and Beaufort are built to be rewaxed and repaired for decades, which keeps secondhand demand strong. Well-kept classics and older made-in-England pieces sell best.',
+         conditions=[('Like new / rewaxed', '$150–$220'), ('Good', '$90–$140'), ('Worn / needs rewax', '$50–$85')],
+         factors=['Model (Bedale and Beaufort are the most searched)', 'Wax condition and whether it has been rewaxed', 'Tears, snags and corduroy collar wear', 'Color (olive and classic sage sell fastest)', 'Accurate chest size (Barbour labels use C-sizes in inches)'],
+         platforms=['eBay', 'Poshmark', 'Grailed', 'Depop'],
+         faqs=[('Should I rewax a Barbour before selling it?', 'It often helps. A dry, patchy jacket reads as neglected, while a freshly rewaxed one looks cared for. Barbour sells wax and offers a reproofing service, and either can lift the price of a tired jacket.'), ('How do I tell how old my Barbour is?', "The label is the best clue. The number of Royal Warrants printed on it changed over the years and helps date the jacket, and older classic models show 'Made in England' on the label.")]),
+    dict(slug='patagonia-synchilla-snap-t', name='Patagonia Synchilla Snap-T', cat='Clothing',
+         intro='The Patagonia Synchilla Snap-T is a fleece classic, and vintage made-in-USA pieces in bold 90s colors and prints are collector favorites that sell well above modern ones.',
+         conditions=[('Vintage / made in USA', '$75–$140'), ('Good modern pullover', '$45–$70'), ('Worn / pilled', '$25–$40')],
+         factors=['Made in USA vs. later production', 'Colorway and print (bold 90s colors and Aztec-style prints lead)', 'Pilling and fleece texture', 'Snaps and nylon placket condition', 'Size (M and L sell fastest)'],
+         platforms=['eBay', 'Depop', 'Grailed', 'Poshmark'],
+         faqs=[('How do I tell if my Snap-T is vintage?', "Check the interior tag for 'Made in USA' and look at the woven Patagonia label. Older pullovers often come in bold colors or prints that Patagonia no longer makes, which is what collectors search for."), ('Is a pilled Snap-T still worth selling?', 'Yes. Modern Snap-Ts still resell on brand demand, but pilling lowers the price. Rare vintage colors and prints sell on looks and can hold value even with some wear.')]),
+    dict(slug='champion-reverse-weave-hoodie', name='Champion Reverse Weave Hoodie', cat='Clothing',
+         intro="Champion's Reverse Weave is a heavyweight sweatshirt fabric cut against the grain to resist shrinking. Modern hoodies resell modestly, but vintage pieces with older labels or college graphics can sell for many times more.",
+         conditions=[('Vintage / made in USA', '$60–$120'), ('Good modern hoodie', '$22–$35'), ('Worn / faded', '$12–$20')],
+         factors=['Label era (older label styles bring a premium)', 'Made in USA vs. later imports', 'College or institution graphics', 'Side gusset panels and heavyweight fabric', 'Fading, stains and cuff wear'],
+         platforms=['eBay', 'Depop', 'Grailed', 'Etsy'],
+         faqs=[('How do I date a vintage Champion Reverse Weave?', "The label is the clue. Blue bar labels point to the 1960s–70s, white labels with the red and blue C logo to the late 70s and 80s, and red bar labels to the early 90s through the mid-2000s. A 'Made in USA' tag adds value."), ("How do I know it's real Reverse Weave?", "Look for a separate side panel, or gusset, sewn into each side seam from hem to armhole. It's a hallmark of Reverse Weave construction that ordinary Champion sweatshirts and imitations usually lack.")]),
+    dict(slug='louis-vuitton-neverfull', name='Louis Vuitton Neverfull', cat='Bags',
+         intro="The Louis Vuitton Neverfull is one of the most traded luxury bags on the resale market. It holds its value well, but only once a buyer is convinced it's authentic, so proof matters as much as condition.",
+         conditions=[('Excellent / like new', '$1,550–$1,950'), ('Good', '$1,150–$1,500'), ('Worn / darkened trim', '$750–$1,100')],
+         factors=['Authenticity: a date code on bags made before about March 2021, an embedded microchip after', 'Size (the MM is the most in demand; PM and GM sell for less)', 'Canvas (Monogram, Damier Ebène or Damier Azur)', 'Vachetta leather trim: even honey patina vs. water spots, cracks or frayed handles', 'Whether the zip pouch, dust bag and receipt are included'],
+         platforms=['The RealReal', 'Vestiaire', 'eBay', 'Poshmark'],
+         faqs=[('Where is the date code on a Neverfull, and does it prove the bag is real?', "On Neverfulls made before about March 2021 it's stamped on a small leather tab inside the bag — two letters for the workshop and four digits for the week and year (SD2119 is week 21 of 2019). Counterfeiters copy codes too, so a valid code is one check among many, not proof on its own."), ('My Neverfull has no date code. Is it fake?', "Not necessarily. Since about March 2021 Louis Vuitton has embedded an NFC microchip in the lining instead of stamping a date code. There's no public app that authenticates a bag from its chip, so buyers lean on construction details, receipts or an authentication service — and on eBay, handbags over $500 go through its Authenticity Guarantee.")]),
+    dict(slug='michael-kors-handbag', name='Michael Kors Handbag', cat='Bags',
+         intro='Michael Kors handbags are everywhere on the secondhand market, which keeps prices modest. Clean leather styles in neutral colors sell steadily; worn coated-canvas bags are a harder sell.',
+         conditions=[('Like new', '$60–$95'), ('Good', '$35–$55'), ('Worn', '$18–$30')],
+         factors=['Leather (such as Saffiano) vs. coated signature canvas', 'Popular styles like the Jet Set, Selma and Hamilton', 'Corner and handle wear', 'Hardware plating and engraved logo condition', 'Neutral colors (black, brown, tan) sell fastest'],
+         platforms=['Poshmark', 'Mercari', 'eBay', 'Facebook Marketplace'],
+         faqs=[('Why do used Michael Kors bags sell for so little?', 'Supply is huge: the bags are widely sold through outlets and department stores, often on discount, so buyers have plenty to choose from. Condition and a popular style make the difference.'), ('How do I show a Michael Kors bag is authentic?', "Photograph the interior label, the engraved hardware and logo plate, the zipper pulls and the stitching. Clear detail shots answer buyers' questions before they ask.")]),
+    dict(slug='kate-spade-handbag', name='Kate Spade Handbag', cat='Bags',
+         intro='Kate Spade handbags are a steady mid-range resale category. Leather satchels and crossbodies in good shape sell reliably, while worn nylon totes go for little.',
+         conditions=[('Like new', '$60–$95'), ('Good', '$30–$55'), ('Worn', '$15–$28')],
+         factors=['Leather (often Saffiano) vs. nylon or fabric', 'Style and current demand', 'Corner scuffs and handle wear', 'Interior stains and lining condition', 'Whether the dust bag and tags are included'],
+         platforms=['Poshmark', 'Mercari', 'eBay', 'Depop'],
+         faqs=[('Are new-with-tags Kate Spade bags worth much more?', "Yes — unused bags with tags typically sell for roughly twice what a used one does, so keep tags on anything you haven't carried."), ('Do outlet Kate Spade bags resell for less?', 'Usually. Many Kate Spade outlet bags were made for outlet stores rather than marked down from full-price lines, and buyers tend to pay less for them.')]),
+    dict(slug='vera-bradley-bag', name='Vera Bradley Bag', cat='Bags',
+         intro='Vera Bradley bags resell mostly on pattern. Everyday current prints go cheaply, while sought-after retired patterns in clean condition attract collectors.',
+         conditions=[('Retired pattern / like new', '$35–$60'), ('Good', '$18–$32'), ('Worn / faded', '$8–$15')],
+         factors=['Pattern name (retired and collaboration prints sell best)', 'Fading, pilling and frayed piping', 'Stains and odors (quilted cotton absorbs them)', 'Style (larger totes and duffels hold more value)', 'Original tags'],
+         platforms=['Poshmark', 'eBay', 'Mercari', 'Facebook Marketplace'],
+         faqs=[('Which Vera Bradley bags are worth the most?', 'Bags in popular retired patterns, especially unused ones with tags, sell for the most. Name the pattern in your listing, because collectors search by it.'), ('Can I wash a Vera Bradley bag before selling?', 'Many quilted cotton pieces can be hand- or machine-washed gently and air-dried, but washing can fade colors. Check the care tag first and describe any fading honestly.')]),
+    dict(slug='longchamp-le-pliage', name='Longchamp Le Pliage', cat='Bags',
+         intro="The Longchamp Le Pliage is a foldable nylon tote with leather trim, designed in 1993. It's cheap to buy secondhand, so condition decides the price: clean corners and intact leather handles sell, worn ones sit.",
+         conditions=[('Like new', '$70–$110'), ('Good', '$40–$65'), ('Worn / corner wear', '$20–$35')],
+         factors=['Corner wear and holes (the most common flaw)', 'Leather handles and flap: peeling, cracking or darkening', 'Size (Large and Medium totes are most in demand)', 'Color (black and navy sell fastest)', 'Line (leather Le Pliage Cuir and limited editions sell for more)'],
+         platforms=['Poshmark', 'eBay', 'Mercari', 'Depop'],
+         faqs=[('How do I tell a real Le Pliage from a fake?', 'Look at the embossed horse-and-jockey logo on the leather flap, the engraved snap, the zipper and the stitching. Fakes often have flat embossing and light, stiff nylon, so close-up photos help buyers.'), ('Is a Le Pliage with worn corners still worth selling?', 'Yes, but price it low and photograph the corners. Buyers expect some wear on an everyday tote; hiding it leads to returns.')]),
+    dict(slug='yeti-rambler-tumbler', name='YETI Rambler Tumbler', cat='Home',
+         intro='The YETI Rambler is one of the most common insulated tumblers on resale sites. Everyday colors sell at a steep discount to retail, while limited and discontinued colors hold value far better.',
+         conditions=[('New / limited color', '$25–$40'), ('Good used', '$14–$22'), ('Scratched / no lid', '$6–$12')],
+         factors=['Limited-edition and discontinued colors', 'Size (10, 20 and 30 oz are the common Rambler tumblers)', 'Original MagSlider lid included', 'Scratches, dents and worn powder coat', 'Custom engraving or logos (company logos usually lower the price)'],
+         platforms=['Mercari', 'eBay', 'Poshmark', 'Facebook Marketplace'],
+         faqs=[('Are used YETI tumblers worth selling?', 'Yes, but expect a fraction of retail for common colors. Limited and retired colors with the lid included are where most of the resale value is.'), ('How do I spot a fake YETI Rambler?', "Counterfeits are common. Compare the logo, the markings on the bottom and the lid's fit and finish with a genuine one, and be wary of rare colors priced far below what they usually sell for.")]),
+    dict(slug='vitamix-blender', name='Vitamix Blender', cat='Home',
+         intro='Vitamix blenders are built to last, so used ones keep a solid resale market. A working motor, a clean container and the newer series drive the price.',
+         conditions=[('Excellent / Ascent series', '$220–$300'), ('Good working (5200, 5300)', '$120–$180'), ('Cosmetic wear / cloudy container', '$70–$110')],
+         factors=['Series (Ascent above Legacy models like the 5200, Legacy above Explorian)', 'Motor runs smoothly at every speed with no burning smell', 'Container clarity and blade condition', 'Tamper and extra containers included', 'Base scratches and cord condition'],
+         platforms=['Facebook Marketplace', 'eBay', 'Mercari', 'Poshmark'],
+         faqs=[("Does a cloudy container lower a Vitamix's value?", 'Yes. Cloudy or scratched containers are one of the first things buyers notice, and a clear container or a spare one helps the price.'), ('Does the Vitamix warranty transfer to a buyer?', 'Usually not, so a second owner has no warranty cover. A short video of the blender running at full speed reassures buyers.')]),
+    dict(slug='corningware-blue-cornflower', name='CorningWare Blue Cornflower', cat='Home',
+         intro='Blue Cornflower is the original CorningWare pattern, made from 1958 to 1987. Common casseroles sell modestly, while early pieces, rare shapes and complete sets with lids bring more.',
+         conditions=[('Rare piece / complete set', '$60–$120'), ('Good casserole with lid', '$20–$40'), ('Faded / no lid', '$8–$15')],
+         factors=['Early pieces (1958–1961 pieces have no P- model number)', 'Rare shapes like the P-108 percolator', 'Matching original lid', 'Decal fading and scratches', 'Chips and cracks'],
+         platforms=['eBay', 'Etsy', 'Facebook Marketplace', 'Mercari'],
+         faqs=[('How do I tell how old my Blue Cornflower dish is?', 'P- model numbers on the bottom were introduced in 1961, so pieces without one are usually from the first years. Early casseroles also have sloped sides, while later ones are straighter.'), ('Is all Blue Cornflower CorningWare valuable?', 'No. It was made for nearly three decades, so common casseroles sell for modest sums. Rare shapes, early pieces and full sets with lids are what collectors pay more for.')]),
+    dict(slug='fiestaware-dishes', name='Fiestaware Dishes', cat='Home',
+         intro='Fiesta dinnerware by Homer Laughlin has a large collector market. Vintage pieces in retired colors and serving pieces sell well, while post-1986 plates and cups are common.',
+         conditions=[('Vintage rare color / serving piece', '$45–$90'), ('Vintage plate or bowl', '$12–$30'), ('Post-86 or worn piece', '$6–$12')],
+         factors=['Vintage (1936–1972) or post-86 production', 'Retired colors like medium green and the original red', 'Serving pieces, pitchers and vases above plates and cups', 'Utensil marks, crazing and glaze chips', 'Backstamp (vintage marks have no letter date code)'],
+         platforms=['eBay', 'Etsy', 'Facebook Marketplace', 'Mercari'],
+         faqs=[('How do I tell vintage Fiesta from new?', "Vintage pieces often have an impressed lowercase 'fiesta' mark and no date code; post-86 backstamps carry a letter date code. Colors like medium green, forest green, gray and light green were only made in the vintage years."), ('Is old red Fiestaware safe to eat from?', 'The original red glaze contains uranium, and the EPA advises against using antique orange-red Fiestaware for food or drink. Collectors buy it for display.')]),
+    dict(slug='all-clad-skillet', name='All-Clad Stainless Skillet', cat='Home',
+         intro="All-Clad's bonded stainless skillets last for decades, so used ones sell steadily. Size, the line and how well the cooking surface cleans up decide the price.",
+         conditions=[('Excellent / 12-inch or D5', '$65–$100'), ('Good 10-inch', '$40–$60'), ('Discolored / heavily scratched', '$20–$35')],
+         factors=['Line (D3 tri-ply, D5 and Copper Core)', 'Size (10- and 12-inch skillets sell best)', 'Flat base with no warping', 'Discoloration and scratches on the cooking surface', 'Lid included'],
+         platforms=['eBay', 'Facebook Marketplace', 'Mercari', 'Poshmark'],
+         faqs=[('Does a stained All-Clad pan still sell?', 'Yes. Rainbow heat tint and browned spots on stainless usually clean off with a stainless cleaner such as Bar Keepers Friend, and a cleaned-up pan sells for noticeably more.'), ('How do I know which All-Clad line I have?', 'The line and size are usually stamped on the bottom of the pan. D3 and D5 stainless are bonded in Canonsburg, Pennsylvania, and buyers look for those names.')]),
 ]
+
+# Guides on the site but not in the app's Daily Guess. tools/build_daily_guess.py
+# turns every ITEMS row into rounds whose condition and "why" lines are
+# String(localized:) in the app, so each needs an App.json entry in all five
+# languages, and adding rows reshuffles the days the app plays. These went up
+# in December 2026 for search; they join the app with their strings, in a
+# release, by leaving this set.
+WEB_ONLY = {
+    "nike-dunk-low",
+    "air-jordan-1",
+    "new-balance-550",
+    "adidas-samba",
+    "ugg-classic-boots",
+    "arcteryx-beta-jacket",
+    "canada-goose-parka",
+    "barbour-waxed-jacket",
+    "patagonia-synchilla-snap-t",
+    "champion-reverse-weave-hoodie",
+    "louis-vuitton-neverfull",
+    "michael-kors-handbag",
+    "kate-spade-handbag",
+    "vera-bradley-bag",
+    "longchamp-le-pliage",
+    "yeti-rambler-tumbler",
+    "vitamix-blender",
+    "corningware-blue-cornflower",
+    "fiestaware-dishes",
+    "all-clad-skillet",
+}
 
 # ── Grammar helpers (avoid "a The North Face" / "a ... Jeans") ───────────────
 PLURAL = {"levis-501-vintage", "dr-martens-1460-boots", "lululemon-align-leggings",
-          "birkenstock-arizona-sandals", "ray-ban-wayfarer-sunglasses", "vintage-pyrex-bowls"}
+          "birkenstock-arizona-sandals", "ray-ban-wayfarer-sunglasses", "vintage-pyrex-bowls",
+          "fiestaware-dishes", "ugg-classic-boots"}
 
 def condition_bounds(it):
     """Lowest and highest figure in the item's own condition table.
@@ -170,7 +391,9 @@ def condition_bounds(it):
 
     Deriving both from one source makes them unable to disagree again.
     """
-    figures = [int(n) for _, rng in it["conditions"] for n in re.findall(r"\d+", rng)]
+    # Digits with their thousands commas, so "$1,550" is 1550 and not 1 and 550.
+    figures = [int(n.replace(",", "")) for _, rng in it["conditions"]
+               for n in re.findall(r"\d[\d,]*\d|\d", rng)]
     if not figures:
         # No fallback to a second set of numbers. A `low`/`high` pair on the
         # item was what this function exists to stop being consulted, and
@@ -182,6 +405,7 @@ def condition_bounds(it):
     return (min(figures), max(figures))
 
 
+def usd(n): return f"${n:,}"                                                 # $1,550, as the tables write it
 def is_plural(it): return it["slug"] in PLURAL
 def base(name): return name[4:] if name.startswith("The ") else name          # drop leading "The "
 def obj(it):                                                                  # object phrase w/ article
@@ -285,6 +509,10 @@ details p{margin:10px 0 0;color:var(--text-muted);}
   .mbar-txt span{font-size:11.5px;color:rgba(250,247,244,.6);white-space:nowrap;}
   .mbar a{flex:0 0 auto;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:11px;}
 }
+.find{margin:24px 0 8px;}
+.find img{display:block;width:auto;max-width:100%;height:auto;max-height:420px;border-radius:16px;background:var(--card);}
+.find figcaption{font-size:12px;color:var(--warm-gray);margin-top:6px;}
+.find figcaption a{color:var(--warm-gray);}
 footer.site{border-top:1px solid var(--border);margin-top:40px;padding:28px 0;font-size:14px;color:var(--warm-gray);}
 footer.site .wrap{display:flex;flex-wrap:wrap;column-gap:18px;}
 footer.site a{color:var(--warm-gray);display:inline-block;padding:6px 0;}
@@ -347,6 +575,64 @@ def cta(name, ct):
             f'<p>Typical ranges only go so far. Snap a photo of your {html.escape(name)} and SnapWorth\'s AI estimates a resale range for your item and its condition, with a confidence level.</p>'
             f'<a href="{html.escape(app_store(ct))}">Download SnapWorth — free</a></div>')
 
+# A photo of the item on its guide: the openly licensed ones the app's Daily
+# Guess uses (tools/daily_guess_photos.json holds the author and licence, and
+# is read here so the credit cannot drift from the app's), resized into
+# website/finds/ (width and height as served, so the page doesn't jump). Stanley's is left out: it shows a Stanley bottle, not a
+# Quencher, and a guide must not picture the wrong product.
+GUIDE_PHOTOS = {
+    "nike-air-max-90": (640, 480, "A pair of white, grey and infrared-red Nike Air Max 90 sneakers in their box"),
+    "coach-leather-handbag": (640, 480, "A grey-taupe Coach leather handbag with a top handle, on a chair"),
+    "levis-501-vintage": (640, 853, "A pair of light-wash, ripped Levi's 501 jeans laid flat on a wooden floor"),
+    "kitchenaid-stand-mixer": (640, 631, "A dark red KitchenAid Artisan stand mixer with a steel bowl"),
+    "le-creuset-dutch-oven": (450, 318, "A red Le Creuset enamelled cast-iron casserole"),
+    "birkenstock-arizona-sandals": (640, 426, "A worn pair of Birkenstock Arizona sandals on a wooden deck by the water"),
+    "dr-martens-1460-boots": (500, 491, "A worn pair of black Dr. Martens 1460 boots"),
+    "ralph-lauren-polo-sweater": (640, 716, "A brown Polo Ralph Lauren wool sweater with suede elbow patches"),
+    "ray-ban-wayfarer-sunglasses": (640, 375, "A pair of black Ray-Ban Wayfarer sunglasses with green lenses"),
+    "vintage-band-t-shirt": (600, 900, "A vintage pink \"The Welders\" punk band T-shirt"),
+    "vintage-pyrex-bowls": (478, 450, "Vintage rose-patterned Pyrex bowls and a lidded casserole"),
+}
+
+def photo_html(item):
+    import json
+    slug = item["slug"]
+    if slug not in GUIDE_PHOTOS:
+        return ""
+    credits = {c["slug"]: c for c in json.loads(
+        (ROOT.parent / "tools/daily_guess_photos.json").read_text(encoding="utf-8"))}
+    c = credits[slug]
+    w, h, alt = GUIDE_PHOTOS[slug]
+    e = html.escape
+    lic = (f'<a href="{e(c["license_url"])}" target="_blank" rel="noopener license">{e(c["license"])}</a>'
+           if c.get("license_url") else e(c["license"]))
+    return (f'<figure class="find"><img src="/finds/{slug}.webp" width="{w}" height="{h}" loading="lazy" alt="{e(alt)}">'
+            f'<figcaption>Photo: <a href="{e(c["file_page_url"])}" target="_blank" rel="noopener">{e(c["author"])}</a>, {lic}</figcaption></figure>\n')
+
+def sections_html(item):
+    """A guide's optional long-form sections, in English only.
+
+    For a guide whose searches ask more than one range can answer: Coach's
+    rank at 20-48 for "how much is my coach purse worth" and its variants,
+    which want models, dating and where to sell. Each section is an h2 with
+    paragraphs, then an optional list, then an optional table whose first row
+    is its header. The translations don't carry them.
+    """
+    e = html.escape
+    out = []
+    for sec in item.get("sections", []):
+        part = [f"<h2>{e(sec['h2'])}</h2>"]
+        part += [f"<p>{e(para)}</p>" for para in sec.get("paras", [])]
+        if sec.get("bullets"):
+            part.append("<ul>" + "".join(f"<li>{e(b)}</li>" for b in sec["bullets"]) + "</ul>")
+        if sec.get("table"):
+            head, *body = sec["table"]
+            part.append(f"<table><thead><tr><th>{e(head[0])}</th><th style=\"text-align:right\">{e(head[1])}</th></tr></thead><tbody>"
+                        + "".join(f"<tr><td>{e(a)}</td><td class='val'>{e(b)}</td></tr>" for a, b in body)
+                        + "</tbody></table>")
+        out.append("\n".join(part))
+    return "\n\n".join(out) + ("\n" if out else "")
+
 def page_html(item, related):
     RANGE_LOW, RANGE_HIGH = condition_bounds(item)
     name = item["name"]; e = html.escape
@@ -369,7 +655,7 @@ def page_html(item, related):
     # kitchenaid mixer worth", "used lululemon align leggings"); a "Vintage"
     # item already says it. A guide whose searchers name the item differently
     # from its page gets its own title in SEARCH_TITLES.
-    rng = f"${RANGE_LOW}–${RANGE_HIGH}"
+    rng = f"{usd(RANGE_LOW)}–{usd(RANGE_HIGH)}"
     if item["slug"] in SEARCH_TITLES:
         title = SEARCH_TITLES[item["slug"]].format(range=rng)
     else:
@@ -381,7 +667,7 @@ def page_html(item, related):
     # `condition_bounds`, like the headline and the JSON-LD answer. This still
     # formatted the dataset's own `low`/`high`, so the meta description a search
     # result shows disagreed with the page behind it on 13 of the 16 items.
-    desc = (f"{name} resale value: ${RANGE_LOW}–${RANGE_HIGH} used. Prices by condition, "
+    desc = (f"{name} resale value: {rng} used. Prices by condition, "
             f"what raises them, where it sells best, and a free photo check for yours.")
     url = f"{SITE}/worth/{item['slug']}"
     ct = f"worth_{item['slug']}"
@@ -418,7 +704,7 @@ def page_html(item, related):
         f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in all_faqs)
     related_html = "".join(
         f'<a href="/worth/{r["slug"]}">{e(r["name"])} '
-        f'<span>${condition_bounds(r)[0]}–${condition_bounds(r)[1]}</span></a>'
+        f'<span>{usd(condition_bounds(r)[0])}–{usd(condition_bounds(r)[1])}</span></a>'
         for r in related)
 
     # FAQPage plus BreadcrumbList, emitted as one @graph.
@@ -476,20 +762,20 @@ def page_html(item, related):
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/worth">Resale Values</a> › {e(name)}</nav>
 <h1>{e(question(item))}</h1>
 <p class="lede">{e(item['intro'])}</p>
-<div class="range">Resale value: ${RANGE_LOW}–${RANGE_HIGH}, by condition</div>
+<div class="range">Resale value: {rng}, by condition</div>
 {build_worth_i18n.quick_cta(ct, "Check yours free with a photo")}
 
 <h2>{e(name)} resale value by condition</h2>
 <table><thead><tr><th>Condition</th><th style="text-align:right">Typical resale</th></tr></thead>
 <tbody>{rows}</tbody></table>
 <p class="disclaimer">Ranges reflect typical US secondhand prices and are a guide, not an appraisal. Actual value varies by demand, timing, and platform fees.</p>
-
+{photo_html(item)}
 <h2>What affects the resale value of {e(obj(item))}</h2>
 <ul>{factors}</ul>
 
 <h2>Best places to sell {e(obj(item))}</h2>
 <ul>{plats}</ul>
-
+{sections_html(item)}
 {cta(base(name), ct)}
 
 <h2>Frequently asked questions</h2>
@@ -514,7 +800,7 @@ def hub_html():
     for cat in sorted(cats):
         cards = "".join(
             f'<a href="/worth/{it["slug"]}">{e(it["name"])}'
-            f'<span>${condition_bounds(it)[0]}–${condition_bounds(it)[1]}</span></a>'
+            f'<span>{usd(condition_bounds(it)[0])}–{usd(condition_bounds(it)[1])}</span></a>'
             for it in cats[cat])
         blocks += f"<h2>{e(cat)}</h2><div class='grid'>{cards}</div>"
     title = f"What Is It Worth? {len(ITEMS)} Free Resale Value Guides"
