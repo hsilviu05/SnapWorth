@@ -183,6 +183,35 @@ class TestEveryBodyHasOne:
         assert r.status_code == 413
         assert _code(r) == apierrors.PAYLOAD_TOO_LARGE
 
+    @pytest.mark.parametrize("path, content", [
+        ("/auth/attest", b'{"key_id": NaN}'),
+        ("/auth/attest", b'{"key_id": 1e999}'),
+        ("/auth/attest", b'{"key_id": ["\\ud800"]}'),
+        ("/apple/notifications", b'{"signedPayload": NaN}'),
+    ])
+    def test_a_value_json_cannot_carry_back(self, path, content):
+        r = TestClient(main.app, raise_server_exceptions=False).post(
+            path, content=content, headers={"content-type": "application/json"})
+        assert r.status_code == 422
+        assert _code(r) == apierrors.INVALID_REQUEST
+        for problem in r.json()["detail"]:
+            assert {"loc", "msg", "type"} <= set(problem)
+            assert not {"input", "ctx"} & set(problem)
+
+    @pytest.mark.parametrize("path, field", [
+        ("/listing", "price_low_usd"), ("/listing", "price_likely_usd"),
+        ("/listing", "price_high_usd"), ("/assist", "price_low_usd"),
+        ("/assist", "price_likely_usd"), ("/assist", "price_high_usd"),
+        ("/assist", "paid_usd")])
+    @pytest.mark.parametrize("value", ["Infinity", "NaN"])
+    def test_a_price_has_to_be_finite(self, path, field, value):
+        body = _listing_body() | {"question": "What should I ask?"}
+        content = json.dumps(body | {field: float(value)})
+        r = TestClient(main.app, raise_server_exceptions=False).post(
+            path, content=content, headers={"content-type": "application/json"})
+        assert r.status_code == 422
+        assert [p["loc"][-1] for p in r.json()["detail"]] == [field]
+
     def test_a_malformed_content_length(self):
         r = client.post("/listing", content=b"{}",
                         headers={"content-length": "lots",

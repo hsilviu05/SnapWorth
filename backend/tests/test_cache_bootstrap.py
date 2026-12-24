@@ -14,6 +14,7 @@ failing closed, so a typo cannot hand anyone free Pro.
 
 from __future__ import annotations
 
+import asyncio
 import os
 import sys
 
@@ -178,3 +179,102 @@ class TestTake:
         memory._data["chal:x"] = ("1", time.time() - 1)
         assert asyncio.run(memory.take("chal:x")) is False
         assert "chal:x" not in memory._data
+
+
+# ── A command whose answer matters is sent once ──────────────────────────────
+
+class _LateRedis:
+    """Enough of Redis to apply INCRBY, SET NX and DEL, and be late with the
+    first reply to one: longer than the client waits."""
+
+    def __init__(self) -> None:
+        self.data: dict[str, int | str] = {}
+        self.sent: list[str] = []
+        self.late = 0.0
+
+    def _apply(self, name: str, args: list[str]) -> bytes:
+        if name == "INCRBY":
+            value = int(self.data.get(args[0], 0)) + int(args[1])
+            self.data[args[0]] = value
+            return b":%d\r\n" % value
+        if name == "SET":
+            if "NX" in args and args[0] in self.data:
+                return b"$-1\r\n"
+            self.data[args[0]] = args[1]
+            return b"+OK\r\n"
+        if name == "DEL":
+            return b":%d\r\n" % (self.data.pop(args[0], None) is not None)
+        if name == "EXPIRE":
+            return b":1\r\n"
+        if name == "HELLO":
+            return b"-ERR unknown command\r\n"
+        return b"+PONG\r\n" if name == "PING" else b"+OK\r\n"
+
+    async def serve(self, reader, writer) -> None:
+        queued: list[bytes] | None = None
+        try:
+            while line := await reader.readline():
+                words = []
+                for _ in range(int(line[1:])):
+                    size = int((await reader.readline())[1:])
+                    words.append((await reader.readexactly(size + 2))[:-2].decode())
+                name, args = words[0].upper(), words[1:]
+                if name == "MULTI":
+                    queued, reply = [], b"+OK\r\n"
+                elif name == "EXEC":
+                    reply = b"*%d\r\n" % len(queued or []) + b"".join(queued or [])
+                    queued = None
+                else:
+                    reply = self._apply(name, args)
+                    if name in ("INCRBY", "SET", "DEL"):
+                        self.sent.append(name)
+                    if queued is not None:
+                        queued.append(reply)
+                        reply = b"+QUEUED\r\n"
+                if self.late and queued is None and name in ("EXEC", "SET", "DEL"):
+                    late, self.late = self.late, 0.0
+                    await asyncio.sleep(late)
+                writer.write(reply)
+                await writer.drain()
+        except (ConnectionError, asyncio.IncompleteReadError):
+            pass
+        finally:
+            writer.close()
+
+
+class TestSentOnce:
+    """A reply later than the timeout used to have the command sent again:
+    one scan counted as two, and a caller told its own write was another's."""
+
+    @pytest.mark.parametrize("call, command", [
+        (lambda c: c.incr("quota", 60, required=True), "INCRBY"),
+        (lambda c: c.add("claim", "1", 60, required=True), "SET"),
+        (lambda c: c.take("challenge", required=True), "DEL"),
+    ], ids=["incr", "add", "take"])
+    def test_a_late_reply_is_an_outage_not_a_second_send(
+            self, monkeypatch, call, command):
+        async def run():
+            redis = _LateRedis()
+            redis.data["challenge"] = "1"
+            server = await asyncio.start_server(redis.serve, "127.0.0.1", 0)
+            port = server.sockets[0].getsockname()[1]
+            monkeypatch.setenv("REDIS_URL", f"redis://127.0.0.1:{port}/0")
+            cache = await cache_module.build_cache()
+            clients = [client for name in ("_redis", "_redis_once")
+                       if (client := getattr(cache._primary, name, None))]
+            for client in clients:
+                client.connection_pool.connection_kwargs["socket_timeout"] = 0.3
+                await client.connection_pool.disconnect()
+            try:
+                redis.late = 0.6
+                with pytest.raises(CacheUnavailable):
+                    await call(cache)
+                await asyncio.sleep(0.5)
+                assert redis.sent == [command]
+                # And the next call is answered normally.
+                assert await cache.incr("other", 60, required=True) == 1
+            finally:
+                for client in clients:
+                    await client.aclose()
+                server.close()
+        asyncio.run(run())

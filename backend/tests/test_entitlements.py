@@ -11,6 +11,7 @@ real cryptography.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import datetime as dt
 import json
@@ -30,6 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from security import auditlog  # noqa: E402
 from billing import entitlements  # noqa: E402
+from core.cache import InMemoryCache, ResilientCache  # noqa: E402
 from security.auditlog import AuditEvent  # noqa: E402
 from billing.entitlements import (  # noqa: E402
     ENTITLEMENT_CACHE_TTL,
@@ -1518,3 +1520,97 @@ class TestOfferAndPrice:
                        leaf_key, chain)
         ent = verify_signed_transaction(jws, BUNDLE_ID, PRODUCTS)
         assert ent.offer_type is None and ent.price is None and ent.currency is None
+
+
+# ── Certificates cryptography itself cannot read ─────────────────────────────
+
+class TestUnreadableCertificatesAreRefused:
+    """Each raised out of cryptography, or out of `len`, as a 500 on a route
+    that has no caller to authenticate."""
+
+    # As test_auth.py's: a known OID → an unassigned sibling, by certificate.
+    _PATCHES = {
+        "signature algorithm": (0, "06082a8648ce3d040302", "06082a8648ce3d040309"),
+        "key algorithm": (1, "06072a8648ce3d0201", "06072a8648ce3d0209"),
+        "curve": (1, "06082a8648ce3d030107", "06082a8648ce3d030109"),
+        "leaf key algorithm": (0, "06072a8648ce3d0201", "06072a8648ce3d0209"),
+    }
+
+    @staticmethod
+    def _signed_with(x5c, leaf_key) -> str:
+        return pyjwt.encode(valid_payload(), leaf_key, algorithm="ES256",
+                            headers={"x5c": x5c})
+
+    def _patched(self, case, leaf_key, chain) -> str:
+        index, known, unknown = self._PATCHES[case]
+        der = [c.public_bytes(serialization.Encoding.DER) for c in chain]
+        patched = der[index].replace(bytes.fromhex(known), bytes.fromhex(unknown))
+        assert patched != der[index]
+        der[index] = patched
+        return self._signed_with([base64.b64encode(c).decode() for c in der], leaf_key)
+
+    @pytest.mark.parametrize("case", sorted(_PATCHES))
+    def test_an_unknown_algorithm(self, pinned_root, case):
+        with pytest.raises(EntitlementError):
+            entitlements.verify_apple_jws(self._patched(case, *pinned_root))
+
+    @pytest.mark.parametrize("x5c", [3, True, "abc", {"a": 1}, None, [1, 2, 3]])
+    def test_a_chain_that_is_not_a_list_of_certificates(self, pinned_root, x5c):
+        with pytest.raises(EntitlementError):
+            entitlements.verify_apple_jws(self._signed_with(x5c, pinned_root[0]))
+
+    @pytest.mark.parametrize("path", ["/apple/notifications",
+                                      "/apple/notifications/sandbox"])
+    def test_the_routes_answer_400(self, pinned_root, path):
+        import main
+        from fastapi.testclient import TestClient
+        client = TestClient(main.app, raise_server_exceptions=False)
+        for jws in (self._signed_with(3, pinned_root[0]),
+                    self._patched("signature algorithm", *pinned_root)):
+            assert client.post(path, json={"signedPayload": jws}).status_code == 400
+
+
+# ── A purchase is acknowledged only once it is stored ────────────────────────
+
+class TestAPurchaseDuringAnOutage:
+    """It was answered 200 from process memory, and the app then has no reason
+    to send that transaction again for twelve hours."""
+
+    class _Store(InMemoryCache):
+        """Redis that refuses writes to keys starting with `refuse`."""
+        refuse: str | None = None
+
+        async def set(self, key, value, ttl=None):
+            if self.refuse is not None and key.startswith(self.refuse):
+                raise ConnectionError("down")
+            await super().set(key, value, ttl)
+
+    # Every key; the entry alone; the proof alone.
+    @pytest.mark.parametrize("refuse", ["", "ent:", "entproof:"])
+    def test_the_route_answers_503_and_the_retry_is_kept(
+            self, pinned_root, monkeypatch, refuse):
+        import main
+        from fastapi.testclient import TestClient
+        from security import auth
+        store = self._Store()
+        service = EntitlementService(ResilientCache(store, InMemoryCache()),
+                                     BUNDLE_ID, PRODUCTS)
+        monkeypatch.setattr(auth.deps, "entitlements", service)
+        signer = auth.deps.signer
+        assert signer is not None
+        token, _ = signer.mint("payer", tier="free")
+        client = TestClient(main.app, raise_server_exceptions=False)
+        body = {"signed_transaction": make_jws(valid_payload(), *pinned_root)}
+
+        def sync():
+            return client.post("/auth/entitlement", json=body,
+                               headers={"Authorization": f"Bearer {token}"})
+        store.refuse = refuse
+        refused = sync()
+        assert refused.status_code == 503
+        assert refused.json()["code"] == "subscription_status_unavailable"
+
+        store.refuse = None
+        accepted = sync()
+        assert (accepted.status_code, accepted.json()["tier"]) == (200, "pro")
+        assert asyncio.run(service.current("payer")).tier == "pro"

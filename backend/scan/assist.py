@@ -63,7 +63,16 @@ LANGUAGES = {
 _STATUSES = {"scanned", "owned", "listed", "sold"}
 _CONFIDENCES = {"high", "medium", "low"}
 
-_DOLLARS = re.compile(r"(?:US)?\$\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
+# A dollar amount as the app's languages write it: "$1,200", "1.200 $",
+# "900 USD", "900 de dolari", "900美元". A separator followed by exactly three
+# digits groups thousands; anything else after one is a decimal part.
+_NUMBER = r"(\d{1,3}(?:[., \u00a0\u202f]\d{3})+(?!\d)|\d+)(?:[.,]\d+)?"
+_DOLLARS = re.compile(
+    rf"(?:\$|USD)\s?{_NUMBER}"
+    # Not "32 $45", where the sign belongs to the number after it.
+    rf"|(?<!\d){_NUMBER}\s?(?:de\s)?(?:US[\s-]?)?"
+    r"(?:\$(?!\s?\d)|USD(?!\s?\d)|d[oó]ll?[aá]r|美元|美金|米?ドル)",
+    re.IGNORECASE)
 
 
 def language_name(code: str | None) -> str:
@@ -133,13 +142,8 @@ Return ONLY a JSON object: {{"answer": "your answer"}}"""
 
 
 def _amounts(text: str) -> list[float]:
-    out = []
-    for match in _DOLLARS.finditer(text):
-        try:
-            out.append(float(match.group(1).replace(",", "")))
-        except ValueError:
-            continue
-    return out
+    return [float(re.sub(r"\D", "", match.group(1) or match.group(2)))
+            for match in _DOLLARS.finditer(text)]
 
 
 def prices_in_range(text: str, *, low: float, high: float) -> bool:

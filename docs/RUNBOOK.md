@@ -1407,7 +1407,7 @@ to search for after they drift.
 | Poll lock under cache errors | `_hold_poll_lock` returns True on an exception, `notify.py:2087-2088` | While Redis is down both replicas poll; Telegram answers each with a share of the updates | **Accept.** Chosen there: a duplicated reply beats a bot that never answers |
 | Metrics | `metrics.registry`, `metrics.py:283`, including `http_in_flight` (`metrics.py:312`) | Each scrape reads one replica | **Accept.** Nothing scrapes it (§1b). Read the in-flight trigger on each replica |
 | Background tasks | `notify._tasks` (`notify.py:690`: alert sends, counter bumps), `auth._background` (`auth.py:605`, the DeviceCheck exhausted mark), `quota._background` (`quota.py:40`, the welcome mark) | Per-process by nature. None is in `http_in_flight`, so the shutdown drain does not wait for them, and `notify.aclose` cancels its own (`notify.py:781`). The comps shadow, off in production, gets its own 1 s drain (`comps/shadow.py:188`) | **Accept.** A per-deploy loss, not a per-replica one: a deploy landing inside one loses that write, each a round trip of under a second |
-| Redis connections | `DEFAULT_REDIS_MAX_CONNECTIONS = 50` for the cache (`cache.py:306`), plus a client per rate limiter with redis-py's default pool (`ratelimit.py:331`; two limiters, `main.py:886`) | Three pools per process | **Accept.** Check Redis's `maxclients` against processes × pools when the count changes |
+| Redis connections | `DEFAULT_REDIS_MAX_CONNECTIONS = 50` for each of the cache's two clients (`cache.build_cache`; one never resends a command), plus a client per rate limiter with redis-py's default pool (`ratelimit.py:331`; two limiters, `main.py:886`) | Four pools per process | **Accept.** Check Redis's `maxclients` against processes × pools when the count changes |
 | Outbound HTTP clients | DeviceCheck (`devicecheck.py:307`), App Store status (`appstorestatus.py:617`), Gemini (`aiconfig.py:258`) | A pool each per process | **Accept** |
 | Request bodies | `MAX_REQUEST_BYTES`, 20 MB, `main.py:626` | Held in the process serving the request | **Accept.** Size memory per process; it is the memory trigger above |
 | Log-once set | `_HOP_COUNTS_SEEN`, `ratelimit.py:71` | Each replica logs its own first sighting | **Accept** |
@@ -1751,8 +1751,9 @@ no promised order. The `/subs` row's `refund` mark follows the same two rules.
    `revoked_at` is when the refund happened, not when you type this: a term
    bought after it is spared, so a later value would deny a re-subscription.
    If a tombstone is already there, keep the later of the two expiries.
-5. Access goes away at the user's next request, or immediately if you also
-   `DEL ent:{subject}` — which needs the subject, so usually it is the former.
+5. Access goes away within 24 hours, when the cached `ent:{subject}` entry
+   runs out and the tombstone is consulted. `DEL ent:{subject}` makes it the
+   user's next request, but that needs the subject, so usually it is the former.
 
 ### If Apple reverses a refund
 

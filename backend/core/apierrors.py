@@ -106,7 +106,7 @@ ASSERTION_REJECTED = "assertion_rejected"         # 401
 KEY_UNKNOWN = "key_unknown"
 #: The attestation store could not be written or read (503).
 SIGN_IN_UNAVAILABLE = "sign_in_unavailable"
-#: The entitlement store could not be read (503).
+#: The entitlement store could not be read or written (503).
 SUBSCRIPTION_STATUS_UNAVAILABLE = "subscription_status_unavailable"
 #: `/auth/entitlement` refused the signed transaction (400).
 ENTITLEMENT_REJECTED = "entitlement_rejected"
@@ -187,7 +187,12 @@ async def http_error(_request: Request, exc: Exception) -> Response:
 
 async def validation_error(_request: Request, exc: Exception) -> Response:
     """FastAPI's own 422 for a request that does not fit its model, plus
-    `code`. `detail` stays the list of problems every build already parses."""
+    `code`. `detail` stays the list of problems every build already parses,
+    less each problem's `input` and `ctx`: they echo the request, which no
+    client reads, and can hold a value JSON cannot carry (`NaN`), which made
+    this answer a 500."""
     assert isinstance(exc, RequestValidationError)
-    return JSONResponse(body(INVALID_REQUEST, jsonable_encoder(exc.errors())),
+    problems = [{key: value for key, value in problem.items()
+                 if key not in ("input", "ctx")} for problem in exc.errors()]
+    return JSONResponse(body(INVALID_REQUEST, jsonable_encoder(problems)),
                         status_code=422)
