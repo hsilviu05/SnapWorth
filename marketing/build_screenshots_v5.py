@@ -36,7 +36,7 @@ INK, PAPER, CLAY, SAGE = "#1C1A17", "#FFFFFF", "#DB6B45", "#708E6C"
 FIELDS = [
     (SAGE, [(0, 1560), (1180, 2868), (0, 2868)]),
     (CLAY, [(2520, 0), (5280, 0), (5280, 1650), (4700, 2868), (3700, 2868)]),
-    (SAGE, [(6120, 2868), (7920, 1000), (7920, 2868)]),
+    (SAGE, [(5500, 2868), (6600, 1300), (6600, 2868)]),
 ]
 # Frames whose headline sits on a field rather than on white.
 ON_FIELD = {"03_thrift-flip", "04_my-finds"}
@@ -45,34 +45,30 @@ ON_FIELD = {"03_thrift-flip", "04_my-finds"}
 # the screen lifted towards the viewer, named by a height (a fraction of the
 # capture) that falls inside it, or None. The card's own top and bottom are
 # found in the capture, since they move with each language's line breaks.
+TURN = (5, 16, 2)  # every phone turns by the same amount, alternating sides
+PHONE_Y = 1660
 PHONES = {
-    "01_result": dict(x=660, y=1820, rot=(6, -20, 3),
-                      lift=0.45),
-    "02_scan": dict(x=720, y=1820, rot=(24, 16, -20), lift=None),
-    "03_thrift-flip": dict(x=700, y=1860, rot=(26, -16, 22),
-                           lift=0.75),
-    "04_my-finds": dict(x=640, y=1820, rot=(10, 22, -10),
-                        lift=0.22),
-    "05_my-flips": dict(x=680, y=1820, rot=(8, -22, 8),
-                        lift=0.22),
-    "06_plans": dict(x=660, y=1820, rot=(6, 18, -4),
-                     lift=0.25),
+    "01_result": dict(turn=-1, lift=0.45),
+    "02_scan": dict(turn=1, lift=(180, 632, 1060, 1512)),  # the viewfinder, with the photo in it
+    "03_thrift-flip": dict(turn=-1, lift=0.75),
+    "04_my-finds": dict(turn=1, lift=0.22),
+    "05_my-flips": dict(turn=-1, lift=0.22),
 }
+for _p in PHONES.values():
+    _p.update(x=W // 2, y=PHONE_Y, rot=(TURN[0], TURN[1] * _p["turn"], TURN[2] * _p["turn"]))
 
-# Tag, the sticker pack's mascot, beside each phone: which pose, its centre
-# in the frame, its size and its tilt. Only poses without words, so every
-# language can use them.
+# Frames drawn. The paywall is not one: Guideline 2.3.7 keeps prices out of
+# screenshots, and its plan cards are nothing but prices.
+FRAMES = ["01_result", "02_scan", "03_thrift-flip", "04_my-finds", "05_my-flips"]
+
+# Tag, the sticker pack's mascot, in the same spot and size in every frame,
+# in a pose without words so every language can use it.
 STICKERS = ROOT / "ios/SnapWorthStickers/Stickers.xcassets/Sticker Pack.stickerpack"
-TAG = {
-    "01_result": ("wow", 1080, 2540, 600, -8),
-    "02_scan": ("hi-wave", 250, 2520, 600, 8),
-    "03_thrift-flip": ("yay", 250, 1180, 520, -8),
-    "04_my-finds": ("love", 1080, 2560, 600, 8),
-    "05_my-flips": ("wink", 240, 2560, 600, -8),
-    "06_plans": ("hi", 1090, 2580, 600, 8),
-}
+TAG_AT = (1150, 2660, 390, 6)  # centre, size, tilt
+TAG = {"01_result": "wow", "02_scan": "hi-wave", "03_thrift-flip": "yay",
+       "04_my-finds": "love", "05_my-flips": "wink"}
 
-SCREEN_W = 980
+SCREEN_W = 820
 SCREEN_H = round(SCREEN_W * H / W)
 BEZEL = 26
 OW, OH = SCREEN_W + 2 * BEZEL, SCREEN_H + 2 * BEZEL
@@ -231,7 +227,11 @@ def phone_layer(frame: str, cap: Image.Image) -> Image.Image:
         # background, or the card would appear twice at any angle.
         box = card_box(cap, p["lift"])
         face_cap = cap.copy()
-        ImageDraw.Draw(face_cap).rectangle(box, fill=cap.getpixel((20, max(box[1] - 12, 0))))
+        if isinstance(p["lift"], tuple):
+            # A cut from a photo has no plain page under it: dim the slot.
+            face_cap.paste(Image.eval(cap.crop(box), lambda v: v * 2 // 5), box[:2])
+        else:
+            ImageDraw.Draw(face_cap).rectangle(box, fill=cap.getpixel((20, max(box[1] - 12, 0))))
     img, at = warp(face_image(face_cap), quad(rect(OW, OH, 0)), size)
     out.alpha_composite(img, at)
 
@@ -242,13 +242,9 @@ def phone_layer(frame: str, cap: Image.Image) -> Image.Image:
         w, h = (box[2] - box[0]) * k, (box[3] - box[1]) * k
         g = 1.04
         x0, y0, w, h = x0 - w * (g - 1) / 2, y0 - h * (g - 1) / 2, w * g, h * g
-        card = cap.crop(box).resize((round(w * s), round(h * s)), Image.LANCZOS).convert("RGBA")
-        cm = Image.new("L", card.size, 0)
-        ImageDraw.Draw(cm).rounded_rectangle((0, 0, card.size[0] - 1, card.size[1] - 1), 36 * s, fill=255)
-        card.putalpha(cm)
+        card = card_cutout(cap, box, isinstance(p["lift"], tuple)).resize((round(w * s), round(h * s)), Image.LANCZOS)
         # Its shadow falls on the screen below it.
-        cs = Image.new("L", card.size, 0)
-        ImageDraw.Draw(cs).rounded_rectangle((0, 0, card.size[0] - 1, card.size[1] - 1), 36 * s, fill=110)
+        cs = card.split()[3].point(lambda v: v * 110 // 255)
         sq = quad(rect(w, h, 8, x0 + 10, y0 + 40))
         img, at = warp(Image.merge("RGBA", (cs, cs, cs, cs)), sq, size)
         csh = Image.new("L", size, 0)
@@ -257,17 +253,26 @@ def phone_layer(frame: str, cap: Image.Image) -> Image.Image:
         shade = Image.new("RGBA", size, (28, 26, 23, 0))
         shade.putalpha(csh)
         out = Image.alpha_composite(out, shade)
-        img, at = warp(card, quad(rect(w, h, LIFT_Z, x0, y0)), size)
+        # Lifted straight towards the eye, the card would also slide away
+        # from the phone's centre and cover the title above it; keep its
+        # centre over its slot, so it only grows and casts a shadow.
+        lifted, slot = quad(rect(w, h, LIFT_Z, x0, y0)), quad(rect(w, h, 0, x0, y0))
+        dx = sum(x for x, _ in slot) / 4 - sum(x for x, _ in lifted) / 4
+        dy = sum(y for _, y in slot) / 4 - sum(y for _, y in lifted) / 4
+        img, at = warp(card, [(x + dx, y + dy) for x, y in lifted], size)
         out.alpha_composite(img, at)
     out = out.resize((W, H), Image.LANCZOS)
     if frame in TAG:
-        out.alpha_composite(tag_layer(*TAG[frame]))
+        out.alpha_composite(tag_layer(TAG[frame], *TAG_AT))
     return out
 
 
 def card_box(cap: Image.Image, fy: float) -> tuple[int, int, int, int]:
     """The card that the height fy falls in: the run of its fill colour down
-    a column just inside the cards' left edge, the full card width across."""
+    a column just inside the cards' left edge, and across the row through
+    its top padding. An explicit box is returned as it is."""
+    if isinstance(fy, tuple):
+        return fy
     x = 80
     y = round(fy * H)
     fill = cap.getpixel((x, y))
@@ -279,8 +284,33 @@ def card_box(cap: Image.Image, fy: float) -> tuple[int, int, int, int]:
         bottom += 1
     if bottom - top < 80:
         raise SystemExit(f"no card at {fy:.2f} of the capture (fill {fill})")
-    # The fill stops short of the rounded corners at this column.
-    return (40, max(top - 6, 0), W - 40, min(bottom + 7, H))
+    mid = (top + bottom) // 2
+    left = x
+    while left > 0 and cap.getpixel((left - 1, mid)) == fill:
+        left -= 1
+    # The right edge from a row inside the card's top padding, where no text
+    # breaks the fill; the corners have straightened by then.
+    pad = min(top + 24, bottom)
+    right = x
+    while right < W - 1 and cap.getpixel((right + 1, pad)) == fill:
+        right += 1
+    # Take in the card's hairline border; card_cutout clears what is outside.
+    return (max(left - 8, 0), max(top - 8, 0), min(right + 9, W), min(bottom + 9, H))
+
+
+def card_cutout(cap: Image.Image, box, explicit: bool) -> Image.Image:
+    """The card cut from the capture with rounded corners like the app's.
+    card_box leaves 8px of page around the fill; the card's hairline border
+    sits about 3px out from the fill, so the edge is 5px in from the box.
+    An explicit box (the viewfinder) has no page around it."""
+    crop = cap.crop(box).convert("RGBA")
+    w, h = crop.size
+    inset, radius, k = (0, 44, 4) if explicit else (5, 40, 4)
+    m = Image.new("L", (w * k, h * k), 0)
+    ImageDraw.Draw(m).rounded_rectangle((inset * k, inset * k, (w - inset) * k - 1, (h - inset) * k - 1),
+                                        radius * k, fill=255)
+    crop.putalpha(m.resize((w, h), Image.LANCZOS))
+    return crop
 
 
 def tag_layer(pose: str, x: int, y: int, size: int, tilt: float) -> Image.Image:
@@ -338,7 +368,7 @@ def main() -> int:
     a = ap.parse_args()
 
     spec = json.loads(v4.CAPTIONS.read_text())
-    frames = spec["frames"]
+    frames = [f for f in spec["frames"] if f in FRAMES]
     langs = a.lang or [k for k in spec if not k.startswith("_") and k != "frames"]
     errs = []
     for lang in langs:
