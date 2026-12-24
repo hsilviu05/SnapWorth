@@ -57,6 +57,19 @@ PHONES = {
                      lift=(0.03, 0.285, 0.97, 0.36)),
 }
 
+# Tag, the sticker pack's mascot, beside each phone: which pose, its centre
+# in the frame, its size and its tilt. Only poses without words, so every
+# language can use them.
+STICKERS = ROOT / "ios/SnapWorthStickers/Stickers.xcassets/Sticker Pack.stickerpack"
+TAG = {
+    "01_result": ("wow", 1080, 2540, 600, -8),
+    "02_scan": ("hi-wave", 250, 2520, 600, 8),
+    "03_thrift-flip": ("yay", 250, 1180, 520, -8),
+    "04_my-finds": ("love", 1080, 2560, 600, 8),
+    "05_my-flips": ("wink", 240, 2560, 600, -8),
+    "06_plans": ("hi", 1090, 2580, 600, 8),
+}
+
 SCREEN_W = 980
 SCREEN_H = round(SCREEN_W * H / W)
 BEZEL = 26
@@ -238,7 +251,26 @@ def phone_layer(frame: str, cap: Image.Image) -> Image.Image:
         out = Image.alpha_composite(out, shade)
         img, at = warp(card, quad(rect(w, h, LIFT_Z, x0, y0)), size)
         out.alpha_composite(img, at)
-    return out.resize((W, H), Image.LANCZOS)
+    out = out.resize((W, H), Image.LANCZOS)
+    if frame in TAG:
+        out.alpha_composite(tag_layer(*TAG[frame]))
+    return out
+
+
+def tag_layer(pose: str, x: int, y: int, size: int, tilt: float) -> Image.Image:
+    """Tag standing beside the phone, with a soft shadow of its own."""
+    im = Image.open(STICKERS / f"{pose}.sticker" / f"tag-{pose}.png")
+    im.seek(0)  # animated poses: the first frame
+    tag = im.convert("RGBA").resize((size, size), Image.LANCZOS).rotate(tilt, Image.BICUBIC, expand=True)
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    a = tag.split()[3].point(lambda v: v * 0.35)
+    sh = Image.new("RGBA", tag.size, (28, 26, 23, 0))
+    sh.putalpha(a)
+    sh = sh.filter(ImageFilter.GaussianBlur(14))
+    at = (x - tag.width // 2, y - tag.height // 2)
+    layer.alpha_composite(sh, (at[0] + 12, at[1] + 26))
+    layer.alpha_composite(tag, at)
+    return layer
 
 
 def panorama(lang: str, frames: list[str], text: dict) -> str:
