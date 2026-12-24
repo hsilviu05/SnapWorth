@@ -24093,150 +24093,6 @@
       "sv": "Visar information om dina gratisskanningar och Pro-alternativen",
       "da": "Viser detaljer om dine gratis scanninger og Pro-mulighederne"
     },
-    "%lld items sold (share card label)": {
-      "comment": "Share card: the bare noun under a number drawn on its own (\"12\" / \"items sold\"). A plural key so each language picks the form that agrees with the number, but every form leaves the number out: the card prints it separately, larger, above this label.",
-      "en": {
-        "one": "item sold",
-        "other": "items sold"
-      },
-      "ro": {
-        "one": "obiect vândut",
-        "few": "obiecte vândute",
-        "other": "de obiecte vândute"
-      },
-      "es": {
-        "one": "artículo vendido",
-        "other": "artículos vendidos"
-      },
-      "de": {
-        "one": "Artikel verkauft",
-        "other": "Artikel verkauft"
-      },
-      "zh-Hans": "件已售出",
-      "fr": {
-        "many": "articles vendus",
-        "one": "article vendu",
-        "other": "articles vendus"
-      },
-      "it": {
-        "many": "articoli venduti",
-        "one": "articolo venduto",
-        "other": "articoli venduti"
-      },
-      "pt-BR": {
-        "many": "itens vendidos",
-        "one": "item vendido",
-        "other": "itens vendidos"
-      },
-      "pt-PT": {
-        "many": "artigos vendidos",
-        "one": "artigo vendido",
-        "other": "artigos vendidos"
-      },
-      "pl": {
-        "one": "sprzedany przedmiot",
-        "few": "sprzedane przedmioty",
-        "many": "sprzedanych przedmiotów",
-        "other": "sprzedanych przedmiotów"
-      },
-      "ja": "点売却",
-      "nl": {
-        "one": "item verkocht",
-        "other": "items verkocht"
-      },
-      "cs": {
-        "one": "prodaná věc",
-        "few": "prodané věci",
-        "many": "prodaných věcí",
-        "other": "prodaných věcí"
-      },
-      "sk": {
-        "one": "predaná vec",
-        "few": "predané veci",
-        "many": "predaných vecí",
-        "other": "predaných vecí"
-      },
-      "sv": {
-        "one": "såld sak",
-        "other": "sålda saker"
-      },
-      "da": {
-        "one": "ting solgt",
-        "other": "ting solgt"
-      }
-    },
-    "%lld items scanned (share card label)": {
-      "comment": "Share card: the bare noun under a number drawn on its own (\"12\" / \"items scanned\"). A plural key so each language picks the form that agrees with the number, but every form leaves the number out: the card prints it separately, larger, above this label.",
-      "en": {
-        "one": "item scanned",
-        "other": "items scanned"
-      },
-      "ro": {
-        "one": "obiect scanat",
-        "few": "obiecte scanate",
-        "other": "de obiecte scanate"
-      },
-      "es": {
-        "one": "artículo escaneado",
-        "other": "artículos escaneados"
-      },
-      "de": {
-        "one": "Artikel gescannt",
-        "other": "Artikel gescannt"
-      },
-      "zh-Hans": "件已扫描",
-      "fr": {
-        "many": "articles scannés",
-        "one": "article scanné",
-        "other": "articles scannés"
-      },
-      "it": {
-        "many": "articoli scansionati",
-        "one": "articolo scansionato",
-        "other": "articoli scansionati"
-      },
-      "pt-BR": {
-        "many": "itens escaneados",
-        "one": "item escaneado",
-        "other": "itens escaneados"
-      },
-      "pt-PT": {
-        "many": "artigos digitalizados",
-        "one": "artigo digitalizado",
-        "other": "artigos digitalizados"
-      },
-      "pl": {
-        "one": "zeskanowany przedmiot",
-        "few": "zeskanowane przedmioty",
-        "many": "zeskanowanych przedmiotów",
-        "other": "zeskanowanych przedmiotów"
-      },
-      "ja": "点スキャン",
-      "nl": {
-        "one": "item gescand",
-        "other": "items gescand"
-      },
-      "cs": {
-        "one": "naskenovaná věc",
-        "few": "naskenované věci",
-        "many": "naskenovaných věcí",
-        "other": "naskenovaných věcí"
-      },
-      "sk": {
-        "one": "naskenovaná vec",
-        "few": "naskenované veci",
-        "many": "naskenovaných vecí",
-        "other": "naskenovaných vecí"
-      },
-      "sv": {
-        "one": "skannad sak",
-        "other": "skannade saker"
-      },
-      "da": {
-        "one": "ting scannet",
-        "other": "ting scannet"
-      }
-    },
     "%@ %@.": {
       "comment": "The weekly reminder's sentence: %1$@ is \"Your 7 finds are worth\" (already translated), %2$@ the amount. Japanese ends with です。 and Chinese with 。, so the punctuation is part of the translation, not added in code.",
       "en": "%@ %@.",
@@ -24426,6 +24282,82 @@
       "sk": "Zaškrtnutie škvŕn, poškodenia alebo chýbajúcich dielov teraz vždy zníži odhad.",
       "sv": "Att bocka för fläckar, skador eller saknade delar sänker nu alltid uppskattningen.",
       "da": "Når du sætter flueben ved pletter, skader eller manglende dele, sænkes vurderingen nu altid."
+    },
+    "item sold": {
+      "comment": "Share card label under a count of 1.",
+      "en": "item sold",
+      "ro": "obiect vândut",
+      "es": "artículo vendido",
+      "de": "Artikel verkauft",
+      "zh-Hans": "件已售出",
+      "fr": "article vendu",
+      "it": "articolo venduto",
+      "pt-BR": "item vendido",
+      "pt-PT": "artigo vendido",
+      "pl": "sprzedany przedmiot",
+      "ja": "点売却",
+      "nl": "item verkocht",
+      "cs": "prodaná věc",
+      "sk": "predaná vec",
+      "sv": "såld sak",
+      "da": "ting solgt"
+    },
+    "items sold": {
+      "comment": "Share card label under a count.",
+      "en": "items sold",
+      "ro": "obiecte vândute",
+      "es": "artículos vendidos",
+      "de": "Artikel verkauft",
+      "zh-Hans": "件已售出",
+      "fr": "articles vendus",
+      "it": "articoli venduti",
+      "pt-BR": "itens vendidos",
+      "pt-PT": "artigos vendidos",
+      "pl": "sprzedane przedmioty",
+      "ja": "点売却",
+      "nl": "items verkocht",
+      "cs": "prodaných věcí",
+      "sk": "predaných vecí",
+      "sv": "sålda saker",
+      "da": "ting solgt"
+    },
+    "item scanned": {
+      "comment": "Haul share card, under the number 1. The number is drawn separately above it.",
+      "en": "item scanned",
+      "ro": "obiect scanat",
+      "es": "artículo escaneado",
+      "de": "Artikel gescannt",
+      "zh-Hans": "件已扫描",
+      "fr": "article scanné",
+      "it": "articolo scansionato",
+      "pt-BR": "item escaneado",
+      "pt-PT": "artigo digitalizado",
+      "pl": "zeskanowany przedmiot",
+      "ja": "点スキャン",
+      "nl": "item gescand",
+      "cs": "naskenovaná věc",
+      "sk": "naskenovaná vec",
+      "sv": "skannad sak",
+      "da": "ting scannet"
+    },
+    "items scanned": {
+      "comment": "Haul share card, under a number other than 1. The number is drawn separately above it.",
+      "en": "items scanned",
+      "ro": "obiecte scanate",
+      "es": "artículos escaneados",
+      "de": "Artikel gescannt",
+      "zh-Hans": "件已扫描",
+      "fr": "articles scannés",
+      "it": "articoli scansionati",
+      "pt-BR": "itens escaneados",
+      "pt-PT": "artigos digitalizados",
+      "pl": "zeskanowane przedmioty",
+      "ja": "点スキャン",
+      "nl": "items gescand",
+      "cs": "naskenovaných věcí",
+      "sk": "naskenovaných vecí",
+      "sv": "skannade saker",
+      "da": "ting scannet"
     }
   }
 }

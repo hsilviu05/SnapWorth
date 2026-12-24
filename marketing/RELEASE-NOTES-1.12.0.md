@@ -22,11 +22,15 @@ Record the archive commit and Organizer's date below.
 | A photo shared while the Extra photos tray is open is valued, not dropped | Pro |
 | `snapworth://pro` ignored while a Haul is open | — |
 | Camera purpose string mentions barcodes (16 languages) | — |
-| Share card plurals right in Polish, Czech, Slovak, Romanian; weekly reminder punctuation right in Japanese and Chinese | — |
+| Weekly reminder punctuation right in Japanese and Chinese | — |
 | My Flips (free): "Avg ROI this month", "Best flip this month" | Free |
 | Feature vote no longer offers what already shipped | Free |
 | Referral links checked against Apple's and our own host | — |
 | What's New sheet for 1.12.0 (3 rows) | Once, after updating |
+
+### Known limitation
+
+Share-card "items sold" / "items scanned" still pick between two forms, so Polish, Czech and Slovak use the wrong plural for some counts. A plural key whose forms leave the number out is what would fix it, and Xcode 27's string catalog compiler refuses one ("Plural variation requires referencing the number in the string").
 
 ### Ships with the server
 
