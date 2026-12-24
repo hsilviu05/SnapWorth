@@ -213,6 +213,10 @@ jobs:
             exit 1
           fi
           echo "running as uid $USER_ID"
+          if docker exec snapworth-ci sh -c 'test -w /app || test -w /app/main.py'; then
+            echo "::error::the app's own source is writable at runtime"
+            exit 1
+          fi
 
       - name: SIGTERM triggers graceful shutdown
         run: |

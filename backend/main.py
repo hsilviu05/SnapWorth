@@ -573,12 +573,13 @@ async def _close_dependencies() -> None:
     except Exception as exc:
         log.warning("App Store status client close failed: %s", exc)
 
-    client = getattr(getattr(_cache, "_primary", None), "_redis", None)
-    if client is not None:
-        try:
-            await client.aclose()
-        except Exception as exc:
-            log.warning("redis close failed: %s", exc)
+    for name in ("_redis", "_redis_once"):
+        client = getattr(getattr(_cache, "_primary", None), name, None)
+        if client is not None:
+            try:
+                await client.aclose()
+            except Exception as exc:
+                log.warning("redis close failed: %s", exc)
 
 
 def _is_production() -> bool:
@@ -1382,9 +1383,9 @@ class ListingRequest(BaseModel):
     brand: str = Field(default="Unknown", max_length=100)
     category: str = Field(default="other", max_length=50)
     condition: str = "good"
-    price_low_usd: float = Field(ge=0)
-    price_likely_usd: float = Field(ge=0)
-    price_high_usd: float = Field(ge=0)
+    price_low_usd: float = Field(ge=0, allow_inf_nan=False)
+    price_likely_usd: float = Field(ge=0, allow_inf_nan=False)
+    price_high_usd: float = Field(ge=0, allow_inf_nan=False)
     marketplace: str
     currency: str = Field(default="USD", max_length=8)
 
@@ -2136,7 +2137,9 @@ async def apple_notifications(body: AppleNotification, request: Request) -> dict
     # for the rest of the paid term. See `EntitlementService.revoke`.
     #
     # Before the index write, so an operator who sees the Telegram message
-    # knows the access was already withdrawn rather than merely reported.
+    # knows the refund was stored rather than merely reported. Access follows
+    # within 24 hours: a Pro entry already cached (`PRO_ENTITLEMENT_CACHE_TTL`)
+    # runs out first, and only then is the tombstone consulted.
     #
     # A REFUND_REVERSED undoes exactly that, and needs the same care: left
     # unhandled, the tombstone went on denying a customer whose refund Apple
@@ -2467,6 +2470,12 @@ async def scan(
     # handed back if that call produces nothing, so a failed scan is still
     # never charged — but two concurrent scans can no longer both be granted
     # the same last allowance, which check-then-consume allowed.
+    #
+    # First, a throwaway ask. uvicorn stops reading the socket when an upload
+    # leaves more than 64 KB waiting, and a paused socket does not report a
+    # close. Asking resumes it, so the check after the model call can see a
+    # phone that has gone. `/scan/text` never needs it: its body cap is 64 KB.
+    await request.is_disconnected()
     quota_status = await reserve_quota(principal)
     auditlog.record(AuditEvent.SCAN_AUTHORISED, principal.subject, tier=principal.tier)
 
@@ -2734,6 +2743,32 @@ def _not_resalable_message(val: valuation_module.Valuation, *, typed: bool = Fal
 #: decode in a worker thread, up to `imagevalidation.MAX_PIXELS`.
 _QUALITY_DECODES = asyncio.Semaphore(2)
 
+#: Longest a scan waits for its quality signals. An upload from the app
+#: decodes in well under a tenth of this.
+_QUALITY_WAIT_SECONDS = 2.0
+
+
+async def _measure_quality(image_bytes: bytes) -> imagequality.ImageQuality | None:
+    """`imagequality.analyse` in a worker thread, or None when it is not done
+    within `_QUALITY_WAIT_SECONDS`: confidence then does without it, as it
+    does for a photo that could not be measured. It never fails the scan.
+
+    A thread cannot be stopped, so one that is given up on, or whose request
+    was cancelled, keeps its slot until it really ends. Hence the shield, and
+    a release that hangs on the decode rather than on this function.
+    """
+    slots = _QUALITY_DECODES
+    try:
+        async with asyncio.timeout(_QUALITY_WAIT_SECONDS):
+            await slots.acquire()
+            decode = asyncio.get_running_loop().run_in_executor(
+                None, imagequality.analyse, image_bytes)
+            decode.add_done_callback(lambda _: slots.release())
+            return await asyncio.shield(decode)
+    except TimeoutError:
+        log.warning("image quality not measured in time, scanning without it")
+        return None
+
 
 async def _analyse(image_bytes: bytes | None, content_type: str, *, subject: str,
                    device_short: str, tag_bytes: bytes | None = None,
@@ -2783,8 +2818,7 @@ async def _analyse(image_bytes: bytes | None, content_type: str, *, subject: str
     # full-size decodes in memory at once.
     quality: imagequality.ImageQuality | None = None
     if image_bytes is not None:
-        async with _QUALITY_DECODES:
-            quality = await asyncio.to_thread(imagequality.analyse, image_bytes)
+        quality = await _measure_quality(image_bytes)
 
     prompt_text, prompt_version = prompts.get_prompt(SCAN_PROMPT_VERSION)
 
@@ -3918,12 +3952,12 @@ class AssistRequest(BaseModel):
     brand: str = Field(default="Unknown", max_length=100)
     category: str = Field(default="other", max_length=50)
     condition: str = Field(default="good", max_length=50)
-    price_low_usd: float = Field(ge=0)
-    price_likely_usd: float = Field(ge=0)
-    price_high_usd: float = Field(ge=0)
+    price_low_usd: float = Field(ge=0, allow_inf_nan=False)
+    price_likely_usd: float = Field(ge=0, allow_inf_nan=False)
+    price_high_usd: float = Field(ge=0, allow_inf_nan=False)
     confidence: str = Field(default="medium", max_length=20)
     sold_listings: int = Field(default=0, ge=0, le=100_000)
-    paid_usd: float | None = Field(default=None, ge=0)
+    paid_usd: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     status: str = Field(default="scanned", max_length=20)
     question: str = Field(min_length=1, max_length=assist_module.MAX_QUESTION)
     history: list[AssistTurn] = Field(default_factory=list,

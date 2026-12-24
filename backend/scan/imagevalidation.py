@@ -33,6 +33,12 @@ MAX_DIMENSION = 20_000
 # is almost always a probe.
 MIN_DIMENSION = 16
 
+# Most scans (progressive passes) one JPEG may hold. An ordinary progressive
+# photo has 10, a CMYK one 18. Each scan is another pass over the whole
+# picture when it is decoded, and the pixel cap above does not bound that.
+MAX_JPEG_SCANS = 200
+_JPEG_START_OF_SCAN = b"\xff\xda"
+
 
 class ImageValidationError(ValueError):
     """Raised when an upload is not a usable image. Message is user-safe.
@@ -117,6 +123,17 @@ def validate(data: bytes, declared_type: str) -> str:
         log.warning("upload type mismatch declared=%s sniffed=%s", declared, sniffed)
         raise ImageValidationError(
             "That file isn't a readable image. Try a JPEG or PNG photo.",
+            apierrors.IMAGE_UNREADABLE,
+        )
+
+    # A count over the raw bytes, so it can only over-count: 0xFF is escaped
+    # inside picture data, and chance pairs in metadata or a motion photo's
+    # trailing video stay well under the limit.
+    if (sniffed == "image/jpeg"
+            and data.count(_JPEG_START_OF_SCAN) > MAX_JPEG_SCANS):
+        log.warning("jpeg refused: more than %d scans", MAX_JPEG_SCANS)
+        raise ImageValidationError(
+            "That image couldn't be read. Try re-taking the photo.",
             apierrors.IMAGE_UNREADABLE,
         )
 

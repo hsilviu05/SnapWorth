@@ -26,11 +26,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Run unprivileged. A container process running as root shares the host kernel,
-# so a container escape starts from root. Created after COPY so the source is
-# owned by root and not writable by the runtime user — the application never
-# needs to modify its own code.
+# so a container escape starts from root. The source stays owned by root and
+# not writable by the runtime user: nothing writes under /app at runtime. The
+# chmod is for a file that reached the build readable by its owner only.
 RUN useradd --system --create-home --uid 10001 snapworth \
-    && chown -R snapworth:snapworth /app
+    && chmod -R a+rX,go-w /app
 USER snapworth
 
 EXPOSE 8000

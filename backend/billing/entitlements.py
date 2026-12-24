@@ -35,7 +35,7 @@ from enum import Enum
 
 import jwt
 from cryptography import x509
-from cryptography.exceptions import InvalidSignature
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
@@ -411,7 +411,7 @@ INTERMEDIATE_PURPOSE_OID = "1.2.840.113635.100.6.2.1"
 
 
 def _decode_x5c_chain(header: dict) -> list[x509.Certificate]:
-    chain = header.get("x5c") or []
+    chain = header.get("x5c")
     # Exactly three, checked *before* any base64 or DER parsing.
     #
     # `_verify_chain` walks the whole caller-supplied list: a validity check on
@@ -421,7 +421,7 @@ def _decode_x5c_chain(header: dict) -> list[x509.Certificate]:
     # walk over as many certificates as they cared to send — on
     # `/apple/notifications`, which is unauthenticated by necessity. That is a
     # CPU amplifier, not a signature check.
-    if len(chain) != X5C_CHAIN_LENGTH:
+    if not isinstance(chain, list) or len(chain) != X5C_CHAIN_LENGTH:
         raise EntitlementError(
             "Signed transaction certificate chain is not Apple's three.")
     try:
@@ -536,13 +536,18 @@ def verify_apple_jws(jws_value: str, *, max_length: int = 16_384) -> dict:
         # Refuse alg confusion outright, including "none".
         raise EntitlementError("Unexpected signing algorithm.")
 
-    certs = _decode_x5c_chain(header)
-    leaf = _verify_chain(certs)
-
     # Narrowed before use, mirroring the check _verify_chain applies to the
     # parent keys. `public_key()` can return DSA/RSA/Ed25519 types that PyJWT
     # will not accept for ES256, and the leaf comes from the caller's chain.
-    leaf_key = leaf.public_key()
+    try:
+        leaf_key = _verify_chain(_decode_x5c_chain(header)).public_key()
+    # What cryptography raises for a signature algorithm, a key or an extension
+    # it cannot read. The certificates are the caller's, so each was a 500
+    # where the answer is a refusal. See the same guard in appattest.py.
+    except (UnsupportedAlgorithm, ValueError, x509.DuplicateExtension,
+            x509.UnsupportedGeneralNameType):
+        raise EntitlementError(
+            "Signed transaction certificates could not be read.") from None
     if not isinstance(leaf_key, ec.EllipticCurvePublicKey):
         raise EntitlementError("Unexpected certificate key type.")
 
@@ -1071,8 +1076,9 @@ class EntitlementService:
         token this service minted after App Attest. It is the only thing that
         admits a Sandbox transaction on the bounded terms (SANDBOX_ENTITLEMENTS)
         and it defaults to False, so a caller that does not say is refused
-        Sandbox exactly as before. Raises `EntitlementsUnavailable` only on
-        that bounded path — see `_claim_sandbox`.
+        Sandbox exactly as before. Raises `EntitlementsUnavailable` when the
+        result could not be stored: the bounded path's claim
+        (`_claim_sandbox`), or a Production entry or proof.
         """
         ent = verify_signed_transaction(jws_value, self._bundle_id, self._allowed,
                                         allow_bounded_sandbox=authenticated)
@@ -1086,9 +1092,7 @@ class EntitlementService:
             # so the signature proves nothing about entitlement any more.
             log.info("refused an entitlement Apple has revoked",
                      extra={"product_id": ent.product_id})
-            await self._cache.set(
-                self._key(subject), FREE.to_json(), self._cache_ttl(FREE))
-            await self._cache.delete(self._proof_key(subject))
+            await self._store(subject, FREE, None)
             return FREE
 
         # Bind before caching. Binding no longer refuses anyone, so this is
@@ -1097,21 +1101,36 @@ class EntitlementService:
         if ent.tier == "pro" and ent.original_transaction_id:
             await self._bind_device(subject, ent, device_id)
 
-        await self._cache.set(self._key(subject), ent.to_json(), self._cache_ttl(ent))
-
-        if ent.tier == "pro":
-            await self._store_proof(subject, ent, jws_value)
-        else:
-            # Apple's latest word is that this subject is not entitled, so any
-            # proof still held for it is void. Without this a refunded or
-            # expired subscription would be resurrected by `_rederive` the
-            # moment the short free entry lapsed — the proof carries the
-            # revocation state it was signed with, not today's.
-            await self._cache.delete(self._proof_key(subject))
+        await self._store(subject, ent, jws_value if ent.tier == "pro" else None)
 
         log.info("entitlement recorded",
                  extra={"tier": ent.tier, "product_id": ent.product_id})
         return ent
+
+    async def _store(self, subject: str, ent: Entitlement,
+                     proof: str | None) -> None:
+        """Write a Production result: the short entry, and the proof behind it.
+
+        No proof means Apple's latest word is that this subject is not
+        entitled, so any proof still held for it is void. Without the delete a
+        refunded or expired subscription would be resurrected by `_rederive`
+        the moment the short free entry lapsed — the proof carries the
+        revocation state it was signed with, not today's.
+
+        `required`: a write that fell back to memory was acknowledged with a
+        200, and the app does not send that transaction again for 12 hours,
+        so once Redis answered again a subscriber read as free. A 503 is
+        retried at the app's next refresh. Safe to repeat.
+        """
+        try:
+            await self._cache.set(self._key(subject), ent.to_json(),
+                                  self._cache_ttl(ent), required=True)
+            if proof is not None:
+                await self._store_proof(subject, ent, proof)
+            else:
+                await self._cache.delete(self._proof_key(subject), required=True)
+        except CacheUnavailable as exc:
+            raise EntitlementsUnavailable(str(exc)) from exc
 
     # ── Sandbox, on bounded terms ────────────────────────────────────────
     #
@@ -1270,19 +1289,13 @@ class EntitlementService:
         derived from it, so the cache never becomes the authority on who is
         Pro: a tampered or truncated proof fails verification on the way back
         out rather than granting anything.
-
-        Best-effort. Refusing a verified purchase because this write failed
-        would be a worse outcome than having nothing to re-derive from later.
         """
         ttl = ENTITLEMENT_PROOF_TTL
         if ent.expires_at:
             # Worthless past the subscription it proves, and `is_active` would
             # reject it anyway. Matches the device binding's horizon.
             ttl = max(3600, ent.expires_at + EXPIRY_GRACE_SECONDS - int(time.time()))
-        try:
-            await self._cache.set(self._proof_key(subject), jws_value, ttl)
-        except Exception as exc:
-            log.warning("entitlement proof write failed: %s", exc)
+        await self._cache.set(self._proof_key(subject), jws_value, ttl, required=True)
 
     @staticmethod
     def _decode_bindings(raw: str | None) -> dict[str, int]:

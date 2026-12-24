@@ -408,6 +408,11 @@ class TestHttpxLinesCarryNoToken:
         assert not logging.getLogger("httpx").isEnabledFor(logging.INFO)
         assert logging.getLogger("httpx").isEnabledFor(logging.WARNING)
 
+    def test_nor_are_the_model_clients(self):
+        obs.configure_production_logging()
+        assert not logging.getLogger("httpx2").isEnabledFor(logging.INFO)
+        assert logging.getLogger("httpx2").isEnabledFor(logging.WARNING)
+
     def test_google_genai_call_lines_are_not_written(self):
         obs.configure_production_logging()
         assert not logging.getLogger("google_genai.models").isEnabledFor(logging.INFO)
@@ -855,6 +860,10 @@ class TestDockerfile:
 
     def test_runs_unprivileged(self, dockerfile):
         assert "USER snapworth" in dockerfile
+
+    def test_the_runtime_user_cannot_rewrite_the_source(self, dockerfile):
+        """CI's container job asks the built image; this names the line."""
+        assert "chown" not in dockerfile
 
     def test_uses_exec_so_sigterm_reaches_uvicorn(self, dockerfile):
         """Without exec, the shell is PID 1 and swallows SIGTERM — no graceful

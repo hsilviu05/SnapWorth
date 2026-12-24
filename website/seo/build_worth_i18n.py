@@ -28,6 +28,8 @@ import json
 import pathlib
 import re
 
+import build_qr
+import guide_hub
 from campaigns import app_store
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]          # website/
@@ -139,11 +141,32 @@ def tier_rows(pairs):
         for label, v in pairs)
 
 
-def price_card(kicker, range_text, ct, cta_label):
+# For the guides alone (not in STYLE, which /fees and /guess share). The QR code
+# shows only where a phone camera is the way across, a wide screen with a mouse:
+# the button above it opens the App Store, which cannot install the app there.
+GUIDE_STYLE = """
+.pc-qr{display:none;}
+@media(min-width:1024px) and (hover:hover) and (pointer:fine){.pc-qr{display:flex;align-items:center;gap:16px;border-top:1px solid var(--border);margin-top:18px;padding-top:18px;}}
+.pc-qr .qr{flex:none;display:block;border-radius:12px;box-shadow:0 0 0 1px var(--border);}
+.pc-qr p{margin:0;font-size:13px;line-height:1.5;color:var(--warm-gray);animation:none;}
+.pc-qr strong{display:block;margin-bottom:3px;font-size:15px;line-height:1.35;color:var(--ink);}
+/* A section's table can hold words beside the figures, which must wrap on a phone. */
+@media(max-width:600px){table.sec td.val{white-space:normal;}}
+"""
+
+
+def price_card(kicker, range_text, ct, cta_label, text):
     """The answer a searcher came for, and the next step, in one card under the h1."""
     e = html.escape
     return (f'<div class="price-card"><div class="pc-kicker">{e(kicker)}</div>'
-            f'<div class="range">{e(range_text)}</div>{quick_cta(ct, cta_label)}</div>')
+            f'<div class="range">{e(range_text)}</div>{quick_cta(ct, cta_label)}'
+            f'<div class="pc-qr">{build_qr.svg("guide", text["qr_alt"])}'
+            f'<p><strong>{e(text["qr_h"])}</strong>{e(text["qr_p"])}</p></div></div>')
+
+
+def basis(kind, text):
+    """What a guide's prices rest on, after its disclaimer; nothing for a guide not checked."""
+    return f' {html.escape(text["checked"])} {html.escape(text["basis_" + kind])}' if kind else ""
 
 
 def hero(text_html, photo_html=""):
@@ -189,7 +212,7 @@ def head(loc, title, desc, url, path, og_type, ld, style, smart_banner):
 </head><body>"""
 
 
-def page_html(loc, item, related, bounds, style, analytics, smart_banner, year):
+def page_html(loc, item, related, bounds, style, analytics, smart_banner, year, price_basis):
     e = html.escape
     c = loc.CHROME
     t = loc.ITEMS[item["slug"]]
@@ -223,16 +246,16 @@ def page_html(loc, item, related, bounds, style, analytics, smart_banner, year):
             {"@type": "ListItem", "position": 3, "name": t["name"], "item": url}]},
     ]}
 
-    return head(loc, t["title"], desc, url, path, "article", ld, style, smart_banner) + f"""
+    return head(loc, t["title"], desc, url, path, "article", ld, style + GUIDE_STYLE, smart_banner) + f"""
 {header(loc, ct)}
 <main><div class="wrap">
 <nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/">{e(c['home'])}</a> › <a href="/{loc.LANG}/worth">{e(c['hub'])}</a> › {e(t['name'])}</nav>
-{hero(f"<h1>{e(t['h1'])}</h1><p class='lede'>{e(t['intro'])}</p>" + price_card(c['by_condition'], money(low, high), ct, c['quick_cta']))}
+{hero(f"<h1>{e(t['h1'])}</h1><p class='lede'>{e(t['intro'])}</p>" + price_card(c['by_condition'], money(low, high), ct, c['quick_cta'], c))}
 
 <h2>{e(c['by_condition'])}</h2>
 <table><thead><tr><th>{e(c['th_condition'])}</th><th style="text-align:right">{e(c['th_resale'])}</th></tr></thead>
 <tbody>{rows}</tbody></table>
-<p class="disclaimer">{e(c['disclaimer'])}</p>
+<p class="disclaimer">{e(c['disclaimer'])}{basis(price_basis.get(item["slug"]), c)}</p>
 
 <h2>{e(c['factors_h'])}</h2>
 <ul>{factors}</ul>
@@ -254,20 +277,14 @@ def page_html(loc, item, related, bounds, style, analytics, smart_banner, year):
 {analytics}</body></html>"""
 
 
-def hub_html(loc, items, bounds, style, analytics, smart_banner, year):
+def hub_html(loc, items, bounds, style, analytics, smart_banner, year, photos):
     e = html.escape
     c = loc.CHROME
     url = f"{SITE}/{loc.LANG}/worth"
     ct = f"worth_{loc.LANG}_hub"
-    cats: dict[str, list] = {}
-    for it in items:
-        cats.setdefault(it["cat"], []).append(it)
-    blocks = ""
-    for cat in sorted(cats):
-        cards = "".join(
-            f'<a href="/{loc.LANG}/worth/{it["slug"]}">{e(loc.ITEMS[it["slug"]]["name"])}'
-            f'<span>{money(*bounds(it))}</span></a>' for it in cats[cat])
-        blocks += f"<h2>{e(loc.CATEGORIES[cat])}</h2><div class='grid'>{cards}</div>"
+    names = {it["slug"]: loc.ITEMS[it["slug"]]["name"] for it in items}
+    prices = {it["slug"]: money(*bounds(it)) for it in items}
+    blocks = guide_hub.cards(items, loc.CATEGORIES, names, prices, f"/{loc.LANG}/worth", photos)
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": c["home"], "item": f"{SITE}/"},
@@ -276,22 +293,26 @@ def hub_html(loc, items, bounds, style, analytics, smart_banner, year):
             {"@type": "ListItem", "position": n, "name": loc.ITEMS[it["slug"]]["name"],
              "url": f"{url}/{it['slug']}"} for n, it in enumerate(items, start=1)]},
     ]}
-    return head(loc, c["hub_title"], c["hub_desc"], url, "/worth", "website", ld, style, smart_banner) + f"""
+    return head(loc, c["hub_title"], c["hub_desc"], url, "/worth", "website", ld, style + guide_hub.STYLE, smart_banner).replace("</head>", guide_hub.NOSCRIPT + "</head>") + f"""
 {header(loc, ct)}
 <main><div class="wrap">
 <nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/">{e(c['home'])}</a> › {e(c['hub'])}</nav>
 <h1>{e(c['hub_h1'])}</h1>
 <p class="lede">{e(c['hub_lede'])}</p>
 <p class="disclaimer">{e(c['disclaimer'])}</p>
+{guide_hub.search(c)}
+{guide_hub.empty(c, ct)}
 {blocks}
+{guide_hub.credits(c, names, photos)}
 {cta(loc, ct)}
 </div></main>
 {footer(loc, "/worth", year)}
 {mobile_bar(ct, c['get_app'], c['bar_sub'])}
+{guide_hub.SCRIPT}
 {analytics}</body></html>"""
 
 
-def build(items, bounds, style, analytics, smart_banner, year):
+def build(items, bounds, style, analytics, smart_banner, year, photos, price_basis):
     """Write every locale's guides and hub; return (url, path) pairs for the sitemap."""
     pages = []
     for lang in LANGS:
@@ -302,13 +323,13 @@ def build(items, bounds, style, analytics, smart_banner, year):
         out = ROOT / lang / "worth"
         out.mkdir(parents=True, exist_ok=True)
         hub = out / "index.html"
-        hub.write_text(hub_html(loc, items, bounds, style, analytics, smart_banner, year),
+        hub.write_text(hub_html(loc, items, bounds, style, analytics, smart_banner, year, photos),
                        encoding="utf-8")
         pages.append((f"{SITE}/{lang}/worth", hub))
         for i, item in enumerate(items):
             related = [items[(i + k) % len(items)] for k in (1, 2, 3, 4)]
             path = out / f"{item['slug']}.html"
             path.write_text(page_html(loc, item, related, bounds, style, analytics,
-                                      smart_banner, year), encoding="utf-8")
+                                      smart_banner, year, price_basis), encoding="utf-8")
             pages.append((f"{SITE}/{lang}/worth/{item['slug']}", path))
     return pages

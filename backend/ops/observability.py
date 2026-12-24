@@ -580,6 +580,8 @@ def configure_production_logging(
     # credential and a 200 is better not written at all. WARNING keeps httpx's
     # own warnings and errors; our code logs the failures that matter itself.
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    # The same line for each model call: google-genai's client from 3.12.
+    logging.getLogger("httpx2").setLevel(logging.WARNING)
     # google-genai writes "AFC is enabled with max remote calls: 10." at INFO
     # on every generate call: one line per scan and listing that says nothing.
     logging.getLogger("google_genai.models").setLevel(logging.WARNING)

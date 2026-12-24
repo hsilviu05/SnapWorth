@@ -218,6 +218,29 @@ class TestPrices:
     def test_amounts_are_held_to_the_range(self, text, ok):
         assert assist.prices_in_range(text, low=30, high=60) is ok
 
+    @pytest.mark.parametrize("text", [
+        "Verlang ruhig 900 $ dafür.", "Verlang 900 US-Dollar.", "Vinde-l cu 900 USD.",
+        "Cere 900 de dolari.", "Pide 900 dólares.", "Peça US$ 900.", "Poproś o 900 dolarów.",
+        "Popros o 900 dolárov.", "Demande 900\u00a0$.", "标价900美元。", "900ドルで出品。",
+        "Setz USD 900 an.", "Setz 1.200,50 $ an.", "Cere $1 200.",
+    ])
+    def test_the_guard_reads_every_languages_amounts(self, text):
+        assert assist.validate({"answer": text}, low=30, high=60) is None
+
+    @pytest.mark.parametrize("text", [
+        "Setz $1.200 an.", "Setz 1.200 $ an.", "Setz 1.200,50 $ an.", "Cere $1 200.",
+        "Demande 1\u202f200 $.", "Pide 1.200 dólares.", "Ask $1,200.50.", "标价1200美元。",
+        "The size 32 $1,200 pair.",
+    ])
+    def test_a_thousands_separator_is_not_a_decimal_point(self, text):
+        assert assist.validate({"answer": text}, low=1000, high=1500) is not None
+
+    @pytest.mark.parametrize("text", [
+        "Ask $45.50.", "Setz 45,50 $ an.", "Take 5 photos and ask 45 $.",
+        "Size 32, year 1999, ask 45 USD."])
+    def test_cents_and_other_numbers_are_not_prices_of_their_own(self, text):
+        assert assist.validate({"answer": text}, low=30, high=60) is not None
+
     def test_with_no_range_no_amount_is_safe(self):
         assert assist.prices_in_range("Ask $10.", low=0, high=0) is False
         assert assist.prices_in_range("List it soon.", low=0, high=0) is True

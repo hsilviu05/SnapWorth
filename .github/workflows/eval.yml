@@ -199,7 +199,7 @@ jobs:
           LIVE: ${{ github.event.inputs.run_live_eval || 'false' }}
         run: |
           set -euo pipefail
-          PRICING='^backend/(prompts|valuation|confidence|aiconfig|promptsafety|imagequality|categories)\.py$|^backend/eval/'
+          PRICING='^backend/scan/(prompts|valuation|confidence|aiconfig|promptsafety|imagequality|categories)\.py$|^backend/eval/'
           case "$EVENT" in
             schedule) scope=yes; why="the weekly run" ;;
             workflow_dispatch)
