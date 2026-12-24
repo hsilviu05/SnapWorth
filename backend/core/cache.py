@@ -128,10 +128,19 @@ class InMemoryCache:
 
 
 class RedisCache:
-    """Redis-backed cache with pooling and bounded timeouts."""
+    """Redis-backed cache with pooling and bounded timeouts.
 
-    def __init__(self, client) -> None:
+    `once` is a client that never sends a command twice, for `add`, `incr` and
+    `take`, whose answer depends on what is already there. When Redis had
+    applied one and only its reply was late, the second send counted one scan
+    as two, or told a caller that its own write was someone else's. Those now
+    raise, and the caller's `required` policy decides. Repeating anything else
+    here is harmless. Defaults to `client`.
+    """
+
+    def __init__(self, client, once=None) -> None:
         self._redis = client
+        self._redis_once = client if once is None else once
 
     async def get(self, key: str) -> str | None:
         return await self._redis.get(key)
@@ -140,12 +149,12 @@ class RedisCache:
         await self._redis.set(key, value, ex=ttl)
 
     async def add(self, key: str, value: str, ttl: int | None = None) -> bool:
-        return bool(await self._redis.set(key, value, ex=ttl, nx=True))
+        return bool(await self._redis_once.set(key, value, ex=ttl, nx=True))
 
     async def incr(self, key: str, ttl: int | None = None, amount: int = 1) -> int:
         # Pipeline so INCR and EXPIRE are one round-trip. NX on the expire means
         # the window is anchored to first use, not extended on every hit.
-        async with self._redis.pipeline(transaction=True) as pipe:
+        async with self._redis_once.pipeline(transaction=True) as pipe:
             pipe.incrby(key, amount)
             if ttl:
                 pipe.expire(key, ttl, nx=True)
@@ -162,7 +171,7 @@ class RedisCache:
     async def take(self, key: str) -> bool:
         # DEL answers how many keys it removed, in one atomic command, so two
         # callers racing on one key cannot both see it removed.
-        return bool(await self._redis.delete(key))
+        return bool(await self._redis_once.delete(key))
 
     async def ping(self) -> bool:
         return bool(await self._redis.ping())
@@ -397,10 +406,16 @@ def _max_connections() -> int:
     return value
 
 
-def build_redis_client(url: str):
-    """Create a pooled async Redis client, or None if unavailable."""
+def build_redis_client(url: str, *, resend: bool = True):
+    """Create a pooled async Redis client, or None if unavailable.
+
+    `resend=False` for commands that must not be sent twice (`RedisCache`).
+    A connection that went stale while idle is still replaced before use.
+    """
     try:
         import redis.asyncio as aioredis
+        from redis.asyncio.retry import Retry
+        from redis.backoff import NoBackoff
     except ImportError:
         log.error("REDIS_URL is set but the redis package is not installed")
         return None
@@ -415,7 +430,8 @@ def build_redis_client(url: str):
             socket_timeout=2,
             socket_keepalive=True,
             health_check_interval=30,
-            retry_on_timeout=True,
+            retry_on_timeout=resend,
+            retry=None if resend else Retry(NoBackoff(), 0),
             max_connections=_max_connections(),
         )
     except Exception as exc:
@@ -462,4 +478,5 @@ async def build_cache() -> ResilientCache:
         # behaviour discarded the client and never retried, which turned a
         # 5-second outage into a fail-open quota for the life of the replica.
         log.error("redis ping failed at startup, will retry on demand: %s", exc)
-    return ResilientCache(RedisCache(client), fallback, configured=True)
+    once = build_redis_client(url, resend=False)
+    return ResilientCache(RedisCache(client, once), fallback, configured=True)

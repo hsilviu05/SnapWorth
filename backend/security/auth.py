@@ -581,10 +581,10 @@ async def record_entitlement(
         notify.entitlement_rejected(principal.subject, str(exc))
         raise APIError(400, apierrors.ENTITLEMENT_REJECTED, str(exc)) from None
     except EntitlementsUnavailable:
-        # Raised only on the bounded Sandbox path: its one-device claim is an
-        # authorisation boundary and fails closed, where the Production
-        # binding fails open. Retryable, so not the 400 above.
-        log.error("entitlement store unavailable while recording a sandbox entitlement")
+        # The result could not be stored, so it is not acknowledged: the app
+        # keeps the transaction and sends it again. Retryable, so not the 400
+        # above.
+        log.error("entitlement store unavailable while recording an entitlement")
         raise APIError(
             503, apierrors.SUBSCRIPTION_STATUS_UNAVAILABLE,
             "Subscription status is temporarily unavailable. Please try again shortly.",

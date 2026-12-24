@@ -148,8 +148,15 @@ class Valuation:
     unread_specifics: bool = False
 
 
+#: A thousands separator, never a decimal comma: "12,50" is not 1250.
+_THOUSANDS = re.compile(r"(?<=\d)[, ](?=\d{3}(?!\d))")
+
+
 def safe_float(value: object) -> float:
-    """Non-negative finite float, or 0.0. Shared with `main._safe_float`."""
+    """Non-negative finite float, or 0.0. Shared with `main._safe_float`.
+    Reads a price written as text, "$1,200"."""
+    if isinstance(value, str):
+        value = _THOUSANDS.sub("", value.strip().removeprefix("US").removeprefix("$"))
     try:
         result = float(value)  # type: ignore[arg-type]
     except (TypeError, ValueError):

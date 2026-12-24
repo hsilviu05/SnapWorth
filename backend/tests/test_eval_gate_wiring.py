@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import sys
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -218,3 +219,21 @@ def test_the_template_set_is_still_unscoreable():
     """The shipped template must never become something the gate measures."""
     template = Path(__file__).resolve().parents[1] / "eval" / "data" / "gold.template.jsonl"
     assert not any(i.is_scoreable for i in schema.load_gold(template))
+
+
+def test_the_gate_watches_the_pricing_files_where_they_are():
+    """The pattern went on naming `backend/` after the files had moved to
+    `backend/scan/`, so a pricing change skipped the gate as "no pricing file
+    changed"."""
+    root = Path(__file__).resolve().parents[2]
+    workflow = (root / ".github" / "workflows" / "eval.yml").read_text()
+    found = re.search(r"PRICING='([^']+)'", workflow)
+    assert found
+    names = re.search(r"\(([a-z|]+)\)\\\.py", found.group(1))
+    assert names
+    for name in names.group(1).split("|"):
+        path = f"backend/scan/{name}.py"
+        assert (root / path).is_file(), path
+        assert re.search(found.group(1), path), path
+    assert re.search(found.group(1), "backend/eval/runner.py")
+    assert not re.search(found.group(1), "backend/main.py")

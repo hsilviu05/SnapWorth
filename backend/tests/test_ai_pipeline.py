@@ -8,11 +8,13 @@ model's self-assessment, and strict backwards compatibility of the response.
 
 from __future__ import annotations
 
+import asyncio
 import io
 import json
 import os
 import pathlib
 import sys
+import threading
 
 import pytest
 
@@ -21,9 +23,11 @@ from typing import Any
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import main  # noqa: E402
 from scan import aiconfig  # noqa: E402
 from scan import confidence as confidence_module  # noqa: E402
 from scan import imagequality  # noqa: E402
+from scan import imagevalidation  # noqa: E402
 from scan import prompts  # noqa: E402
 from scan import valuation as valuation_module  # noqa: E402
 from scan.imagequality import ImageQuality  # noqa: E402
@@ -1793,3 +1797,115 @@ class TestThinkingIsOffForTextCalls:
                 files={"file": ("s.jpg", _io.BytesIO(_img("JPEG")), "image/jpeg")})
         assert r.status_code == 200
         assert self._sent(model) == [None]
+
+
+# ── The photo's own cost ─────────────────────────────────────────────────────
+
+def _progressive(size: int, mode: str = "RGB", **options) -> bytes:
+    from PIL import Image
+    buf = _io.BytesIO()
+    Image.effect_noise((size, size), 60).convert(mode).save(
+        buf, "JPEG", progressive=True, **options)
+    return buf.getvalue()
+
+
+class TestJpegScanLimit:
+    """The pixel cap bounds a picture's size, not how many passes it takes."""
+
+    @pytest.mark.parametrize("photo", [
+        lambda: _progressive(1568),
+        lambda: _progressive(1568, optimize=True, quality=95, subsampling=0),
+        lambda: _progressive(1568, "L"),
+        lambda: _progressive(1568, "CMYK"),
+        lambda: _progressive(3000),
+    ], ids=["app-size", "editor-4:4:4", "grey", "cmyk", "large"])
+    def test_ordinary_progressive_photos_are_accepted_with_room_to_spare(self, photo):
+        data = photo()
+        assert data.count(b"\xff\xda") * 10 <= imagevalidation.MAX_JPEG_SCANS
+        assert imagevalidation.validate(data, "image/jpeg") == "image/jpeg"
+        assert imagequality.analyse(data).measured
+
+    def test_a_photo_with_a_video_behind_it_is_accepted(self):
+        import random
+        data = _progressive(800) + random.Random(0).randbytes(6 * 1024 * 1024)
+        assert imagevalidation.validate(data, "image/jpeg") == "image/jpeg"
+
+    def test_an_implausible_number_of_scans_is_refused(self):
+        data = _img("JPEG") + b"\xff\xda" * (imagevalidation.MAX_JPEG_SCANS + 1)
+        r = _client.post("/scan", headers={"x-device-id": "many-scans"},
+                         files={"file": ("s.jpg", _io.BytesIO(data), "image/jpeg")})
+        assert r.status_code == 400
+        assert r.json()["code"] == "image_unreadable"
+
+
+class TestQualityNeverHoldsAScan:
+    """The quality signals are optional; the scan they belong to is not."""
+
+    @staticmethod
+    def _slots(monkeypatch, count: int, wait: float = 0.05):
+        slots = asyncio.Semaphore(count)
+        monkeypatch.setattr(main, "_QUALITY_DECODES", slots)
+        monkeypatch.setattr(main, "_QUALITY_WAIT_SECONDS", wait, raising=False)
+        return slots
+
+    def test_a_scan_that_gets_no_slot_goes_ahead_without_them(self, monkeypatch):
+        self._slots(monkeypatch, 0)
+        reply = MagicMock()
+        reply.text = _json.dumps(V2_PAYLOAD)
+
+        async def scan():
+            return await asyncio.wait_for(main._analyse(
+                _img("JPEG"), "image/jpeg", subject="s", device_short="s",
+                count=False), 5)
+        with patch("main._model") as model:
+            model.generate_content_async = AsyncMock(return_value=reply)
+            response, _ = asyncio.run(scan())
+        assert response.item_name
+        assert model.generate_content_async.await_count == 1
+
+    @pytest.mark.parametrize("given_up_by", ["timeout", "cancellation"])
+    def test_an_abandoned_decode_keeps_its_slot_until_it_ends(
+            self, monkeypatch, given_up_by):
+        started, finish = threading.Event(), threading.Event()
+
+        def slow(_data):
+            started.set()
+            finish.wait(10)
+            return ImageQuality()
+        monkeypatch.setattr(imagequality, "analyse", slow)
+
+        async def run():
+            slots = self._slots(monkeypatch, 1,
+                                wait=0.05 if given_up_by == "timeout" else 5)
+            task = asyncio.create_task(main._measure_quality(b"x"))
+            await asyncio.to_thread(started.wait, 5)
+            if given_up_by == "timeout":
+                assert await task is None
+            else:
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+            await asyncio.sleep(0.05)
+            assert slots.locked(), "the slot was freed under a running decode"
+            finish.set()
+            await asyncio.wait_for(slots.acquire(), 5)
+        try:
+            asyncio.run(run())
+        finally:
+            finish.set()
+
+    def test_an_ordinary_photo_is_still_measured(self):
+        quality = asyncio.run(main._measure_quality(_progressive(1568)))
+        assert quality is not None and quality.measured
+
+
+class TestPriceText:
+    @pytest.mark.parametrize("text, value", [
+        ("$120", 120), ("1,200", 1200), ("US$1,234,567.50", 1234567.5),
+        ("$ 1 200", 1200), ("45.50", 45.5),
+        # A decimal comma is not a thousands separator, so not a price a
+        # hundred times too high.
+        ("12,50", 0), ("about 40", 0), ("nan", 0), ("-5", 0),
+    ])
+    def test_a_price_written_as_text(self, text, value):
+        assert valuation_module.safe_float(text) == value
