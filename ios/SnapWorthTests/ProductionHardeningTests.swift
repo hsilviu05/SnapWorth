@@ -3810,7 +3810,11 @@ final class QuotaResetTests: XCTestCase {
     func test_bothWaysInReportTheOptIn() throws {
         let scan = try source("SnapWorth/Views/Scan/ScanView.swift")
         XCTAssertTrue(scan.contains("optInToFreeScanReminder(source: .scanSpent"))
-        XCTAssertTrue(scan.contains("vm.freeScansRemaining == 0"),
+        // 1.12 moved the row into the status sheet, which is handed
+        // `vm.freeScansRemaining` and shows the control only at zero.
+        XCTAssertTrue(scan.contains("ScanStatusSheet(remaining: vm.freeScansRemaining"))
+        XCTAssertTrue(scan.components(separatedBy: "if remaining == 0 {").dropFirst()
+                        .contains { $0.prefix(80).contains("FreeScanReminderControl(") },
                       "the row is for the spent state")
         let settings = try source("SnapWorth/Views/Settings/NotificationSettingsView.swift")
         XCTAssertTrue(settings.contains(".reminderOptIn(source: .settings)"))
