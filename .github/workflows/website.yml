@@ -85,6 +85,12 @@ jobs:
       - name: The site's money parsers agree with the app
         run: python3 website/seo/check_money_parsers.py
 
+      # Pay up to (1.11) is a copy of FlipMath.maxPurchasePrice. The app's
+      # own test cases go through flip.js's maxPurchase with the calculator's
+      # fee table; each case must still be in the Swift tests.
+      - name: Pay up to agrees with the app
+        run: python3 website/seo/check_flip_math.py
+
       # Tag's inline SVG on index.html and 404.html is generated from
       # marketing/mascot/mascots.py, the same source as the app's artwork.
       # A drawing change that nobody rebuilt would leave the site showing the
