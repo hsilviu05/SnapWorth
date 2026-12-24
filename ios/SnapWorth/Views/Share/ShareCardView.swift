@@ -347,13 +347,11 @@ struct MonthShareCardView: View {
             Spacer().frame(height: 64)
 
             HStack(alignment: .top, spacing: 0) {
-                // The number is the block's value, so the label is the bare noun. Two
-                // forms rather than a plural key, because a plural key inflects a string
-                // that contains the number and this one must not: Romanian's 20-and-up
-                // form ("de obiecte vândute") is the one casualty, on a share card.
+                // The number is the block's value, so the label is the bare noun: a
+                // plural key whose forms all leave the number out, so Polish, Czech,
+                // Slovak and Romanian still agree with it.
                 statBlock(value: "\(itemsSold)",
-                          label: itemsSold == 1 ? String(localized: "item sold")
-                                                : String(localized: "items sold"))
+                          label: String(localized: "\(itemsSold) items sold (share card label)"))
                 if let name = bestFlipName, let profit = bestFlipProfit {
                     Rectangle().fill(Color(hex: "EFE6DC")).frame(width: 1, height: 72)
                     statBlock(value: profit, label: String(localized: "best flip"), caption: name)
@@ -468,12 +466,9 @@ struct HaulShareCardView: View {
             Spacer().frame(height: 64)
 
             HStack(alignment: .top, spacing: 0) {
-                // The bare noun, as on the month card: a plural key inflects a
-                // string containing the number, and the number here is the
-                // block's own value above it.
+                // The bare noun, as on the month card.
                 statBlock(value: "\(itemCount)",
-                          label: itemCount == 1 ? String(localized: "item scanned")
-                                                : String(localized: "items scanned"))
+                          label: String(localized: "\(itemCount) items scanned (share card label)"))
                 if let name = topFindName, let value = topFindValue {
                     Rectangle().fill(Color(hex: "EFE6DC")).frame(width: 1, height: 72)
                     statBlock(value: money(value), label: String(localized: "top find"), caption: name)
@@ -561,8 +556,7 @@ struct HaulSlideHookView: View {
                 .font(Font.fraunces(140, weight: .bold))
                 .foregroundStyle(Color(hex: "2B211C"))
                 .padding(.top, 12)
-            Text(itemCount == 1 ? String(localized: "item scanned")
-                                : String(localized: "items scanned"))
+            Text(String(localized: "\(itemCount) items scanned (share card label)"))
                 .font(Font.dmSans(20))
                 .foregroundStyle(Color(hex: "8B7D71"))
             Text("What's it all worth?")

@@ -141,6 +141,7 @@ struct OnboardingView: View {
                                                             lineWidth: selected ? 0 : 1))
                     }
                     .buttonStyle(.plain)
+                    .snapHitTarget()
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }

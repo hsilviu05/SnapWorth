@@ -159,9 +159,12 @@ struct FlipsView: View {
             // figure would make "Invested" mean one thing for a free user and
             // another for a subscriber on the same card.
             statCard(title: "Invested (all-time)", value: vm.money(s.totalInvested))
-            statCard(title: "Avg ROI", value: s.averageROI.map { vm.roiPercent($0) } ?? "—")
+            // These two are scoped like the header: this month for a free
+            // user. Unlabelled, they read as all-time beside the tile above.
+            statCard(title: isPro ? "Avg ROI" : "Avg ROI this month",
+                     value: s.averageROI.map { vm.roiPercent($0) } ?? "—")
             statCard(
-                title: "Best flip",
+                title: isPro ? "Best flip" : "Best flip this month",
                 value: s.bestFlip.flatMap { flip in
                     flip.realizedProfit.map { vm.signedMoney($0, code: SaleCurrency.of(flip)) }
                 } ?? "—",

@@ -16325,82 +16325,6 @@
       "sv": "hög efterfrågan",
       "da": "høj efterspørgsel"
     },
-    "item scanned": {
-      "comment": "Haul share card, under the number 1. The number is drawn separately above it.",
-      "en": "item scanned",
-      "ro": "obiect scanat",
-      "es": "artículo escaneado",
-      "de": "Artikel gescannt",
-      "zh-Hans": "件已扫描",
-      "fr": "article scanné",
-      "it": "articolo scansionato",
-      "pt-BR": "item escaneado",
-      "pt-PT": "artigo digitalizado",
-      "pl": "zeskanowany przedmiot",
-      "ja": "点スキャン",
-      "nl": "item gescand",
-      "cs": "naskenovaná věc",
-      "sk": "naskenovaná vec",
-      "sv": "skannad sak",
-      "da": "ting scannet"
-    },
-    "item sold": {
-      "comment": "Share card label under a count of 1.",
-      "en": "item sold",
-      "ro": "obiect vândut",
-      "es": "artículo vendido",
-      "de": "Artikel verkauft",
-      "zh-Hans": "件已售出",
-      "fr": "article vendu",
-      "it": "articolo venduto",
-      "pt-BR": "item vendido",
-      "pt-PT": "artigo vendido",
-      "pl": "sprzedany przedmiot",
-      "ja": "点売却",
-      "nl": "item verkocht",
-      "cs": "prodaná věc",
-      "sk": "predaná vec",
-      "sv": "såld sak",
-      "da": "ting solgt"
-    },
-    "items scanned": {
-      "comment": "Haul share card, under a number other than 1. The number is drawn separately above it.",
-      "en": "items scanned",
-      "ro": "obiecte scanate",
-      "es": "artículos escaneados",
-      "de": "Artikel gescannt",
-      "zh-Hans": "件已扫描",
-      "fr": "articles scannés",
-      "it": "articoli scansionati",
-      "pt-BR": "itens escaneados",
-      "pt-PT": "artigos digitalizados",
-      "pl": "zeskanowane przedmioty",
-      "ja": "点スキャン",
-      "nl": "items gescand",
-      "cs": "naskenovaných věcí",
-      "sk": "naskenovaných vecí",
-      "sv": "skannade saker",
-      "da": "ting scannet"
-    },
-    "items sold": {
-      "comment": "Share card label under a count.",
-      "en": "items sold",
-      "ro": "obiecte vândute",
-      "es": "artículos vendidos",
-      "de": "Artikel verkauft",
-      "zh-Hans": "件已售出",
-      "fr": "articles vendus",
-      "it": "articoli venduti",
-      "pt-BR": "itens vendidos",
-      "pt-PT": "artigos vendidos",
-      "pl": "sprzedane przedmioty",
-      "ja": "点売却",
-      "nl": "items verkocht",
-      "cs": "prodaných věcí",
-      "sk": "predaných vecí",
-      "sv": "sålda saker",
-      "da": "ting solgt"
-    },
     "like new, barely used": {
       "en": "like new, barely used",
       "ro": "ca nou, abia folosit",
@@ -21864,7 +21788,7 @@
       "en": "Uncommon",
       "ro": "Neobișnuit",
       "es": "Poco común",
-      "de": "Ungewöhnlich",
+      "de": "Eher selten",
       "zh-Hans": "少见",
       "fr": "Peu courant",
       "it": "Poco comune",
@@ -24168,6 +24092,226 @@
       "sk": "Ukáže podrobnosti o skenoch zdarma a možnosti Pro",
       "sv": "Visar information om dina gratisskanningar och Pro-alternativen",
       "da": "Viser detaljer om dine gratis scanninger og Pro-mulighederne"
+    },
+    "%lld items sold (share card label)": {
+      "comment": "Share card: the bare noun under a number drawn on its own (\"12\" / \"items sold\"). A plural key so each language picks the form that agrees with the number, but every form leaves the number out: the card prints it separately, larger, above this label.",
+      "en": {
+        "one": "item sold",
+        "other": "items sold"
+      },
+      "ro": {
+        "one": "obiect vândut",
+        "few": "obiecte vândute",
+        "other": "de obiecte vândute"
+      },
+      "es": {
+        "one": "artículo vendido",
+        "other": "artículos vendidos"
+      },
+      "de": {
+        "one": "Artikel verkauft",
+        "other": "Artikel verkauft"
+      },
+      "zh-Hans": "件已售出",
+      "fr": {
+        "many": "articles vendus",
+        "one": "article vendu",
+        "other": "articles vendus"
+      },
+      "it": {
+        "many": "articoli venduti",
+        "one": "articolo venduto",
+        "other": "articoli venduti"
+      },
+      "pt-BR": {
+        "many": "itens vendidos",
+        "one": "item vendido",
+        "other": "itens vendidos"
+      },
+      "pt-PT": {
+        "many": "artigos vendidos",
+        "one": "artigo vendido",
+        "other": "artigos vendidos"
+      },
+      "pl": {
+        "one": "sprzedany przedmiot",
+        "few": "sprzedane przedmioty",
+        "many": "sprzedanych przedmiotów",
+        "other": "sprzedanych przedmiotów"
+      },
+      "ja": "点売却",
+      "nl": {
+        "one": "item verkocht",
+        "other": "items verkocht"
+      },
+      "cs": {
+        "one": "prodaná věc",
+        "few": "prodané věci",
+        "many": "prodaných věcí",
+        "other": "prodaných věcí"
+      },
+      "sk": {
+        "one": "predaná vec",
+        "few": "predané veci",
+        "many": "predaných vecí",
+        "other": "predaných vecí"
+      },
+      "sv": {
+        "one": "såld sak",
+        "other": "sålda saker"
+      },
+      "da": {
+        "one": "ting solgt",
+        "other": "ting solgt"
+      }
+    },
+    "%lld items scanned (share card label)": {
+      "comment": "Share card: the bare noun under a number drawn on its own (\"12\" / \"items scanned\"). A plural key so each language picks the form that agrees with the number, but every form leaves the number out: the card prints it separately, larger, above this label.",
+      "en": {
+        "one": "item scanned",
+        "other": "items scanned"
+      },
+      "ro": {
+        "one": "obiect scanat",
+        "few": "obiecte scanate",
+        "other": "de obiecte scanate"
+      },
+      "es": {
+        "one": "artículo escaneado",
+        "other": "artículos escaneados"
+      },
+      "de": {
+        "one": "Artikel gescannt",
+        "other": "Artikel gescannt"
+      },
+      "zh-Hans": "件已扫描",
+      "fr": {
+        "many": "articles scannés",
+        "one": "article scanné",
+        "other": "articles scannés"
+      },
+      "it": {
+        "many": "articoli scansionati",
+        "one": "articolo scansionato",
+        "other": "articoli scansionati"
+      },
+      "pt-BR": {
+        "many": "itens escaneados",
+        "one": "item escaneado",
+        "other": "itens escaneados"
+      },
+      "pt-PT": {
+        "many": "artigos digitalizados",
+        "one": "artigo digitalizado",
+        "other": "artigos digitalizados"
+      },
+      "pl": {
+        "one": "zeskanowany przedmiot",
+        "few": "zeskanowane przedmioty",
+        "many": "zeskanowanych przedmiotów",
+        "other": "zeskanowanych przedmiotów"
+      },
+      "ja": "点スキャン",
+      "nl": {
+        "one": "item gescand",
+        "other": "items gescand"
+      },
+      "cs": {
+        "one": "naskenovaná věc",
+        "few": "naskenované věci",
+        "many": "naskenovaných věcí",
+        "other": "naskenovaných věcí"
+      },
+      "sk": {
+        "one": "naskenovaná vec",
+        "few": "naskenované veci",
+        "many": "naskenovaných vecí",
+        "other": "naskenovaných vecí"
+      },
+      "sv": {
+        "one": "skannad sak",
+        "other": "skannade saker"
+      },
+      "da": {
+        "one": "ting scannet",
+        "other": "ting scannet"
+      }
+    },
+    "%@ %@.": {
+      "comment": "The weekly reminder's sentence: %1$@ is \"Your 7 finds are worth\" (already translated), %2$@ the amount. Japanese ends with です。 and Chinese with 。, so the punctuation is part of the translation, not added in code.",
+      "en": "%@ %@.",
+      "ro": "%1$@ %2$@.",
+      "es": "%1$@ %2$@.",
+      "de": "%1$@ %2$@.",
+      "zh-Hans": "%1$@ %2$@。",
+      "fr": "%1$@ %2$@.",
+      "it": "%1$@ %2$@.",
+      "pt-BR": "%1$@ %2$@.",
+      "pt-PT": "%1$@ %2$@.",
+      "pl": "%1$@ %2$@.",
+      "ja": "%1$@ %2$@です。",
+      "nl": "%1$@ %2$@.",
+      "cs": "%1$@ %2$@.",
+      "sk": "%1$@ %2$@.",
+      "sv": "%1$@ %2$@.",
+      "da": "%1$@ %2$@."
+    },
+    " ": {
+      "comment": "The space between two sentences of one notification. Japanese and Chinese put none after 。",
+      "en": " ",
+      "ro": " ",
+      "es": " ",
+      "de": " ",
+      "zh-Hans": "",
+      "fr": " ",
+      "it": " ",
+      "pt-BR": " ",
+      "pt-PT": " ",
+      "pl": " ",
+      "ja": "",
+      "nl": " ",
+      "cs": " ",
+      "sk": " ",
+      "sv": " ",
+      "da": " "
+    },
+    "Avg ROI this month": {
+      "comment": "My Flips stat tile title for a free user, whose figures cover the current month. Short: it sits in a half-width tile.",
+      "en": "Avg ROI this month",
+      "ro": "ROI mediu luna asta",
+      "es": "ROI medio este mes",
+      "de": "Ø ROI diesen Monat",
+      "zh-Hans": "本月平均回报率",
+      "fr": "ROI moyen ce mois-ci",
+      "it": "ROI medio questo mese",
+      "pt-BR": "ROI médio este mês",
+      "pt-PT": "ROI médio este mês",
+      "pl": "Śr. ROI w tym miesiącu",
+      "ja": "今月の平均ROI",
+      "nl": "Gem. ROI deze maand",
+      "cs": "Prům. ROI tento měsíc",
+      "sk": "Priem. ROI tento mesiac",
+      "sv": "Snitt-ROI denna månad",
+      "da": "Gns. ROI denne måned"
+    },
+    "Best flip this month": {
+      "comment": "My Flips stat tile title for a free user, whose figures cover the current month. Short: it sits in a half-width tile.",
+      "en": "Best flip this month",
+      "ro": "Cel mai bun flip luna asta",
+      "es": "Mejor reventa del mes",
+      "de": "Bester Flip diesen Monat",
+      "zh-Hans": "本月最佳转卖",
+      "fr": "Meilleure revente du mois",
+      "it": "Miglior rivendita del mese",
+      "pt-BR": "Melhor revenda do mês",
+      "pt-PT": "Melhor revenda do mês",
+      "pl": "Najlepszy flip w tym miesiącu",
+      "ja": "今月の最高のリセール",
+      "nl": "Beste flip deze maand",
+      "cs": "Nejlepší flip tento měsíc",
+      "sk": "Najlepší flip tento mesiac",
+      "sv": "Bästa flippen denna månad",
+      "da": "Bedste flip denne måned"
     }
   }
 }

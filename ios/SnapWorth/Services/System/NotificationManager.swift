@@ -991,16 +991,21 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
             // Each count is inflected by itself and the amount is added after: a
             // plural key agrees with one number, and "you added N … your M are
-            // worth X" has two of them and an amount besides. The amount is
-            // appended rather than interpolated, so every translation has to end
-            // where an amount can follow. German did not: "Deine 7 Funde sind
-            // wert $340." puts it after the adjective it belongs before.
-            let held = String(localized: "Your \(itemCount) finds are worth") + " \(money)."
+            // worth X" has two of them and an amount besides. The amount comes
+            // last, so every translation has to end where an amount can follow.
+            // German did not: "Deine 7 Funde sind wert $340." puts it after the
+            // adjective it belongs before. The sentence's end and the space
+            // between sentences are catalog entries too, because Japanese ends
+            // with です。 and neither it nor Chinese puts a space after 。.
+            let worth = String(localized: "Your \(itemCount) finds are worth")
+            let held = String(localized: "\(worth) \(money).")
             guard addedThisWeek > 0 else {
                 // Nothing new: a plain status line rather than manufactured urgency.
                 return held
             }
-            return String(localized: "You added \(addedThisWeek) finds this week.") + " " + held
+            return String(localized: "You added \(addedThisWeek) finds this week.")
+                + String(localized: " ", comment: "Between two sentences of one notification")
+                + held
         }
     }
 
