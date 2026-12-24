@@ -131,7 +131,7 @@ class _FakeVerifier:
         self._by_renewal = {i.signedRenewalInfo: i for i in items
                             if i.signedRenewalInfo}
 
-    def verify_and_decode_signed_transaction(self, signed):
+    def verify_and_decode_transaction(self, signed):
         return self._by_transaction[signed]._transaction
 
     def verify_and_decode_renewal_info(self, signed):
@@ -404,7 +404,7 @@ def _order_client(outcome, transactions=()):
             return outcome
 
     class _Verifier:
-        def verify_and_decode_signed_transaction(self, signed):
+        def verify_and_decode_transaction(self, signed):
             return decoded[signed]
 
     client._client_for = lambda name, env: _API(name)          # type: ignore[assignment]
@@ -781,5 +781,44 @@ class TestGenuineVerifierAcceptsApplesChain:
         jws = make_jws(valid_payload(signedDate=int(time.time() * 1000)), leaf_key, chain)
         client = appstorestatus.AppStoreStatusClient(fake_credentials())
         verifier = client._verifier_for("Production", Environment.PRODUCTION)
-        decoded = verifier.verify_and_decode_signed_transaction(jws)  # pyright: ignore[reportAttributeAccessIssue]
+        decoded = verifier.verify_and_decode_transaction(jws)  # pyright: ignore[reportAttributeAccessIssue]
         assert decoded.originalTransactionId == "2000000000000001"
+
+    @pytest.mark.asyncio
+    async def test_a_status_lookup_reads_apples_signed_answer(self, monkeypatch):
+        """`statuses` end to end through the library's own models and verifier,
+        with only the HTTP exchange replaced. The stand-ins above carry the
+        library's method names by hand, so they keep passing when it renames
+        one, as 4.0.0 did, while every real lookup fails."""
+        import httpx
+        leaf_key, chain = build_chain(key_ids=True)
+        monkeypatch.setattr(entitlements, "APPLE_ROOT_CA_G3_PEM",
+                            chain[-1].public_bytes(serialization.Encoding.PEM))
+        now_ms = int(time.time() * 1000)
+        transaction = make_jws(valid_payload(signedDate=now_ms, offerType=99), leaf_key, chain)
+        renewal = make_jws({"environment": "Production", "signedDate": now_ms,
+                            "autoRenewStatus": 0, "autoRenewProductId": YEARLY},
+                           leaf_key, chain)
+        answer = {"environment": "Production", "bundleId": BUNDLE_ID, "data": [
+            {"lastTransactions": [{"status": 1, "originalTransactionId": OTID,
+                                   "signedTransactionInfo": transaction,
+                                   "signedRenewalInfo": renewal}]}]}
+        key = leaf_key.private_bytes(serialization.Encoding.PEM,
+                                     serialization.PrivateFormat.PKCS8,
+                                     serialization.NoEncryption())
+        client = appstorestatus.AppStoreStatusClient(fake_credentials(key))
+        api = client._client_for("Production", Environment.PRODUCTION)
+        await api.http_client.aclose()  # pyright: ignore[reportAttributeAccessIssue]
+        api.http_client = httpx.AsyncClient(  # pyright: ignore[reportAttributeAccessIssue]
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, json=answer)))
+        try:
+            [status] = await client.statuses(OTID)
+        finally:
+            await client.aclose()
+
+        assert status.state == "active"
+        assert status.auto_renew is False
+        assert status.product_id == YEARLY
+        assert status.entitlement.original_transaction_id == OTID
+        assert status.entitlement.offer_type == 99  # a value Apple has not defined
+        assert status.signed_transaction == transaction

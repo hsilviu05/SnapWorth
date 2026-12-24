@@ -142,11 +142,11 @@ httpx==0.29.0
 # where every line is a CVE argument: attrs and cattrs (its models are attrs
 # classes), pyOpenSSL and asn1 (its chain verifier and OCSP checks), and
 # requests — unused on our path, since we take the async client, but not
-# optional in the package metadata. `asn1==3.2.0` is an *exact* pin by Apple,
+# optional in the package metadata. `asn1==3.3.0` is an *exact* pin by Apple,
 # so Dependabot cannot move it; that is upstream's constraint, not ours, and
 # worth knowing before someone spends an afternoon on the failing PR.
 #
 # `enable_online_checks` is left False in `appstorestatus.py`: it makes the
 # verifier fetch OCSP, which puts a second network dependency inside what is
 # otherwise a signature check against a pinned root.
-app-store-server-library[async]==3.1.2
+app-store-server-library[async]==4.0.0

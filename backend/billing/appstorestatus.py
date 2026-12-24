@@ -429,7 +429,7 @@ class AppStoreStatusClient:
         found: list[str] = []
         for signed in response.signedTransactions or []:
             try:
-                transaction = verifier.verify_and_decode_signed_transaction(  # type: ignore[attr-defined]
+                transaction = verifier.verify_and_decode_transaction(  # type: ignore[attr-defined]
                     signed)
             except VerificationException as exc:
                 raise StatusUnavailable(
@@ -627,7 +627,7 @@ class AppStoreStatusClient:
             return None
 
         try:
-            transaction = verifier.verify_and_decode_signed_transaction(  # type: ignore[attr-defined]
+            transaction = verifier.verify_and_decode_transaction(  # type: ignore[attr-defined]
                 item.signedTransactionInfo)
         except VerificationException as exc:
             # Apple's own API served something that does not verify against
