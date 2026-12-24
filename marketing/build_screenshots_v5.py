@@ -7,7 +7,9 @@ v5 carries on the look of the live set (screenshots/store_1..4): white
 ground, terracotta and sage fields that run on from one frame into the
 next, dark serif headlines, and real phones turned in space with one part
 of the screen lifted off it. The six frames are drawn as one panorama and
-cut apart, so a field that leaves one frame enters the next exactly.
+cut apart, so a field that leaves one frame enters the next exactly. The
+phones are drawn in Python, a perspective warp of the capture over a rail
+built from slices, and laid over the browser's frame.
 
 Captures, captions, the checks and the scan frame's camera feed are the
 same as v4's (build_screenshots_v4.py): the screen is always a real
@@ -19,7 +21,8 @@ from __future__ import annotations
 import argparse, html, json, sys
 from pathlib import Path
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
 
 import build_screenshots_v4 as v4
 
@@ -41,45 +44,204 @@ ON_FIELD = {"03_thrift-flip", "04_my-finds"}
 # Each phone: its centre in the frame, its turn in space, and the part of
 # the screen lifted towards the viewer (fractions of the capture) or None.
 PHONES = {
-    "01_result": dict(x=660, y=1820, t="rotateX(6deg) rotateY(-20deg) rotateZ(3deg)",
+    "01_result": dict(x=660, y=1820, rot=(6, -20, 3),
                       lift=(0.03, 0.415, 0.97, 0.575)),
-    "02_scan": dict(x=640, y=1820, t="rotateX(24deg) rotateY(16deg) rotateZ(-20deg)", lift=None),
-    "03_thrift-flip": dict(x=700, y=1860, t="rotateX(26deg) rotateY(-16deg) rotateZ(22deg)",
+    "02_scan": dict(x=720, y=1820, rot=(24, 16, -20), lift=None),
+    "03_thrift-flip": dict(x=700, y=1860, rot=(26, -16, 22),
                            lift=(0.03, 0.725, 0.97, 0.865)),
-    "04_my-finds": dict(x=640, y=1820, t="rotateX(10deg) rotateY(22deg) rotateZ(-10deg)",
+    "04_my-finds": dict(x=640, y=1820, rot=(10, 22, -10),
                         lift=(0.03, 0.18, 0.97, 0.335)),
-    "05_my-flips": dict(x=680, y=1820, t="rotateX(8deg) rotateY(-22deg) rotateZ(8deg)",
+    "05_my-flips": dict(x=680, y=1820, rot=(8, -22, 8),
                         lift=(0.03, 0.195, 0.97, 0.32)),
-    "06_plans": dict(x=660, y=1820, t="rotateX(6deg) rotateY(18deg) rotateZ(-4deg)",
+    "06_plans": dict(x=660, y=1820, rot=(6, 18, -4),
                      lift=(0.03, 0.285, 0.97, 0.36)),
 }
 
 SCREEN_W = 980
 SCREEN_H = round(SCREEN_W * H / W)
 BEZEL = 26
-EDGE = 14  # layers behind the front face that give the rail its depth
+OW, OH = SCREEN_W + 2 * BEZEL, SCREEN_H + 2 * BEZEL
+RADIUS, SCREEN_RADIUS = 150, 124
+DEPTH = 110       # the rail, front face to back: an iPhone is about a tenth as deep as wide
+PERSPECTIVE = 3600
+LIFT_Z = 190      # how far the lifted card stands off the screen
+SS = 2            # supersampling for the warps
+# Side buttons on the rail, as (side, top, height) in px of the phone:
+# action and volume on the left, the side button on the right.
+BUTTONS = [(-1, 330, 90), (-1, 470, 160), (-1, 660, 160), (1, 520, 240)]
 
 
-def phone(frame: str, cap: Image.Image) -> str:
+def rotation(rx: float, ry: float, rz: float) -> np.ndarray:
+    """CSS's rotateX() rotateY() rotateZ(), in its y-down space."""
+    a, b, c = np.radians([rx, ry, rz])
+    X = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+    Y = np.array([[np.cos(b), 0, np.sin(b)], [0, 1, 0], [-np.sin(b), 0, np.cos(b)]])
+    Z = np.array([[np.cos(c), -np.sin(c), 0], [np.sin(c), np.cos(c), 0], [0, 0, 1]])
+    return X @ Y @ Z
+
+
+def project(R: np.ndarray, pts, cx: float, cy: float):
+    """Points on the phone (px from its centre, z towards the viewer) to the frame."""
+    out = []
+    for x, y, z in pts:
+        X, Y, Z = R @ np.array([x, y, z], float)
+        k = PERSPECTIVE / (PERSPECTIVE - Z)
+        out.append((cx + X * k, cy + Y * k))
+    return out
+
+
+def coeffs(dst, src):
+    """PIL PERSPECTIVE coefficients taking output points dst to input points src."""
+    A, B = [], []
+    for (x, y), (u, v) in zip(dst, src):
+        A += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -v * x, -v * y]]
+        B += [u, v]
+    return np.linalg.solve(np.array(A, float), np.array(B, float)).tolist()
+
+
+def warp(img: Image.Image, quad, size) -> tuple[Image.Image, tuple[int, int]]:
+    """`img` warped onto `quad`, drawn only over the quad's bounds: the
+    image and where it goes on a canvas of `size`."""
+    w, h = img.size
+    x0 = max(int(min(x for x, _ in quad)) - 2, 0)
+    y0 = max(int(min(y for _, y in quad)) - 2, 0)
+    x1 = min(int(max(x for x, _ in quad)) + 3, size[0])
+    y1 = min(int(max(y for _, y in quad)) + 3, size[1])
+    local = [(x - x0, y - y0) for x, y in quad]
+    out = img.transform((max(x1 - x0, 1), max(y1 - y0, 1)), Image.PERSPECTIVE,
+                        coeffs(local, [(0, 0), (w, 0), (w, h), (0, h)]), Image.BICUBIC)
+    return out, (x0, y0)
+
+
+def rect(w: float, h: float, z: float, x0: float = -OW / 2, y0: float = -OH / 2):
+    return [(x0, y0, z), (x0 + w, y0, z), (x0 + w, y0 + h, z), (x0, y0 + h, z)]
+
+
+def gradient(size, stops, angle_deg: float) -> Image.Image:
+    """A linear gradient across `size`, stops as (t, (r, g, b))."""
+    w, h = size
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    a = np.radians(angle_deg)
+    t = xx / w * np.cos(a) + yy / h * np.sin(a)
+    t = (t - t.min()) / (t.max() - t.min())
+    ts = [s[0] for s in stops]
+    rgb = np.stack([np.interp(t, ts, [s[1][i] for s in stops]) for i in range(3)], -1)
+    return Image.fromarray(rgb.astype(np.uint8), "RGB")
+
+
+def face_image(cap: Image.Image) -> Image.Image:
+    """The phone's front, flat: bezel, screen, island and glare, at SS times size."""
+    s = SS
+    size = (OW * s, OH * s)
+    img = gradient(size, [(0, (0x55, 0x64, 0x5f)), (.3, (0x1d, 0x24, 0x21)), (.7, (0x15, 0x1a, 0x18)),
+                          (1, (0x45, 0x52, 0x4d))], 55).convert("RGBA")
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((s * 12, s * 12, size[0] - s * 12, size[1] - s * 12), RADIUS * s - s * 12, fill=(7, 9, 8))
+    # A lit edge along the top-left of the rail's front lip.
+    d.rounded_rectangle((s * 2, s * 2, size[0] - s * 2, size[1] - s * 2), RADIUS * s - s * 2,
+                        outline=(160, 175, 168), width=s * 2)
+    shot = cap.resize((SCREEN_W * s, SCREEN_H * s), Image.LANCZOS).convert("RGBA")
+    glare = gradient(shot.size, [(0, (255, 255, 255)), (1, (255, 255, 255))], 0).convert("RGBA")
+    ga = gradient(shot.size, [(0, (58, 58, 58)), (.28, (15, 15, 15)), (.42, (0, 0, 0)), (1, (0, 0, 0))], 28)
+    glare.putalpha(ga.convert("L"))
+    shot = Image.alpha_composite(shot, glare)
+    sd = ImageDraw.Draw(shot)
+    sd.rounded_rectangle(((SCREEN_W / 2 - 118) * s, 30 * s, (SCREEN_W / 2 + 118) * s, 98 * s), 34 * s, fill=(0, 0, 0))
+    m = Image.new("L", shot.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, shot.size[0] - 1, shot.size[1] - 1), SCREEN_RADIUS * s, fill=255)
+    img.paste(shot, (BEZEL * s, BEZEL * s), m)
+    mask = Image.new("L", size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), RADIUS * s, fill=255)
+    img.putalpha(mask)
+    return img
+
+
+def rail_layer(shade: float, buttons: bool) -> Image.Image:
+    s = SS
+    pad = 16 * s
+    size = (OW * s + 2 * pad, OH * s + 2 * pad)
+    col = gradient(size, [(0, (0x9a, 0xaa, 0xa3)), (.5, (0x3a, 0x46, 0x42)), (1, (0x86, 0x96, 0x8f))], 60)
+    col = Image.eval(col, lambda v: round(v * shade))
+    mask = Image.new("L", size, 0)
+    d = ImageDraw.Draw(mask)
+    d.rounded_rectangle((pad, pad, pad + OW * s - 1, pad + OH * s - 1), RADIUS * s, fill=255)
+    if buttons:
+        for side, top, h in BUTTONS:
+            x = pad - 9 * s if side < 0 else pad + OW * s - 5 * s
+            d.rounded_rectangle((x, pad + top * s, x + 14 * s, pad + (top + h) * s), 7 * s, fill=255)
+    col.putalpha(mask)
+    return col
+
+
+def phone_layer(frame: str, cap: Image.Image) -> Image.Image:
+    """The turned phone, its shadow and its lifted card, on a clear frame-sized layer."""
     p = PHONES[frame]
-    shot = cap.resize((SCREEN_W, SCREEN_H), Image.LANCZOS)
-    lift = ""
+    R = rotation(*p["rot"])
+    s = SS
+    size = (W * s, H * s)
+    cx, cy = p["x"] * s, p["y"] * s
+    out = Image.new("RGBA", size, (0, 0, 0, 0))
+
+    def quad(pts):
+        return [(x * s, y * s) for x, y in project(R, pts, p["x"], p["y"])]
+
+    # Shadow: the phone's outline dropped behind and below it, blurred.
+    sil = Image.new("L", (OW // 4, OH // 4), 0)
+    ImageDraw.Draw(sil).rounded_rectangle((0, 0, OW // 4 - 1, OH // 4 - 1), RADIUS // 4, fill=150)
+    q = [(x / s / 4 + 10, y / s / 4 + 30) for x, y in quad(rect(OW, OH, -DEPTH))]
+    sh = sil.transform((W // 4, H // 4), Image.PERSPECTIVE,
+                       coeffs(q, [(0, 0), (OW // 4, 0), (OW // 4, OH // 4), (0, OH // 4)]), Image.BILINEAR)
+    sh = sh.filter(ImageFilter.GaussianBlur(18)).resize(size, Image.BILINEAR)
+    shadow = Image.new("RGBA", size, (28, 26, 23, 0))
+    shadow.putalpha(sh)
+    out = Image.alpha_composite(out, shadow)
+
+    # Rail: slices from the back to the front, darker as they turn away.
+    pad = 16
+    steps = 36
+    rails: dict = {}
+    for i in range(steps, 0, -1):
+        z = -DEPTH * i / steps
+        # Four tones are plenty for a rail this deep, and cache well.
+        shade = round(0.95 - 0.45 * i / steps, 1)
+        btn = 0.2 < i / steps < 0.8
+        if (shade, btn) not in rails:
+            rails[shade, btn] = rail_layer(shade, btn)
+        q = quad(rect(OW + 2 * pad, OH + 2 * pad, z, -OW / 2 - pad, -OH / 2 - pad))
+        img, at = warp(rails[shade, btn], q, size)
+        out.alpha_composite(img, at)
+    img, at = warp(face_image(cap), quad(rect(OW, OH, 0)), size)
+    out.alpha_composite(img, at)
+
     if p["lift"]:
         fx0, fy0, fx1, fy1 = p["lift"]
         box = (round(fx0 * W), round(fy0 * H), round(fx1 * W), round(fy1 * H))
-        crop = cap.crop(box)
         k = SCREEN_W / W
-        lift = (f'<img class="lift" src="{v4.data_uri(crop)}" style="left:{box[0]*k:.1f}px;'
-                f'top:{box[1]*k:.1f}px;width:{(box[2]-box[0])*k:.1f}px">')
-    ow, oh = SCREEN_W + 2 * BEZEL, SCREEN_H + 2 * BEZEL
-    edges = "".join(f'<i class="edge" style="transform:translateZ(-{(i+1)*2.4:.1f}px)"></i>' for i in range(EDGE))
-    return f"""<div class="shadow" style="left:{p['x']-ow/2+40}px;top:{p['y']-oh/2+120}px;width:{ow}px;height:{oh}px;transform:{p['t']}"></div>
-<div class="stage" style="left:{p['x']-ow/2}px;top:{p['y']-oh/2}px;width:{ow}px;height:{oh}px">
-<div class="ph" style="transform:{p['t']}">{edges}<div class="face"><div class="scr">
-<img src="{v4.data_uri(shot)}"><b class="island"></b>{lift}</div></div></div></div>"""
+        x0, y0 = -OW / 2 + BEZEL + box[0] * k, -OH / 2 + BEZEL + box[1] * k
+        w, h = (box[2] - box[0]) * k, (box[3] - box[1]) * k
+        g = 1.04
+        x0, y0, w, h = x0 - w * (g - 1) / 2, y0 - h * (g - 1) / 2, w * g, h * g
+        card = cap.crop(box).resize((round(w * s), round(h * s)), Image.LANCZOS).convert("RGBA")
+        cm = Image.new("L", card.size, 0)
+        ImageDraw.Draw(cm).rounded_rectangle((0, 0, card.size[0] - 1, card.size[1] - 1), 36 * s, fill=255)
+        card.putalpha(cm)
+        # Its shadow falls on the screen below it.
+        cs = Image.new("L", card.size, 0)
+        ImageDraw.Draw(cs).rounded_rectangle((0, 0, card.size[0] - 1, card.size[1] - 1), 36 * s, fill=110)
+        sq = quad(rect(w, h, 8, x0 + 10, y0 + 40))
+        img, at = warp(Image.merge("RGBA", (cs, cs, cs, cs)), sq, size)
+        csh = Image.new("L", size, 0)
+        csh.paste(img.split()[3], at)
+        csh = csh.resize((W // 4, H // 4)).filter(ImageFilter.GaussianBlur(8)).resize(size)
+        shade = Image.new("RGBA", size, (28, 26, 23, 0))
+        shade.putalpha(csh)
+        out = Image.alpha_composite(out, shade)
+        img, at = warp(card, quad(rect(w, h, LIFT_Z, x0, y0)), size)
+        out.alpha_composite(img, at)
+    return out.resize((W, H), Image.LANCZOS)
 
 
-def panorama(lang: str, frames: list[str], caps: dict[str, Image.Image], text: dict) -> str:
+def panorama(lang: str, frames: list[str], text: dict) -> str:
     fields = "".join(f'<polygon fill="{c}" points="{" ".join(f"{x},{y}" for x, y in pts)}"/>'
                      for c, pts in FIELDS)
     body = []
@@ -87,8 +249,7 @@ def panorama(lang: str, frames: list[str], caps: dict[str, Image.Image], text: d
         head, sub = text[f]
         cls = "cap on" if f in ON_FIELD else "cap"
         body.append(f'<section style="left:{i*W}px"><div class="{cls}"><h1>{html.escape(head.replace("*", ""))}</h1>'
-                    f'<p>{html.escape(sub)}</p></div>{phone(f, caps[f])}</section>')
-    ow, oh = SCREEN_W + 2 * BEZEL, SCREEN_H + 2 * BEZEL
+                    f'<p>{html.escape(sub)}</p></div></section>')
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><style>
 @font-face{{font-family:Fraunces;src:url({v4.font_uri("Fraunces-Variable.ttf")})}}
 @font-face{{font-family:'DM Sans';src:url({v4.font_uri("DMSans-Variable.ttf")})}}
@@ -102,18 +263,6 @@ section{{position:absolute;top:0;width:{W}px;height:{H}px}}
 h1{{font-family:Fraunces,'PingFang SC','Hiragino Mincho ProN',serif;font-weight:700;font-variation-settings:'opsz' 144;
  font-size:104px;line-height:1.06;letter-spacing:-1.5px}}
 p{{margin:28px auto 0;max-width:1060px;font-family:'DM Sans','PingFang SC','Hiragino Sans',sans-serif;font-size:52px;line-height:1.25;font-weight:450}}
-.stage{{position:absolute;perspective:3600px}}
-.ph{{position:absolute;inset:0;transform-style:preserve-3d}}
-.edge,.face{{position:absolute;inset:0;border-radius:150px}}
-.edge{{background:linear-gradient(135deg,#2b3531,#141a18 50%,#2b3531)}}
-.face{{padding:{BEZEL}px;background:linear-gradient(135deg,#4a5853,#1d2421 30%,#151a18 70%,#3d4945);
- box-shadow:inset 0 0 0 3px rgba(255,255,255,.12),inset 0 0 0 10px #0a0c0b}}
-.scr{{position:relative;width:{SCREEN_W}px;height:{SCREEN_H}px;border-radius:124px;overflow:visible;transform-style:preserve-3d}}
-.scr>img:first-child{{display:block;width:100%;height:100%;border-radius:124px}}
-.island{{position:absolute;left:50%;top:30px;width:236px;height:68px;margin-left:-118px;border-radius:34px;background:#000}}
-.lift{{position:absolute;border-radius:36px;transform:translateZ(150px) scale(1.04);
- box-shadow:0 40px 90px rgba(28,26,23,.35),0 0 0 2px rgba(255,255,255,.9)}}
-.shadow{{position:absolute;border-radius:150px;background:rgba(28,26,23,.45);filter:blur(60px)}}
 </style></head><body><div id="pano">
 <svg class="f" width="{W*len(frames)}" height="{H}">{fields}</svg>
 {''.join(body)}
@@ -154,7 +303,7 @@ def main() -> int:
         pg = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
         for lang in langs:
             caps = {f: v4.prepare_capture(a.captures / f"{lang}_{f}.png", f, hero) for f in frames}
-            pg.set_content(panorama(lang, frames, caps, spec[lang]))
+            pg.set_content(panorama(lang, frames, spec[lang]))
             pg.wait_for_timeout(300)
             low = pg.evaluate("Math.max(...[...document.querySelectorAll('.cap')].map(e => e.getBoundingClientRect().bottom))")
             if low > 620:
@@ -166,6 +315,11 @@ def main() -> int:
                 out = OUT / lang / f"{lang}_69_{f}.png"
                 out.parent.mkdir(parents=True, exist_ok=True)
                 pg.screenshot(path=str(out))
+                # Phones are drawn here, not by the browser: headless
+                # Chromium tears a page with this many 3D layers.
+                frame = Image.open(out).convert("RGBA")
+                frame.alpha_composite(phone_layer(f, caps[f]))
+                frame.convert("RGB").save(out)
                 print(out.relative_to(ROOT))
         browser.close()
     return 0
