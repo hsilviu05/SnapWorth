@@ -82,5 +82,8 @@ Please test on this build:
 
 ### Build 43 — the archive
 
-- **Archive commit:** _fill in_
-- **Organizer creation date:** _fill in_
+- **Archive commit:** `df32f2e` (PR 527's branch, before the squash merge)
+- **Organizer creation date:** 2026-12-24, about 14:28 UTC
+- **Uploaded:** 2026-12-24, delivery `a8694159-f82c-49c0-9a75-22ae00239bca`.
+  All 1407 tests passed on that commit (Xcode 27.3). 43 is used: a code change
+  to 1.12.1 now needs build 44.
