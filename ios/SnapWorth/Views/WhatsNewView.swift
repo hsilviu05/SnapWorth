@@ -87,6 +87,20 @@ enum WhatsNew {
     /// patch releases) shows nothing, and is recorded as seen.
     static var releases: [Release] {
         [
+            Release(version: "1.12.0", items: [
+                Item(icon: "rectangle.stack",
+                     title: String(localized: "A calmer result"),
+                     detail: String(localized: "Your price first, then your next step, with everything that sharpens the estimate in one place."),
+                     isPro: false),
+                Item(icon: "camera",
+                     title: String(localized: "A simpler camera"),
+                     detail: String(localized: "Photo, Haul, Rack and Flip sit under the viewfinder. Everything else is behind the ••• button."),
+                     isPro: false),
+                Item(icon: "checklist",
+                     title: String(localized: "Every box counts"),
+                     detail: String(localized: "Ticking stains, damage or missing parts now always lowers the estimate."),
+                     isPro: false),
+            ]),
             Release(version: "1.11.0", items: [
                 Item(icon: "tag",
                      title: String(localized: "Pay up to"),

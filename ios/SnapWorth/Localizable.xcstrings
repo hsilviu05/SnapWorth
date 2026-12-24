@@ -17506,6 +17506,108 @@
         }
       }
     },
+    "A calmer result" : {
+      "comment" : "What's New sheet, 1.12.0.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přehlednější výsledek"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et roligere resultat"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein ruhigeres Ergebnis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A calmer result"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un resultado más claro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un résultat plus clair"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un risultato più chiaro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すっきりした結果画面"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een rustiger resultaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spokojniejszy wynik"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um resultado mais limpo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um resultado mais limpo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un rezultat mai aerisit"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prehľadnejší výsledok"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett lugnare resultat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更清爽的结果页"
+          }
+        }
+      }
+    },
     "A friend" : {
       "comment" : "Where the user heard about the app (1.11, asked once on an early result).",
       "extractionState" : "manual",
@@ -18213,6 +18315,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一条接缝或标志周围的缝线，近到能看清每一针。"
+          }
+        }
+      }
+    },
+    "A simpler camera" : {
+      "comment" : "What's New sheet, 1.12.0.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jednodušší fotoaparát"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et enklere kamera"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine einfachere Kamera"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A simpler camera"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una cámara más sencilla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un appareil photo plus simple"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una fotocamera più semplice"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シンプルになったカメラ"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een eenvoudigere camera"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prostszy aparat"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma câmera mais simples"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma câmara mais simples"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O cameră mai simplă"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jednoduchší fotoaparát"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En enklare kamera"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更简洁的相机"
           }
         }
       }
@@ -42797,6 +43001,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按这个转卖价，就算白拿也赚不到 %@。"
+          }
+        }
+      }
+    },
+    "Every box counts" : {
+      "comment" : "What's New sheet, 1.12.0.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každé zaškrtnutí se počítá"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvert flueben tæller"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Häkchen zählt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every box counts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada casilla cuenta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque case compte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni casella conta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チェックがすべて反映"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk vinkje telt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każde pole się liczy"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada caixinha conta"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada caixa conta"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiecare bifă contează"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každé zaškrtnutie sa počíta"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje bock räknas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个勾选都算数"
           }
         }
       }
@@ -71120,6 +71426,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已拍好，可以把手机放下了"
+          }
+        }
+      }
+    },
+    "Photo, Haul, Rack and Flip sit under the viewfinder. Everything else is behind the ••• button." : {
+      "comment" : "What's New sheet, 1.12.0.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka, Haul, Rack a Flip jsou pod hledáčkem. Vše ostatní najdeš pod tlačítkem •••."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto, Haul, Rack og Flip ligger under søgeren. Alt andet finder du bag •••-knappen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto, Haul, Rack und Flip liegen unter dem Sucher. Alles andere findest du hinter der •••-Taste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo, Haul, Rack and Flip sit under the viewfinder. Everything else is behind the ••• button."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto, Haul, Rack y Flip están bajo el visor. Todo lo demás, en el botón •••."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo, Haul, Rack et Flip sont sous le viseur. Tout le reste est derrière le bouton •••."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto, Haul, Rack e Flip sono sotto il mirino. Tutto il resto è dietro il pulsante •••."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真・Haul・Rack・Flipはファインダーの下に。そのほかは•••ボタンにまとめました。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto, Haul, Rack en Flip staan onder de zoeker. De rest zit achter de •••-knop."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdjęcie, Haul, Rack i Flip są pod wizjerem. Wszystko inne kryje się pod przyciskiem •••."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto, Haul, Rack e Flip ficam abaixo do visor. O resto está no botão •••."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto, Haul, Rack e Flip estão por baixo do visor. O resto está no botão •••."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto, Haul, Rack și Flip sunt sub vizor. Restul e în spatele butonului •••."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka, Haul, Rack a Flip sú pod hľadáčikom. Všetko ostatné nájdeš pod tlačidlom •••."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto, Haul, Rack och Flip ligger under sökaren. Allt annat finns bakom •••-knappen."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片、Haul、Rack 和 Flip 就在取景框下方，其他功能都在 ••• 按钮里。"
           }
         }
       }
@@ -103979,6 +104387,108 @@
         }
       }
     },
+    "Ticking stains, damage or missing parts now always lowers the estimate." : {
+      "comment" : "What's New sheet, 1.12.0.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaškrtnutí skvrn, poškození nebo chybějících dílů teď vždy sníží odhad."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når du sætter flueben ved pletter, skader eller manglende dele, sænkes vurderingen nu altid."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flecken, Schäden oder fehlende Teile anzuhaken senkt die Schätzung jetzt jedes Mal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ticking stains, damage or missing parts now always lowers the estimate."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar manchas, daños o piezas que faltan ahora siempre baja la estimación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocher taches, dégâts ou pièces manquantes baisse désormais toujours l'estimation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spuntare macchie, danni o parti mancanti ora abbassa sempre la stima."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シミ・破損・欠品にチェックを入れると、査定額が必ず下がるようになりました。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlekken, schade of ontbrekende onderdelen aanvinken verlaagt de schatting nu altijd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaznaczenie plam, uszkodzeń lub brakujących części zawsze obniża teraz wycenę."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar manchas, danos ou peças faltando agora sempre reduz a estimativa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assinalar manchas, danos ou peças em falta agora reduz sempre a estimativa."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Când bifezi pete, defecte sau piese lipsă, estimarea scade de fiecare dată."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaškrtnutie škvŕn, poškodenia alebo chýbajúcich dielov teraz vždy zníži odhad."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Att bocka för fläckar, skador eller saknade delar sänker nu alltid uppskattningen."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "勾选污渍、损坏或缺件后，估价现在一定会相应下调。"
+          }
+        }
+      }
+    },
     "Too many tries today. Try again tomorrow." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -120514,6 +121024,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "照片不会丢失，%@ 后继续"
+          }
+        }
+      }
+    },
+    "Your price first, then your next step, with everything that sharpens the estimate in one place." : {
+      "comment" : "What's New sheet, 1.12.0.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejdřív cena, pak další krok a vše, co zpřesní odhad, na jednom místě."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Først din pris, så dit næste skridt, og alt der gør vurderingen skarpere, samlet ét sted."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuerst dein Preis, dann dein nächster Schritt – und alles, was die Schätzung genauer macht, an einem Ort."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your price first, then your next step, with everything that sharpens the estimate in one place."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero el precio, luego tu siguiente paso, y todo lo que afina la estimación en un solo sitio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'abord ton prix, puis ta prochaine étape, et tout ce qui affine l'estimation au même endroit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima il prezzo, poi il prossimo passo, e tutto ciò che affina la stima in un unico posto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まず価格、次にやること。査定を正確にする項目は一か所にまとめました。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerst je prijs, dan je volgende stap, en alles wat de schatting scherper maakt op één plek."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw cena, potem kolejny krok, a wszystko, co uściśla wycenę, w jednym miejscu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro o preço, depois o próximo passo, e tudo o que deixa a estimativa mais precisa num só lugar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiro o preço, depois o próximo passo, e tudo o que torna a estimativa mais precisa num só sítio."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Întâi prețul, apoi pasul următor, iar tot ce face estimarea mai precisă e într-un singur loc."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najprv cena, potom ďalší krok a všetko, čo spresní odhad, na jednom mieste."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Först ditt pris, sedan nästa steg, och allt som skärper uppskattningen på ett ställe."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先看价格，再看下一步；所有让估价更准的选项都集中在一处。"
           }
         }
       }
