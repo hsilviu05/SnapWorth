@@ -23,6 +23,7 @@ struct HistoryView: View {
     @Namespace private var zoom
     @State private var isEditing = false
     @State private var wrapped: ThriftWrapped?
+    @AppStorage("wrappedOpenedYear") private var wrappedOpenedYear = 0
     @State private var isTestBuild = false
     @State private var trends: Trends?
     /// Pending single-item deletion, awaiting confirmation.
@@ -98,9 +99,14 @@ struct HistoryView: View {
                         // ── One banner at most: Year in Finds, else the vote ───
                         // Four banners and a survey once stood between the
                         // title and the grid, which started three screens down.
+                        // Once that year's Wrapped has been opened the slot
+                        // goes to the vote: the banner can't be dismissed, and
+                        // TestFlight offers Wrapped all year.
                         if let year = ThriftWrapped.offeredYear(isTestBuild: isTestBuild),
+                           wrappedOpenedYear != year || voteCard == .hidden,
                            let card = ThriftWrapped(results: results, year: year) {
                             WrappedBanner(year: year) {
+                                wrappedOpenedYear = year
                                 wrapped = card
                             }
                             .padding(.horizontal, hPad)
@@ -430,7 +436,7 @@ struct RecapBanner: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Your \(month) recap is ready"))
-        .accessibilityHint("Opens this month's insights")
+        .accessibilityHint("Opens Insights")
         .accessibilityAddTraits(.isButton)
         // Time-sensitive banner: surface it before the rest of the list.
         .accessibilitySortPriority(100)

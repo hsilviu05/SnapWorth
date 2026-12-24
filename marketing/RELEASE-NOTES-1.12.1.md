@@ -42,7 +42,7 @@ Please test on this build:
 ### Device checks (once, before submitting)
 
 - [ ] My Finds, free and Pro, with 0, 1 and 30+ finds: header, banner slot, grid, Trending row; Edit and sort still work.
-- [ ] My Finds in Year in Finds season with the vote unanswered: only the Year in Finds banner shows.
+- [ ] My Finds in Year in Finds season with the vote unanswered: only the Year in Finds banner shows; after opening Year in Finds once, the vote takes the slot.
 - [ ] Trending screen: free unlock opens the paywall; after buying Pro the screen stays and shows prices.
 - [ ] My Flips, free: the header line is this month's ("Profit this month", sold and invested this month); Pro: all-time.
 - [ ] My Flips: recap notification ready → banner on My Flips → tap opens Insights; it doesn't come back.

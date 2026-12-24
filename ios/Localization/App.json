@@ -24405,25 +24405,6 @@
       "sv": "Integritet och data",
       "da": "Privatliv og data"
     },
-    "Opens this month's insights": {
-      "comment": "VoiceOver hint on My Flips' monthly recap banner: opens the Insights screen with the month's chart.",
-      "en": "Opens this month's insights",
-      "ro": "Deschide statisticile lunii",
-      "es": "Abre las estadísticas del mes",
-      "de": "Öffnet die Einblicke für diesen Monat",
-      "zh-Hans": "打开本月的洞察",
-      "fr": "Ouvre les statistiques du mois",
-      "it": "Apre le statistiche del mese",
-      "pt-BR": "Abre as estatísticas do mês",
-      "pt-PT": "Abre as estatísticas do mês",
-      "pl": "Otwiera statystyki z tego miesiąca",
-      "ja": "今月のインサイトを開きます",
-      "nl": "Opent de inzichten van deze maand",
-      "cs": "Otevře přehled za tento měsíc",
-      "sk": "Otvorí prehľad za tento mesiac",
-      "sv": "Öppnar månadens insikter",
-      "da": "Åbner månedens indsigter"
-    },
     "Your finds come first": {
       "comment": "What's New, 1.12.1: title of the row about the redesigned My Finds tab.",
       "en": "Your finds come first",
@@ -24537,6 +24518,25 @@
       "sk": "Moje nálezy sa otvoria rovno na tvojich veciach, s celkovou hodnotou hore.",
       "sv": "Mina fynd öppnas med dina saker och deras totala värde överst.",
       "da": "Mine fund åbner med dine ting og deres samlede værdi øverst."
+    },
+    "Opens Insights": {
+      "comment": "VoiceOver hint on My Flips' monthly recap banner. Insights must match the \"Insights\" key (the screen it opens).",
+      "en": "Opens Insights",
+      "ro": "Deschide Statistici",
+      "es": "Abre Estadísticas",
+      "de": "Öffnet Einblicke",
+      "zh-Hans": "打开“洞察”",
+      "fr": "Ouvre Statistiques",
+      "it": "Apre Statistiche",
+      "pt-BR": "Abre Estatísticas",
+      "pt-PT": "Abre Estatísticas",
+      "pl": "Otwiera Statystyki",
+      "ja": "「インサイト」を開きます",
+      "nl": "Opent Inzichten",
+      "cs": "Otevře Přehledy",
+      "sk": "Otvorí Prehľady",
+      "sv": "Öppnar Insikter",
+      "da": "Åbner Indsigt"
     }
   }
 }
