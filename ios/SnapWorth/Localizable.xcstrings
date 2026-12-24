@@ -17804,6 +17804,108 @@
         }
       }
     },
+    "A tidier Settings" : {
+      "comment" : "What's New, 1.12.1: title of the row about the reordered Settings tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přehlednější nastavení"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mere overskuelige indstillinger"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgeräumtere Einstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tidier Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes más ordenados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des réglages plus clairs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni più ordinate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すっきりした設定"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overzichtelijkere instellingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uporządkowane ustawienia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes mais organizados"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definições mais arrumadas"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setări mai ordonate"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prehľadnejšie nastavenia"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snyggare inställningar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更整洁的设置"
+          }
+        }
+      }
+    },
     "A typed item is never rated High confidence. A photo can be." : {
       "comment" : "Footnote on the \"Type it instead\" sheet. \"High confidence\" is the result badge: use the same words as that badge.",
       "extractionState" : "manual",
@@ -61054,6 +61156,108 @@
         }
       }
     },
+    "My Finds opens on your items, with their total value at the top." : {
+      "comment" : "What's New, 1.12.1: detail of \"Your finds come first\". The screen name must match the \"My Finds\" tab key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje nálezy se otevřou rovnou na tvých věcech, s celkovou hodnotou nahoře."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mine fund åbner med dine ting og deres samlede værdi øverst."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Funde öffnet direkt mit deinen Artikeln, oben ihr Gesamtwert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Finds opens on your items, with their total value at the top."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis hallazgos se abre con tus artículos y su valor total arriba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes trouvailles s'ouvre sur vos articles, avec leur valeur totale en haut."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mie scoperte si apre sui tuoi oggetti, con il loro valore totale in alto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「マイお宝」を開くとすぐにアイテムが並び、合計額が上に表示されます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mijn vondsten opent bij je items, met hun totale waarde bovenaan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje znaleziska otwierają się na Twoich przedmiotach, z ich łączną wartością na górze."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meus achados abre nos seus itens, com o valor total no topo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os meus achados abre nos teus artigos, com o valor total no topo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Găselnițe se deschide direct pe obiectele tale, cu valoarea lor totală sus."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje nálezy sa otvoria rovno na tvojich veciach, s celkovou hodnotou hore."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mina fynd öppnas med dina saker och deras totala värde överst."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“我的好物”打开即显示你的物品，总价值在顶部。"
+          }
+        }
+      }
+    },
     "My Flips" : {
       "comment" : "Tab bar item: the profit ledger.",
       "extractionState" : "manual",
@@ -61254,6 +61458,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“我的转卖”利润账本"
+          }
+        }
+      }
+    },
+    "My Flips shows your profit and your items. The stats and the six-month chart are in Insights." : {
+      "comment" : "What's New, 1.12.1: detail of \"Profit at a glance\". My Flips and Insights are screen names; Insights must match the \"Insights\" key.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje flipy ukazují zisk a tvoje věci. Čísla a graf za šest měsíců jsou v sekci Přehledy."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mine flips viser din fortjeneste og dine ting. Tallene og grafen for seks måneder ligger under Indsigt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Flips zeigt deinen Gewinn und deine Artikel. Kennzahlen und das Sechs-Monats-Diagramm findest du unter Einblicke."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Flips shows your profit and your items. The stats and the six-month chart are in Insights."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis reventas muestra tu beneficio y tus artículos. Las cifras y el gráfico de seis meses están en Estadísticas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes reventes affiche vos bénéfices et vos articles. Les chiffres et le graphique sur six mois sont dans Statistiques."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mie rivendite mostra il tuo profitto e i tuoi oggetti. I numeri e il grafico di sei mesi sono in Statistiche."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「マイリセール」には利益とアイテムを表示。数値と6か月のグラフは「インサイト」にあります。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mijn flips toont je winst en je items. De cijfers en de grafiek van zes maanden staan in Inzichten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje flipy pokazują zysk i Twoje przedmioty. Liczby i wykres z sześciu miesięcy są w sekcji Statystyki."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minhas revendas mostra seu lucro e seus itens. Os números e o gráfico de seis meses ficam em Estatísticas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As minhas revendas mostra o teu lucro e os teus artigos. Os números e o gráfico de seis meses estão em Estatísticas."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flipuri îți arată profitul și obiectele. Cifrele și graficul pe șase luni sunt în Statistici."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje flipy ukazujú zisk a tvoje veci. Čísla a graf za šesť mesiacov sú v sekcii Prehľady."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mina flippar visar din vinst och dina saker. Siffrorna och sexmånadersdiagrammet finns under Insikter."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“我的转卖”显示你的利润和物品。各项数据和六个月图表在“洞察”中。"
           }
         }
       }
@@ -73659,6 +73965,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "利润"
+          }
+        }
+      }
+    },
+    "Profit at a glance" : {
+      "comment" : "What's New, 1.12.1: title of the row about the redesigned My Flips tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zisk na první pohled"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortjenesten med ét blik"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewinn auf einen Blick"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profit at a glance"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu beneficio de un vistazo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos bénéfices en un coup d'œil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il profitto a colpo d'occhio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利益がひと目でわかる"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winst in één oogopslag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zysk w skrócie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lucro num relance"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lucro num relance"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profitul dintr-o privire"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zisk na prvý pohľad"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vinsten i en blick"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利润一目了然"
           }
         }
       }
@@ -101304,6 +101712,108 @@
         }
       }
     },
+    "The switches you change most are at the top, grouped the way you'd look for them." : {
+      "comment" : "What's New, 1.12.1: detail of \"A tidier Settings\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přepínače, které měníš nejčastěji, jsou nahoře a seskupené tak, jak bys je hledal."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De kontakter, du ændrer oftest, er øverst og grupperet, som du ville lede efter dem."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schalter, die du am häufigsten änderst, stehen oben – so gruppiert, wie du sie suchen würdest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The switches you change most are at the top, grouped the way you'd look for them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los interruptores que más cambias están arriba, agrupados como los buscarías."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les réglages que vous changez le plus sont en haut, regroupés comme vous les chercheriez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli interruttori che cambi più spesso sono in alto, raggruppati come li cercheresti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よく変える設定を上にまとめ、探しやすいようにグループ分けしました。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De schakelaars die je het vaakst wijzigt staan bovenaan, gegroepeerd zoals je ze zou zoeken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełączniki, które zmieniasz najczęściej, są na górze, pogrupowane tak, jak byś ich szukał."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As opções que você mais muda ficam no topo, agrupadas do jeito que você procuraria."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As opções que mais mudas estão no topo, agrupadas como as procurarias."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comutatoarele pe care le schimbi cel mai des sunt sus, grupate cum te-ai aștepta."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepínače, ktoré meníš najčastejšie, sú hore a zoskupené tak, ako by si ich hľadal."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reglagen du ändrar oftast ligger överst, grupperade som du skulle leta efter dem."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最常改动的开关放在顶部，按你会去找的方式分组。"
+          }
+        }
+      }
+    },
     "Then %@. Cancel anytime." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -119905,6 +120415,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的好物价值"
+          }
+        }
+      }
+    },
+    "Your finds come first" : {
+      "comment" : "What's New, 1.12.1: title of the row about the redesigned My Finds tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejdřív tvoje úlovky"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine fund først"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Funde zuerst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your finds come first"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus hallazgos, primero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos trouvailles d'abord"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima i tuoi oggetti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見つけたアイテムを最初に"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je vondsten eerst"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw Twoje znaleziska"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus achados em primeiro lugar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus achados primeiro"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obiectele tale, primele"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najprv tvoje úlovky"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina fynd först"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的好物优先"
           }
         }
       }
