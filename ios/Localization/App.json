@@ -1352,77 +1352,6 @@
         "other": "%lld ting"
       }
     },
-    "%lld items scanned": {
-      "en": {
-        "one": "%lld item scanned",
-        "other": "%lld items scanned"
-      },
-      "ro": {
-        "one": "un obiect scanat",
-        "few": "%lld obiecte scanate",
-        "other": "%lld de obiecte scanate"
-      },
-      "es": {
-        "one": "%lld artículo escaneado",
-        "other": "%lld artículos escaneados"
-      },
-      "de": {
-        "one": "%lld Artikel gescannt",
-        "other": "%lld Artikel gescannt"
-      },
-      "zh-Hans": "已扫描 %lld 件",
-      "fr": {
-        "one": "%lld article scanné",
-        "many": "%lld articles scannés",
-        "other": "%lld articles scannés"
-      },
-      "it": {
-        "one": "%lld articolo scansionato",
-        "many": "%lld articoli scansionati",
-        "other": "%lld articoli scansionati"
-      },
-      "pt-BR": {
-        "one": "%lld item escaneado",
-        "many": "%lld itens escaneados",
-        "other": "%lld itens escaneados"
-      },
-      "pt-PT": {
-        "one": "%lld artigo digitalizado",
-        "many": "%lld artigos digitalizados",
-        "other": "%lld artigos digitalizados"
-      },
-      "pl": {
-        "one": "%lld zeskanowany przedmiot",
-        "few": "%lld zeskanowane przedmioty",
-        "many": "%lld zeskanowanych przedmiotów",
-        "other": "%lld zeskanowanych przedmiotów"
-      },
-      "ja": "%lld点スキャン済み",
-      "nl": {
-        "one": "%lld item gescand",
-        "other": "%lld items gescand"
-      },
-      "cs": {
-        "one": "%lld věc naskenována",
-        "few": "%lld věci naskenovány",
-        "many": "%lld věcí naskenováno",
-        "other": "%lld věcí naskenováno"
-      },
-      "sk": {
-        "one": "%lld vec naskenovaná",
-        "few": "%lld veci naskenované",
-        "many": "%lld vecí naskenovaných",
-        "other": "%lld vecí naskenovaných"
-      },
-      "sv": {
-        "one": "%lld sak skannad",
-        "other": "%lld saker skannade"
-      },
-      "da": {
-        "one": "%lld ting scannet",
-        "other": "%lld ting scannet"
-      }
-    },
     "%lld items sold": {
       "en": {
         "one": "%lld item sold",
@@ -5629,24 +5558,6 @@
       "sv": "Daglig gratis skanning",
       "da": "Daglig gratis scanning"
     },
-    "Data": {
-      "en": "Data",
-      "ro": "Date",
-      "es": "Datos",
-      "de": "Daten",
-      "zh-Hans": "数据",
-      "fr": "Données",
-      "it": "Dati",
-      "pt-BR": "Dados",
-      "pt-PT": "Dados",
-      "pl": "Dane",
-      "ja": "データ",
-      "nl": "Gegevens",
-      "cs": "Data",
-      "sk": "Dáta",
-      "sv": "Data",
-      "da": "Data"
-    },
     "Date": {
       "comment": "Flip sort order.",
       "en": "Date",
@@ -6569,25 +6480,6 @@
       "sk": "Návrh funkcie",
       "sv": "Funktionsönskemål",
       "da": "Ønske om funktion"
-    },
-    "Feel": {
-      "comment": "Settings section: haptics and the guess-first toggle.",
-      "en": "Feel",
-      "ro": "Experiență",
-      "es": "Experiencia",
-      "de": "Bedienung",
-      "zh-Hans": "使用体验",
-      "fr": "Sensations",
-      "it": "Sensazioni",
-      "pt-BR": "Sensação",
-      "pt-PT": "Sensação",
-      "pl": "Odczucia",
-      "ja": "操作感",
-      "nl": "Gevoel",
-      "cs": "Pocit",
-      "sk": "Pocit",
-      "sv": "Känsla",
-      "da": "Fornemmelse"
     },
     "Fees (optional)": {
       "en": "Fees (optional)",
@@ -9378,24 +9270,6 @@
       "sk": "Otvoriť SnapWorth",
       "sv": "Öppna SnapWorth",
       "da": "Åbn SnapWorth"
-    },
-    "Opens My Flips to see the month's results": {
-      "en": "Opens My Flips to see the month's results",
-      "ro": "Deschide Flipuri ca să vezi rezultatele lunii",
-      "es": "Abre Mis reventas para ver los resultados del mes",
-      "de": "Öffnet Meine Flips mit den Ergebnissen des Monats",
-      "zh-Hans": "打开“我的转卖”查看本月结果",
-      "fr": "Ouvre Mes reventes pour voir les résultats du mois",
-      "it": "Apre Le mie rivendite per vedere i risultati del mese",
-      "pt-BR": "Abre Minhas revendas para ver os resultados do mês",
-      "pt-PT": "Abre As minhas revendas para veres os resultados do mês",
-      "pl": "Otwiera Moje flipy z wynikami miesiąca",
-      "ja": "マイリセールを開いて今月の結果を見ます",
-      "nl": "Opent Mijn flips met de resultaten van de maand",
-      "cs": "Otevře Moje flipy s výsledky měsíce",
-      "sk": "Otvorí Moje flipy s výsledkami mesiaca",
-      "sv": "Öppnar Mina flippar för att se månadens resultat",
-      "da": "Åbner Mine flips for at se månedens resultater"
     },
     "Opens iOS Settings so you can allow camera access": {
       "en": "Opens iOS Settings so you can allow camera access",
@@ -12837,24 +12711,6 @@
       "sk": "Hodnotenie vyblednutia",
       "sv": "Solblekningsbetyg",
       "da": "Solblegningsgrad"
-    },
-    "Support": {
-      "en": "Support",
-      "ro": "Asistență",
-      "es": "Ayuda",
-      "de": "Hilfe",
-      "zh-Hans": "帮助",
-      "fr": "Assistance",
-      "it": "Assistenza",
-      "pt-BR": "Suporte",
-      "pt-PT": "Suporte",
-      "pl": "Pomoc",
-      "ja": "サポート",
-      "nl": "Support",
-      "cs": "Podpora",
-      "sk": "Podpora",
-      "sv": "Support",
-      "da": "Support"
     },
     "Switches to the camera to scan an item": {
       "en": "Switches to the camera to scan an item",
@@ -24358,6 +24214,215 @@
       "sk": "naskenovaných vecí",
       "sv": "skannade saker",
       "da": "ting scannet"
+    },
+    "Trending at the thrift this week": {
+      "comment": "My Finds (1.12.1): one row under the finds grid that opens the 'Trending at the thrift' screen (what everyone scanned this week). Keep it close to that screen's title.",
+      "en": "Trending at the thrift this week",
+      "ro": "Ce se caută la second hand săptămâna asta",
+      "es": "Lo que se busca en segunda mano esta semana",
+      "de": "Was diese Woche im Second Hand gefragt ist",
+      "zh-Hans": "本周二手市场的风向",
+      "fr": "La cote en friperie cette semaine",
+      "it": "Di tendenza nell'usato questa settimana",
+      "pt-BR": "Em alta no brechó esta semana",
+      "pt-PT": "Em alta na segunda mão esta semana",
+      "pl": "Na topie w lumpeksach w tym tygodniu",
+      "ja": "今週の古着屋トレンド",
+      "nl": "Trending in de kringloop deze week",
+      "cs": "Tento týden v kurzu v secondhandech",
+      "sk": "Tento týždeň v kurze v secondhandoch",
+      "sv": "Trendar på loppis den här veckan",
+      "da": "Trender i genbrug i denne uge"
+    },
+    "Shows what everyone scanned this week": {
+      "comment": "VoiceOver hint on the My Finds row 'Trending at the thrift this week' (1.12.1): opens the screen of anonymous, aggregated scans from all users.",
+      "en": "Shows what everyone scanned this week",
+      "ro": "Arată ce au scanat toți săptămâna asta",
+      "es": "Muestra lo que todos han escaneado esta semana",
+      "de": "Zeigt, was diese Woche alle gescannt haben",
+      "zh-Hans": "显示本周大家扫描了什么",
+      "fr": "Montre ce que tout le monde a scanné cette semaine",
+      "it": "Mostra cosa hanno scansionato tutti questa settimana",
+      "pt-BR": "Mostra o que todo mundo escaneou esta semana",
+      "pt-PT": "Mostra o que todos digitalizaram esta semana",
+      "pl": "Pokazuje, co wszyscy zeskanowali w tym tygodniu",
+      "ja": "今週みんながスキャンしたものを表示します",
+      "nl": "Toont wat iedereen deze week heeft gescand",
+      "cs": "Ukáže, co tento týden skenovali všichni",
+      "sk": "Ukáže, čo tento týždeň skenovali všetci",
+      "sv": "Visar vad alla har skannat den här veckan",
+      "da": "Viser, hvad alle har scannet i denne uge"
+    },
+    "%@ invested": {
+      "comment": "My Flips header (1.12.1), one part of the line under the profit: what was paid for the items sold in the headline's period (this month for free users, all-time for Pro). %@ is a money amount. Joined to the other parts with ' · '.",
+      "en": "%@ invested",
+      "ro": "%@ investiți",
+      "es": "%@ invertidos",
+      "de": "%@ investiert",
+      "zh-Hans": "已投入 %@",
+      "fr": "%@ investis",
+      "it": "%@ investiti",
+      "pt-BR": "%@ investidos",
+      "pt-PT": "%@ investidos",
+      "pl": "%@ zainwestowane",
+      "ja": "%@ 投資",
+      "nl": "%@ geïnvesteerd",
+      "cs": "%@ investováno",
+      "sk": "%@ investované",
+      "sv": "%@ investerat",
+      "da": "%@ investeret"
+    },
+    "%lld not sold yet": {
+      "comment": "My Flips header (1.12.1), last part of the line under the profit: how many items are owned or listed and not sold. Joined to the other parts with ' · '.",
+      "en": "%lld not sold yet",
+      "ro": "Încă nevândute: %lld",
+      "es": "%lld sin vender aún",
+      "de": "%lld noch nicht verkauft",
+      "zh-Hans": "%lld 件还没卖出",
+      "fr": {
+        "one": "%lld pas encore vendu",
+        "many": "%lld pas encore vendus",
+        "other": "%lld pas encore vendus"
+      },
+      "it": {
+        "one": "%lld non ancora venduto",
+        "many": "%lld non ancora venduti",
+        "other": "%lld non ancora venduti"
+      },
+      "pt-BR": {
+        "one": "%lld ainda não vendido",
+        "many": "%lld ainda não vendidos",
+        "other": "%lld ainda não vendidos"
+      },
+      "pt-PT": {
+        "one": "%lld ainda não vendido",
+        "many": "%lld ainda não vendidos",
+        "other": "%lld ainda não vendidos"
+      },
+      "pl": "Jeszcze niesprzedane: %lld",
+      "ja": "未売却 %lld点",
+      "nl": "%lld nog niet verkocht",
+      "cs": "Zatím neprodáno: %lld",
+      "sk": "Zatiaľ nepredané: %lld",
+      "sv": {
+        "one": "%lld inte såld än",
+        "other": "%lld inte sålda än"
+      },
+      "da": "%lld ikke solgt endnu"
+    },
+    "Insights": {
+      "comment": "My Flips (1.12.1): title of the row that opens the stats screen (average ROI, best flip, invested, last 6 months chart), and that screen's navigation title. Keep short.",
+      "en": "Insights",
+      "ro": "Statistici",
+      "es": "Estadísticas",
+      "de": "Einblicke",
+      "zh-Hans": "洞察",
+      "fr": "Statistiques",
+      "it": "Statistiche",
+      "pt-BR": "Estatísticas",
+      "pt-PT": "Estatísticas",
+      "pl": "Statystyki",
+      "ja": "インサイト",
+      "nl": "Inzichten",
+      "cs": "Přehledy",
+      "sk": "Prehľady",
+      "sv": "Insikter",
+      "da": "Indsigt"
+    },
+    "Avg ROI, best flip, last 6 months": {
+      "comment": "My Flips (1.12.1): subtitle under 'Insights', listing what that screen holds. Uses the same words as the 'Avg ROI', 'Best flip' and 'Last 6 months' labels on it.",
+      "en": "Avg ROI, best flip, last 6 months",
+      "ro": "ROI mediu, cel mai bun flip, ultimele 6 luni",
+      "es": "ROI medio, mejor reventa, últimos 6 meses",
+      "de": "Ø ROI, bester Flip, letzte 6 Monate",
+      "zh-Hans": "平均回报率、最赚的一笔、最近 6 个月",
+      "fr": "ROI moyen, meilleure revente, 6 derniers mois",
+      "it": "ROI medio, rivendita migliore, ultimi 6 mesi",
+      "pt-BR": "ROI médio, melhor revenda, últimos 6 meses",
+      "pt-PT": "ROI médio, melhor revenda, últimos 6 meses",
+      "pl": "Śr. ROI, najlepszy flip, ostatnie 6 miesięcy",
+      "ja": "平均ROI・最高のリセール・過去6か月",
+      "nl": "Gem. ROI, beste flip, laatste 6 maanden",
+      "cs": "Prům. ROI, nejlepší flip, posledních 6 měsíců",
+      "sk": "Priem. ROI, najlepší flip, posledných 6 mesiacov",
+      "sv": "Snitt-ROI, bästa flipp, senaste 6 månaderna",
+      "da": "Gns. ROI, bedste flip, seneste 6 måneder"
+    },
+    "Preferences": {
+      "comment": "Settings section header (1.12.1): Notifications, Guess before the estimate, Tag's tips, App icon, Haptic feedback. Replaces the old 'Feel' header. Keep short.",
+      "en": "Preferences",
+      "ro": "Preferințe",
+      "es": "Preferencias",
+      "de": "Einstellungen",
+      "zh-Hans": "偏好设置",
+      "fr": "Préférences",
+      "it": "Preferenze",
+      "pt-BR": "Preferências",
+      "pt-PT": "Preferências",
+      "pl": "Preferencje",
+      "ja": "環境設定",
+      "nl": "Voorkeuren",
+      "cs": "Předvolby",
+      "sk": "Predvoľby",
+      "sv": "Inställningar",
+      "da": "Præferencer"
+    },
+    "Help and feedback": {
+      "comment": "Settings section header (1.12.1): What's New, Suggest a feature, Report a bug, Rate SnapWorth. Replaces the old 'Support' header.",
+      "en": "Help and feedback",
+      "ro": "Ajutor și feedback",
+      "es": "Ayuda y comentarios",
+      "de": "Hilfe und Feedback",
+      "zh-Hans": "帮助与反馈",
+      "fr": "Aide et commentaires",
+      "it": "Aiuto e feedback",
+      "pt-BR": "Ajuda e feedback",
+      "pt-PT": "Ajuda e feedback",
+      "pl": "Pomoc i opinie",
+      "ja": "ヘルプとフィードバック",
+      "nl": "Hulp en feedback",
+      "cs": "Nápověda a zpětná vazba",
+      "sk": "Pomoc a spätná väzba",
+      "sv": "Hjälp och feedback",
+      "da": "Hjælp og feedback"
+    },
+    "Privacy and data": {
+      "comment": "Settings section header (1.12.1): analytics and sale-sharing toggles, delete shared sales, delete server data, clear scan history. Replaces the old 'Privacy' and 'Data' headers.",
+      "en": "Privacy and data",
+      "ro": "Confidențialitate și date",
+      "es": "Privacidad y datos",
+      "de": "Datenschutz und Daten",
+      "zh-Hans": "隐私与数据",
+      "fr": "Confidentialité et données",
+      "it": "Privacy e dati",
+      "pt-BR": "Privacidade e dados",
+      "pt-PT": "Privacidade e dados",
+      "pl": "Prywatność i dane",
+      "ja": "プライバシーとデータ",
+      "nl": "Privacy en gegevens",
+      "cs": "Soukromí a data",
+      "sk": "Súkromie a dáta",
+      "sv": "Integritet och data",
+      "da": "Privatliv og data"
+    },
+    "Opens this month's insights": {
+      "comment": "VoiceOver hint on My Flips' monthly recap banner: opens the Insights screen with the month's chart.",
+      "en": "Opens this month's insights",
+      "ro": "Deschide statisticile lunii",
+      "es": "Abre las estadísticas del mes",
+      "de": "Öffnet die Einblicke für diesen Monat",
+      "zh-Hans": "打开本月的洞察",
+      "fr": "Ouvre les statistiques du mois",
+      "it": "Apre le statistiche del mese",
+      "pt-BR": "Abre as estatísticas do mês",
+      "pt-PT": "Abre as estatísticas do mês",
+      "pl": "Otwiera statystyki z tego miesiąca",
+      "ja": "今月のインサイトを開きます",
+      "nl": "Opent de inzichten van deze maand",
+      "cs": "Otevře přehled za tento měsíc",
+      "sk": "Otvorí prehľad za tento mesiac",
+      "sv": "Öppnar månadens insikter",
+      "da": "Åbner månedens indsigter"
     }
   }
 }

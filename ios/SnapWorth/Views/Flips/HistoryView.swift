@@ -22,7 +22,6 @@ struct HistoryView: View {
     /// The card a result zooms out of (`snapZoomSource`).
     @Namespace private var zoom
     @State private var isEditing = false
-    @State private var recapLabel: String?
     @State private var wrapped: ThriftWrapped?
     @State private var isTestBuild = false
     @State private var trends: Trends?
@@ -74,28 +73,9 @@ struct HistoryView: View {
                 let shown = filteredResults
 
                 ScrollView {
-                    VStack(spacing: 20) {
+                    VStack(spacing: 16) {
 
-                        // ── Recap ready banner (notification fallback) ─────────
-                        if let recapLabel {
-                            RecapBanner(month: recapLabel) {
-                                NotificationManager.shared.markRecapViewed()
-                                self.recapLabel = nil
-                                NotificationCenter.default.post(name: .snapOpenFlips, object: nil)
-                            }
-                            .padding(.horizontal, hPad)
-                        }
-
-                        // ── Year in Finds (December and January) ──────────────
-                        if let year = ThriftWrapped.offeredYear(isTestBuild: isTestBuild),
-                           let card = ThriftWrapped(results: results, year: year) {
-                            WrappedBanner(year: year) {
-                                wrapped = card
-                            }
-                            .padding(.horizontal, hPad)
-                        }
-
-                        // ── Total banner ───────────────────────────────────────
+                        // ── Total ──────────────────────────────────────────────
                         if !results.isEmpty {
                             PortfolioBanner(
                                 totalValue: vm.totalValue(from: results),
@@ -115,35 +95,26 @@ struct HistoryView: View {
                             .padding(.horizontal, hPad)
                         }
 
+                        // ── One banner at most: Year in Finds, else the vote ───
+                        // Four banners and a survey once stood between the
+                        // title and the grid, which started three screens down.
+                        if let year = ThriftWrapped.offeredYear(isTestBuild: isTestBuild),
+                           let card = ThriftWrapped(results: results, year: year) {
+                            WrappedBanner(year: year) {
+                                wrapped = card
+                            }
+                            .padding(.horizontal, hPad)
+                        } else if voteCard != .hidden {
+                            FeatureVoteSlot(state: voteCard, onVote: castVote, onDismiss: dismissVote)
+                                .padding(.horizontal, hPad)
+                        }
+
                         // ── First run: the way to a first scan ─────────────────
-                        // Above the trending card, not below it. Below it,
-                        // "Start scanning" sat under the tab bar on a 6.3"
-                        // iPhone, so a new user's first look at this tab had
-                        // no action on screen.
                         if results.isEmpty {
                             EmptyFindsView()
                                 .frame(maxWidth: .infinity)
                                 .padding(.horizontal, hPad)
                                 .padding(.vertical, 12)
-                        }
-
-                        // ── Trending at the thrift ─────────────────────────────
-                        if let trends, !trends.isEmpty {
-                            TrendingCard(
-                                trends: trends,
-                                isPro: purchaseService.isSubscribed,
-                                onUnlock: {
-                                    paywallTrigger = .trends
-                                    showPaywall = true
-                                }
-                            )
-                            .padding(.horizontal, hPad)
-                        }
-
-                        // ── What should we add next? (once) ───────────────────
-                        if voteCard != .hidden {
-                            FeatureVoteSlot(state: voteCard, onVote: castVote, onDismiss: dismissVote)
-                                .padding(.horizontal, hPad)
                         }
 
                         // ── Search ─────────────────────────────────────────────
@@ -177,7 +148,7 @@ struct HistoryView: View {
 
                         // ── Grid ───────────────────────────────────────────────
                         if results.isEmpty {
-                            // The empty state is above the trending card.
+                            // The empty state is above, with the banner.
                             EmptyView()
                         } else if shown.isEmpty {
                             NoSearchResultsView(query: vm.searchText)
@@ -231,6 +202,26 @@ struct HistoryView: View {
                             }
                             .padding(.horizontal, hPad)
                             .snapAnimation(.spring(duration: 0.25), value: isEditing)
+                        }
+
+                        // ── Trending at the thrift: its own screen ─────────────
+                        // Community data, not the user's own finds, so it is
+                        // one row under the grid rather than a card above it.
+                        if let trends, !trends.isEmpty {
+                            NavigationLink {
+                                TrendingScreen(
+                                    trends: trends,
+                                    isPro: purchaseService.isSubscribed,
+                                    onUnlock: {
+                                        paywallTrigger = .trends
+                                        showPaywall = true
+                                    }
+                                )
+                            } label: {
+                                TrendingRow()
+                            }
+                            .buttonStyle(.plain)
+                            .padding(.horizontal, hPad)
                         }
                     }
                     .padding(.top, 8)
@@ -299,12 +290,11 @@ struct HistoryView: View {
                 // clear — see `libraryEmptied`.
                 vm.libraryEmptied()
             }
-            .task { recapLabel = NotificationManager.shared.readyRecapLabel() }
             .onAppear { voteCard = FeatureVote.initialState(findCount: results.count) }
             .onDisappear { if voteCard == .thanked { voteCard = .hidden } }
-            // Best-effort: a failure leaves the card absent, which is the same
+            // Best-effort: a failure leaves the row absent, which is the same
             // as a quiet week. Never an error banner — this is a nice-to-have
-            // above the user's own finds, not something they asked for.
+            // beside the user's own finds, not something they asked for.
             // `.task(id:)`, so buying from this very card re-fetches. Without
             // the id it ran once per appearance and the paywall sheet
             // dismissing in place is not an appearance, so the Pro sections
@@ -312,7 +302,12 @@ struct HistoryView: View {
             // the cache's full thirty minutes, whichever was longer.
             .task(id: purchaseService.isSubscribed) {
                 let isPro = purchaseService.isSubscribed
-                trends = try? await TrendsAPIClient.shared.fetch(isPro: isPro)
+                // A failed re-fetch keeps the last week rather than clearing
+                // it: clearing removes the row, which pops the trending screen
+                // out from under someone who just bought Pro on it.
+                if let fresh = try? await TrendsAPIClient.shared.fetch(isPro: isPro) {
+                    trends = fresh
+                }
             }
         }
         .sheet(isPresented: $showPaywall) {
@@ -400,8 +395,8 @@ struct HistoryView: View {
     }
 }
 
-// MARK: - Recap Banner (notification fallback → My Flips)
-private struct RecapBanner: View {
+// MARK: - Recap Banner (notification fallback, shown in My Flips)
+struct RecapBanner: View {
     let month: String
     let onTap: () -> Void
 
@@ -435,7 +430,7 @@ private struct RecapBanner: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Your \(month) recap is ready"))
-        .accessibilityHint("Opens My Flips to see the month's results")
+        .accessibilityHint("Opens this month's insights")
         .accessibilityAddTraits(.isButton)
         // Time-sensitive banner: surface it before the rest of the list.
         .accessibilitySortPriority(100)
@@ -455,33 +450,39 @@ private struct PortfolioBanner: View {
     var isPro: Bool = true
     var onUnlock: () -> Void = {}
 
-    /// "41 items scanned", inflected once, for both the card and VoiceOver.
-    private var scannedPhrase: String { String(localized: "\(count) items scanned") }
+    /// "38 finds", inflected once, for both the header and VoiceOver.
+    private var findsPhrase: String { String(localized: "\(count) finds") }
 
     /// The headline stop's value: the total, the count, and the insight line
     /// when there is one — it is drawn inside the headline, so it is read
     /// with it.
     private var headlineValue: String {
-        let total = String(localized: "\(totalValue), from \(scannedPhrase)")
+        let total = String(localized: "\(totalValue), from \(findsPhrase)")
         guard let insightLine else { return total }
         return String(localized: "\(total). \(insightLine)",
                       comment: "VoiceOver: the portfolio total sentence, then the insight line under it.")
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text("Your finds are worth")
                     .font(.snapCaption)
                     .foregroundStyle(Color.snapWarmGray)
 
-                Text(totalValue)
-                    .font(.fraunces(36, weight: .bold))
-                    .foregroundStyle(Color.snapSageText)
-
-                Text(scannedPhrase)
-                    .font(.snapCaption)
-                    .foregroundStyle(Color.snapWarmGray)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(totalValue)
+                        .font(.fraunces(30, weight: .bold))
+                        .foregroundStyle(Color.snapSageText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text(verbatim: "·")
+                        .font(.snapCaption)
+                        .foregroundStyle(Color.snapWarmGray)
+                    Text(findsPhrase)
+                        .font(.snapCaption)
+                        .foregroundStyle(Color.snapWarmGray)
+                }
 
                 // At most one line, and only when there is something to act on —
                 // see HistoryViewModel.insightLine.
@@ -509,11 +510,12 @@ private struct PortfolioBanner: View {
             TrendStrip(trend: trend, isPro: isPro, onUnlock: onUnlock)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(20)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .background(Color.snapSage.opacity(0.10))
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(Color.snapSage.opacity(0.2), lineWidth: 1)
         )
         .accessibilityElement(children: .contain)
@@ -593,9 +595,8 @@ private struct TrendStrip: View {
                 Sparkline(points: trend)
                     .stroke(Color.snapSage, style: StrokeStyle(
                         lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    .frame(height: 44)
-                    .padding(.top, 8)
-                    .blur(radius: isPro ? 0 : 6)
+                    .frame(height: 28)
+                    .blur(radius: isPro ? 0 : 5)
                     // What the line shows, in words: where it starts and where
                     // it ends. A bare shape gives a Pro user nothing for the
                     // feature they pay for.
@@ -614,11 +615,11 @@ private struct TrendStrip: View {
 
     private var unlockButton: some View {
         Button(action: onUnlock) {
-            Text("Unlock value history")
+            Label("Unlock value history", systemImage: "lock.fill")
                 .font(.snapCaption.weight(.semibold))
                 .foregroundStyle(Color.snapSageText)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 5)
                 .background(Capsule().fill(Color.snapCard))
                 .overlay(Capsule().strokeBorder(
                     Color.snapSage.opacity(0.35), lineWidth: 1))
@@ -821,6 +822,54 @@ struct TrendingCard: View {
     }
 }
 
+/// The My Finds row that opens the trending screen.
+private struct TrendingRow: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "chart.line.uptrend.xyaxis")
+                .snapSymbol(16, weight: .medium)
+                .foregroundStyle(Color.snapTerracottaText)
+                .frame(width: 24)
+                .accessibilityHidden(true)
+            Text("Trending at the thrift this week")
+                .font(.snapBody)
+                .foregroundStyle(Color.snapEspresso)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right")
+                .snapSymbol(13, weight: .semibold)
+                .foregroundStyle(Color.snapWarmGray)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .background(Color.snapCard)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Shows what everyone scanned this week")
+    }
+}
+
+/// `TrendingCard`, pushed from My Finds.
+private struct TrendingScreen: View {
+    let trends: Trends
+    let isPro: Bool
+    let onUnlock: () -> Void
+
+    var body: some View {
+        ScrollView {
+            TrendingCard(trends: trends, isPro: isPro, onUnlock: onUnlock)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+        }
+        .background(Color.snapBackground)
+        .navigationTitle("Trending at the thrift")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
 // MARK: - Search tab (iOS 26)
 
 /// The tab bar's search tab on iOS 26, where the field sits at the bottom of
@@ -997,7 +1046,7 @@ private struct FeatureVoteCard: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("What should SnapWorth add next?")
@@ -1025,7 +1074,7 @@ private struct FeatureVoteCard: View {
             }
             optionRow(String(localized: "Something else…"), icon: "ellipsis.bubble") { onVote(nil) }
         }
-        .padding(16)
+        .padding(12)
         .background(Color.snapCard)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
@@ -1049,7 +1098,7 @@ private struct FeatureVoteCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
-            .padding(.vertical, 10)
+            .padding(.vertical, 6)
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .background(Color.snapTerracotta.opacity(0.08))
