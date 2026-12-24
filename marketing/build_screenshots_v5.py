@@ -68,6 +68,12 @@ TAG_AT = (1150, 2660, 390, 6)  # centre, size, tilt
 TAG = {"01_result": "wow", "02_scan": "hi-wave", "03_thrift-flip": "yay",
        "04_my-finds": "love", "05_my-flips": "wink"}
 
+# The app icon, on the scan frame only, as in the live set's second frame.
+APP_ICON = ROOT / "ios/SnapWorth/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
+ICON_FRAME = "02_scan"
+ICON_MAX = 250
+PHONE_TOP = 740  # about where the turned phone's top edge sits
+
 SCREEN_W = 820
 SCREEN_H = round(SCREEN_W * H / W)
 BEZEL = 26
@@ -313,6 +319,31 @@ def card_cutout(cap: Image.Image, box, explicit: bool) -> Image.Image:
     return crop
 
 
+def icon_layer(cap_bottom: float) -> Image.Image:
+    """The app icon in the gap between the caption and the phone, as large
+    as that gap allows: two-line captions in some languages leave less."""
+    gap = PHONE_TOP - cap_bottom
+    size = int(max(150, min(ICON_MAX, gap - 70)))
+    cy = cap_bottom + max(gap, size + 40) / 2
+    k = 4
+    icon = Image.open(APP_ICON).convert("RGBA").resize((size, size), Image.LANCZOS)
+    m = Image.new("L", (size * k, size * k), 0)
+    # iOS draws the icon as a squircle; a 22.4% corner is the usual stand-in.
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, size * k - 1, size * k - 1), round(size * k * 0.224), fill=255)
+    icon.putalpha(m.resize((size, size), Image.LANCZOS))
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    # The shadow gets room around it, or its blur stops in a hard square.
+    pad = 60
+    a = Image.new("L", (size + 2 * pad, size + 2 * pad), 0)
+    a.paste(icon.split()[3].point(lambda v: v * 0.35), (pad, pad))
+    sh = Image.new("RGBA", a.size, (28, 26, 23, 0))
+    sh.putalpha(a.filter(ImageFilter.GaussianBlur(18)))
+    at = (W // 2 - size // 2, round(cy - size / 2))
+    layer.alpha_composite(sh, (at[0] - pad, at[1] - pad + 24))
+    layer.alpha_composite(icon, at)
+    return layer
+
+
 def tag_layer(pose: str, x: int, y: int, size: int, tilt: float) -> Image.Image:
     """Tag standing beside the phone, with a soft shadow of its own."""
     im = Image.open(STICKERS / f"{pose}.sticker" / f"tag-{pose}.png")
@@ -411,6 +442,9 @@ def main() -> int:
                 # Chromium tears a page with this many 3D layers.
                 frame = Image.open(out).convert("RGBA")
                 frame.alpha_composite(phone_layer(f, caps[f]))
+                if f == ICON_FRAME:
+                    cap_bottom = pg.evaluate(f"document.querySelectorAll('.cap')[{i}].getBoundingClientRect().bottom")
+                    frame.alpha_composite(icon_layer(cap_bottom))
                 frame.convert("RGB").save(out)
                 print(out.relative_to(ROOT))
         browser.close()
