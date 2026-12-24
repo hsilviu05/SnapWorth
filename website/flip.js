@@ -64,7 +64,21 @@
     return isFinite(n) && n > 0 ? n : 0;
   }
 
+  /* Mirrors FlipMath.maxPurchasePrice (1.11, "Pay up to"): the verdict's
+     sum solved for the shop price. Fees depend on the resale price alone, so
+     this is exact. Rounded down to the cent, as the app does, so paying it
+     never misses the target by a fraction; the 1e-7 keeps a float that
+     should be a whole cent (68 → 67.99999999) from losing one. Negative when
+     nothing reaches the target; null without a resale price. Negative
+     shipping or target count as 0. website/seo/check_flip_math.py runs the
+     app's own test cases through it. */
+  function maxPurchase(fee, resale, ship, target) {
+    if (!(resale > 0)) return null;
+    var exact = resale - (fee ? feesOn(fee, resale) : 0) - Math.max(0, ship) - Math.max(0, target);
+    return Math.floor(exact * 100 + 1e-7) / 100;
+  }
+
   function money(n) { return (n < 0 ? "−$" : "$") + Math.abs(n).toFixed(2); }
 
-  root.SnapFlip = { feesOn: feesOn, num: num, money: money };
+  root.SnapFlip = { feesOn: feesOn, num: num, money: money, maxPurchase: maxPurchase };
 })(window);

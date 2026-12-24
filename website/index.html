@@ -1268,6 +1268,23 @@ a:focus-visible, button:focus-visible, summary:focus-visible, label:focus-within
 .tf-out.is-bad .tf-row.net span:last-child { color: var(--terra-text); }
 .tf-note { font-size: 13px; line-height: 1.6; color: var(--text-muted); margin: 22px 0 0; }
 
+.tf-more { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+.tf-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 26px 30px; }
+.tf-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.tf-card-head .tf-label { margin: 0; }
+.tf-pay { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 900; color: var(--ink);
+  font-variant-numeric: tabular-nums; }
+.tf-card-line { font-size: 16px; line-height: 1.55; color: var(--ink-2); margin: 0; }
+.tf-card-note { font-size: 13px; line-height: 1.55; color: var(--text-muted); margin: 10px 0 0; }
+.tf-oc { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: baseline;
+  padding: 9px 0; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.tf-oc:last-child { border-bottom: none; }
+.tf-oc .k { color: var(--ink-2); }
+.tf-oc.is-exp .k { font-weight: 700; color: var(--ink); }
+.tf-oc .r { color: var(--warm-gray); font-size: 14px; }
+.tf-oc .n { font-weight: 700; color: var(--sage-text); min-width: 64px; text-align: right; }
+.tf-oc .n.is-bad { color: var(--terra-text); }
+@media (max-width: 860px) { .tf-more { grid-template-columns: 1fr; } .tf-card { padding: 22px 22px; } }
 .tf-foot { margin-top: 28px; display: flex; gap: 20px; align-items: stretch; flex-wrap: wrap; }
 .tf-foot-dark { flex: 1; min-width: 420px; background: var(--band); border-radius: 24px;
   padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
@@ -1470,6 +1487,8 @@ section.tag-spot { outline-offset: -6px; border-radius: 0; }
   .hd-h1 .hw:nth-of-type(4) > * { animation-delay: .30s }
   .hd-h1 .hw:nth-of-type(5) > * { animation-delay: .40s }
   .hd-h1 .hw:nth-of-type(6) > * { animation-delay: .47s }
+  .hd-h1 .hw:nth-of-type(7) > * { animation-delay: .54s }
+  .hd-h1 .hw:nth-of-type(8) > * { animation-delay: .64s }
   @keyframes scrawlDraw { to { stroke-dashoffset: 0; } }
   .hw-scrawl path { stroke-dasharray: 1; stroke-dashoffset: 1;
     animation: scrawlDraw .5s ease-out 1.05s forwards; }
@@ -1748,11 +1767,11 @@ details[open] .faq-x::after { transform: rotate(90deg); }
            rises out of it; with reduced motion or CSS animations off they are
            simply visible in place. The scrawled underline is drawn, not a
            border, so it can be struck through like a pen stroke. -->
-      <h1 class="hd-h1"><span class="hw"><span>Know</span></span> <span class="hw"><span>the</span></span> <span class="hw"><span>profit</span></span> <span class="hw hw-em"><em>before<svg class="hw-scrawl" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C 55 3, 110 13, 196 6" pathLength="1" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></em></span> <span class="hw"><span>you</span></span> <span class="hw"><span>buy.</span></span></h1>
+      <h1 class="hd-h1"><span class="hw"><span>Know</span></span> <span class="hw"><span>what</span></span> <span class="hw"><span>it&rsquo;s</span></span> <span class="hw"><span>worth.</span></span><br> <span class="hw"><span>Know</span></span> <span class="hw"><span>what</span></span> <span class="hw"><span>to</span></span> <span class="hw hw-em"><em>pay.<svg class="hw-scrawl" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10 C 55 3, 110 13, 196 6" pathLength="1" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></em></span></h1>
 
       <div class="hd-grid">
         <div class="hd-col">
-          <p class="hd-lede">Photograph an item on the rack. SnapWorth returns an AI-estimated resale range, then Thrift Flip shows what&rsquo;s actually left after the marketplace takes its cut &mdash; while you&rsquo;re still holding the thing.</p>
+          <p class="hd-lede">Photograph an item on the rack. SnapWorth returns an AI-estimated resale range, then Thrift Flip tells you the most to pay for it and what&rsquo;s left after the marketplace takes its cut, while you&rsquo;re still holding the thing.</p>
 
           <div class="hd-actions">
             <a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=site_hero&amp;mt=8" data-ct="site_hero" class="hd-cta"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg> Download on the App Store</a>
@@ -1884,13 +1903,13 @@ details[open] .faq-x::after { transform: rotate(90deg); }
                    dollars: what "Run the numbers" puts in Thrift Flip's resale
                    box. check_homepage_ranges.py holds it to the guide. -->
               <button type="button" class="sd-chip" aria-pressed="true"
-                data-photo="finds/nike-air-max-90-thumb.webp" data-slug="nike-air-max-90" data-name="Nike Air Max 90" data-range="$40&ndash;$120" data-conf="High confidence" data-fill="80" data-flip="68">Air Max 90</button>
+                data-photo="finds/nike-air-max-90-thumb.webp" data-slug="nike-air-max-90" data-name="Nike Air Max 90" data-range="$40&ndash;$120" data-conf="High confidence" data-fill="80" data-low="40" data-high="120" data-flip="68">Air Max 90</button>
               <button type="button" class="sd-chip" aria-pressed="false"
-                data-photo="finds/le-creuset-dutch-oven-thumb.webp" data-slug="le-creuset-dutch-oven" data-name="Le Creuset Dutch Oven" data-range="$70&ndash;$250" data-conf="High confidence" data-fill="85" data-flip="135">Le Creuset</button>
+                data-photo="finds/le-creuset-dutch-oven-thumb.webp" data-slug="le-creuset-dutch-oven" data-name="Le Creuset Dutch Oven" data-range="$70&ndash;$250" data-conf="High confidence" data-fill="85" data-low="70" data-high="250" data-flip="135">Le Creuset</button>
               <button type="button" class="sd-chip" aria-pressed="false"
-                data-photo="finds/levis-501-vintage-thumb.webp" data-slug="levis-501-vintage" data-name="Vintage Levi&rsquo;s 501" data-range="$20&ndash;$90" data-conf="Medium confidence" data-fill="58" data-flip="45">Levi&rsquo;s 501</button>
+                data-photo="finds/levis-501-vintage-thumb.webp" data-slug="levis-501-vintage" data-name="Vintage Levi&rsquo;s 501" data-range="$20&ndash;$90" data-conf="Medium confidence" data-fill="58" data-low="20" data-high="90" data-flip="45">Levi&rsquo;s 501</button>
               <button type="button" class="sd-chip" aria-pressed="false"
-                data-photo="finds/kitchenaid-stand-mixer-thumb.webp" data-slug="kitchenaid-stand-mixer" data-name="KitchenAid Stand Mixer" data-range="$120&ndash;$300" data-conf="High confidence" data-fill="80" data-flip="175">KitchenAid</button>
+                data-photo="finds/kitchenaid-stand-mixer-thumb.webp" data-slug="kitchenaid-stand-mixer" data-name="KitchenAid Stand Mixer" data-range="$120&ndash;$300" data-conf="High confidence" data-fill="80" data-low="120" data-high="300" data-flip="175">KitchenAid</button>
             </div>
             <button type="button" class="hd-flip" id="hd-flip">Run the numbers on this find &darr;</button>
           </div>
@@ -2019,7 +2038,7 @@ details[open] .faq-x::after { transform: rotate(90deg); }
               <tr><th scope="row">Used</th><td>$40&ndash;$50</td></tr>
             </table>
             <div class="ex-acts">
-              <button type="button" class="ex-flip" data-flip="68" data-name="Nike Air Max 90">Run the numbers &darr;</button>
+              <button type="button" class="ex-flip" data-low="40" data-high="120" data-flip="68" data-name="Nike Air Max 90">Run the numbers &darr;</button>
               <a class="ex-guide" href="/worth/nike-air-max-90">Full guide &rarr;</a>
             </div>
           </div>
@@ -2046,7 +2065,7 @@ details[open] .faq-x::after { transform: rotate(90deg); }
               <tr><th scope="row">Worn</th><td>$40&ndash;$55</td></tr>
             </table>
             <div class="ex-acts">
-              <button type="button" class="ex-flip" data-flip="78" data-name="Coach Leather Handbag">Run the numbers &darr;</button>
+              <button type="button" class="ex-flip" data-low="40" data-high="150" data-flip="78" data-name="Coach Leather Handbag">Run the numbers &darr;</button>
               <a class="ex-guide" href="/worth/coach-leather-handbag">Full guide &rarr;</a>
             </div>
           </div>
@@ -2073,7 +2092,7 @@ details[open] .faq-x::after { transform: rotate(90deg); }
               <tr><th scope="row">Worn / flawed</th><td>$20&ndash;$30</td></tr>
             </table>
             <div class="ex-acts">
-              <button type="button" class="ex-flip" data-flip="45" data-name="Vintage Levi&rsquo;s 501 Jeans">Run the numbers &darr;</button>
+              <button type="button" class="ex-flip" data-low="20" data-high="90" data-flip="45" data-name="Vintage Levi&rsquo;s 501 Jeans">Run the numbers &darr;</button>
               <a class="ex-guide" href="/worth/levis-501-vintage">Full guide &rarr;</a>
             </div>
           </div>
@@ -2100,7 +2119,7 @@ details[open] .faq-x::after { transform: rotate(90deg); }
               <tr><th scope="row">Cosmetic wear</th><td>$120&ndash;$145</td></tr>
             </table>
             <div class="ex-acts">
-              <button type="button" class="ex-flip" data-flip="175" data-name="KitchenAid Stand Mixer">Run the numbers &darr;</button>
+              <button type="button" class="ex-flip" data-low="120" data-high="300" data-flip="175" data-name="KitchenAid Stand Mixer">Run the numbers &darr;</button>
               <a class="ex-guide" href="/worth/kitchenaid-stand-mixer">Full guide &rarr;</a>
             </div>
           </div>
@@ -2153,6 +2172,10 @@ details[open] .faq-x::after { transform: rotate(90deg); }
               <span>Shipping</span>
               <span class="tf-money"><span class="sym">$</span><input type="text" inputmode="decimal" id="tf-ship" value="8" aria-label="Shipping cost in dollars"></span>
             </label>
+            <label class="tf-field">
+              <span>Target profit</span>
+              <span class="tf-money"><span class="sym">$</span><input type="text" inputmode="decimal" id="tf-target" value="" placeholder="0" aria-label="Target profit in dollars, optional"></span>
+            </label>
           </div>
           <p class="tf-from" id="tf-from" aria-live="polite"></p>
         </div>
@@ -2184,6 +2207,26 @@ details[open] .faq-x::after { transform: rotate(90deg); }
           <div class="tf-row total"><span>&minus; Paid</span><span id="tf-r-paid">$18.00</span></div>
           <div class="tf-row net"><span>Net</span><span id="tf-r-net">+$50</span></div>
           <p class="tf-note" id="tf-note">Poshmark takes 20% &mdash; or a flat $2.95 on sales under $15.</p>
+        </div>
+      </div>
+
+      <!-- New in 1.11. Pay up to is FlipMath.maxPurchasePrice (flip.js
+           maxPurchase, held to the app's test cases by check_flip_math.py);
+           the static text is the worked example above at no target. Profit by
+           outcome uses the scan's own price ladder in the app (Pro); here
+           there is no scan, so it appears once a find is picked and uses that
+           guide's low, typical and top prices. -->
+      <div class="tf-more">
+        <div class="tf-card" aria-live="polite">
+          <div class="tf-card-head"><span class="tf-label">Pay up to</span><span class="tf-pay" id="tf-pay">$68.00</span></div>
+          <p class="tf-card-line" id="tf-pay-line">Pay up to $68.00 to break even.</p>
+          <p class="tf-card-note">The most to pay in the shop for your target profit, before you&rsquo;ve even typed the price tag.</p>
+        </div>
+        <div class="tf-card" id="tf-outcomes">
+          <div class="tf-card-head"><span class="tf-label">Profit by outcome</span></div>
+          <div id="tf-outcome-rows" hidden></div>
+          <p class="tf-card-line" id="tf-outcome-empty">Pick a find above and press Run the numbers to see your profit at its floor, expected and best-case price.</p>
+          <p class="tf-card-note" id="tf-outcome-note" hidden></p>
         </div>
       </div>
 
@@ -2813,6 +2856,9 @@ details[open] .faq-x::after { transform: rotate(90deg); }
   if (!out) return;
 
   var paidEl = $("tf-paid"), resaleEl = $("tf-resale"), shipEl = $("tf-ship");
+  var targetEl = $("tf-target");
+  /* The find "Run the numbers" last came from, for Profit by outcome. */
+  var outcome = null;
   var chips = document.querySelectorAll(".tf-chip");
   var mp = "poshmark";
 
@@ -2856,6 +2902,58 @@ details[open] .faq-x::after { transform: rotate(90deg); }
        the net row all key off it, so they can never disagree. */
     $("tf-verdict").classList.toggle("is-bad", !good);
     out.classList.toggle("is-bad", !good);
+
+    renderPayUpTo(fee, resale, ship);
+    renderOutcomes(fee, paid, ship);
+  }
+
+  /* The app's payUpToCard wording, case for case. */
+  function renderPayUpTo(fee, resale, ship) {
+    var target = num(targetEl.value);
+    var max = SnapFlip.maxPurchase(fee, resale, ship, target);
+    var payEl = $("tf-pay"), lineEl = $("tf-pay-line");
+    if (max === null) {
+      payEl.textContent = "";
+      lineEl.textContent = "Enter the expected resale to see the most to pay.";
+    } else if (max < 0) {
+      payEl.textContent = "";
+      lineEl.textContent = target > 0
+        ? "Even a free find won\u2019t make " + money(target) + " at this resale price."
+        : "This resale price doesn\u2019t cover the fees and shipping.";
+    } else {
+      payEl.textContent = money(max);
+      lineEl.textContent = target > 0
+        ? "Pay up to " + money(max) + " to make " + money(target) + "."
+        : "Pay up to " + money(max) + " to break even.";
+    }
+  }
+
+  /* Floor, Expected and Best case, the app's labels, each priced with the
+     verdict's own fee rule, shop price and shipping. */
+  function renderOutcomes(fee, paid, ship) {
+    var rows = $("tf-outcome-rows"), empty = $("tf-outcome-empty"), note = $("tf-outcome-note");
+    if (!outcome || !(paid > 0)) {
+      rows.hidden = true; note.hidden = true; empty.hidden = false;
+      empty.textContent = outcome
+        ? "Enter the shop price to see your profit at each price."
+        : "Pick a find above and press Run the numbers to see your profit at its floor, expected and best-case price.";
+      return;
+    }
+    rows.textContent = "";
+    [["Floor", outcome.low, false], ["Expected", outcome.expected, true], ["Best case", outcome.high, false]]
+      .forEach(function (o) {
+        var net = o[1] - feesOn(fee, o[1]) - ship - paid;
+        var row = document.createElement("div");
+        row.className = "tf-oc" + (o[2] ? " is-exp" : "");
+        var k = document.createElement("span"); k.className = "k"; k.textContent = o[0];
+        var r = document.createElement("span"); r.className = "r"; r.textContent = "resale " + money(o[1]);
+        var n = document.createElement("span"); n.className = "n" + (net > 0 ? "" : " is-bad"); n.textContent = whole(net);
+        row.appendChild(k); row.appendChild(r); row.appendChild(n);
+        rows.appendChild(row);
+      });
+    rows.hidden = false; empty.hidden = true; note.hidden = false;
+    note.textContent = "From the " + outcome.name + " guide\u2019s low, typical and top prices. " +
+      "In the app, Pro uses your own scan\u2019s price points.";
   }
 
   Array.prototype.forEach.call(chips, function (btn) {
@@ -2868,7 +2966,7 @@ details[open] .faq-x::after { transform: rotate(90deg); }
     });
   });
 
-  [paidEl, resaleEl, shipEl].forEach(function (el) {
+  [paidEl, resaleEl, shipEl, targetEl].forEach(function (el) {
     el.addEventListener("input", render);
   });
 
@@ -2878,7 +2976,8 @@ details[open] .faq-x::after { transform: rotate(90deg); }
      listener above and also cancels the verdict count-up. */
   var fromEl = $("tf-from");
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function flipFrom(name, value) {
+  function flipFrom(name, value, low, high) {
+    outcome = { name: name, low: Number(low), expected: Number(value), high: Number(high) };
     resaleEl.value = value;
     resaleEl.dispatchEvent(new Event("input", { bubbles: true }));
     fromEl.textContent = "Resale set to $" + value + ", the middle of the " + name +
@@ -2891,14 +2990,16 @@ details[open] .faq-x::after { transform: rotate(90deg); }
   }
   Array.prototype.forEach.call(document.querySelectorAll(".ex-flip"), function (btn) {
     btn.addEventListener("click", function () {
-      flipFrom(btn.getAttribute("data-name"), btn.getAttribute("data-flip"));
+      flipFrom(btn.getAttribute("data-name"), btn.getAttribute("data-flip"),
+               btn.getAttribute("data-low"), btn.getAttribute("data-high"));
     });
   });
   var heroFlip = $("hd-flip");
   if (heroFlip) {
     heroFlip.addEventListener("click", function () {
       var chip = document.querySelector('.sd-chip[aria-pressed="true"]');
-      if (chip) flipFrom(chip.getAttribute("data-name"), chip.getAttribute("data-flip"));
+      if (chip) flipFrom(chip.getAttribute("data-name"), chip.getAttribute("data-flip"),
+                         chip.getAttribute("data-low"), chip.getAttribute("data-high"));
     });
   }
 

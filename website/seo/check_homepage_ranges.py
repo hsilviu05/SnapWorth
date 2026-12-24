@@ -89,6 +89,24 @@ def main() -> int:
                 problems.append(f"chip: {slug} runs the numbers on ${shown}, "
                                 f"the guide's middle row gives ${flip_value(guides[slug])}")
 
+    # Profit by outcome's floor and best case: the guide's own bounds, on
+    # the demo chips and on each card's Run the numbers button.
+    for match in re.finditer(
+            r'data-slug="([a-z0-9-]+)"[^>]*?data-low="(\d+)" data-high="(\d+)"', source):
+        slug, low, high = match.group(1), int(match.group(2)), int(match.group(3))
+        if slug in truth:
+            checked += 1
+            if (low, high) != tuple(truth[slug]):
+                problems.append(f"chip: {slug} outcomes use ${low}–${high}, the guide says {expected(slug)}")
+    for match in re.finditer(
+            r'data-example="([a-z0-9-]+)">.*?class="ex-flip" data-low="(\d+)" data-high="(\d+)"',
+            source, re.S):
+        slug, low, high = match.group(1), int(match.group(2)), int(match.group(3))
+        if slug in truth:
+            checked += 1
+            if (low, high) != tuple(truth[slug]):
+                problems.append(f"Real finds: {slug} outcomes use ${low}–${high}, the guide says {expected(slug)}")
+
     # Real finds cards: headline range, the condition table row by row, the
     # factors listed, and the value handed to Thrift Flip.
     for match in re.finditer(
