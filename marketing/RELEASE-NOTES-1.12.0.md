@@ -103,11 +103,11 @@ Please test on this build:
 
 ### Build 42 — the archive
 
-- **Archive commit:** `a4d442c` (this PR's branch, before the squash merge; the
-  squash commit on `main` has the same tree as long as nothing is pushed here
-  after it)
+- **Archive commit:** `a4d442c` (this PR's branch, before the squash merge).
+  Only these release notes changed after it, so the squash commit on `main`
+  builds the same binary.
 - **Organizer creation date:** 2026-12-24
 - **Uploaded:** 2026-12-24, delivery `9612161a-f48b-4aa7-9628-31481a261569`.
   All 1405 tests passed on that commit (Xcode 27.3, iOS 27.2 simulator).
-  42 is used: anything pushed here after `a4d442c` needs a new archive and 43
-  for 1.12.0, which 1.12.1 already claims.
+  42 is used: a code change to 1.12.0 now needs a new archive and build 43,
+  which 1.12.1 has already taken, so 1.12.1 would then move to 44.
