@@ -655,6 +655,10 @@ struct ResultView: View {
         let selected = result.condition == condition
         return Button {
             Haptics.selection()
+            // A hand-picked grade replaces the boxes. Left ticked, unticking
+            // one later re-derived the grade from the AI's read and silently
+            // dropped this choice.
+            result.conditionIssues = []
             result.condition = condition
             valuationDidChange()
             // Selection re-prices the estimate; announce the new value so a

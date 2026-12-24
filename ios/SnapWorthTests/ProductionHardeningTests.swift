@@ -12695,6 +12695,41 @@ final class ConditionIssueTests: XCTestCase {
     func test_anOlderRecordHasNoTicks() {
         XCTAssertTrue(find(grade: "good").conditionIssues.isEmpty)
     }
+
+    func test_onAFindReadAsUsed_everyTickStillLowersThePrice() {
+        let item = find(grade: "used")
+        let before = item.currentPriceRange
+        item.setConditionIssue(.damaged, present: true)
+        XCTAssertEqual(item.condition, .used)
+        XCTAssertEqual(item.currentPriceRange.high, before.high * ScanResult.issueOverflowMultiplier)
+        XCTAssertEqual(item.currentPriceRange.likely, before.likely * ScanResult.issueOverflowMultiplier)
+        item.setConditionIssue(.missingParts, present: true)
+        XCTAssertLessThan(item.currentPriceRange.high, before.high * ScanResult.issueOverflowMultiplier)
+        item.setConditionIssue(.damaged, present: false)
+        item.setConditionIssue(.missingParts, present: false)
+        XCTAssertEqual(item.currentPriceRange.high, before.high)
+    }
+
+    func test_onAFindReadAsGood_theSecondTickMovesThePriceToo() {
+        let item = find(grade: "good")
+        item.setConditionIssue(.stainsOrSmell, present: true)
+        let oneTick = item.currentPriceRange.high
+        item.setConditionIssue(.damaged, present: true)
+        XCTAssertLessThan(item.currentPriceRange.high, oneTick)
+        XCTAssertEqual(item.conditionPriceFactor,
+                       Condition.used.priceMultiplier / Condition.good.priceMultiplier
+                           * ScanResult.issueOverflowMultiplier)
+    }
+
+    func test_aHandPickedGradeIsPricedWithoutTheTicks() {
+        // The Result screen clears the ticks when a chip is tapped; a grade set
+        // with ticks cleared is priced by the grade alone.
+        let item = find(grade: "used")
+        item.setConditionIssue(.damaged, present: true)
+        item.conditionIssues = []
+        item.condition = .used
+        XCTAssertEqual(item.conditionPriceFactor, 1)
+    }
 }
 
 final class CouldAlsoBeTests: XCTestCase {

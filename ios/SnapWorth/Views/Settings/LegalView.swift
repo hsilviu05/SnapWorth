@@ -29,7 +29,8 @@ enum PrivacyPolicy {
     /// Every third party that receives user data, by the name a reader would
     /// recognise. The test asserts each appears in `sections`.
     static let processors = ["Railway", "Google", "Gemini", "Apple", "DeviceCheck",
-                             "TypeSafe", "TelemetryDeck", "RevenueCat", "Telegram", "Vercel"]
+                             "TypeSafe", "TelemetryDeck", "RevenueCat", "Telegram", "Vercel",
+                             "Open Library", "UPCitemdb"]
 
     static let sections: [(heading: String?, text: String)] = [
         (heading: nil, text: """

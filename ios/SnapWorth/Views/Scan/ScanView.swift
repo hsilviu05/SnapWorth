@@ -193,7 +193,9 @@ struct ScanView: View {
         // `snapworth://pro`, from the App Store. A subscriber already has
         // what the page was selling, and lands on the camera.
         .onReceive(NotificationCenter.default.publisher(for: .snapOpenPaywall)) { _ in
-            guard !purchaseService.isSubscribed else { return }
+            // Not over a Haul: the paywall hangs off this view, which is
+            // already presenting the Haul cover, so SwiftUI would drop it.
+            guard !purchaseService.isSubscribed, !showHaul else { return }
             vm.paywallTrigger = .storeLink
             vm.showPaywall = true
         }
@@ -713,7 +715,9 @@ struct ScanView: View {
             showNotifPriming = false
             vm.showPaywall = false
             showDailyGuess = false
-            showExtraPhotos = false
+            // Answered here, not on the next view update, so the shutter is
+            // free before `.snapScanSharedImage` arrives right after this.
+            if showExtraPhotos { extrasChosen(nil) }
             // `showHaul` is left alone: the Haul cover is already a live
             // camera, and HaulView answers the same notification by going
             // back to its own viewfinder. Closing it would stop a queue of
@@ -757,7 +761,7 @@ struct ScanView: View {
             showNotifPriming = false
             vm.showPaywall = false
             showDailyGuess = false
-            showExtraPhotos = false
+            if showExtraPhotos { extrasChosen(nil) }
             // `showHaul` is left alone. Closing the Haul cover either ends the
             // haul (`finishHaul`, which drops its drafts) or stops its camera
             // under a capture still being processed; neither is something a
@@ -1197,13 +1201,19 @@ struct BarcodeScannerSheet: View {
     /// Set once the cover is on screen: `startScanning()` throws when called
     /// before the scanner's view is in a window, and `try?` would swallow it.
     @State private var onScreen = false
+    @State private var available = BarcodeScannerView.isAvailable
+    /// "Type it instead" skips the camera prompt on purpose, so this can be
+    /// the first use of the camera. Ask here rather than showing "Open
+    /// Settings" for an app Settings has no Camera switch for yet.
+    @State private var asking = AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined
 
     var body: some View {
         NavigationStack {
             ZStack(alignment: .bottom) {
-                if BarcodeScannerView.isAvailable {
+                if available {
                     BarcodeScannerView(shouldScan: onScreen) { read in onFinish(read) }
                         .ignoresSafeArea()
+                        .onAppear { onScreen = true }
                     Text("Point the camera at the barcode")
                         .font(.snapCaption.bold())
                         .foregroundStyle(Color.snapOnCharcoal)
@@ -1212,6 +1222,8 @@ struct BarcodeScannerSheet: View {
                         .background(Color.snapCameraScrim)
                         .clipShape(Capsule())
                         .padding(.bottom, 40)
+                } else if asking {
+                    Color.snapCharcoal.ignoresSafeArea()
                 } else {
                     // Supported hardware with the camera refused or restricted.
                     Color.snapCharcoal.ignoresSafeArea()
@@ -1226,7 +1238,12 @@ struct BarcodeScannerSheet: View {
                 }
             }
         }
-        .onAppear { onScreen = true }
+        .task {
+            guard asking else { return }
+            _ = await AVCaptureDevice.requestAccess(for: .video)
+            available = BarcodeScannerView.isAvailable
+            asking = false
+        }
     }
 }
 
