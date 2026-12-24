@@ -24,53 +24,75 @@ struct PaidPriceCard: View {
             : String(localized: "Adds what you paid to the share card")
     }
 
+    /// One row in the Track section since 1.12, where it was a card of its
+    /// own. The question stays the field's label for VoiceOver.
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("What did you pay?")
-                .snapSectionHeader()
-            HStack(spacing: 4) {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Text("What did you pay?")
+                    .font(.dmSans(14, weight: .medium))
+                    .foregroundStyle(Color.snapWarmGray)
+                    .accessibilityHidden(true)
+                Spacer(minLength: 8)
                 Text(SaleCurrency.symbol(currencyCode))
-                    .font(.dmSans(17, weight: .medium))
+                    .font(.dmSans(15, weight: .medium))
                     .foregroundStyle(Color.snapWarmGray)
                     .accessibilityHidden(true)
                 TextField("0", text: $text)
                     .keyboardType(.decimalPad)
-                    .font(.dmSans(17, weight: .medium))
+                    .multilineTextAlignment(.trailing)
+                    .frame(minWidth: 72, maxWidth: 120)
+                    .font(.dmSans(15, weight: .semibold))
                     .foregroundStyle(Color.snapEspresso)
                     .focused(focus, equals: .paid)
                     .accessibilityLabel("What did you pay?")
                     .accessibilityValue(LedgerAmountSpeech.value(text, code: currencyCode))
                     .accessibilityHint(Text(Self.caption(for: currencyCode)))
             }
-            Text(Self.caption(for: currencyCode))
-                .font(.snapCaption)
-                .foregroundStyle(Color.snapWarmGray)
-                // Already spoken as the field's hint.
-                .accessibilityHidden(true)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .background(Color.snapBackground,
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+            // Only until there is an amount: then it has done its job.
+            if text.isEmpty {
+                Text(Self.caption(for: currencyCode))
+                    .font(.snapCaption)
+                    .foregroundStyle(Color.snapWarmGray)
+                    // Already spoken as the field's hint.
+                    .accessibilityHidden(true)
+            }
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.snapCard)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .shadow(color: Color.snapCardShadow.opacity(0.08), radius: 24, x: 0, y: 8)
     }
 }
 
-/// Scanned → listed → sold, with the sold price, fees, date and the profit.
-struct FlipStatusCard: View {
+/// "Track it in My Flips" (1.12), the lower half of the Next step card:
+/// scanned → owned → listed → sold, and what was paid. It was two cards,
+/// "What did you pay?" and "Flip status", and the second grew by the whole
+/// sold form (currency, four amounts, a date, the profit and the sharing
+/// ask) on every result marked sold. That form is a sheet now
+/// (`SaleDetailsSheet`), opened by choosing Sold and from the sale's summary
+/// row; its fields and rules are unchanged.
+struct FlipTrackSection: View {
     let result: ScanResult
+    @Binding var paidPriceText: String
     @Binding var soldPriceText: String
     @Binding var feesText: String
     @Binding var shippingText: String
     let focus: FocusState<ResultView.Field?>.Binding
+    /// The sale's sheet is up. The result sheet holds it, because a sheet
+    /// over the result holds back the rating request
+    /// (`ResultView.isCoveredByAnotherScreen`).
+    @Binding var showsSaleDetails: Bool
     /// Everything that has to follow a change to the ledger figures — the
     /// sheet's `ledgerDidChange`, which refreshes the widget.
     let onLedgerChange: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Flip status")
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Track it in My Flips")
                 .snapSectionHeader()
+                .accessibilityAddTraits(.isHeader)
 
             HStack(spacing: 8) {
                 ForEach(FlipStatus.allCases) { status in
@@ -81,24 +103,76 @@ struct FlipStatusCard: View {
             .accessibilityLabel("Flip status")
             .accessibilityValue(result.status.label)
 
+            PaidPriceCard(text: $paidPriceText, focus: focus,
+                          currencyCode: SaleCurrency.of(result))
+
             if result.status == .sold {
-                soldFields
-                Divider()
-                profitRow
-                SaleSharingConsentCard(result: result)
+                saleSummaryRow
             }
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.snapCard)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .shadow(color: Color.snapCardShadow.opacity(0.08), radius: 24, x: 0, y: 8)
+        .sheet(isPresented: $showsSaleDetails) {
+            SaleDetailsSheet(result: result, soldPriceText: $soldPriceText,
+                             feesText: $feesText, shippingText: $shippingText,
+                             onLedgerChange: onLedgerChange,
+                             onDone: { showsSaleDetails = false })
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+    }
+
+    /// The typed sold price in its currency, or nil while there is none.
+    private var soldAmount: String? {
+        guard let amount = MoneyInput.parse(soldPriceText), amount.isFinite else { return nil }
+        return SaleCurrency.format(Decimal(amount), code: SaleCurrency.of(result))
+    }
+
+    /// The sale at a glance, and the way back into its sheet.
+    private var saleSummaryRow: some View {
+        Button {
+            showsSaleDetails = true
+        } label: {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Sold for")
+                        .font(.snapCaption)
+                        .foregroundStyle(Color.snapWarmGray)
+                    Text(verbatim: soldAmount ?? "—")
+                        .font(.dmSans(15, weight: .semibold))
+                        .foregroundStyle(Color.snapEspresso)
+                }
+                Spacer(minLength: 8)
+                if let profit = result.realizedProfit {
+                    Text(SaleCurrency.signed(profit, code: SaleCurrency.of(result)))
+                        .font(.dmSans(15, weight: .bold))
+                        .foregroundStyle(profit < 0 ? Color.snapTerracottaText : Color.snapSageText)
+                }
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.snapWarmGray)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .background(Color.snapBackground,
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Sold for")
+        .accessibilityValue(LedgerAmountSpeech.value(soldPriceText, code: SaleCurrency.of(result)))
+        .accessibilityHint(Text("Sale details"))
+        .accessibilityAddTraits(.isButton)
     }
 
     private func statusChip(_ status: FlipStatus) -> some View {
         let selected = result.status == status
         return Button {
             setStatus(status)
+            // The sold figures are asked for in their own sheet, every time
+            // Sold is chosen, including again on a find already sold.
+            if status == .sold { showsSaleDetails = true }
             // `String(localized:)`: `argument` is `Any?`, so a bare literal
             // here is announced verbatim — "Status" in English inside every
             // translated label.
@@ -121,6 +195,97 @@ struct FlipStatusCard: View {
         .accessibilityLabel(status.label)
         .accessibilityHint(String(localized: "Marks this find as \(status.label.lowercased())"))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func setStatus(_ status: FlipStatus) {
+        Haptics.selection()
+        let previous = result.status
+        result.status = status
+
+        switch status {
+        case .sold:
+            if result.soldDate == nil { result.soldDate = Date() }
+            // The Currency menu appears now, showing the default; store it.
+            SaleCurrency.pin(result)
+            if previous != .sold { Analytics.shared.track(.ledgerItemMarkedSold) }
+            // No longer needs a "did it sell?" nudge.
+            let id = result.id
+            Task { await NotificationManager.shared.cancelLedgerFollowUp(itemID: id) }
+        case .listed:
+            if previous != .listed { Analytics.shared.track(.ledgerItemMarkedListed) }
+            // Coming back to Listed restarts the clock. Keeping the original
+            // date puts the fire date 14 days after the *first* listing —
+            // already in the past for anything listed over two weeks ago — and
+            // a past-dated request is dropped silently, so a relisted item
+            // never got the "did it sell?" nudge that is the whole point of
+            // the status. Re-tapping Listed while already Listed is left
+            // alone; only a real re-entry reseeds the date.
+            if previous != .listed || result.listedDate == nil { result.listedDate = Date() }
+            let (id, name, listed) = (result.id, result.itemName, result.listedDate ?? Date())
+            Task { await NotificationManager.shared.scheduleLedgerFollowUp(itemID: id, itemName: name, from: listed) }
+        default:
+            // Moved back to scanned/owned — drop any pending follow-up.
+            if previous == .listed {
+                let id = result.id
+                Task { await NotificationManager.shared.cancelLedgerFollowUp(itemID: id) }
+            }
+        }
+
+        // Outside the switch: every branch moved `status`, and two of them also
+        // moved `soldDate`, which is the other half of the widget's month
+        // filter.
+        onLedgerChange()
+    }
+}
+
+/// The sold flip's figures (1.12: a sheet, where they grew the Track card
+/// by some 450pt): the currency, what it sold for, the fees and shipping,
+/// the date, the profit, and the one-time ask to share the sale. Every field
+/// writes through the result sheet's bindings, which parse them into the
+/// find (`ResultView.withLedgerSync`), exactly as when they sat in the card.
+struct SaleDetailsSheet: View {
+    let result: ScanResult
+    @Binding var soldPriceText: String
+    @Binding var feesText: String
+    @Binding var shippingText: String
+    let onLedgerChange: () -> Void
+    let onDone: () -> Void
+
+    /// Its own focus: a sheet is a presentation of its own, and the result
+    /// sheet's keyboard toolbar does not reach into it.
+    @FocusState private var focused: ResultView.Field?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    soldFields
+                    Divider()
+                    profitRow
+                    SaleSharingConsentCard(result: result)
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .snapCard()
+                .padding(20)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Color.snapBackground)
+            .navigationTitle("Sold")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done", action: onDone)
+                        .foregroundStyle(Color.snapTerracottaText)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { focused = nil }
+                        .font(.dmSans(15, weight: .semibold))
+                        .foregroundStyle(Color.snapTerracottaText)
+                }
+            }
+        }
     }
 
     @ViewBuilder
@@ -151,7 +316,7 @@ struct FlipStatusCard: View {
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(minWidth: 90)
-                .focused(focus, equals: field)
+                .focused($focused, equals: field)
                 .font(.dmSans(15, weight: .semibold))
                 .foregroundStyle(Color.snapEspresso)
                 .accessibilityLabel(title)
@@ -217,46 +382,6 @@ struct FlipStatusCard: View {
                 onLedgerChange()
             }
         )
-    }
-
-    private func setStatus(_ status: FlipStatus) {
-        Haptics.selection()
-        let previous = result.status
-        result.status = status
-
-        switch status {
-        case .sold:
-            if result.soldDate == nil { result.soldDate = Date() }
-            // The Currency menu appears now, showing the default; store it.
-            SaleCurrency.pin(result)
-            if previous != .sold { Analytics.shared.track(.ledgerItemMarkedSold) }
-            // No longer needs a "did it sell?" nudge.
-            let id = result.id
-            Task { await NotificationManager.shared.cancelLedgerFollowUp(itemID: id) }
-        case .listed:
-            if previous != .listed { Analytics.shared.track(.ledgerItemMarkedListed) }
-            // Coming back to Listed restarts the clock. Keeping the original
-            // date puts the fire date 14 days after the *first* listing —
-            // already in the past for anything listed over two weeks ago — and
-            // a past-dated request is dropped silently, so a relisted item
-            // never got the "did it sell?" nudge that is the whole point of
-            // the status. Re-tapping Listed while already Listed is left
-            // alone; only a real re-entry reseeds the date.
-            if previous != .listed || result.listedDate == nil { result.listedDate = Date() }
-            let (id, name, listed) = (result.id, result.itemName, result.listedDate ?? Date())
-            Task { await NotificationManager.shared.scheduleLedgerFollowUp(itemID: id, itemName: name, from: listed) }
-        default:
-            // Moved back to scanned/owned — drop any pending follow-up.
-            if previous == .listed {
-                let id = result.id
-                Task { await NotificationManager.shared.cancelLedgerFollowUp(itemID: id) }
-            }
-        }
-
-        // Outside the switch: every branch moved `status`, and two of them also
-        // moved `soldDate`, which is the other half of the widget's month
-        // filter.
-        onLedgerChange()
     }
 
     /// Which currency this flip's amounts are in (#224). Defaults to the

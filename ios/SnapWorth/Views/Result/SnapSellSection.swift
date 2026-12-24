@@ -5,52 +5,13 @@ import SwiftUI
 // sheet's @State: what it needs to change there, it asks for through a
 // closure.
 
-/// The listing draft the scan came with, and a button to copy it.
-struct ListingDraftCard: View {
-    let result: ScanResult
-    let vm: ResultViewModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Listing Draft")
-                .snapSectionHeader()
-
-            if !result.listingTitle.isEmpty {
-                Text(result.listingTitle)
-                    .font(.dmSans(15, weight: .semibold))
-                    .foregroundStyle(Color.snapEspresso)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
-            if !result.listingDescription.isEmpty {
-                Text(result.listingDescription)
-                    .font(.snapBody)
-                    .foregroundStyle(Color.snapWarmGray)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
-            PrimaryButton(
-                title: vm.didCopyListing ? "Copied!" : "Copy listing draft"
-            ) {
-                vm.copyListing(result: result)
-            }
-            .snapAnimation(.spring(duration: 0.2), value: vm.didCopyListing)
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.snapCard)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .shadow(color: Color.snapCardShadow.opacity(0.08), radius: 24, x: 0, y: 8)
-    }
-}
-
-/// Snap → Sell: a marketplace-tailored listing for Pro, and the cleaned-up
-/// listing photo (#91). Free users see a blurred teaser (soft paywall), so
-/// they reach the payoff before the wall. Generation is gated on `isPro`;
-/// the base valuation above stays free.
-struct SnapSellSection: View {
+/// "Next step" (1.12): the listing draft the scan came with, and copying
+/// it — the one free action a result leads to — with a subscriber's
+/// marketplace tools folded under it ("Tailor for a marketplace"). It was
+/// two cards, "Listing Draft" and Snap → Sell, the second a sub-app of
+/// nine marketplace chips, two listings and a photo editor; the draft is
+/// what most people want, so the rest waits behind one row.
+struct ListingStepSection: View {
     let result: ScanResult
     let vm: ResultViewModel
     let isPro: Bool
@@ -59,42 +20,110 @@ struct SnapSellSection: View {
     let photo: UIImage?
     /// The sheet presents the share sheet with `vm.listingShareItems`.
     let onShareListing: () -> Void
-    /// The sheet presents the paywall for this trigger.
-    let onPaywall: (PaywallTrigger) -> Void
+
+    @State private var tailoring = false
+
+    private var hasDraft: Bool {
+        !result.listingTitle.isEmpty || !result.listingDescription.isEmpty
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Next step")
+                .font(.fraunces(20, weight: .bold, relativeTo: .title3))
+                .foregroundStyle(Color.snapEspresso)
+                .accessibilityAddTraits(.isHeader)
+
+            if hasDraft {
+                draftPreview
+
+                // The whole draft goes on the clipboard; the preview above
+                // is its first lines.
+                PrimaryButton(title: vm.didCopyListing ? "Copied!" : "Copy listing") {
+                    vm.copyListing(result: result)
+                }
+                .snapAnimation(.spring(duration: 0.2), value: vm.didCopyListing)
+            }
+
+            if isPro {
+                DisclosureGroup(isExpanded: $tailoring) {
+                    SnapSellSection(result: result, vm: vm, purchaseService: purchaseService,
+                                    photo: photo, onShareListing: onShareListing)
+                        .padding(.top, 12)
+                } label: {
+                    Label("Tailor for a marketplace", systemImage: "cart")
+                        .font(.dmSans(15, weight: .semibold))
+                        .foregroundStyle(Color.snapEspresso)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .tint(Color.snapTerracottaText)
+            }
+        }
+    }
+
+    private var draftPreview: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if !result.listingTitle.isEmpty {
+                Text(result.listingTitle)
+                    .font(.dmSans(15, weight: .semibold))
+                    .foregroundStyle(Color.snapEspresso)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if !result.listingDescription.isEmpty {
+                Text(result.listingDescription)
+                    .font(.snapCaption)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.snapBackground,
+                    in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("Listing Draft"))
+        .accessibilityValue(Text(verbatim: [result.listingTitle, result.listingDescription]
+            .filter { !$0.isEmpty }.joined(separator: ". ")))
+    }
+}
+
+/// Snap → Sell, a subscriber's: a marketplace-tailored listing, and the
+/// cleaned-up listing photo (#91). Since 1.12 it is the content of "Tailor
+/// for a marketplace" in the Next step card, with no card or header of its
+/// own; a free user is offered it as a row of the Pro card
+/// (`ProOfferCard`), which replaced the blurred teaser that sat here.
+struct SnapSellSection: View {
+    let result: ScanResult
+    let vm: ResultViewModel
+    let purchaseService: any PurchaseService
+    /// The scan's own photo, the input to "Clean up photo"; nil hides it.
+    let photo: UIImage?
+    /// The sheet presents the share sheet with `vm.listingShareItems`.
+    let onShareListing: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("Snap → Sell")
-                    .snapSectionHeader()
-                Spacer()
-                if !isPro { ProBadge() }
-            }
-
             Text("A marketplace-ready listing, tailored to where you sell.")
                 .font(.snapCaption)
                 .foregroundStyle(Color.snapWarmGray)
+                .fixedSize(horizontal: false, vertical: true)
 
             marketplacePicker
 
-            if isPro {
-                proListingContent
-                listingPhotoSection
-            } else {
-                lockedListingTeaser
-            }
+            proListingContent
+            listingPhotoSection
 
             // Honest-MVP limitation, also stated in code (see Marketplace.webSellURL):
             // we generate the text; posting stays a manual, user-controlled paste.
             Text("SnapWorth writes it — you paste & post. We never post for you.")
                 .font(.snapCaption)
                 .foregroundStyle(Color.snapWarmGray)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.snapCard)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .shadow(color: Color.snapCardShadow.opacity(0.08), radius: 24, x: 0, y: 8)
     }
 
     private var marketplacePicker: some View {
@@ -314,33 +343,6 @@ struct SnapSellSection: View {
         // — would visibly fatten the pill instead, which is not a change to
         // make days before a release.
         .snapHitTarget()
-    }
-
-    private var lockedListingTeaser: some View {
-        ZStack {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(String(localized: "\(result.itemName) — \(result.condition.displayPhrase), ready to ship"))
-                    .font(.dmSans(15, weight: .semibold))
-                    .foregroundStyle(Color.snapEspresso)
-                    .lineLimit(1)
-                Text(String(localized: "A polished description tailored to \(vm.selectedMarketplace.displayName), priced to sell with a smart negotiation floor…"))
-                    .font(.snapBody)
-                    .foregroundStyle(Color.snapWarmGray)
-                    .lineLimit(2)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .blur(radius: 5)
-            .accessibilityHidden(true)
-
-            VStack(spacing: 10) {
-                Image(systemName: "lock.fill")
-                    .snapSymbol(18)
-                    .foregroundStyle(Color.snapTerracottaText)
-                PrimaryButton(title: "Unlock marketplace listings") {
-                    onPaywall(.snapSell)
-                }
-            }
-        }
     }
 }
 

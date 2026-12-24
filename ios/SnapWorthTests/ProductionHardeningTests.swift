@@ -3810,7 +3810,11 @@ final class QuotaResetTests: XCTestCase {
     func test_bothWaysInReportTheOptIn() throws {
         let scan = try source("SnapWorth/Views/Scan/ScanView.swift")
         XCTAssertTrue(scan.contains("optInToFreeScanReminder(source: .scanSpent"))
-        XCTAssertTrue(scan.contains("vm.freeScansRemaining == 0"),
+        // 1.12 moved the row into the status sheet, which is handed
+        // `vm.freeScansRemaining` and shows the control only at zero.
+        XCTAssertTrue(scan.contains("ScanStatusSheet(remaining: vm.freeScansRemaining"))
+        XCTAssertTrue(scan.components(separatedBy: "if remaining == 0 {").dropFirst()
+                        .contains { $0.prefix(80).contains("FreeScanReminderControl(") },
                       "the row is for the spent state")
         let settings = try source("SnapWorth/Views/Settings/NotificationSettingsView.swift")
         XCTAssertTrue(settings.contains(".reminderOptIn(source: .settings)"))
@@ -12694,6 +12698,41 @@ final class ConditionIssueTests: XCTestCase {
 
     func test_anOlderRecordHasNoTicks() {
         XCTAssertTrue(find(grade: "good").conditionIssues.isEmpty)
+    }
+
+    func test_onAFindReadAsUsed_everyTickStillLowersThePrice() {
+        let item = find(grade: "used")
+        let before = item.currentPriceRange
+        item.setConditionIssue(.damaged, present: true)
+        XCTAssertEqual(item.condition, .used)
+        XCTAssertEqual(item.currentPriceRange.high, before.high * ScanResult.issueOverflowMultiplier)
+        XCTAssertEqual(item.currentPriceRange.likely, before.likely * ScanResult.issueOverflowMultiplier)
+        item.setConditionIssue(.missingParts, present: true)
+        XCTAssertLessThan(item.currentPriceRange.high, before.high * ScanResult.issueOverflowMultiplier)
+        item.setConditionIssue(.damaged, present: false)
+        item.setConditionIssue(.missingParts, present: false)
+        XCTAssertEqual(item.currentPriceRange.high, before.high)
+    }
+
+    func test_onAFindReadAsGood_theSecondTickMovesThePriceToo() {
+        let item = find(grade: "good")
+        item.setConditionIssue(.stainsOrSmell, present: true)
+        let oneTick = item.currentPriceRange.high
+        item.setConditionIssue(.damaged, present: true)
+        XCTAssertLessThan(item.currentPriceRange.high, oneTick)
+        XCTAssertEqual(item.conditionPriceFactor,
+                       Condition.used.priceMultiplier / Condition.good.priceMultiplier
+                           * ScanResult.issueOverflowMultiplier)
+    }
+
+    func test_aHandPickedGradeIsPricedWithoutTheTicks() {
+        // The Result screen clears the ticks when a chip is tapped; a grade set
+        // with ticks cleared is priced by the grade alone.
+        let item = find(grade: "used")
+        item.setConditionIssue(.damaged, present: true)
+        item.conditionIssues = []
+        item.condition = .used
+        XCTAssertEqual(item.conditionPriceFactor, 1)
     }
 }
 

@@ -623,6 +623,7 @@ private struct TrendStrip: View {
                 .overlay(Capsule().strokeBorder(
                     Color.snapSage.opacity(0.35), lineWidth: 1))
         }
+        .snapHitTarget()
         .accessibilityLabel("Unlock value history")
         .accessibilityHint("Shows how your portfolio has changed over time. Requires SnapWorth Pro.")
     }
@@ -928,6 +929,12 @@ enum FeatureVote: String, CaseIterable, Identifiable {
 
     enum CardState: Equatable { case offered, thanked, hidden }
 
+    /// What the card offers. Barcode scanning (1.10) and shipping in profit
+    /// (1.10) shipped during this round, so asking for them again counted
+    /// votes for features people already had. They stay cases so the round's
+    /// wire values are unchanged; the next round drops them.
+    static let offered: [FeatureVote] = [.soldPrices, .ebayPost]
+
     static func initialState(findCount: Int, defaults: UserDefaults = .standard) -> CardState {
         guard findCount >= minimumFinds, !defaults.bool(forKey: answeredKey) else { return .hidden }
         return .offered
@@ -1013,7 +1020,7 @@ private struct FeatureVoteCard: View {
                 .accessibilityHint("Hides this question for good")
             }
 
-            ForEach(FeatureVote.allCases) { choice in
+            ForEach(FeatureVote.offered) { choice in
                 optionRow(choice.label, icon: choice.icon) { onVote(choice) }
             }
             optionRow(String(localized: "Something else…"), icon: "ellipsis.bubble") { onVote(nil) }

@@ -391,7 +391,9 @@ final class ScanResult {
     private func priceRange(for condition: Condition, baseline: Condition,
                             storedLikely: Double?) -> (low: Decimal, likely: Decimal, high: Decimal) {
         guard valueLow.isFinite, valueHigh.isFinite else { return (0, 0, 0) }
+        let current = conditionRaw.flatMap(Condition.init(rawValue:)) ?? baseline
         let factor = condition.priceMultiplier / baseline.priceMultiplier
+            * (condition == current ? issueOverflowFactor(baseline: baseline) : 1)
         let low = Decimal(valueLow) * factor
         let high = Decimal(valueHigh) * factor
         let likely = Self.baselineLikely(low: valueLow, high: valueHigh,
@@ -433,7 +435,34 @@ final class ScanResult {
     /// "Best case" 43% above the headline's own high end, on the one panel
     /// whose job is to explain the price.
     var conditionPriceFactor: Decimal {
-        condition.priceMultiplier / baselineCondition.priceMultiplier
+        let baseline = baselineCondition
+        return condition.priceMultiplier / baseline.priceMultiplier
+            * issueOverflowFactor(baseline: baseline)
+    }
+
+    /// What each ticked issue costs once the grade has already hit `.used`.
+    ///
+    /// A tick steps the grade down from the AI's read, and four grades run
+    /// out fast: on a find read as Used, "Damaged or not working" moved
+    /// nothing, and on one read as Good only the first tick did. Each tick
+    /// the grade can no longer absorb takes this off instead, so every box
+    /// lowers the estimate, as What's New promises.
+    static var issueOverflowMultiplier: Decimal { 0.85 }
+
+    /// The product of `issueOverflowMultiplier` over the ticks past `.used`.
+    /// 1 unless the condition is still the one the ticks set: a chip picked
+    /// by hand clears the ticks (`ResultView`), and a record from before
+    /// 1.11 has none.
+    private func issueOverflowFactor(baseline: Condition) -> Decimal {
+        let ticks = conditionIssues.count
+        guard ticks > 0, baseline.steppedDown(ticks) == .used,
+              conditionRaw.flatMap(Condition.init(rawValue:)) == .used,
+              let from = Condition.allCases.firstIndex(of: baseline),
+              let floor = Condition.allCases.firstIndex(of: .used)
+        else { return 1 }
+        let overflow = ticks - (floor - from)
+        guard overflow > 0 else { return 1 }
+        return (0..<overflow).reduce(Decimal(1)) { factor, _ in factor * Self.issueOverflowMultiplier }
     }
 
     /// The boxes ticked under "What a photo can't show".
@@ -454,6 +483,7 @@ final class ScanResult {
     /// from the current chip, so unticking everything returns to the read
     /// and ticking twice in a row never compounds. A chip picked by hand
     /// before is replaced: the boxes are the later, more specific answer.
+    /// Ticks past `.used` lower the price by `issueOverflowMultiplier`.
     func setConditionIssue(_ issue: ConditionIssue, present: Bool) {
         var issues = conditionIssues
         if present { issues.insert(issue) } else { issues.remove(issue) }
@@ -660,7 +690,10 @@ enum PricingRules {
     ///     force, not only this: the baseline-grade changes that shipped with
     ///     no bump (0f753e0, 63dcb40, 6e20e65) too. See
     ///     `ScanResult.rebaseStoredValue`.
-    static let current = 2
+    /// 3 — a "What a photo can't show" tick past `.used` lowers the price
+    ///     (`ScanResult.issueOverflowMultiplier`). Moves only 1.11 finds with
+    ///     such ticks; the pass leaves every other row as it was.
+    static let current = 3
 
     /// Absent reads as 0, which is rules 1: nothing was recorded before 2.
     static let defaultsKey = "snapworth_pricing_rules_version"
