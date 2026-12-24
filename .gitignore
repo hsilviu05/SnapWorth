@@ -39,6 +39,7 @@ marketing/screenshots/*/captures/
 # v4 drafts are built from simulator captures with a stand-in product; the
 # final set is committed once it is captured for every language.
 marketing/screenshots/v4/
+marketing/screenshots/v5/
 
 # Written by CI immediately before deploy so /health can report the live
 # commit. Generated per-deploy — never committed.
