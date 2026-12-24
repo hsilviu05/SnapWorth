@@ -47,6 +47,10 @@ enum PlanComparison {
         case settings
         /// "Compare Free and Pro" on the release notes.
         case whatsNew = "whats_new"
+        /// "See everything in Pro" under the paywall's four benefits (1.12).
+        /// Already over the paywall, so its button goes back to it rather
+        /// than opening another.
+        case paywall
     }
 
     // ── The table ────────────────────────────────────────────────────────────
@@ -229,7 +233,12 @@ struct PlanComparisonView: View {
 
             VStack(spacing: 8) {
                 PrimaryButton(title: "See Pro plans") {
-                    withAnimation(.easeInOut(duration: 0.25)) { showPaywall = true }
+                    if source == .paywall {
+                        // The plans are on the sheet underneath.
+                        dismiss()
+                    } else {
+                        withAnimation(.easeInOut(duration: 0.25)) { showPaywall = true }
+                    }
                 }
                 if let line = PlanComparison.priceLine(yearly: yearly) {
                     Text(line)

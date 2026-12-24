@@ -101,22 +101,21 @@ extension TagTip.Facts {
     }
 }
 
-/// "Tag's tips" on a result. Pro sees Tag's advice and can tap Tag for the
-/// next tip; a free user sees what the card does and a way to unlock it.
-struct TagTipsCard: View {
+/// "Tag's tips" on a subscriber's result (1.12: a section of the tools
+/// card). Tag gives a tip and can be tapped for the next; the way to ask
+/// Tag a question is a row under it (`AskTagLink`). A free user meets Tag
+/// in the Pro card instead: a row naming Ask Tag, and the weekly free
+/// question under its button.
+struct TagTipsSection: View {
     let result: ScanResult
-    let isPro: Bool
+    /// The Ask Tag sheet's "Keep asking with Pro", which a subscriber does
+    /// not see; kept so a lapsed subscription mid-sheet still has a way in.
     let onPaywall: (PaywallTrigger) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var index = 0
     @State private var appeared = false
     @State private var hops = 0
-    @State private var showAskTag = false
-    /// Set by the preview sheet's "Keep asking with Pro"; the paywall opens
-    /// once the sheet has gone, since one sheet cannot present over another
-    /// from here.
-    @State private var paywallAfterAskTag = false
 
     private var tips: [TagTip] { TagTip.tips(for: TagTip.Facts(result)) }
 
@@ -127,96 +126,49 @@ struct TagTipsCard: View {
         return tips[index % tips.count]
     }
 
-    private var message: String {
-        isPro ? tip.message
-              : String(localized: "Get Tag's advice on pricing and listing for every find, and ask Tag your own questions.")
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Tag's tips")
-                    .snapSectionHeader()
-                Spacer()
-                if !isPro { ProBadge() }
-            }
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Tag's tips")
+                .snapSectionHeader()
+                .accessibilityAddTraits(.isHeader)
 
             HStack(alignment: .center, spacing: 12) {
                 Button(action: nextTip) {
-                    TagMascot(mood: isPro ? tip.mood : .happy, height: 64)
+                    TagMascot(mood: tip.mood, height: 48)
                         .modifier(TagHop(trigger: hops))
                         .scaleEffect(appeared ? 1 : 0.4, anchor: .bottom)
                         .opacity(appeared ? 1 : 0)
                 }
                 .buttonStyle(.plain)
-                .disabled(!isPro)
+                .snapHitTarget()
                 // Tag is decorative; the button is for the next tip, and is
                 // only offered to VoiceOver when there is one.
                 .accessibilityLabel("Next tip")
-                .accessibilityHidden(!isPro || tips.count < 2)
+                .accessibilityHidden(tips.count < 2)
 
-                Text(message)
+                Text(tip.message)
                     .font(.snapBody)
                     .foregroundStyle(Color.snapEspresso)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .id(isPro ? tip.rawValue : "teaser")
+                    .id(tip.rawValue)
                     .transition(reduceMotion ? AnyTransition.opacity
                                 : AnyTransition.opacity.combined(with: .move(edge: .trailing)))
-                    .padding(14)
+                    .padding(12)
                     .background(Color.snapBackground,
                                 in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .opacity(appeared ? 1 : 0)
                     .offset(x: appeared || reduceMotion ? 0 : -12)
             }
 
-            if isPro {
-                if tips.count > 1 {
-                    Text("Tap Tag for another tip")
-                        .font(.snapCaption)
-                        .foregroundStyle(Color.snapWarmGray)
-                        .accessibilityHidden(true)
-                }
-                PrimaryButton(title: result.askTagData == nil ? "Ask Tag a question" : "Continue with Tag") {
-                    showAskTag = true
-                }
-            } else {
-                // The weekly free question (`AskTagPreview`): a real answer
-                // about this find before the lock. A find that already has
-                // one reopens it, with the way to keep going.
-                if result.askTagData != nil || AskTagPreview.isAvailable() {
-                    Button {
-                        showAskTag = true
-                    } label: {
-                        Label(result.askTagData == nil ? "Ask Tag one question free"
-                                                       : "See Tag's answer",
-                              systemImage: "bubble.left.and.bubble.right")
-                            .font(.dmSans(15, weight: .semibold))
-                            .foregroundStyle(Color.snapTerracottaText)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.plain)
-                    .snapHitTarget()
-                }
-                PrimaryButton(title: "Unlock Tag's tips") { onPaywall(.tagTips) }
+            if tips.count > 1 {
+                Text("Tap Tag for another tip")
+                    .font(.snapCaption)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .accessibilityHidden(true)
             }
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.snapCard)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .shadow(color: Color.snapCardShadow.opacity(0.08), radius: 24, x: 0, y: 8)
-        .sheet(isPresented: $showAskTag, onDismiss: {
-            if paywallAfterAskTag {
-                paywallAfterAskTag = false
-                onPaywall(.tagTips)
-            }
-        }) {
-            AskTagView(result: result, isPreview: !isPro, onClose: { showAskTag = false },
-                       onUpgrade: {
-                           paywallAfterAskTag = true
-                           showAskTag = false
-                       })
+
+            AskTagLink(result: result, isPro: true, alignment: .leading, onPaywall: onPaywall)
         }
         .onAppear {
             guard !appeared else { return }
@@ -231,12 +183,67 @@ struct TagTipsCard: View {
     }
 
     private func nextTip() {
-        guard isPro else { return }
         Haptics.selection()
         hops += 1
         guard tips.count > 1 else { return }
         withAnimation(reduceMotion ? nil : .snappy) {
             index = (index + 1) % tips.count
+        }
+    }
+}
+
+/// The way into Ask Tag (`AskTagView`) from a result, as a text row:
+/// "Ask Tag a question" or "Continue with Tag" for a subscriber; for a free
+/// user the weekly free question (`AskTagPreview`), or the answer it got,
+/// which reopens with the way to keep going.
+struct AskTagLink: View {
+    let result: ScanResult
+    let isPro: Bool
+    var alignment: Alignment = .center
+    let onPaywall: (PaywallTrigger) -> Void
+
+    @State private var showAskTag = false
+    /// Set by the preview sheet's "Keep asking with Pro"; the paywall opens
+    /// once the sheet has gone, since one sheet cannot present over another
+    /// from here.
+    @State private var paywallAfterAskTag = false
+
+    /// Whether there is anything to open: always for a subscriber; for a free
+    /// user, a question still to spend this week, or an answer to reread.
+    static func isOffered(isPro: Bool, result: ScanResult) -> Bool {
+        isPro || result.askTagData != nil || AskTagPreview.isAvailable()
+    }
+
+    private var title: LocalizedStringKey {
+        if isPro {
+            return result.askTagData == nil ? "Ask Tag a question" : "Continue with Tag"
+        }
+        return result.askTagData == nil ? "Ask Tag one question free" : "See Tag's answer"
+    }
+
+    var body: some View {
+        Button {
+            showAskTag = true
+        } label: {
+            Label(title, systemImage: "bubble.left.and.bubble.right")
+                .font(.dmSans(15, weight: .semibold))
+                .foregroundStyle(Color.snapTerracottaText)
+                .frame(maxWidth: .infinity, alignment: alignment)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .snapHitTarget()
+        .sheet(isPresented: $showAskTag, onDismiss: {
+            if paywallAfterAskTag {
+                paywallAfterAskTag = false
+                onPaywall(.tagTips)
+            }
+        }) {
+            AskTagView(result: result, isPreview: !isPro, onClose: { showAskTag = false },
+                       onUpgrade: {
+                           paywallAfterAskTag = true
+                           showAskTag = false
+                       })
         }
     }
 }

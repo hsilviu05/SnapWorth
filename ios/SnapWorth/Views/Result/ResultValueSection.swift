@@ -172,19 +172,14 @@ struct ResultValueCard: View {
         if covered {
             coveredValueCard
         } else {
-            VStack(spacing: 6) {
-                revealedValueCard
-                soldListingsLink
-                if let rarityEra {
-                    RarityEraRow(content: rarityEra, onUnlock: onUnlockRarityEra)
-                        .padding(.top, 4)
-                }
-            }
+            revealedValueCard
         }
     }
 
-    /// Under the card rather than in it: the card is one VoiceOver element
-    /// with its children ignored, which would hide a link inside it.
+    /// In the card since 1.12, under the confidence. It sat under the card
+    /// because the card was one VoiceOver element with its children ignored,
+    /// which would hide a link inside it; that element is now the summary
+    /// block alone (`revealedSummary`), and the link is its own stop.
     @ViewBuilder
     private var soldListingsLink: some View {
         if let url = SoldListingsSearch.url(itemName: result.itemName, brand: result.brand) {
@@ -265,7 +260,29 @@ struct ResultValueCard: View {
         .accessibilitySortPriority(100)
     }
 
+    /// The estimate, and under it the Rarity and Era line and the eBay link:
+    /// one card where there were a card, a link and two mini-cards.
     private var revealedValueCard: some View {
+        VStack(spacing: 12) {
+            revealedSummary
+
+            if let rarityEra {
+                RarityEraRow(content: rarityEra, onUnlock: onUnlockRarityEra)
+            }
+            soldListingsLink
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity)
+        .background(Color.snapCard)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .shadow(color: Color.snapCardShadow.opacity(0.12), radius: 24, x: 0, y: 8)
+        .accessibilityElement(children: .contain)
+        // Read first when the sheet opens — it is why the user is here.
+        .accessibilitySortPriority(100)
+    }
+
+    private var revealedSummary: some View {
         VStack(spacing: 16) {
             VStack(spacing: 6) {
                 Text("Estimated Resale Value")
@@ -310,11 +327,7 @@ struct ResultValueCard: View {
                 Spacer()
             }
         }
-        .padding(20)
         .frame(maxWidth: .infinity)
-        .background(Color.snapCard)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .shadow(color: Color.snapCardShadow.opacity(0.12), radius: 24, x: 0, y: 8)
         // The headline result: one VoiceOver stop that states the value, its
         // confidence, and that it's an estimate — rather than four fragments.
         .accessibilityElement(children: .ignore)
@@ -406,17 +419,21 @@ struct RarityEraRow: View {
         return isFreshScan && hasPhoto && detail != nil ? .locked : nil
     }
 
+    /// One line inside the value card since 1.12, where it was two
+    /// mini-cards under it: "Uncommon · 1990s" for a subscriber, and for a
+    /// free user the row's name, a PRO badge, and the paywall on a tap.
     var body: some View {
         switch content {
         case let .shown(rarity, era):
-            row(rarity: rarity, era: era, locked: false)
+            shownLine(rarity: rarity, era: era)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Self.spoken(rarity: rarity, era: era))
         case .locked:
             Button(action: onUnlock) {
-                row(rarity: String(localized: "Uncommon"), era: "1990s", locked: true)
+                lockedLine
             }
             .buttonStyle(.plain)
+            .snapHitTarget()
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(String(localized: "Rarity and era"))
             .accessibilityValue(String(localized: "Pro"))
@@ -433,56 +450,40 @@ struct RarityEraRow: View {
         return parts.joined(separator: ". ")
     }
 
-    private func row(rarity: String?, era: String?, locked: Bool) -> some View {
+    private func shownLine(rarity: String?, era: String?) -> some View {
         HStack(spacing: 8) {
-            if let rarity {
-                chip(title: String(localized: "Rarity"), value: rarity, systemImage: "sparkles", locked: locked)
-            }
-            if let era {
-                chip(title: String(localized: "Era"), value: era, systemImage: "hourglass", locked: locked)
-            }
-            VStack(spacing: 2) {
-                if locked {
-                    ProBadge()
-                } else {
-                    Text("AI read")
-                        .font(.snapCaption)
-                        .foregroundStyle(Color.snapWarmGray)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.center)
-                }
-            }
-            .frame(minWidth: 44)
-        }
-    }
-
-    private func chip(title: String, value: String, systemImage: String, locked: Bool) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: locked ? "lock.fill" : systemImage)
+            Image(systemName: "sparkles")
                 .snapSymbol(14, weight: .semibold)
                 .foregroundStyle(Color.snapTerracottaText)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .font(.snapCaption)
-                    .foregroundStyle(Color.snapWarmGray)
-                    .lineLimit(1)
-                // Locked, a placeholder bar where the value goes: never a
-                // blurred real word, which would still read as a claim.
-                Text(value)
-                    .font(.dmSans(15, weight: .semibold))
-                    .foregroundStyle(Color.snapEspresso)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .redacted(reason: locked ? .placeholder : [])
-            }
-            Spacer(minLength: 0)
+            Text(verbatim: [rarity, era].compactMap { $0 }.joined(separator: " · "))
+                .font(.dmSans(15, weight: .semibold))
+                .foregroundStyle(Color.snapEspresso)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Text("AI read")
+                .font(.snapCaption)
+                .foregroundStyle(Color.snapWarmGray)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.snapCard)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .shadow(color: Color.snapCardShadow.opacity(0.06), radius: 12, x: 0, y: 4)
+    }
+
+    private var lockedLine: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "sparkles")
+                .snapSymbol(14, weight: .semibold)
+                .foregroundStyle(Color.snapTerracottaText)
+            Text("Rarity and era")
+                .font(.dmSans(15, weight: .semibold))
+                .foregroundStyle(Color.snapEspresso)
+            ProBadge()
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.snapWarmGray)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }
 

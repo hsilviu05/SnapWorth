@@ -22,7 +22,7 @@ struct ScanView: View {
 
     /// Haul mode (#93). The session is the process's one — see
     /// `HaulSession.live` — created on first appearance and held here so the
-    /// entry pill can show what is still waiting from an earlier haul.
+    /// mode switcher can show what is still waiting from an earlier haul.
     @State private var haul: HaulSession?
     @State private var showHaul = false
     /// Rack scan (#89), and the item its "Scan this one" sent the user to.
@@ -47,7 +47,8 @@ struct ScanView: View {
     /// system alert does not land on top of someone typing. Made once it closes.
     @State private var cameraSetupDeferred = false
 
-    /// The Extra photos switch (1.9.2) — see `ExtraPhotosToggle`.
+    /// The Extra photos switch (1.9.2), in More ways to scan since 1.12.0 —
+    /// see `ScanMoreSheet.extraPhotosRow`.
     static let extraPhotosKey = "scanExtraPhotosOn"
     @AppStorage(ScanView.extraPhotosKey) private var extraPhotosOn = false
     /// The front photo waiting in `ExtraPhotosSheet` for its close-ups. The
@@ -60,6 +61,22 @@ struct ScanView: View {
     private var usesExtraPhotos: Bool { extraPhotosOn && purchaseService.isSubscribed }
 
     @Environment(\.scenePhase) private var scenePhase
+
+    /// The camera's mode switcher (1.12.0). Photo is the only mode that stays
+    /// on this screen: Haul, Rack and Flip open their own flows, and the
+    /// switcher goes back to Photo as soon as one covers the camera.
+    @State private var scanMode: ScanMode = .photo
+    /// "More ways to scan" (the ••• beside the shutter) and the status
+    /// capsule's details, both 1.12.0.
+    @State private var showMore = false
+    @State private var showStatus = false
+    /// What one of those two sheets was closed to open. Presented from the
+    /// sheet's `onDismiss`, never while it is still going away: a second
+    /// presentation raised from this view during the dismissal is dropped.
+    @State private var pendingAction: ScanPendingAction?
+    /// `.snapDismissForRoute` closed one of those sheets, and the route that
+    /// follows it in the same turn has to wait for `onDismiss` too.
+    @State private var closingSheetForRoute = false
 
     /// Mirrors whether a run is live. `Activity.activities` is the truth — this
     /// only exists so the button re-renders, and is re-read on appear because a
@@ -107,7 +124,7 @@ struct ScanView: View {
     /// `authStatus` handler.
     @State private var restrictedCounted = false
 
-    /// The library and Flip buttons beside the shutter: glass on iOS 26.
+    /// The library and ••• buttons beside the shutter: glass on iOS 26.
     private let sideControlShape = RoundedRectangle(cornerRadius: 14, style: .continuous)
 
     /// Anything presented on top of the camera. See the `onChange` below.
@@ -117,7 +134,7 @@ struct ScanView: View {
     }
 
     var body: some View {
-        cameraScreen
+        cameraScreenWithSheets
         .snapResultPresentation(isPresented: $showResult, onDismiss: {
             // Runs whether the user taps "Done" or swipes down
             vm.reset()
@@ -180,26 +197,22 @@ struct ScanView: View {
         // The Daily guess widget. `SnapWorthApp.open` has already posted
         // `.snapDismissForRoute`, which cleared whatever was over this tab.
         .onReceive(NotificationCenter.default.publisher(for: .snapOpenDailyGuess)) { _ in
-            showDailyGuess = true
+            presentAfterSheets(.dailyGuess)
         }
         // The trial tip (`TrialTip`), the same way: the tab is already
         // selected and whatever was over it cleared.
         .onReceive(NotificationCenter.default.publisher(for: .snapOpenHaul)) { _ in
-            openHaul()
+            presentAfterSheets(.haul)
         }
         .onReceive(NotificationCenter.default.publisher(for: .snapOpenRack)) { _ in
-            openRack()
+            presentAfterSheets(.rack)
         }
         // `snapworth://pro`, from the App Store. A subscriber already has
         // what the page was selling, and lands on the camera.
         .onReceive(NotificationCenter.default.publisher(for: .snapOpenPaywall)) { _ in
-            // Not over a Haul: the paywall hangs off this view, which is
-            // already presenting the Haul cover, so SwiftUI would drop it.
-            guard !purchaseService.isSubscribed, !showHaul else { return }
-            vm.paywallTrigger = .storeLink
-            vm.showPaywall = true
+            presentAfterSheets(.storeLinkPaywall)
         }
-        // Every way in, the entry row's, a purchase's and the tip's: a
+        // Every way in, the mode switcher's, a purchase's and the tip's: a
         // feature that has been opened gets no tip.
         .onChange(of: showHaul) { _, open in
             if open { TrialTip.markOpened(.haul) }
@@ -304,91 +317,10 @@ struct ScanView: View {
 
             // ── Camera UI overlay ─────────────────────────────────────────
             VStack {
-                // Top bar
-                HStack(alignment: .firstTextBaseline) {
-                    Text("SnapWorth")
-                        .font(.fraunces(20, weight: .bold, relativeTo: .title3))
-                        .foregroundStyle(Color.snapOnCharcoal)
-                        // Wordmark: must never break mid-word, and the counter
-                        // beside it must not squeeze it into doing so.
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
-                        .layoutPriority(1)
-                        .accessibilityAddTraits(.isHeader)
-
-                    Spacer(minLength: 8)
-
-                    // Free scan counter / upgrade CTA
-                    if !purchaseService.isSubscribed {
-                        // Server's figure when it has told us; local estimate
-                        // otherwise. Reading the compiled-in limit alone showed
-                        // "3 free scans left today" against a server enforcing 1.
-                        let remaining = vm.freeScansRemaining
-                        if remaining == 0 {
-                            Button { vm.paywallTrigger = .upgradeButton; vm.showPaywall = true } label: {
-                                Text("Upgrade to Pro")
-                                    .font(.snapCaption.bold())
-                                    .foregroundStyle(Color.snapOnAccent)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 5)
-                                    .background(Color.snapTerracottaFill)
-                                    .clipShape(Capsule())
-                            }
-                            .snapHitTarget()
-                            .accessibilityLabel("Upgrade to Pro")
-                            .accessibilityHint("You've used today's free scans. Opens subscription options.")
-                        } else {
-                            Text("\(remaining) free scans left today")
-                                .font(.snapCaption)
-                                .foregroundStyle(Color.snapOnCharcoal.opacity(0.8))
-                                .multilineTextAlignment(.trailing)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(Color.snapCameraScrim)
-                                .clipShape(Capsule())
-                                .accessibilityLabel(
-                                    String(localized: "\(remaining) free scans left today"))
-                        }
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-
-                // The spent state's way back to tomorrow — see the row.
-                if !purchaseService.isSubscribed && vm.freeScansRemaining == 0 {
-                    FreeScanReturnRow(resetsAt: FreeScanCounter.nextReset(),
-                                      purchaseService: purchaseService)
-                        .padding(.horizontal, 20)
-                        .padding(.top, 6)
-                }
-
-                // Streak: shown from two days on, for every tier. One day is
-                // not a streak, and a "1-day streak" badge reads as a taunt.
-                if vm.streak >= 2 {
-                    HStack {
-                        Spacer()
-                        Text("🔥 \(vm.streak)-day streak")
-                            .font(.snapCaption.bold())
-                            .foregroundStyle(Color.snapOnCharcoal.opacity(0.9))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .background(Color.snapCameraScrim)
-                            .clipShape(Capsule())
-                            .accessibilityLabel(
-                                String(localized: "\(vm.streak) day scanning streak"))
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 6)
-                }
-
-                // Thrift run. Hidden entirely when Live Activities are off for
-                // the app — a button that silently does nothing is worse than
-                // no button, and `Activity.request` throws in exactly that case.
-                if isRunAvailable {
-                    ThriftRunControl(isRunning: $isRunOn)
-                        .padding(.horizontal, 20)
-                        .padding(.top, 6)
-                }
+                // Top bar: the wordmark, and one status capsule (1.12.0)
+                // where scans left, the free scan's return, the streak and
+                // the run used to stack up to five capsules down the right.
+                topBar
 
                 Spacer()
 
@@ -445,41 +377,13 @@ struct ScanView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 16)
 
-                // No photo needed: for a find already at home, an item behind
-                // glass, or a camera the user has not allowed.
-                HStack(spacing: 8) {
-                    Button { showTypeIt = true } label: {
-                        Label("Type it instead", systemImage: "keyboard")
-                            .font(.snapCaption.bold())
-                            .foregroundStyle(Color.snapOnCharcoal)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(Color.snapCameraScrim)
-                            .clipShape(Capsule())
-                    }
-                    .disabled(vm.isAnalyzing || captureInFlight)
-                    .snapHitTarget()
-                    .accessibilityHint("Values an item from a description instead of a photo")
-
-                    ExtraPhotosToggle(isOn: $extraPhotosOn, isPro: purchaseService.isSubscribed,
-                                      isDisabled: vm.isAnalyzing || captureInFlight,
-                                      onLocked: openExtraPhotosPaywall)
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-
                 Spacer()
 
-                ScanEntryRow(
-                    isPro: purchaseService.isSubscribed,
-                    haulWaiting: (haul?.pendingCount ?? 0) + (haul?.failedCount ?? 0),
-                    isDisabled: vm.isAnalyzing || captureInFlight,
-                    isPresentingDailyGuess: showDailyGuess,
-                    onHaul: openHaul,
-                    onRack: openRack,
-                    onDailyGuess: { showDailyGuess = true }
-                )
-                .padding(.bottom, 16)
+                // Photo · Haul · Rack · Flip, where the system Camera keeps its
+                // modes. "Type it instead", Extra photos, Daily guess and the
+                // thrift run moved behind the ••• beside the shutter.
+                modeSwitcher
+                    .padding(.bottom, 12)
 
                 // Bottom controls
                 HStack(alignment: .center) {
@@ -550,25 +454,23 @@ struct ScanView: View {
 
                     Spacer()
 
-                    // Thrift Flip — decide buy/skip while thrifting
+                    // More ways to scan (1.12.0): Type it, Extra photos, Daily
+                    // guess and the thrift run, in a sheet. Thrift Flip, which
+                    // stood here, is the switcher's Flip.
                     Button {
-                        showThriftFlip = true
+                        Haptics.selection()
+                        showMore = true
                     } label: {
-                        VStack(spacing: 1) {
-                            Image(systemName: "arrow.triangle.2.circlepath")
-                                .snapSymbol(20, weight: .light)
-                            Text("Flip")
-                                .font(.dmSans(9, weight: .semibold, relativeTo: .caption2))
-                        }
-                        .foregroundStyle(Color.snapOnCharcoal.opacity(isAnalyzing ? 0.4 : 1))
-                        .frame(width: 52, height: 52)
-                        .snapGlass(in: sideControlShape,
-                                   fallback: Color.snapOnCharcoal.opacity(isAnalyzing ? 0.1 : 0.2))
+                        Image(systemName: "ellipsis")
+                            .snapSymbol(22, weight: .regular)
+                            .foregroundStyle(Color.snapOnCharcoal.opacity(isAnalyzing ? 0.4 : 1))
+                            .frame(width: 52, height: 52)
+                            .snapGlass(in: sideControlShape,
+                                       fallback: Color.snapOnCharcoal.opacity(isAnalyzing ? 0.1 : 0.2))
                     }
-                    .disabled(vm.isAnalyzing)
+                    .disabled(vm.isAnalyzing || captureInFlight)
                     .snapHitTarget()
-                    .accessibilityLabel("Thrift Flip")
-                    .accessibilityHint("Check resale profit after fees before you buy")
+                    .accessibilityLabel("More ways to scan")
                 }
                 .padding(.horizontal, 36)
                 .padding(.bottom, 48)
@@ -688,6 +590,9 @@ struct ScanView: View {
         // paywall and Thrift Flip, for however long the user spent reading or
         // typing. Thrift Flip then started a second session on top of it.
         .onChange(of: isCameraObscured) { _, obscured in
+            // Haul, Rack or Flip has covered the camera, or closed: either way
+            // the switcher is back on Photo, which is what this screen does.
+            scanMode = .photo
             if obscured {
                 cameraManager.stopSession()
             } else if cameraSetupDeferred {
@@ -715,6 +620,9 @@ struct ScanView: View {
             showNotifPriming = false
             vm.showPaywall = false
             showDailyGuess = false
+            pendingAction = nil
+            showMore = false
+            showStatus = false
             // Answered here, not on the next view update, so the shutter is
             // free before `.snapScanSharedImage` arrives right after this.
             if showExtraPhotos { extrasChosen(nil) }
@@ -756,6 +664,13 @@ struct ScanView: View {
             // prompt. Only when the sheet is up: otherwise `onDismiss` never
             // runs to clear the flag.
             if showResult { dismissedForRoute = true }
+            // The route posted right after this (Haul, Rack, Daily guess, the
+            // paywall) waits for the sheet's `onDismiss` — see
+            // `presentAfterSheets`.
+            if showMore || showStatus { closingSheetForRoute = true }
+            pendingAction = nil
+            showMore = false
+            showStatus = false
             showResult = false
             showThriftFlip = false
             showNotifPriming = false
@@ -766,6 +681,160 @@ struct ScanView: View {
             // haul (`finishHaul`, which drops its drafts) or stops its camera
             // under a capture still being processed; neither is something a
             // notification tap should do to a running haul.
+        }
+    }
+
+    // MARK: - Camera chrome (1.12.0)
+
+    /// The camera screen with the two small sheets its own controls open.
+    /// A property of its own for the reason `resultSheet` is one.
+    private var cameraScreenWithSheets: some View {
+        cameraScreen
+            .sheet(isPresented: $showStatus, onDismiss: runPendingAction) { statusSheet }
+            .sheet(isPresented: $showMore, onDismiss: runPendingAction) { moreSheet }
+    }
+
+    /// The wordmark, the run indicator while a run is on, and the status
+    /// capsule.
+    private var topBar: some View {
+        HStack(alignment: .center, spacing: 8) {
+            Text("SnapWorth")
+                .font(.fraunces(20, weight: .bold, relativeTo: .title3))
+                .foregroundStyle(Color.snapOnCharcoal)
+                // Wordmark: must never break mid-word, and the counter
+                // beside it must not squeeze it into doing so.
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .layoutPriority(1)
+                .accessibilityAddTraits(.isHeader)
+
+            Spacer(minLength: 8)
+
+            // Started from More ways to scan; ended here or there. Shown
+            // whenever one is live, even with Live Activities since switched
+            // off, so a run can always be seen and stopped.
+            if isRunOn {
+                ThriftRunIndicator(isRunning: $isRunOn)
+            }
+
+            statusCapsule
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+    }
+
+    /// Free: scans left, or when the next one is back, opening the details.
+    /// Pro: the streak alone, from two days on — one day is not a streak, and
+    /// a "1-day streak" badge reads as a taunt.
+    @ViewBuilder
+    private var statusCapsule: some View {
+        if !purchaseService.isSubscribed {
+            // Server's figure when it has told us; local estimate otherwise.
+            // Reading the compiled-in limit alone showed "3 free scans left
+            // today" against a server enforcing 1.
+            ScanStatusCapsule(remaining: vm.freeScansRemaining,
+                              resetsAt: FreeScanCounter.nextReset()) {
+                showStatus = true
+            }
+        } else if vm.streak >= 2 {
+            Text("🔥 \(vm.streak)-day streak")
+                .font(.snapCaption.bold())
+                .foregroundStyle(Color.snapOnCharcoal.opacity(0.9))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Color.snapCameraScrim)
+                .clipShape(Capsule())
+                .accessibilityLabel(String(localized: "\(vm.streak) day scanning streak"))
+        }
+    }
+
+    private var modeSwitcher: some View {
+        ScanModeSwitcher(selection: scanMode,
+                         isPro: purchaseService.isSubscribed,
+                         haulWaiting: (haul?.pendingCount ?? 0) + (haul?.failedCount ?? 0),
+                         isDisabled: vm.isAnalyzing || captureInFlight,
+                         onSelect: selectMode)
+    }
+
+    private var statusSheet: some View {
+        ScanStatusSheet(remaining: vm.freeScansRemaining,
+                        resetsAt: FreeScanCounter.nextReset(),
+                        streak: vm.streak,
+                        purchaseService: purchaseService) {
+            pendingAction = .upgrade
+            showStatus = false
+        }
+    }
+
+    private var moreSheet: some View {
+        ScanMoreSheet(isPro: purchaseService.isSubscribed,
+                      isBusy: vm.isAnalyzing || captureInFlight,
+                      extraPhotosOn: $extraPhotosOn,
+                      showsThriftRun: isRunAvailable || isRunOn,
+                      isRunOn: $isRunOn) { action in
+            pendingAction = action
+            showMore = false
+        }
+    }
+
+    /// A tap or swipe on the switcher. Haul's fallback-store check is the
+    /// switcher's own, before this.
+    private func selectMode(_ mode: ScanMode) {
+        scanMode = mode
+        switch mode {
+        case .photo:
+            break
+        case .haul:
+            openHaul()
+        case .rack:
+            openRack()
+        case .flip:
+            showThriftFlip = true
+        }
+    }
+
+    /// A route or tip asking for something to be presented: now, or once one
+    /// of the camera's own sheets has finished closing.
+    private func presentAfterSheets(_ action: ScanPendingAction) {
+        if showMore || showStatus || closingSheetForRoute {
+            pendingAction = action
+            showMore = false
+            showStatus = false
+        } else {
+            performPending(action)
+        }
+    }
+
+    /// Both sheets' `onDismiss`.
+    private func runPendingAction() {
+        closingSheetForRoute = false
+        guard let action = pendingAction else { return }
+        pendingAction = nil
+        performPending(action)
+    }
+
+    private func performPending(_ action: ScanPendingAction) {
+        switch action {
+        case .typeIt:
+            guard !vm.isAnalyzing, !captureInFlight else { return }
+            showTypeIt = true
+        case .extraPhotosPaywall:
+            openExtraPhotosPaywall()
+        case .dailyGuess:
+            showDailyGuess = true
+        case .upgrade:
+            vm.paywallTrigger = .upgradeButton
+            vm.showPaywall = true
+        case .haul:
+            openHaul()
+        case .rack:
+            openRack()
+        case .storeLinkPaywall:
+            // Not over a Haul: the paywall hangs off this view, which is
+            // already presenting the Haul cover, so SwiftUI would drop it.
+            guard !purchaseService.isSubscribed, !showHaul else { return }
+            vm.paywallTrigger = .storeLink
+            vm.showPaywall = true
         }
     }
 
@@ -1396,112 +1465,289 @@ private struct CornerAccents: View {
     }
 }
 
-// MARK: - Thrift run control
+// MARK: - Camera chrome types (1.12.0)
 
-/// Starts and ends the Live Activity from the scan screen.
-///
-/// Deliberately one control rather than a start button and a separate end
-/// button somewhere else: a run you cannot see how to stop is a run people
-/// stop trusting.
-private struct ThriftRunControl: View {
-    @Binding var isRunning: Bool
+/// What a sheet over the camera was closed to open, presented from its
+/// `onDismiss`. See `ScanView.pendingAction`.
+private enum ScanPendingAction: Equatable {
+    case typeIt, extraPhotosPaywall, dailyGuess, upgrade, haul, rack, storeLinkPaywall
+}
 
-    /// Set when `start()` came back false. Reading the state back afterwards
-    /// keeps the *button* honest — it does not claim a run that never began —
-    /// but it left the tap itself completely silent: the label stayed "Start a
-    /// run", nothing appeared on the Lock Screen, and nothing said why. The
-    /// comment below has always claimed this control avoids "a button that
-    /// silently does nothing", and until now that was only half true.
-    @State private var startRefused = false
+/// The switcher's modes, in the order the system Camera would show them.
+/// Only Photo stays on the scan screen; the others open their own flows.
+private enum ScanMode: CaseIterable, Hashable {
+    case photo, haul, rack, flip
+
+    var title: Text {
+        switch self {
+        case .photo: return Text("Photo")
+        case .haul: return Text("Haul")
+        case .rack: return Text("Rack")
+        case .flip: return Text("Flip")
+        }
+    }
+
+    /// Flip is Thrift Flip, the profit check, and says so to VoiceOver: on
+    /// its own, "Flip" is also the name of a tab.
+    var accessibilityTitle: Text {
+        switch self {
+        case .flip: return Text("Thrift Flip")
+        default: return title
+        }
+    }
+
+    var accessibilityHint: Text? {
+        switch self {
+        case .photo: return nil
+        case .haul: return Text("Scan a pile of items one after another, with a running total")
+        case .rack: return Text("One photo of a rail or shelf, and the items most worth a closer look")
+        case .flip: return Text("Check resale profit after fees before you buy")
+        }
+    }
+
+    var isProOnly: Bool { self == .haul || self == .rack }
+}
+
+/// Photo · Haul · Rack · Flip, under the viewfinder like the system Camera's
+/// mode labels: tap one, or swipe along the row. Photo is the screen itself,
+/// so choosing another opens it — Haul and Rack behind their paywall for a
+/// free user, as the entry pills they replace did — and the screen puts the
+/// selection back on Photo once that flow covers the camera.
+private struct ScanModeSwitcher: View {
+    let selection: ScanMode
+    let isPro: Bool
+    /// Photos an earlier haul left waiting, valued or failed.
+    let haulWaiting: Int
+    let isDisabled: Bool
+    let onSelect: (ScanMode) -> Void
+
+    @State private var showStorageAlert = false
 
     var body: some View {
-        HStack {
-            Spacer()
-            VStack(alignment: .trailing, spacing: 4) {
-                Button {
-                    Haptics.selection()
-                    Task {
-                        if isRunning {
-                            await ThriftRunController.end()
-                            startRefused = false
-                        } else {
-                            // `start` returns false when the system refuses:
-                            // permission revoked between the availability
-                            // check and the request, or too many Activities
-                            // live. The return used to be discarded.
-                            let started = ThriftRunController.start()
-                            startRefused = !started
-                            if !started {
-                                Haptics.failure()
-                                // Spoken, not just drawn. The line below
-                                // appears where there was nothing a moment
-                                // ago, and a VoiceOver user who just activated
-                                // this button has no reason to go looking for
-                                // it.
-                                UIAccessibility.post(
-                                    notification: .announcement,
-                                    argument: String(localized:
-                                        "Couldn't start the run. Check Live Activities in Settings."))
-                            }
-                        }
-                        // Read back rather than toggling: a button that lies
-                        // about its own state is how a user ends up with two
-                        // runs.
-                        isRunning = ThriftRunController.isRunning
-                    }
-                } label: {
-                    Label(isRunning ? String(localized: "End run")
-                                    : String(localized: "Start a run"),
-                          systemImage: isRunning ? "stop.circle.fill" : "play.circle.fill")
-                        .font(.snapCaption.bold())
-                        .foregroundStyle(Color.snapOnCharcoal.opacity(0.9))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Color.snapCameraScrim)
-                        .clipShape(Capsule())
-                }
-                .snapHitTarget()
-                .accessibilityLabel(isRunning
-                                    ? String(localized: "End thrift run")
-                                    : String(localized: "Start a thrift run"))
-                .accessibilityHint(isRunning
-                                   ? String(localized: "Removes the running total from your Lock Screen")
-                                   : String(localized: "Shows a running total of this trip on your Lock Screen"))
+        ViewThatFits(in: .horizontal) {
+            row
+            // Accessibility text sizes on a narrow phone.
+            ScrollView(.horizontal, showsIndicators: false) { row }
+        }
+        .padding(.horizontal, 16)
+        .simultaneousGesture(swipe)
+        .snapAnimation(.easeInOut(duration: 0.2), value: selection)
+        .alert("Haul", isPresented: $showStorageAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(AppError.storageUnavailable.errorDescription ?? "")
+        }
+    }
 
-                if startRefused {
-                    Text("Couldn't start — check Live Activities in Settings")
-                        .font(.snapCaption)
-                        .foregroundStyle(Color.snapOnCharcoal.opacity(0.9))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Color.snapCameraScrim)
-                        .clipShape(Capsule())
-                        .transition(.opacity)
-                }
+    private var row: some View {
+        HStack(spacing: 6) {
+            ForEach(ScanMode.allCases, id: \.self) { mode in
+                modeButton(mode)
             }
         }
-        .snapAnimation(.easeInOut(duration: 0.2), value: startRefused)
-        .onAppear { isRunning = ThriftRunController.isRunning }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func modeButton(_ mode: ScanMode) -> some View {
+        let selected = mode == selection
+        return Button {
+            choose(mode)
+        } label: {
+            HStack(spacing: 5) {
+                mode.title
+                if mode.isProOnly && !isPro {
+                    EntryProBadge(compact: true)
+                }
+                if mode == .haul && haulWaiting > 0 {
+                    Text(haulWaiting, format: .number)
+                        .font(.dmSans(11, weight: .bold, relativeTo: .caption2))
+                        .foregroundStyle(Color.snapOnAmber)
+                        .padding(.horizontal, 5)
+                        .frame(minWidth: 18, minHeight: 18)
+                        .background(Color.snapAmber, in: Capsule())
+                }
+            }
+            .lineLimit(1)
+            .font(.dmSans(14, weight: .semibold, relativeTo: .subheadline))
+            .foregroundStyle(selected ? Color.snapCharcoal
+                                      : Color.snapOnCharcoal.opacity(isDisabled ? 0.4 : 0.95))
+            .padding(.horizontal, 14)
+            .frame(minHeight: 34)
+            .background(selected ? Color.snapOnCharcoal : Color.snapCameraScrim, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(isDisabled)
+        .snapHitTarget()
+        // One element per mode, read like a segment: "Haul, PRO, 3 waiting,
+        // button", and "selected" on the current one.
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(mode.accessibilityTitle)
+        .accessibilityValue(accessibilityValue(for: mode))
+        .accessibilityHint(mode.accessibilityHint ?? Text(verbatim: ""))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func accessibilityValue(for mode: ScanMode) -> String {
+        var parts: [String] = []
+        if mode.isProOnly && !isPro { parts.append(String(localized: "PRO")) }
+        if mode == .haul && haulWaiting > 0 { parts.append(String(localized: "\(haulWaiting) waiting")) }
+        return parts.joined(separator: ", ")
+    }
+
+    private func choose(_ mode: ScanMode) {
+        guard !isDisabled, mode != selection else { return }
+        Haptics.selection()
+        // On a fallback-store launch nothing Haul values could be kept, and
+        // a dozen photos is a lot to lose at once.
+        if mode == .haul && AppLaunchState.isRunningOnFallbackStore {
+            showStorageAlert = true
+            return
+        }
+        onSelect(mode)
+    }
+
+    /// A swipe along the row moves one mode, as in the Camera app. Only on
+    /// the row: on the viewfinder it would fight the camera's own pinch and
+    /// focus gestures.
+    private var swipe: some Gesture {
+        DragGesture(minimumDistance: 24)
+            .onEnded { value in
+                let dx = value.translation.width
+                guard abs(dx) > 40, abs(dx) > abs(value.translation.height) else { return }
+                let modes = ScanMode.allCases
+                guard let index = modes.firstIndex(of: selection) else { return }
+                let next = dx < 0 ? index + 1 : index - 1
+                guard modes.indices.contains(next) else { return }
+                choose(modes[next])
+            }
     }
 }
 
-// MARK: - The free scan's return
+/// The free tier's one capsule in the top bar: scans left today, or once
+/// they are spent, when the next one is back. Tapping it opens
+/// `ScanStatusSheet`, where the reminder, the streak and Upgrade to Pro are.
+private struct ScanStatusCapsule: View {
+    let remaining: Int
+    let resetsAt: Date
+    let action: () -> Void
 
-/// What the spent state says besides "Upgrade to Pro": when the free scan is
-/// back, and one tap to be reminded.
+    var body: some View {
+        Button {
+            Haptics.selection()
+            action()
+        } label: {
+            HStack(spacing: 5) {
+                label
+                Image(systemName: "chevron.down")
+                    .snapSymbol(9, weight: .bold, relativeTo: .caption2)
+                    .opacity(0.7)
+                    .accessibilityHidden(true)
+            }
+            .font(.snapCaption.bold())
+            .foregroundStyle(Color.snapOnCharcoal.opacity(0.9))
+            .multilineTextAlignment(.trailing)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Color.snapCameraScrim)
+            .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .snapHitTarget()
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(remaining == 0
+            ? String(localized: "Next free scan at \(FreeScanCounter.resetClockTime(resetsAt))")
+            : String(localized: "\(remaining) free scans left today"))
+        .accessibilityHint("Shows your free scan details and Pro options")
+    }
+
+    @ViewBuilder
+    private var label: some View {
+        if remaining == 0 {
+            Text("Next free scan at \(FreeScanCounter.resetClockTime(resetsAt))")
+        } else {
+            Text("\(remaining) free scans left today")
+        }
+    }
+}
+
+/// The status capsule's details, in a sheet sized to what it holds: the
+/// free scan's return and its reminder, the streak, and Upgrade to Pro.
+private struct ScanStatusSheet: View {
+    let remaining: Int
+    let resetsAt: Date
+    let streak: Int
+    let purchaseService: any PurchaseService
+    let onUpgrade: () -> Void
+
+    /// The content's measured height, which the detent follows. Grows with
+    /// Dynamic Type; past the screen, the scroll view takes over.
+    @State private var contentHeight: CGFloat = 260
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                header
+                    .font(.snapTitle)
+                    .foregroundStyle(Color.snapEspresso)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+
+                // The spent state's way back to tomorrow — see the control.
+                if remaining == 0 {
+                    FreeScanReminderControl(purchaseService: purchaseService)
+                }
+
+                // From two days on: one day is not a streak.
+                if streak >= 2 {
+                    Text("🔥 \(streak)-day streak")
+                        .font(.snapBodyMedium)
+                        .foregroundStyle(Color.snapEspresso)
+                        .accessibilityLabel(String(localized: "\(streak) day scanning streak"))
+                }
+
+                PrimaryButton(title: "Upgrade to Pro", action: onUpgrade)
+                    .accessibilityHint(remaining == 0
+                        ? Text("You've used today's free scans. Opens subscription options.")
+                        : Text(verbatim: ""))
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 32)
+            .padding(.bottom, 24)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(GeometryReader { proxy in
+                Color.clear
+                    .onAppear { contentHeight = proxy.size.height }
+                    .onChange(of: proxy.size.height) { _, height in contentHeight = height }
+            })
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .background(Color.snapBackground.ignoresSafeArea())
+        .presentationDetents([.height(contentHeight)])
+        .presentationDragIndicator(.visible)
+    }
+
+    @ViewBuilder
+    private var header: some View {
+        if remaining == 0 {
+            Text("Next free scan at \(FreeScanCounter.resetClockTime(resetsAt))")
+        } else {
+            Text("\(remaining) free scans left today")
+        }
+    }
+}
+
+/// One tap to be reminded when the free scan is back, in the status sheet.
 ///
 /// A new free user spends the day's one scan, closes the intro paywall, and
-/// used to be left with that capsule alone — no time, no reminder (it is
+/// used to be left with "Upgrade to Pro" alone — no time, no reminder (it is
 /// opt-in and lived only in Settings → Notifications), and the one prompt
 /// that asks for notification permission skipped because the paywall had
 /// just been shown. One scan a day is a bet on day two, and nothing here
 /// asked for it.
 ///
 /// Shown only to free users, so the reminder it switches on is never Pro's.
-/// Its own struct for the reason `resultSheet` is extracted: `body` is one
-/// expression near the type-checker's budget.
-private struct FreeScanReturnRow: View {
-    let resetsAt: Date
+private struct FreeScanReminderControl: View {
     /// With the model context, what the opt-in schedules everything else
     /// from, so the reminder it reads back is one the daily cap leaves.
     let purchaseService: any PurchaseService
@@ -1524,13 +1770,12 @@ private struct FreeScanReturnRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            Spacer(minLength: 0)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { resetLabel; reminderControl }
-                VStack(alignment: .trailing, spacing: 6) { resetLabel; reminderControl }
-            }
+        // A frame that is always there, so the task below runs while the
+        // state is still unknown and nothing is drawn.
+        VStack(alignment: .leading, spacing: 0) {
+            control
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         // Re-read on every return to the app: permission and the toggle both
         // change in Settings, away from this screen. Not mid-tap, where the
         // system alert itself moves the scene phase.
@@ -1540,20 +1785,8 @@ private struct FreeScanReturnRow: View {
         }
     }
 
-    private var resetLabel: some View {
-        Text("Next free scan at \(FreeScanCounter.resetClockTime(resetsAt))")
-            .font(.snapCaption)
-            .foregroundStyle(Color.snapOnCharcoal.opacity(0.9))
-            .multilineTextAlignment(.trailing)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(Color.snapCameraScrim)
-            .clipShape(Capsule())
-    }
-
     @ViewBuilder
-    private var reminderControl: some View {
+    private var control: some View {
         switch reminder {
         case .unknown:
             EmptyView()
@@ -1562,41 +1795,37 @@ private struct FreeScanReturnRow: View {
                 Haptics.selection()
                 Task { await remindMe() }
             } label: {
-                capsule(Label("Remind me", systemImage: "bell"))
+                Label("Remind me", systemImage: "bell")
+                    .font(.snapBodyMedium)
+                    .foregroundStyle(Color.snapTerracottaText)
             }
             .disabled(reminder == .asking)
             .snapHitTarget()
             .accessibilityHint("Turns on a reminder for when your free scan is back")
         case .set(let next):
-            capsule(Label(next.map { String(localized: "Reminder set for \(Self.fireTime($0))") }
-                              ?? String(localized: "Reminder on"),
-                          systemImage: "bell.fill"))
+            Label(next.map { String(localized: "Reminder set for \(Self.fireTime($0))") }
+                      ?? String(localized: "Reminder on"),
+                  systemImage: "bell.fill")
+                .font(.snapBodyMedium)
+                .foregroundStyle(Color.snapSageText)
         case .blocked:
             Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     UIApplication.shared.open(url)
                 }
             } label: {
-                capsule(Label("Allow notifications in Settings", systemImage: "bell.slash"))
+                Label("Allow notifications in Settings", systemImage: "bell.slash")
+                    .font(.snapBodyMedium)
+                    .foregroundStyle(Color.snapTerracottaText)
             }
             .snapHitTarget()
             .accessibilityHint("Opens iOS Settings, where notifications are allowed")
         }
     }
 
-    private func capsule(_ label: Label<Text, Image>) -> some View {
-        label
-            .font(.snapCaption.bold())
-            .foregroundStyle(Color.snapOnCharcoal.opacity(0.9))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(Color.snapCameraScrim)
-            .clipShape(Capsule())
-    }
-
     /// "Tue 6:00 PM". The reminder fires at the user's hour on the first day
     /// the scan is back, which west of UTC can be the day after next — so the
-    /// day is named, where the reset beside it needs only a time.
+    /// day is named, where the reset above it needs only a time.
     private static func fireTime(_ date: Date) -> String {
         date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
     }
@@ -1625,60 +1854,277 @@ private struct FreeScanReturnRow: View {
     }
 }
 
-// MARK: - Entry row
+// MARK: - More ways to scan
 
-/// Haul, Rack and Daily guess, above the shutter.
-///
-/// Without Pro, the two "PRO" capsules made the row about 400 pt wide at the
-/// default text size, past the edge of a 6.1" phone once Daily guess joined
-/// it, and the HStack squeezed Haul until its badge wrapped. ViewThatFits
-/// tries the row as it was, then with a padlock in place of each "PRO", then
-/// with Daily guess on a row of its own, so nothing is clipped at any width or
-/// text size.
-private struct ScanEntryRow: View {
+/// The ••• beside the shutter: the ways to scan that are not the camera's
+/// Photo, Haul, Rack or Flip. Presents nothing itself — `onChoose` closes the
+/// sheet and the scan screen presents the choice from its `onDismiss`.
+private struct ScanMoreSheet: View {
     let isPro: Bool
-    let haulWaiting: Int
-    let isDisabled: Bool
-    let isPresentingDailyGuess: Bool
-    let onHaul: () -> Void
-    let onRack: () -> Void
-    let onDailyGuess: () -> Void
+    /// A scan is being captured or valued.
+    let isBusy: Bool
+    @Binding var extraPhotosOn: Bool
+    /// Live Activities are on for the app, or a run is live to be ended.
+    let showsThriftRun: Bool
+    @Binding var isRunOn: Bool
+    let onChoose: (ScanPendingAction) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    /// True until read, so the badge does not flash on for someone who has
+    /// already played.
+    @State private var playedToday = true
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) {
-                haulPill(compact: false)
-                rackPill(compact: false)
-                dailyGuessPill
-            }
-            HStack(spacing: 8) {
-                haulPill(compact: true)
-                rackPill(compact: true)
-                dailyGuessPill
-            }
-            VStack(spacing: 8) {
-                HStack(spacing: 10) {
-                    haulPill(compact: true)
-                    rackPill(compact: true)
+        NavigationStack {
+            List {
+                Section {
+                    typeItRow
+                    extraPhotosRow
+                    dailyGuessRow
                 }
-                dailyGuessPill
+                if showsThriftRun {
+                    Section {
+                        ThriftRunRow(isRunning: $isRunOn)
+                    }
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color.snapBackground.ignoresSafeArea())
+            .navigationTitle("More ways to scan")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
             }
         }
-        .padding(.horizontal, 16)
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .onAppear(perform: refreshPlayed)
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            refreshPlayed()
+        }
     }
 
-    private func haulPill(compact: Bool) -> some View {
-        HaulEntryPill(isPro: isPro, compactBadge: compact, waiting: haulWaiting,
-                      isDisabled: isDisabled, action: onHaul)
+    private func refreshPlayed() {
+        playedToday = DailyGuessRecord.load().hasPlayed(day: DailyGuess.dayNumber(for: Date()))
     }
 
-    private func rackPill(compact: Bool) -> some View {
-        RackEntryPill(isPro: isPro, compactBadge: compact, isDisabled: isDisabled, action: onRack)
+    /// No photo needed: for a find already at home, an item behind glass, or
+    /// a camera the user has not allowed.
+    private var typeItRow: some View {
+        Button {
+            onChoose(.typeIt)
+        } label: {
+            ScanMoreRowLabel(
+                title: Text("Type it instead"),
+                subtitle: BarcodeScannerView.isSupported
+                    ? Text("Describe the item, or scan a barcode")
+                    : Text("Values an item from a description instead of a photo"),
+                systemImage: "keyboard")
+        }
+        .disabled(isBusy)
+        .listRowBackground(Color.snapCard)
     }
 
-    private var dailyGuessPill: some View {
-        DailyGuessPill(isDisabled: isDisabled, isPresenting: isPresentingDailyGuess,
-                       action: onDailyGuess)
+    /// A switch for Pro, kept between launches (`ScanView.extraPhotosKey`);
+    /// for anyone else, the way to the paywall — the server reads close-ups
+    /// for Pro only. `ExtraPhotosToggle` keeps the same rule.
+    @ViewBuilder
+    private var extraPhotosRow: some View {
+        let label = ScanMoreRowLabel(
+            title: Text("Extra photos"),
+            subtitle: Text("When on, you can add a tag or label photo and a flaw photo before each scan"),
+            systemImage: "plus.square.on.square")
+        if isPro {
+            Toggle(isOn: $extraPhotosOn) { label }
+                .tint(Color.snapTerracottaFill)
+                .disabled(isBusy)
+                .onChange(of: extraPhotosOn) { _, _ in Haptics.selection() }
+                .listRowBackground(Color.snapCard)
+        } else {
+            Button {
+                onChoose(.extraPhotosPaywall)
+            } label: {
+                HStack(spacing: 8) {
+                    label
+                    EntryProBadge()
+                }
+            }
+            .disabled(isBusy)
+            .accessibilityHint("A Pro feature. Opens subscription options.")
+            .listRowBackground(Color.snapCard)
+        }
+    }
+
+    /// Marked with words until today is played, not only with a colour.
+    private var dailyGuessRow: some View {
+        Button {
+            onChoose(.dailyGuess)
+        } label: {
+            HStack(spacing: 8) {
+                ScanMoreRowLabel(
+                    title: Text("Daily guess"),
+                    subtitle: Text("Guess what today's item resells for. Never uses a scan."),
+                    systemImage: "dollarsign.circle")
+                if !playedToday {
+                    Text("Not played today")
+                        .font(.dmSans(11, weight: .bold, relativeTo: .caption2))
+                        .foregroundStyle(Color.snapOnAmber)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(Color.snapAmber, in: Capsule())
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .accessibilityValue(playedToday ? String(localized: "Played today")
+                                        : String(localized: "Not played today"))
+        .listRowBackground(Color.snapCard)
+    }
+}
+
+/// A row of the More ways to scan sheet: a symbol, a title, and a line on
+/// what it does.
+private struct ScanMoreRowLabel: View {
+    let title: Text
+    let subtitle: Text
+    let systemImage: String
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: systemImage)
+                .snapSymbol(20)
+                .foregroundStyle(Color.snapTerracottaText)
+                .frame(width: 28)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                title
+                    .font(.snapBodyMedium)
+                    .foregroundStyle(Color.snapEspresso)
+                subtitle
+                    .font(.snapCaption)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+    }
+}
+
+// MARK: - Thrift run
+
+/// Starts and ends the Live Activity, in More ways to scan.
+///
+/// Deliberately one control rather than a start button and a separate end
+/// button somewhere else: a run you cannot see how to stop is a run people
+/// stop trusting. (`ThriftRunIndicator` on the camera also ends one.)
+private struct ThriftRunRow: View {
+    @Binding var isRunning: Bool
+
+    /// Set when `start()` came back false. Reading the state back afterwards
+    /// keeps the *button* honest — it does not claim a run that never began —
+    /// but it left the tap itself completely silent: the label stayed "Start a
+    /// run", nothing appeared on the Lock Screen, and nothing said why.
+    @State private var startRefused = false
+
+    var body: some View {
+        Button {
+            Haptics.selection()
+            Task {
+                if isRunning {
+                    await ThriftRunController.end()
+                    startRefused = false
+                } else {
+                    // `start` returns false when the system refuses:
+                    // permission revoked between the availability check and
+                    // the request, or too many Activities live.
+                    let started = ThriftRunController.start()
+                    startRefused = !started
+                    if !started {
+                        Haptics.failure()
+                        // Spoken, not just drawn. The line below appears where
+                        // there was nothing a moment ago, and a VoiceOver user
+                        // who just activated this has no reason to look for it.
+                        UIAccessibility.post(
+                            notification: .announcement,
+                            argument: String(localized:
+                                "Couldn't start the run. Check Live Activities in Settings."))
+                    }
+                }
+                // Read back rather than toggling: a button that lies about
+                // its own state is how a user ends up with two runs.
+                isRunning = ThriftRunController.isRunning
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                ScanMoreRowLabel(
+                    title: isRunning ? Text("End run") : Text("Start a thrift run"),
+                    subtitle: isRunning
+                        ? Text("Removes the running total from your Lock Screen")
+                        : Text("Shows a running total of this trip on your Lock Screen"),
+                    systemImage: isRunning ? "stop.circle" : "play.circle")
+                if startRefused {
+                    Text("Couldn't start — check Live Activities in Settings")
+                        .font(.snapCaption)
+                        .foregroundStyle(Color.snapTerracottaText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 42)
+                        .transition(.opacity)
+                }
+            }
+        }
+        .accessibilityLabel(isRunning
+                            ? String(localized: "End thrift run")
+                            : String(localized: "Start a thrift run"))
+        .accessibilityHint(isRunning
+                           ? String(localized: "Removes the running total from your Lock Screen")
+                           : String(localized: "Shows a running total of this trip on your Lock Screen"))
+        .listRowBackground(Color.snapCard)
+        .snapAnimation(.easeInOut(duration: 0.2), value: startRefused)
+        .onAppear { isRunning = ThriftRunController.isRunning }
+    }
+}
+
+/// While a run is live: a small capsule in the top bar, so it can be seen
+/// from the camera, with End run one tap behind it in a menu.
+private struct ThriftRunIndicator: View {
+    @Binding var isRunning: Bool
+
+    var body: some View {
+        Menu {
+            Button(role: .destructive) {
+                Haptics.selection()
+                Task {
+                    await ThriftRunController.end()
+                    isRunning = ThriftRunController.isRunning
+                }
+            } label: {
+                Label("End run", systemImage: "stop.circle")
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Circle()
+                    .fill(Color.snapSage)
+                    .frame(width: 7, height: 7)
+                    .accessibilityHidden(true)
+                Text("Run on")
+            }
+            .font(.snapCaption.bold())
+            .foregroundStyle(Color.snapOnCharcoal.opacity(0.9))
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Color.snapCameraScrim)
+            .clipShape(Capsule())
+        }
+        .snapHitTarget()
+        .accessibilityHint("Removes the running total from your Lock Screen")
     }
 }
 
@@ -1709,68 +2155,6 @@ struct EntryProBadge: View {
 }
 
 // MARK: - Haul mode (#93)
-
-/// The way into Haul mode, above the shutter.
-///
-/// One capsule rather than an "Item | Haul" switch: the "Item" half would
-/// never change anything on this screen and would have no counterpart inside
-/// Haul. Its own struct for the reason `resultSheet` is extracted — `body` is
-/// one expression near the type-checker's budget.
-private struct HaulEntryPill: View {
-    let isPro: Bool
-    var compactBadge = false
-    /// Photos an earlier haul left waiting: to be valued, or — failed — for
-    /// the user's Try again or Remove, which are only offered inside.
-    let waiting: Int
-    let isDisabled: Bool
-    let action: () -> Void
-
-    @State private var showStorageAlert = false
-
-    var body: some View {
-        Button {
-            Haptics.selection()
-            // On a fallback-store launch nothing Haul values could be kept,
-            // and a dozen photos is a lot to lose at once.
-            if AppLaunchState.isRunningOnFallbackStore {
-                showStorageAlert = true
-            } else {
-                action()
-            }
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "square.stack.3d.up.fill")
-                    .snapSymbol(13, weight: .semibold, relativeTo: .footnote)
-                    .accessibilityHidden(true)
-                Text("Haul")
-                if !isPro {
-                    EntryProBadge(compact: compactBadge)
-                }
-                if waiting > 0 {
-                    Text("\(waiting) waiting")
-                        .font(.snapCaption)
-                        .foregroundStyle(Color.snapOnCharcoal.opacity(0.85))
-                }
-            }
-            .lineLimit(1)
-            .font(.snapCaption.bold())
-            .foregroundStyle(Color.snapOnCharcoal.opacity(isDisabled ? 0.4 : 0.95))
-            .padding(.horizontal, 14)
-            .padding(.vertical, 6)
-            .background(Color.snapCameraScrim)
-            .clipShape(Capsule())
-        }
-        .disabled(isDisabled)
-        .snapHitTarget()
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Scan a pile of items one after another, with a running total")
-        .alert("Haul", isPresented: $showStorageAlert) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(AppError.storageUnavailable.errorDescription ?? "")
-        }
-    }
-}
 
 /// The Haul session and its cover, as a modifier: two more presentations
 /// inline would push `ScanView.body` over the type-checker's budget.

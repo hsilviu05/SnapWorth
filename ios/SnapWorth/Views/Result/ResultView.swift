@@ -26,7 +26,7 @@ struct ResultView: View {
     /// It also decides whether this sheet may rewrite the valuation. Both
     /// re-reads, "Add the tag" and "Show the full breakdown", replace the
     /// estimate, the name and the listing draft, so both are offered on a
-    /// fresh result only (`addTagCard`, `FullDetailOffer`). The tag re-read
+    /// fresh result only (`addTagRow`, `FullDetailOffer`). The tag re-read
     /// was gated on `coverPrice`, and would have gone from fresh results the
     /// day the cover did, for the same reason as the funnel.
     ///
@@ -49,7 +49,7 @@ struct ResultView: View {
     @State private var extraImages: [(kind: ExtraPhotoKind, image: UIImage)] = []
     /// A label photo came with the scan itself, rather than from this
     /// sheet's tag re-read — see `offersTagReread`.
-    @State private var tagTakenWithScan = false
+    @State private var tagTakenWithScan: Bool
     @State private var paidPriceText: String
     @State private var soldPriceText: String
     @State private var feesText: String
@@ -72,9 +72,16 @@ struct ResultView: View {
     /// open: the funnel counted every paywall twice.
     @State private var paywallTrigger: PaywallTrigger = .snapSell
     @State private var showListingShare = false
-    /// Whether this sheet carries `FirstResultOfferCard`. Decided as it
-    /// opens, because the card marks itself seen as it appears and must not
-    /// vanish from under the user when it does; "Not now" clears it.
+    /// The sold flip's figures, in a sheet of their own (`SaleDetailsSheet`)
+    /// rather than growing the Track card by 450pt.
+    @State private var showSaleDetails = false
+    /// "Improve the estimate" is open — see the `.onChange(of: priceCovered)`
+    /// that sets it.
+    @State private var improveExpanded = false
+    /// Whether this is the first fresh result's Pro moment
+    /// (`FirstResultOffer`), which the Pro card carries in 1.12. Decided as
+    /// it opens, because the card marks the offer seen as it appears and
+    /// the moment must not end under the user when it does.
     @State private var offersFirstResultCard: Bool
 
     /// Which money field has the keyboard. Internal: the ledger cards
@@ -138,6 +145,12 @@ struct ResultView: View {
         _feesText      = State(initialValue: gone ? "" : Self.moneyField(result.feesEstimate))
         _shippingText  = State(initialValue: gone ? "" : Self.moneyField(result.shippingCost))
         _soldAtProfitOnOpen = State(initialValue: gone ? true : Self.isSaleAtProfit(result))
+        // From the stored blob, not from the decoded strip: that waited on
+        // the JPEG decode in `.task`, and "Sharpen this estimate" showed until
+        // it finished on a scan that already had its label photo (I2). Read
+        // only where the answer matters, so a reopened find never decodes it.
+        _tagTakenWithScan = State(initialValue: !gone && isFreshScan && hasPhoto
+                                  && result.extraPhotos?.tag != nil)
         _offersFirstResultCard = State(initialValue: FirstResultOffer.isOffered(
             isPro: purchaseService.isSubscribed, isFreshScan: isFreshScan,
             alreadySeen: UserDefaults.standard.bool(forKey: FirstResultOffer.seenKey)))
@@ -178,11 +191,32 @@ struct ResultView: View {
         }
     }
 
+    // MARK: - The sheet, in layers
+    //
+    // One expression for the whole sheet — the scroll, its toolbar and two
+    // dozen modifiers — sat at the edge of what the type checker would take
+    // in time (the same trouble `ScanView` had with `resultSheet`). Each layer
+    // below is its own property, so each is checked on its own.
+
     private var sheetContent: some View {
+        withPresentations
+    }
+
+    /// The navigation stack: the page and its toolbar.
+    private var navigation: some View {
         NavigationStack {
-          // Read outside the `ignoresSafeArea` below, which zeroes the
-          // insets for everything inside it.
-          GeometryReader { outer in
+            page
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbarBackground(.hidden, for: .navigationBar)
+                .toolbar { toolbarContent }
+        }
+    }
+
+    /// The page: the hero photo, then the cards.
+    private var page: some View {
+        // Read outside the `ignoresSafeArea` below, which zeroes the insets
+        // for everything inside it.
+        GeometryReader { outer in
             let sideInsets = outer.safeAreaInsets
             GeometryReader { geo in
                 ScrollView {
@@ -201,210 +235,123 @@ struct ResultView: View {
 
                         // The cards stay clear of that column: full width,
                         // the buttons sat on the value card's corner.
-                        VStack(spacing: 0) {
-
-                        ResultValueCard(result: result, covered: priceCovered,
-                                        revealed: $priceRevealed, guessText: $quickGuessText,
-                                        revealedRange: $revealedRange, focus: $focusedField,
-                                        rarityEra: rarityEraContent,
-                                        onUnlockRarityEra: { openPaywall(.rarityEra) })
+                        cards
                             .padding(.horizontal, 20)
-                            .offset(y: -28)
-
-                        // The ladder would give the covered number away.
-                        if !priceCovered {
-                            whyThisPriceCard
-                                .padding(.horizontal, 20)
-                                // The value card above is offset up by 28pt for
-                                // the hero overlap; -12 here leaves a 16pt gap to
-                                // it, and the bottom padding keeps Condition from
-                                // sitting on this card's shadow.
-                                .padding(.top, -12)
-                                .padding(.bottom, 8)
-
-                            // Prints the range, so it waits for the cover
-                            // like the ladder above. `isPro` again because a
-                            // purchase made from it lands while it is up.
-                            if offersFirstResultCard && !isPro {
-                                FirstResultOfferCard(result: result, onPaywall: openPaywall,
-                                                     onDismiss: { offersFirstResultCard = false })
-                                    .padding(.horizontal, 20)
-                                    .padding(.bottom, 8)
-                                    .onAppear {
-                                        UserDefaults.standard.set(true, forKey: FirstResultOffer.seenKey)
-                                    }
-                            }
-
-                            addTagCard
-                                .padding(.horizontal, 20)
-                                .padding(.bottom, 8)
-
-                            // Beside the tag card: both re-read the same
-                            // photo to correct what it was read as.
-                            fixItemCard
-                                .padding(.horizontal, 20)
-                                .padding(.bottom, 8)
-
-                            // On every result, fresh or reopened: a read
-                            // rewrites nothing, it adds a note. Inside the
-                            // cover's branch only for the layout, whose gaps
-                            // below are worked out for these cards.
-                            if LegitCheckCard.isOffered(for: result) {
-                                LegitCheckCard(result: result, isPro: isPro,
-                                               onStart: { showLegitCheck = true },
-                                               onPaywall: openPaywall)
-                                    .padding(.horizontal, 20)
-                                    .padding(.bottom, 8)
-                            }
-
-                            // In the cover's branch because a tip can give
-                            // the price away ("at least double what you paid").
-                            if tagTipsOn {
-                                TagTipsCard(result: result, isPro: isPro, onPaywall: openPaywall)
-                                    .padding(.horizontal, 20)
-                                    .padding(.bottom, 8)
-                            }
-                        }
-
-                        conditionCard
-                            .padding(.horizontal, 20)
-                            // Padding, not `offset`. This carried
-                            // `.offset(y: -28)`, copied from `ResultValueCard`'s
-                            // hero overlap above — but offset moves pixels and
-                            // not the layout frame, so the VStack went on
-                            // reserving the original slot: 28pt came off the
-                            // gap above this card and was added to the gap
-                            // below it. On screen that is a cramped join to
-                            // "Sharpen this estimate" and a ~40pt hole before
-                            // "What did you pay?".
-                            //
-                            // It cannot simply be dropped, because the value
-                            // it was absorbing is real in one branch. With the
-                            // price hidden, `whyThisPriceCard` and
-                            // `addTagCard` are both absent and this card
-                            // follows `ResultValueCard`, whose own -28 offset
-                            // leaves 28pt of phantom space; -8 there gives the same
-                            // 20pt gap that 12 gives against `addTagCard`'s
-                            // 8pt bottom padding in the revealed branch.
-                            .padding(.top, priceCovered ? -8 : 12)
-
-                        PaidPriceCard(text: $paidPriceText, focus: $focusedField,
-                                      currencyCode: SaleCurrency.of(result))
-                            .padding(.horizontal, 20)
-                            .padding(.top, 12)
-
-                        FlipStatusCard(result: result, soldPriceText: $soldPriceText,
-                                       feesText: $feesText, shippingText: $shippingText,
-                                       focus: $focusedField,
-                                       onLedgerChange: ledgerDidChange)
-                            .padding(.horizontal, 20)
-                            .padding(.top, 12)
-
-                        detailsCard
-                            .padding(.horizontal, 20)
-                            .padding(.top, 12)
-
-                        // Both of these print the covered number by another
-                        // route: "Copy listing draft" puts `Asking: $45–$90`
-                        // on the clipboard, and a generated Snap → Sell
-                        // listing shows Ask and Floor, both derived
-                        // server-side from the same range. Leaving them up
-                        // while the value card still reads "$ ? ? ?" ends the
-                        // guess before Reveal is ever tapped, so they wait
-                        // with the ladder — the same reasoning as the comment
-                        // on `priceCovered` above.
-                        if !priceCovered {
-                            if !result.listingTitle.isEmpty || !result.listingDescription.isEmpty {
-                                ListingDraftCard(result: result, vm: vm)
-                                    .padding(.horizontal, 20)
-                                    .padding(.top, 12)
-                            }
-
-                            SnapSellSection(result: result, vm: vm, isPro: isPro,
-                                            purchaseService: purchaseService, photo: photo,
-                                            onShareListing: { showListingShare = true },
-                                            onPaywall: { trigger in
-                                                paywallTrigger = trigger
-                                                showPaywall = true
-                                            })
-                                .padding(.horizontal, 20)
-                                .padding(.top, 12)
-                        }
-
-                        if asksHeardAbout {
-                            HeardAboutCard(onSkip: {
-                                withAnimation(.easeInOut(duration: 0.25)) { asksHeardAbout = false }
-                            })
-                            .padding(.horizontal, 20)
-                            .padding(.top, 12)
-                        }
-
-                        footer
-                            .padding(.top, 20)
-                            .padding(.bottom, 40)
-                        }
-                        .padding(.leading, sideInsets.leading)
-                        .padding(.trailing, sideInsets.trailing)
+                            .padding(.leading, sideInsets.leading)
+                            .padding(.trailing, sideInsets.trailing)
                     }
-                    // Push content under the hero photo which ignores safe area
-                    .padding(.top, 0)
                 }
                 .scrollIndicators(.hidden)
                 .scrollDismissesKeyboard(.interactively)
             }
             .background(Color.snapBackground)
             .ignoresSafeArea(edges: [.top, .horizontal])
-          }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button {
-                        guard vm.shareCard != nil else { return }
-                        Analytics.shared.track(.shareCardOpened)
-                        showShareChoice = true
-                    } label: {
-                        circleButton(icon: "square.and.arrow.up")
-                    }
-                    .disabled(vm.shareCard == nil)
-                    .accessibilityLabel("Share")
-                    .accessibilityHint(vm.shareCard == nil
-                        ? String(localized: "Share card is still being prepared")
-                        : String(localized: "Share this find as a card, or as a guess-the-price story"))
-                    .confirmationDialog("Share", isPresented: $showShareChoice, titleVisibility: .hidden) {
-                        Button("Result card") {
-                            if let card = vm.shareCard {
-                                shareItems = [card]
-                                showShareSheet = true
-                            }
-                        }
-                        Button("Guess-the-price story (question, then reveal)") {
-                            let cards = vm.renderGuessCards(result: result, photo: photo)
-                            shareItems = [cards.guess, cards.reveal].compactMap { $0 }
-                            guard !shareItems.isEmpty else { return }
-                            Analytics.shared.track(.guessCardShared(style: "pair"))
-                            showShareSheet = true
-                        }
-                    }
-                }
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: onDismiss) {
-                        circleButton(icon: "xmark")
-                    }
-                    .accessibilityLabel("Done")
-                    .accessibilityHint("Closes this result and returns to the camera")
-                }
-                // Keyboard toolbar must live in the SAME .toolbar block as the
-                // nav items — a second, separate .toolbar can be dropped by
-                // SwiftUI, leaving the decimal pad with no way to dismiss.
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") { focusedField = nil }
-                        .font(.dmSans(15, weight: .semibold))
-                        .foregroundStyle(Color.snapTerracottaText)
+        }
+    }
+
+    /// The cards, in the 1.12 order: the value, the next step, the estimate's
+    /// corrections, then Pro (one offer for a free user, the tools for a
+    /// subscriber).
+    ///
+    /// Padding, not `offset`, pulls the first card up over the photo. Offset
+    /// moves pixels and not the layout frame, so the stack went on reserving
+    /// the original slot and every gap below had to be hand-corrected for it
+    /// (the old Condition card carried a -8 or a 12 depending on the cover).
+    /// A negative top padding takes the 28pt out of the layout itself, and
+    /// the stack's own spacing is then the same 12pt between every card.
+    private var cards: some View {
+        VStack(spacing: 12) {
+            if !didSave {
+                saveFailedBanner
+            }
+
+            ResultValueCard(result: result, covered: priceCovered,
+                            revealed: $priceRevealed, guessText: $quickGuessText,
+                            revealedRange: $revealedRange, focus: $focusedField,
+                            rarityEra: rarityEraContent,
+                            onUnlockRarityEra: { openPaywall(.rarityEra) })
+
+            nextStepCard
+
+            improveCard
+
+            // The ladder would give the covered number away, and so would a
+            // tip ("at least double what you paid"); the Pro offer waits with
+            // them, so the guess moment has nothing selling beside it.
+            if !priceCovered {
+                proSection
+            }
+
+            if asksHeardAbout {
+                HeardAboutCard(onSkip: {
+                    withAnimation(.easeInOut(duration: 0.25)) { asksHeardAbout = false }
+                })
+            }
+
+            footer
+                .padding(.top, 8)
+                .padding(.bottom, 40)
+        }
+        .padding(.top, -28)
+    }
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .navigationBarLeading) {
+            shareButton
+        }
+        ToolbarItem(placement: .navigationBarTrailing) {
+            Button(action: onDismiss) {
+                circleButton(icon: "xmark")
+            }
+            .accessibilityLabel("Done")
+            .accessibilityHint("Closes this result and returns to the camera")
+        }
+        // Keyboard toolbar must live in the SAME .toolbar block as the
+        // nav items — a second, separate .toolbar can be dropped by
+        // SwiftUI, leaving the decimal pad with no way to dismiss.
+        ToolbarItemGroup(placement: .keyboard) {
+            Spacer()
+            Button("Done") { focusedField = nil }
+                .font(.dmSans(15, weight: .semibold))
+                .foregroundStyle(Color.snapTerracottaText)
+        }
+    }
+
+    private var shareButton: some View {
+        Button {
+            guard vm.shareCard != nil else { return }
+            Analytics.shared.track(.shareCardOpened)
+            showShareChoice = true
+        } label: {
+            circleButton(icon: "square.and.arrow.up")
+        }
+        .disabled(vm.shareCard == nil)
+        .accessibilityLabel("Share")
+        .accessibilityHint(vm.shareCard == nil
+            ? String(localized: "Share card is still being prepared")
+            : String(localized: "Share this find as a card, or as a guess-the-price story"))
+        .confirmationDialog("Share", isPresented: $showShareChoice, titleVisibility: .hidden) {
+            Button("Result card") {
+                if let card = vm.shareCard {
+                    shareItems = [card]
+                    showShareSheet = true
                 }
             }
+            Button("Guess-the-price story (question, then reveal)") {
+                let cards = vm.renderGuessCards(result: result, photo: photo)
+                shareItems = [cards.guess, cards.reveal].compactMap { $0 }
+                guard !shareItems.isEmpty else { return }
+                Analytics.shared.track(.guessCardShared(style: "pair"))
+                showShareSheet = true
+            }
         }
+    }
+
+    /// The sheet's lifetime: what it reports, loads and asks as it opens,
+    /// reveals and closes.
+    private var withLifecycle: some View {
+        navigation
         // Shared sale outcomes (#224): once, as the sheet closes. Off, `sync`
         // sends nothing, except the delete of a record whose sale was
         // un-marked.
@@ -439,8 +386,16 @@ struct ResultView: View {
             // The decode awaited: the find may have gone meanwhile.
             guard !findWasDeleted else { return }
             vm.prepareShareCard(result: result, photo: photo)
+            // `tagTakenWithScan` is not set from this any more: it waited on
+            // the JPEG decode, and "Sharpen this estimate" showed until then
+            // on a scan that already had its label photo. See `init`.
             await loadExtraPhotos()
-            tagTakenWithScan = extraImages.contains { $0.kind == .tag }
+        }
+        // "Improve the estimate" is open while the price is covered, where
+        // the condition is the one thing to do besides guessing, and folds
+        // away at the reveal, when the number and the next step matter more.
+        .onChange(of: priceCovered, initial: true) { _, covered in
+            improveExpanded = covered
         }
         // The attribution question, on one of the first three results once
         // the number is showing. Not beside the first result's Pro offer,
@@ -475,6 +430,8 @@ struct ResultView: View {
         // payoff on screen. Asked once the typing is over, so the prompt never
         // lands on a half-typed sold price, and only for a sale that became
         // profitable in this sheet, not every time an old one is reopened.
+        // The sale's own sheet counts as covering the result
+        // (`isCoveredByAnotherScreen`), so this waits for it to close.
         .task(id: asksForSaleReview) {
             guard asksForSaleReview else { return }
             try? await Task.sleep(for: .seconds(1.5))
@@ -482,14 +439,20 @@ struct ResultView: View {
             askedForSaleReview = true
             ReviewPrompt.requestIfDue(.soldAtProfit)
         }
-        // `Double(newValue)` here discarded every comma-decimal amount — see
-        // `MoneyInput`. Clearing the field still clears the stored value; a
-        // half-typed or unparseable one now leaves the last good value alone
-        // instead of writing nil on the way through.
-        //
-        // `SaleCurrency.pin` first, before the amount lands: the currency the
-        // field was showing becomes this flip's, so a later change of region
-        // cannot relabel it (and an amount with no currency reads as dollars).
+    }
+
+    /// The ledger fields, parsed into the find as they are typed.
+    ///
+    /// `Double(newValue)` here discarded every comma-decimal amount — see
+    /// `MoneyInput`. Clearing the field still clears the stored value; a
+    /// half-typed or unparseable one now leaves the last good value alone
+    /// instead of writing nil on the way through.
+    ///
+    /// `SaleCurrency.pin` first, before the amount lands: the currency the
+    /// field was showing becomes this flip's, so a later change of region
+    /// cannot relabel it (and an amount with no currency reads as dollars).
+    private var withLedgerSync: some View {
+        withLifecycle
         .onChange(of: paidPriceText) { _, newValue in
             SaleCurrency.pin(result)
             if newValue.isEmpty { result.paidPrice = nil }
@@ -523,6 +486,11 @@ struct ResultView: View {
             vm.scheduleShareCardUpdate(result: result, photo: photo)
             ledgerDidChange()
         }
+    }
+
+    /// Everything this sheet presents over the result.
+    private var withPresentations: some View {
+        withLedgerSync
         .fullScreenCover(isPresented: $showTagCamera) {
             TagCameraSheet { image in
                 showTagCamera = false
@@ -555,17 +523,7 @@ struct ResultView: View {
                 }
             }
         }
-        .sheet(isPresented: $showPaywall, onDismiss: {
-            // Bought from "Unlock why this price" on a fresh result: that is
-            // what they paid to see, and this find was saved without it. A
-            // find reopened from My Finds or My Flips is not re-read after a
-            // purchase either; its teaser said so, and its panel says why
-            // (`FullDetailOffer`).
-            if ResultViewModel.rereadsAfterPaywall(trigger: paywallTrigger,
-                                                   offer: fullDetailOffer) {
-                rereadForFullDetail()
-            }
-        }) {
+        .sheet(isPresented: $showPaywall, onDismiss: paywallDidClose) {
             PaywallView(purchaseService: purchaseService, trigger: paywallTrigger,
                         pitch: paywallPitch(for: paywallTrigger))
         }
@@ -573,14 +531,125 @@ struct ResultView: View {
                                       purchaseService: purchaseService)
     }
 
-    // MARK: - Condition Card
+    /// Bought from "Why this price" (now a row of the Pro card) on a fresh
+    /// result: that is what they paid to see, and this find was saved
+    /// without it. A find reopened from My Finds or My Flips is not re-read
+    /// after a purchase either; its panel says why (`FullDetailOffer`).
+    ///
+    /// The first result's Pro card opens the paywall as `.firstResult`, for
+    /// its own row in the counters, and lists "Why this price" for this find
+    /// among what Pro does with it; a purchase from it is re-read on the same
+    /// terms, or the first thing it promised would not be on the sheet.
+    private func paywallDidClose() {
+        let fromFirstResultCard = paywallTrigger == .firstResult && proOfferShowsBreakdown
+        if ResultViewModel.rereadsAfterPaywall(trigger: paywallTrigger, offer: fullDetailOffer)
+            || (fromFirstResultCard && fullDetailOffer == .reread) {
+            rereadForFullDetail()
+        }
+    }
 
-    /// Lets the user correct the AI's condition read. Re-scales the estimate
-    /// (via `ScanResult.priceRange`) and feeds the listing generator + flip math.
-    private var conditionCard: some View {
+    // MARK: - Save failed (U3)
+
+    /// Under the photo rather than in the footer: a find that will not be
+    /// kept is the one thing about this result the user must not scroll past.
+    /// The footer keeps "Saved to My Finds" for the usual case.
+    private var saveFailedBanner: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(Color.snapTerracottaText)
+                .accessibilityHidden(true)
+            Text("Couldn't save to My Finds — this result won't be kept")
+                .font(.dmSans(14, weight: .semibold))
+                .foregroundStyle(Color.snapEspresso)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.snapCard)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.snapTerracotta.opacity(0.5), lineWidth: 1)
+        )
+        .shadow(color: Color.snapCardShadow.opacity(0.12), radius: 16, x: 0, y: 6)
+        .accessibilityElement(children: .combine)
+        // Above the estimate for VoiceOver too, which reads the value first.
+        .accessibilitySortPriority(101)
+    }
+
+    // MARK: - Next step
+
+    /// The free next step — the listing draft, and copying it — and the
+    /// ledger: what it is now (scanned, owned, listed, sold) and what was paid.
+    /// A subscriber's marketplace tools fold under the draft.
+    ///
+    /// The draft waits for the reveal: "Copy listing" puts `Asking: $45–$90`
+    /// on the clipboard, and a generated Snap → Sell listing shows Ask and
+    /// Floor, both derived from the same range. Leaving them up while the
+    /// value card still reads "$ ? ? ?" ends the guess before Reveal is ever
+    /// tapped.
+    private var nextStepCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if showsListingStep {
+                ListingStepSection(result: result, vm: vm, isPro: isPro,
+                                   purchaseService: purchaseService, photo: photo,
+                                   onShareListing: { showListingShare = true })
+                Divider()
+            }
+            FlipTrackSection(result: result, paidPriceText: $paidPriceText,
+                             soldPriceText: $soldPriceText, feesText: $feesText,
+                             shippingText: $shippingText, focus: $focusedField,
+                             showsSaleDetails: $showSaleDetails,
+                             onLedgerChange: ledgerDidChange)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .snapCard()
+    }
+
+    private var showsListingStep: Bool {
+        guard !priceCovered else { return false }
+        let hasDraft = !result.listingTitle.isEmpty || !result.listingDescription.isEmpty
+        return hasDraft || isPro
+    }
+
+    // MARK: - Improve the estimate
+
+    /// Everything that corrects the estimate, in one card: the condition (one
+    /// heading, where there were two cards called "Condition"), what a photo
+    /// can't show, the AI's own notes, the tag photo and the wrong-item fix.
+    /// Open while the price is covered, folded after the reveal
+    /// (`improveExpanded`).
+    private var improveCard: some View {
+        DisclosureGroup(isExpanded: $improveExpanded) {
+            improveContent
+                .padding(.top, 16)
+        } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Improve the estimate")
+                    .font(.fraunces(20, weight: .bold, relativeTo: .title3))
+                    .foregroundStyle(Color.snapEspresso)
+                Text("Condition, flaws, a tag photo, or the wrong item")
+                    .font(.snapCaption)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .tint(Color.snapTerracottaText)
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .snapCard()
+    }
+
+    private var improveContent: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Condition")
                 .snapSectionHeader()
+                .accessibilityAddTraits(.isHeader)
 
             HStack(spacing: 8) {
                 ForEach(Condition.allCases) { condition in
@@ -594,13 +663,117 @@ struct ResultView: View {
             .accessibilityValue(result.condition.label)
 
             conditionIssues
+
+            // The AI's notes on the condition. They had a card of their own,
+            // also headed "Condition", further down the sheet.
+            if !result.conditionNotes.isEmpty {
+                Text(result.conditionNotes)
+                    .font(.snapBody)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            // Both re-reads replace the estimate, so they wait for it to be
+            // seen, as they did as cards of their own.
+            if !priceCovered && (offersTagReread || offersIdentityFix) {
+                Divider()
+                addTagRow
+                fixItemRow
+            }
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.snapCard)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .shadow(color: Color.snapCardShadow.opacity(0.08), radius: 24, x: 0, y: 8)
     }
+
+    // MARK: - Pro
+
+    /// A free user's one Pro offer, or a subscriber's tools.
+    @ViewBuilder
+    private var proSection: some View {
+        if isPro {
+            whyThisPriceCard
+            proToolsCard
+        } else {
+            proOfferCard
+            // A lapsed subscriber's legit read is theirs to keep reading.
+            if result.legitRead != nil {
+                proToolsCard
+            }
+        }
+    }
+
+    /// "Do more with this find" (1.12): one card in place of seven teasers,
+    /// each of which had its own PRO badge and its own paywall button.
+    ///
+    /// On the first fresh result it is also what `FirstResultOfferCard` was:
+    /// it marks the offer seen as it appears, opens the paywall as
+    /// `.firstResult`, and keeps the heard-about question and the rating
+    /// request off this screen (`offersFirstResultCard`).
+    private var proOfferCard: some View {
+        ProOfferCard(rows: ProOfferCard.rows(for: result, showsBreakdown: proOfferShowsBreakdown,
+                                             showsAskTag: tagTipsOn),
+                     trialDuration: proTrialDuration,
+                     trigger: proOfferTrigger,
+                     askTag: tagTipsOn && AskTagLink.isOffered(isPro: false, result: result)
+                        ? result : nil,
+                     onPaywall: openPaywall)
+            .onAppear {
+                if offersFirstResultCard {
+                    UserDefaults.standard.set(true, forKey: FirstResultOffer.seenKey)
+                }
+            }
+    }
+
+    /// Whether the Pro card lists "Why this price". Not on a free user's thin
+    /// find reopened from My Finds or My Flips: nothing re-reads it, so
+    /// buying would not show this find's breakdown (`FullDetailOffer`).
+    private var proOfferShowsBreakdown: Bool {
+        result.valuationDetail != nil && fullDetailOffer != .teaserNewScansOnly
+    }
+
+    /// Which surface the Pro card's button reports. The first result keeps
+    /// its own row in the counters; otherwise the breakdown, which is the
+    /// card's first row and what a purchase re-reads the find for, or the
+    /// listings where there is no breakdown to sell.
+    private var proOfferTrigger: PaywallTrigger {
+        if offersFirstResultCard { return .firstResult }
+        return result.valuationDetail != nil ? .valuationDetail : .snapSell
+    }
+
+    /// The trial's length when StoreKit says this account can take it, for
+    /// "Try Pro free for 3 days". `introductoryOffer` is nil unless the
+    /// account is eligible, and "free" needs `isFree` (`PaywallCopy`).
+    private var proTrialDuration: String? {
+        guard let offer = purchaseService.pricing[Config.yearlyProductID]?.introductoryOffer,
+              offer.isFree else { return nil }
+        return PaywallCopy.duration(offer)
+    }
+
+    /// A subscriber's tools, compact: the legit check and Tag's tips.
+    @ViewBuilder
+    private var proToolsCard: some View {
+        let showsLegit = LegitCheckCard.isOffered(for: result)
+        let showsTips = isPro && tagTipsOn
+        if showsLegit || showsTips {
+            VStack(alignment: .leading, spacing: 16) {
+                if showsLegit {
+                    LegitCheckSection(result: result, isPro: isPro,
+                                      onStart: { showLegitCheck = true },
+                                      onPaywall: openPaywall)
+                }
+                if showsLegit && showsTips {
+                    Divider()
+                }
+                if showsTips {
+                    TagTipsSection(result: result, onPaywall: openPaywall)
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .snapCard()
+        }
+    }
+
+    // MARK: - Condition
 
     /// "What a photo can't show" (1.11): stains and smells, damage, missing
     /// pieces. Each tick lowers the condition a grade from the AI's read
@@ -725,7 +898,7 @@ struct ResultView: View {
 
     // MARK: - Add the tag (#88)
 
-    /// "Sharpen this estimate" (`AddTagCard`).
+    /// "Sharpen this estimate" (`AddTagCard`), a row of "Improve the estimate".
     ///
     /// Offered on a fresh result only (`isFreshScan` marks one): re-pricing a
     /// find from My Finds weeks later would rewrite a number the user has
@@ -734,7 +907,7 @@ struct ResultView: View {
     /// the same cases today but says whether to play the guess moment, not
     /// whether the valuation is new — see `isFreshScan`.
     @ViewBuilder
-    private var addTagCard: some View {
+    private var addTagRow: some View {
         if offersTagReread {
             AddTagCard(vm: vm, isPro: isPro,
                        onAddTag: { showTagCamera = true },
@@ -749,7 +922,7 @@ struct ResultView: View {
     var offersIdentityFix: Bool { isFreshScan && hasPhoto }
 
     @ViewBuilder
-    private var fixItemCard: some View {
+    private var fixItemRow: some View {
         if offersIdentityFix {
             FixItemCard(vm: vm, isPro: isPro,
                         alternatives: result.valuationDetail?.alternativeIdentities ?? [],
@@ -863,14 +1036,15 @@ struct ResultView: View {
 
     // MARK: - Why this price (#87)
 
-    /// "Why this price" (`WhyThisPriceCard`), when the scan came with a panel.
+    /// "Why this price" (`WhyThisPriceCard`), a subscriber's, when the scan
+    /// came with a panel. A free user meets it as the first row of the Pro
+    /// card (`proOfferCard`) instead of a blurred teaser of its own.
     @ViewBuilder
     private var whyThisPriceCard: some View {
         if let detail = result.valuationDetail {
-            WhyThisPriceCard(result: result, detail: detail, isPro: isPro,
+            WhyThisPriceCard(result: result, detail: detail,
                              offer: fullDetailOffer, vm: vm,
-                             onReread: rereadForFullDetail,
-                             onPaywall: openPaywall)
+                             onReread: rereadForFullDetail)
         }
     }
 
@@ -935,7 +1109,8 @@ struct ResultView: View {
     /// Every screen, sheet or dialog this view presents over the result.
     var isCoveredByAnotherScreen: Bool {
         showPaywall || showShareSheet || showListingShare || showShareChoice
-            || showTagCamera || showLegitCheck || vm.showSubscriptionUnconfirmed
+            || showTagCamera || showLegitCheck || showSaleDetails
+            || vm.showSubscriptionUnconfirmed
     }
 
     /// What the paywall opened from this result leads with.
@@ -978,46 +1153,24 @@ struct ResultView: View {
         }
     }
 
-    // MARK: - Details Card
-
-    @ViewBuilder
-    private var detailsCard: some View {
-        if !result.conditionNotes.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Condition")
-                    .snapSectionHeader()
-                Text(result.conditionNotes)
-                    .font(.snapBody)
-                    .foregroundStyle(Color.snapEspresso)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.snapCard)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .shadow(color: Color.snapCardShadow.opacity(0.08), radius: 24, x: 0, y: 8)
-        }
-    }
-
     // MARK: - Footer
 
+    /// "Saved to My Finds" on the usual result. A failed save is said at the
+    /// top of the sheet instead (`saveFailedBanner`).
     private var footer: some View {
         VStack(spacing: 12) {
-            HStack(spacing: 6) {
-                Image(systemName: didSave
-                      ? "checkmark.circle.fill"
-                      : "exclamationmark.triangle.fill")
-                    .foregroundStyle(didSave ? Color.snapSageText : Color.snapTerracottaText)
-                Text(didSave
-                     ? String(localized: "Saved to My Finds")
-                     : String(localized: "Couldn't save to My Finds — this result won't be kept"))
-                    .font(.snapCaption)
-                    .foregroundStyle(Color.snapWarmGray)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+            if didSave {
+                HStack(spacing: 6) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(Color.snapSageText)
+                    Text("Saved to My Finds")
+                        .font(.snapCaption)
+                        .foregroundStyle(Color.snapWarmGray)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
             }
-            .accessibilityElement(children: .combine)
 
             Text("SnapWorth")
                 .font(.fraunces(13, weight: .bold))
