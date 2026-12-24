@@ -35,26 +35,28 @@ INK, PAPER, CLAY, SAGE = "#1C1A17", "#FFFFFF", "#DB6B45", "#708E6C"
 # Fields, in panorama pixels (six frames of 1320 side by side).
 FIELDS = [
     (SAGE, [(0, 1560), (1180, 2868), (0, 2868)]),
-    (CLAY, [(2380, 0), (5280, 0), (5280, 1650), (4700, 2868), (3700, 2868)]),
+    (CLAY, [(2520, 0), (5280, 0), (5280, 1650), (4700, 2868), (3700, 2868)]),
     (SAGE, [(6120, 2868), (7920, 1000), (7920, 2868)]),
 ]
 # Frames whose headline sits on a field rather than on white.
 ON_FIELD = {"03_thrift-flip", "04_my-finds"}
 
-# Each phone: its centre in the frame, its turn in space, and the part of
-# the screen lifted towards the viewer (fractions of the capture) or None.
+# Each phone: its centre in the frame, its turn in space, and the card on
+# the screen lifted towards the viewer, named by a height (a fraction of the
+# capture) that falls inside it, or None. The card's own top and bottom are
+# found in the capture, since they move with each language's line breaks.
 PHONES = {
     "01_result": dict(x=660, y=1820, rot=(6, -20, 3),
-                      lift=(0.03, 0.415, 0.97, 0.575)),
+                      lift=0.45),
     "02_scan": dict(x=720, y=1820, rot=(24, 16, -20), lift=None),
     "03_thrift-flip": dict(x=700, y=1860, rot=(26, -16, 22),
-                           lift=(0.03, 0.725, 0.97, 0.865)),
+                           lift=0.75),
     "04_my-finds": dict(x=640, y=1820, rot=(10, 22, -10),
-                        lift=(0.03, 0.18, 0.97, 0.335)),
+                        lift=0.22),
     "05_my-flips": dict(x=680, y=1820, rot=(8, -22, 8),
-                        lift=(0.03, 0.195, 0.97, 0.32)),
+                        lift=0.22),
     "06_plans": dict(x=660, y=1820, rot=(6, 18, -4),
-                     lift=(0.03, 0.285, 0.97, 0.36)),
+                     lift=0.25),
 }
 
 # Tag, the sticker pack's mascot, beside each phone: which pose, its centre
@@ -223,12 +225,18 @@ def phone_layer(frame: str, cap: Image.Image) -> Image.Image:
         q = quad(rect(OW + 2 * pad, OH + 2 * pad, z, -OW / 2 - pad, -OH / 2 - pad))
         img, at = warp(rails[shade, btn], q, size)
         out.alpha_composite(img, at)
-    img, at = warp(face_image(cap), quad(rect(OW, OH, 0)), size)
+    face_cap = cap
+    if p["lift"]:
+        # The card has left its slot: where it sat, the screen shows only its
+        # background, or the card would appear twice at any angle.
+        box = card_box(cap, p["lift"])
+        face_cap = cap.copy()
+        ImageDraw.Draw(face_cap).rectangle(box, fill=cap.getpixel((20, max(box[1] - 12, 0))))
+    img, at = warp(face_image(face_cap), quad(rect(OW, OH, 0)), size)
     out.alpha_composite(img, at)
 
     if p["lift"]:
-        fx0, fy0, fx1, fy1 = p["lift"]
-        box = (round(fx0 * W), round(fy0 * H), round(fx1 * W), round(fy1 * H))
+        box = card_box(cap, p["lift"])
         k = SCREEN_W / W
         x0, y0 = -OW / 2 + BEZEL + box[0] * k, -OH / 2 + BEZEL + box[1] * k
         w, h = (box[2] - box[0]) * k, (box[3] - box[1]) * k
@@ -255,6 +263,24 @@ def phone_layer(frame: str, cap: Image.Image) -> Image.Image:
     if frame in TAG:
         out.alpha_composite(tag_layer(*TAG[frame]))
     return out
+
+
+def card_box(cap: Image.Image, fy: float) -> tuple[int, int, int, int]:
+    """The card that the height fy falls in: the run of its fill colour down
+    a column just inside the cards' left edge, the full card width across."""
+    x = 80
+    y = round(fy * H)
+    fill = cap.getpixel((x, y))
+    top = y
+    while top > 0 and cap.getpixel((x, top - 1)) == fill:
+        top -= 1
+    bottom = y
+    while bottom < H - 1 and cap.getpixel((x, bottom + 1)) == fill:
+        bottom += 1
+    if bottom - top < 80:
+        raise SystemExit(f"no card at {fy:.2f} of the capture (fill {fill})")
+    # The fill stops short of the rounded corners at this column.
+    return (40, max(top - 6, 0), W - 40, min(bottom + 7, H))
 
 
 def tag_layer(pose: str, x: int, y: int, size: int, tilt: float) -> Image.Image:
@@ -307,6 +333,7 @@ def main() -> int:
     ap.add_argument("--lang", action="append")
     ap.add_argument("--hero", type=Path, help="photo shown as the camera feed in 02_scan")
     ap.add_argument("--hero-focus", help="x,y,zoom: the hero photo's point to centre in the viewfinder")
+    ap.add_argument("--frame", action="append", help="redraw only these frames, e.g. 02_scan")
     ap.add_argument("--chromium", help="path to a Chromium binary, if Playwright's own is not installed")
     a = ap.parse_args()
 
@@ -334,7 +361,8 @@ def main() -> int:
         # tiles in headless Chromium.
         pg = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
         for lang in langs:
-            caps = {f: v4.prepare_capture(a.captures / f"{lang}_{f}.png", f, hero) for f in frames}
+            caps = {f: v4.prepare_capture(a.captures / f"{lang}_{f}.png", f, hero) for f in frames
+                    if not a.frame or f in a.frame}
             pg.set_content(panorama(lang, frames, spec[lang]))
             pg.wait_for_timeout(300)
             low = pg.evaluate("Math.max(...[...document.querySelectorAll('.cap')].map(e => e.getBoundingClientRect().bottom))")
@@ -342,6 +370,8 @@ def main() -> int:
                 print(f"{lang}: a caption runs to {low:.0f}px, into the phones", file=sys.stderr)
                 return 1
             for i, f in enumerate(frames):
+                if a.frame and f not in a.frame:
+                    continue
                 pg.evaluate(f"document.getElementById('pano').style.left = '{-i * W}px'")
                 pg.wait_for_timeout(200)
                 out = OUT / lang / f"{lang}_69_{f}.png"
