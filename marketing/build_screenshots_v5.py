@@ -285,8 +285,17 @@ def card_box(cap: Image.Image, fy: float) -> tuple[int, int, int, int]:
     top = y
     while top > 0 and cap.getpixel((x, top - 1)) == fill:
         top -= 1
+    # Down to where the page shows again, not to the first break in the
+    # fill: a sparkline or a button inside the card would stop it short and
+    # cut the card through that element.
+    edge = x
+    while edge > 0 and cap.getpixel((edge - 1, y)) == fill:
+        edge -= 1
+    page = cap.getpixel((max(edge - 14, 0), y))  # beside the card, at the same height
     bottom = y
-    while bottom < H - 1 and cap.getpixel((x, bottom + 1)) == fill:
+    def is_page(c):  # some screens shade their background slightly
+        return max(abs(a - b) for a, b in zip(c, page)) <= 10
+    while bottom < H - 4 and not all(is_page(cap.getpixel((x, bottom + d))) for d in (1, 2, 3)):
         bottom += 1
     if bottom - top < 80:
         raise SystemExit(f"no card at {fy:.2f} of the capture (fill {fill})")
