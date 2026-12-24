@@ -53,8 +53,13 @@ CALLOUTS = {
     "06_plans": dict(crop=(0.03, 0.285, 0.97, 0.36), left=30, top=1500, width=960, rot=-2),
 }
 
+# The scan frame: where the viewfinder's centre is on a capture, and which
+# point of the hero photo goes there (fractions of the photo, then zoom).
+VIEWFINDER_CENTER = (660, 1104)
+HERO_FOCUS = (0.5, 0.5, 1.0)
+
 # The status bar's battery glyph on a 1320-wide capture.
-BATTERY_BOX = (1060, 40, 1185, 100)
+BATTERY_BOX = (1056, 30, 1200, 130)
 
 
 def data_uri(img: Image.Image, fmt="PNG") -> str:
@@ -84,14 +89,27 @@ def prepare_capture(path: Path, frame: str, hero: Image.Image | None) -> Image.I
     im = Image.open(path).convert("RGB")
     if im.size != (W, H):
         raise SystemExit(f"{path.name}: {im.size[0]}x{im.size[1]}, expected {W}x{H} (a 6.9\" iPhone)")
-    if frame == "02_scan" and hero is not None:
+    from PIL import ImageDraw
+    scan_feed = frame == "02_scan" and hero is not None
+    if scan_feed:
+        # Clear the old battery to the feed colour so the photo shows there.
+        ImageDraw.Draw(im).rectangle(BATTERY_BOX, fill=(28, 23, 20))
+    if scan_feed:
         # The simulator has no camera: its feed is pure black. Put the hero
         # photo where the feed would be, under the unchanged UI.
         feed = hero.convert("RGB")
-        scale = max(W / feed.width, H / feed.height)
+        fx, fy, zoom = HERO_FOCUS
+        scale = max(W / feed.width, H / feed.height) * zoom
         feed = feed.resize((round(feed.width * scale), round(feed.height * scale)), Image.LANCZOS)
-        feed = feed.crop(((feed.width - W) // 2, (feed.height - H) // 2,
-                          (feed.width - W) // 2 + W, (feed.height - H) // 2 + H))
+        # Put the photo's focus point (fractions of the photo) at the
+        # viewfinder's centre, as someone aiming the camera would.
+        cx, cy = VIEWFINDER_CENTER
+        x0 = min(max(round(fx * feed.width - cx), 0), feed.width - W)
+        y0 = min(max(round(fy * feed.height - cy), 0), feed.height - H)
+        feed = feed.crop((x0, y0, x0 + W, y0 + H))
+        # A camera feed under the app's white controls: darken it the way
+        # an aisle under shop lights reads, so the controls stay legible.
+        feed = Image.eval(feed, lambda v: round(v * 0.62))
         # The empty feed is the app's espresso placeholder, (28, 23, 20).
         px = im.load()
         mask = Image.new("L", im.size, 0)
@@ -105,11 +123,11 @@ def prepare_capture(path: Path, frame: str, hero: Image.Image | None) -> Image.I
     # Paint the charging battery over in the bar's own background colour.
     x0, y0, x1, y1 = BATTERY_BOX
     bg = im.getpixel((x0 - 6, y0 + 4))
-    fg = (255, 255, 255) if sum(bg) < 384 else (0, 0, 0)
-    from PIL import ImageDraw
+    fg = (255, 255, 255) if scan_feed or sum(bg) < 384 else (0, 0, 0)
     d = ImageDraw.Draw(im)
-    d.rectangle(BATTERY_BOX, fill=bg)
-    bx, by, bw, bh = x0 + 14, y0 + 12, 74, 36
+    if not scan_feed:
+        d.rectangle(BATTERY_BOX, fill=bg)
+    bx, by, bw, bh = x0 + 18, y0 + 25, 74, 36
     d.rounded_rectangle((bx, by, bx + bw, by + bh), radius=11, outline=fg + (0,) if False else fg, width=3)
     d.rounded_rectangle((bx + 6, by + 6, bx + bw - 6, by + bh - 6), radius=6, fill=fg)
     d.rounded_rectangle((bx + bw + 4, by + 12, bx + bw + 9, by + bh - 12), radius=2, fill=fg)
@@ -160,6 +178,7 @@ def main() -> int:
     ap.add_argument("--captures", required=True, type=Path)
     ap.add_argument("--lang", action="append")
     ap.add_argument("--hero", type=Path, help="photo shown as the camera feed in 02_scan")
+    ap.add_argument("--hero-focus", help="x,y,zoom: the hero photo's point to centre in the viewfinder")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--chromium", help="path to a Chromium binary, if Playwright's own is not installed")
     a = ap.parse_args()
@@ -187,6 +206,9 @@ def main() -> int:
         return 0
 
     hero = Image.open(a.hero) if a.hero else None
+    if a.hero_focus:
+        global HERO_FOCUS
+        HERO_FOCUS = tuple(float(v) for v in a.hero_focus.split(","))
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=a.chromium, args=["--force-color-profile=srgb"])
