@@ -2,7 +2,7 @@
 
 ## Scope
 
-**Submit 1.12.1 (43)** after 1.12.0 (42) is live. This is the second half of
+**Submit 1.12.1 (44)** after 1.12.0 (42) is live. This is the second half of
 the 2026-12-24 screen simplification: My Finds, My Flips and Settings, following
 the approved mockups. Nothing else changes in this release.
 
@@ -18,6 +18,7 @@ Record the archive commit and Organizer's date below.
 | **My Flips:** status badges, "paid" and chart values scale with Dynamic Type and start at 11–13 pt instead of 9–12 | — |
 | **Settings:** Preferences, Account, Help and feedback, Privacy and data, Legal. Every row and the condition that shows it are unchanged | — |
 | A failed Trending refresh keeps the last trends instead of hiding the row | — |
+| Thrift Flip no longer closes before its verdict when the item photo comes from the camera or library picker (44) | Free |
 | What's New sheet for 1.12.1 (3 rows) | Once, after updating |
 
 ### Ships with the server
@@ -50,6 +51,7 @@ Please test on this build:
 - [ ] Settings, free and Pro: every row from 1.12.0 is present (Compare/Manage, Restore, Redeem, Invite, What's New, Suggest, Report, Rate, analytics and sale sharing, delete shared sales, delete server data, clear history, Privacy Policy, Terms).
 - [ ] Settings in German and Swedish: "Preferences" header reads naturally beside the tab title.
 - [ ] VoiceOver on all three screens; dark mode on all three.
+- [ ] Thrift Flip: Scan item with the camera, and once with Choose from library: the verdict shows, Thrift Flip stays open.
 - [ ] What's New shows once with 3 rows.
 
 ---
@@ -58,20 +60,20 @@ Please test on this build:
 
 ### 1. Before archiving
 - [ ] 1.12.0 (42) approved; this PR merged; `main` includes the bump:
-      `grep -m1 "CURRENT_PROJECT_VERSION = 43" ios/SnapWorth.xcodeproj/project.pbxproj`.
+      `grep -m1 "CURRENT_PROJECT_VERSION = 44" ios/SnapWorth.xcodeproj/project.pbxproj`.
 - [ ] CI green on that commit.
 
 ### 2. Archive
 - [ ] Xcode 27 (`.xcode-version`), scheme **SnapWorth**, Release. Organizer
-      shows **1.12.1 (43)** for the app and all three extensions.
-- [ ] Upload once. A re-archive needs 44.
+      shows **1.12.1 (44)** for the app and all three extensions.
+- [ ] Upload once. A re-archive needs 45.
 
 ### 3. TestFlight
-- [ ] 43 has no *Missing Compliance* badge.
+- [ ] 44 has no *Missing Compliance* badge.
 - [ ] Paste *What to Test*, then run the device checks above.
 
 ### 4. Version page
-- [ ] Create version `1.12.1`, select build **43**.
+- [ ] Create version `1.12.1`, select build **44**.
 - [ ] What's New in every language: see `APP-STORE-PASTE-1.12.1.md` (project files).
 - [ ] Screenshots: retake My Finds and My Flips (and Result and Scan, if not
       done for 1.12.0). Guideline 2.3.3.
@@ -80,7 +82,12 @@ Please test on this build:
 - [ ] Phased Release for Automatic Updates: on.
 - [ ] Submit for review (owner only).
 
-### Build 43 — the archive
+### Build 44 — the archive
+
+- **Archive commit:** _fill in_
+- **Organizer creation date:** _fill in_
+
+### Build 43 — TestFlight only, superseded by 44
 
 - **Archive commit:** `df32f2e` (PR 527's branch, before the squash merge)
 - **Organizer creation date:** 2026-12-24, about 14:28 UTC

@@ -661,10 +661,14 @@ private struct CameraImagePicker: UIViewControllerRepresentable {
 
         func imagePickerController(_ picker: UIImagePickerController,
                                    didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+            // `onImage` closes the sheet by clearing its binding. Dismissing
+            // here as well reached Thrift Flip's own presenter once the sheet
+            // was already gone, and closed Thrift Flip before its verdict.
             if let image = info[.originalImage] as? UIImage {
                 onImage(image)
+            } else {
+                picker.presentingViewController?.dismiss(animated: true)
             }
-            picker.presentingViewController?.dismiss(animated: true)
         }
 
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
