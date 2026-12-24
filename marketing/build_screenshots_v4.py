@@ -43,15 +43,9 @@ FORBIDDEN = [
 ]
 
 # Callout: a magnified crop of the capture (fractions of the capture), and
-# where the card sits on the canvas. None: no callout.
-CALLOUTS = {
-    "01_result": dict(crop=(0.03, 0.415, 0.97, 0.575), left=30, top=1900, width=960, rot=-3),
-    "02_scan": None,
-    "03_thrift-flip": dict(crop=(0.03, 0.725, 0.97, 0.865), left=330, top=2050, width=960, rot=3),
-    "04_my-finds": dict(crop=(0.03, 0.18, 0.97, 0.335), left=30, top=1240, width=960, rot=-3),
-    "05_my-flips": dict(crop=(0.03, 0.195, 0.97, 0.32), left=330, top=1240, width=960, rot=3),
-    "06_plans": dict(crop=(0.03, 0.285, 0.97, 0.36), left=30, top=1500, width=960, rot=-2),
-}
+# where the card sits on the canvas. Empty: the phone carries the frame
+# alone, which reads cleaner than a crop repeating what is already on it.
+CALLOUTS: dict[str, dict | None] = {}
 
 # The scan frame: where the viewfinder's centre is on a capture, and which
 # point of the hero photo goes there (fractions of the photo, then zoom).
@@ -143,7 +137,7 @@ def page(lang: str, frame: str, head: str, sub: str, cap: Image.Image) -> str:
         crop = cap.crop((round(fx0 * W), round(fy0 * H), round(fx1 * W), round(fy1 * H)))
         callout = (f'<div class="callout" style="left:{c["left"]}px;top:{c["top"]}px;width:{c["width"]}px;'
                    f'transform:rotate({c["rot"]}deg)"><img src="{data_uri(crop)}"></div>')
-    shot = cap.resize((1000, round(1000 * H / W)), Image.LANCZOS)
+    shot = cap.resize((1088, round(1088 * H / W)), Image.LANCZOS)
     rtl = ""
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><style>
 @font-face{{font-family:Fraunces;src:url({font_uri("Fraunces-Variable.ttf")})}}
@@ -151,18 +145,17 @@ def page(lang: str, frame: str, head: str, sub: str, cap: Image.Image) -> str:
 *{{margin:0;padding:0;box-sizing:border-box}}
 html,body{{width:{W}px;height:{H}px;overflow:hidden}}
 body{{position:relative;color:#FBF7F2;font-family:'DM Sans','PingFang SC','Hiragino Sans','Noto Sans CJK SC',sans-serif;
- background:radial-gradient(120% 80% at 50% 0%,#3a2a22 0%,#1a1310 55%,#0e0a08 100%)}}
-.glow{{position:absolute;inset:0;background:radial-gradient(40% 30% at 88% 68%,rgba(111,143,107,.38),transparent),
- radial-gradient(42% 30% at 8% 44%,rgba(217,108,71,.32),transparent)}}
-.cap{{position:absolute;left:90px;right:90px;top:170px;text-align:center}}
-h1{{font-family:Fraunces,'PingFang SC','Hiragino Mincho ProN',serif;font-weight:700;font-variation-settings:'opsz' 144;
- font-size:118px;line-height:1.04;letter-spacing:-2px}}
-h1 em{{font-style:normal;background:linear-gradient(90deg,#F4A684,#D96C47);-webkit-background-clip:text;color:transparent}}
-p{{margin:34px auto 0;max-width:1000px;font-size:50px;line-height:1.3;font-weight:500;color:rgba(251,247,242,.72)}}
-.phone{{position:absolute;left:50%;top:790px;width:1060px;transform:translateX(-50%);border-radius:150px;padding:30px;
- background:linear-gradient(145deg,#6b6b70,#2a2a2d 40%,#55555a);
- box-shadow:0 0 0 3px rgba(255,255,255,.15),0 120px 240px rgba(0,0,0,.6),0 0 320px rgba(217,108,71,.25)}}
-.phone img{{display:block;width:1000px;border-radius:122px}}
+ background:#15100D}}
+.glow{{position:absolute;inset:0;background:radial-gradient(70% 38% at 50% 46%,rgba(217,108,71,.34),transparent 70%),
+ linear-gradient(180deg,#241A15 0%,#15100D 40%)}}
+.cap{{position:absolute;left:100px;right:100px;top:190px;text-align:center}}
+h1{{font-family:Fraunces,'PingFang SC','Hiragino Mincho ProN',serif;font-weight:600;font-variation-settings:'opsz' 144;
+ font-size:112px;line-height:1.05;letter-spacing:-2.5px}}
+h1 em{{font-style:normal;color:#F0A07E}}
+p{{margin:36px auto 0;max-width:980px;font-size:46px;line-height:1.32;font-weight:400;color:rgba(251,247,242,.62)}}
+.phone{{position:absolute;left:50%;top:560px;width:1132px;transform:translateX(-50%);border-radius:162px;padding:22px;
+ background:#0B0B0C;box-shadow:inset 0 0 0 3px #3A3A3E,0 0 0 2px rgba(255,255,255,.08),0 80px 200px rgba(0,0,0,.65)}}
+.phone img{{display:block;width:1088px;border-radius:140px}}
 .callout{{position:absolute;padding:22px;border-radius:52px;background:rgba(40,30,25,.55);
  backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border:2px solid rgba(255,255,255,.28);
  box-shadow:0 60px 120px rgba(0,0,0,.5)}}
@@ -217,8 +210,14 @@ def main() -> int:
             im = prepare_capture(cap, frame, hero)
             pg.set_content(page(lang, frame, head, sub, im))
             pg.wait_for_timeout(150)
-            # Two lines of headline at most; a third pushes into the phone.
-            if pg.evaluate("document.querySelector('.cap').getBoundingClientRect().bottom") > 770:
+            # The phone sits 64px under the caption, never above 560px so a
+            # set lines up; past 700px a caption has grown a third line.
+            top = pg.evaluate("""() => {
+                const b = document.querySelector('.cap').getBoundingClientRect().bottom;
+                const t = Math.max(560, Math.ceil(b) + 64);
+                document.querySelector('.phone').style.top = t + 'px';
+                return t; }""")
+            if top > 700:
                 print(f"{lang} {frame}: caption too long, it reaches the phone", file=sys.stderr)
                 return 1
             out = OUT / lang / f"{lang}_69_{frame}.png"
