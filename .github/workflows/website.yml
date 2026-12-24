@@ -98,6 +98,11 @@ jobs:
       - name: Tag's SVG is freshly generated
         run: python3 website/seo/build_tag.py --check
 
+      # The QR drawings against the addresses they should hold and index.html's
+      # copy. A stale code scans to the wrong page and looks no different.
+      - name: The desktop QR codes match their addresses
+        run: python3 website/seo/build_qr.py --check
+
       # A bare App Store link is credited in App Store Connect to the domain
       # and nothing finer, so no page, button or guide could be told apart
       # (#204). Every product link must carry PT from seo/campaigns.py and a

@@ -50,7 +50,7 @@ function move(d) { // FLIP hop
   later(T.hop, 420);
 }
 new IntersectionObserver(function (e) {
-  heroIn = e.pop().isIntersecting; if (tour < 0) move(heroIn ? 0 : 1);
+  heroIn = e.pop().isIntersecting; if (tour < 0) { move(heroIn ? 0 : 1); clear(); }
 }).observe(home);
 
 // Panel: greeting, menu (disclosure), tour (dialog)
@@ -139,13 +139,13 @@ function settle() {
   if (onSettle) { var f = onSettle; onSettle = 0; f(); }
   clear();
 }
-function clear() { // never cover a link
+function clear() { // never cover a link, or the QR code
   away = 0;
   if (docked && tour < 0) {
-    var r = rect(btn);
+    var r = rect(dock); // not btn: mid-hop it is elsewhere
     [[0, 0], [1, 0], [0, 1], [1, 1], [.5, .5]].forEach(function (p) {
       D.elementsFromPoint(r.left + 6 + (r.width - 12) * p[0], r.top + 6 + (r.height - 12) * p[1]).forEach(function (e) {
-        if (!dock.contains(e) && e.closest("a,button,input,select,textarea,[tabindex]")) away = 1;
+        if (!dock.contains(e) && e.closest("a,button,input,select,textarea,[tabindex],.hd-qr")) away = 1;
       });
     });
   }
