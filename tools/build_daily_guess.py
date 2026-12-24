@@ -41,6 +41,7 @@ SPACING = 8
 
 sys.path.insert(0, str(ROOT / "website/seo"))
 from build_guess import rounds  # noqa: E402
+from build_seo import WEB_ONLY  # noqa: E402
 
 # The site's categories, as the app's `ScanCategory` cases.
 CATEGORY = {
@@ -117,7 +118,8 @@ def photos() -> dict[str, dict]:
 
 def render() -> str:
     pictures = photos()
-    order = ordered(rounds(), random.Random(SEED))
+    # A guide in WEB_ONLY has no app strings yet; see build_seo.py.
+    order = ordered([r for r in rounds() if r["slug"] not in WEB_ONLY], random.Random(SEED))
     unknown = set(pictures) - {r["slug"] for r in order}
     if unknown:
         raise SystemExit(f"build_daily_guess: photos for unknown items: {sorted(unknown)}")

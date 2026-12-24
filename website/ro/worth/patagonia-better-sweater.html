@@ -42,7 +42,7 @@ a{color:var(--terra-text);}
    Everything is disabled under prefers-reduced-motion. */
 @media (prefers-reduced-motion: no-preference){
   @keyframes riseIn{from{opacity:.001;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
-  h1,.lede,.crumbs,table,h2,p,ul,.cta,.related{animation:riseIn .5s cubic-bezier(.22,.61,.36,1) both}
+  h1,.lede,.crumbs,table,h2,p,ul,.cta,.related,.price-card,.hero .find{animation:riseIn .5s cubic-bezier(.22,.61,.36,1) both}
   .crumbs{animation-delay:.02s} h1{animation-delay:.06s} .lede{animation-delay:.12s}
   table{animation-delay:.18s}
   .cta{animation-delay:.24s}
@@ -63,7 +63,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 h1,h2{text-wrap:balance;}
 .lede{text-wrap:pretty;}
 .wrap{max-width:760px;margin:0 auto;padding:0 20px;}
-header.site{border-bottom:1px solid var(--border);background:var(--bg);}
+header.site{border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--bg) 86%,transparent);position:sticky;top:0;z-index:50;-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);}
 header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;}
 .logo{display:inline-flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:var(--ink);text-decoration:none;}
 .logo img{display:block;border-radius:22%;}
@@ -78,21 +78,52 @@ p{margin-bottom:16px;}
 .hub-game{margin-top:10px;font-size:15px;color:var(--warm-gray);}
 .hub-game a{color:var(--terra-text);font-weight:600;}
 .range{display:inline-block;background:var(--sage-dim);color:var(--sage-text);font-weight:700;font-family:'Fraunces',serif;font-size:22px;padding:6px 16px;border-radius:12px;margin:6px 0 8px;}
+/* Guide hero: the question, the answer and the next step, with the item's
+   photo beside them where there is one. */
+.hero{display:grid;gap:28px;align-items:center;margin-bottom:8px;}
+.hero.has-photo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);}
+.hero:not(.has-photo) .price-card{max-width:480px;}
+.hero .find{margin:0;}
+.hero .find img{width:100%;max-height:none;aspect-ratio:4/5;object-fit:cover;box-shadow:0 18px 40px -18px rgba(28,20,16,.35);}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px;margin-top:20px;box-shadow:0 1px 0 rgba(28,20,16,.03),0 14px 30px -20px rgba(28,20,16,.25);}
+.pc-kicker{font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--warm-gray);}
+.price-card .range{display:block;background:none;padding:0;margin:4px 0 14px;font-size:40px;line-height:1.1;letter-spacing:-.5px;color:var(--sage-text);}
+.price-card .quick-cta{margin:0;}
+.price-card .quick-cta a{display:block;text-align:center;}
+td .bar{display:inline-block;vertical-align:middle;width:72px;height:6px;border-radius:3px;background:var(--sage-dim);margin-right:12px;overflow:hidden;}
+td .bar i{display:block;height:100%;border-radius:3px;background:var(--sage-text);opacity:.75;}
+main ul li::marker{color:var(--terra-text);}
+@media(max-width:700px){.hero.has-photo{grid-template-columns:1fr;}.hero .find img{aspect-ratio:3/2;}.price-card .range{font-size:34px;}td .bar{width:32px;margin-right:8px;}}
 table{width:100%;border-collapse:collapse;margin:8px 0 4px;}
 th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);}
 th{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--warm-gray);}
-td.val{font-weight:700;color:var(--sage-text);text-align:right;}
+td.val{font-weight:700;color:var(--sage-text);text-align:right;white-space:nowrap;}
 ul{margin:0 0 16px 20px;}li{margin-bottom:6px;}
-.cta{background:var(--band);border-radius:20px;padding:28px;margin:36px 0;text-align:center;}
+.cta{background:radial-gradient(120% 140% at 0% 0%,#3A2418 0%,var(--band) 55%);border-radius:24px;padding:32px 28px;margin:40px 0;text-align:center;box-shadow:0 24px 48px -28px rgba(28,20,16,.6);}
 .cta h3{font-family:'Fraunces',serif;color:#fff;font-size:24px;font-weight:600;margin-bottom:8px;}
 .cta p{color:#C0B6AB;margin-bottom:18px;}
 .cta a{display:inline-block;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:12px;}
-.related{background:var(--card);border-radius:16px;padding:22px 24px;margin:28px 0;}
+.related{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px 24px;margin:28px 0;}
 .related h2{font-size:20px;margin:0 0 10px;}
 .related a{display:block;padding:6px 0;}
 details{border-bottom:1px solid var(--border);padding:14px 0;}
 summary{font-weight:600;cursor:pointer;color:var(--ink);}
 details p{margin:10px 0 0;color:var(--text-muted);}
+.quick-cta{margin:4px 0 8px;}
+.quick-cta a{display:inline-block;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:11px 20px;border-radius:12px;}
+.mbar,.mbar-space{display:none;}
+@media(max-width:767px){
+  .mbar-space{display:block;height:84px;}
+  .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:12px;right:12px;bottom:12px;z-index:90;background:var(--band);border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 8px 28px rgba(0,0,0,.28);}
+  .mbar-txt{display:flex;flex-direction:column;min-width:0;}
+  .mbar-txt strong{font-family:'Fraunces',serif;font-size:15px;color:#FAF7F4;}
+  .mbar-txt span{font-size:11.5px;color:rgba(250,247,244,.6);white-space:nowrap;}
+  .mbar a{flex:0 0 auto;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:11px;}
+}
+.find{margin:24px 0 8px;}
+.find img{display:block;width:auto;max-width:100%;height:auto;max-height:420px;border-radius:16px;background:var(--card);}
+.find figcaption{font-size:12px;color:var(--warm-gray);margin-top:6px;}
+.find figcaption a{color:var(--warm-gray);}
 footer.site{border-top:1px solid var(--border);margin-top:40px;padding:28px 0;font-size:14px;color:var(--warm-gray);}
 footer.site .wrap{display:flex;flex-wrap:wrap;column-gap:18px;}
 footer.site a{color:var(--warm-gray);display:inline-block;padding:6px 0;}
@@ -108,13 +139,11 @@ footer.site .wrap>div,footer.site .wrap>p{flex-basis:100%;}
 <header class="site"><div class="wrap"><a class="logo" href="/"><img src="/favicon-192.png" width="28" height="28" alt="">SnapWorth</a><a class="nav-cta" href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=worth_ro_patagonia-better-sweater&amp;mt=8">Descarcă aplicația</a></div></header>
 <main><div class="wrap">
 <nav class="crumbs" aria-label="Navigare"><a href="/">Acasă</a> › <a href="/ro/worth">Valori de revânzare</a> › Patagonia Better Sweater</nav>
-<h1>Cât valorează un Patagonia Better Sweater la revânzare?</h1>
-<p class="lede">Polarul Better Sweater de la Patagonia e un clasic al revânzării: reputația mărcii pentru reparații și cererea constantă țin sus prețurile la mâna a doua, mai ales la culorile clasice.</p>
-<div class="range">Valoare de revânzare: $25–$85, în funcție de stare</div>
+<div class="hero"><div class="hero-text"><h1>Cât valorează un Patagonia Better Sweater la revânzare?</h1><p class='lede'>Polarul Better Sweater de la Patagonia e un clasic al revânzării: reputația mărcii pentru reparații și cererea constantă țin sus prețurile la mâna a doua, mai ales la culorile clasice.</p><div class="price-card"><div class="pc-kicker">Valoarea de revânzare în funcție de stare</div><div class="range">$25–$85</div><p class="quick-cta"><a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=worth_ro_patagonia-better-sweater&amp;mt=8">Verifică-ți obiectul gratuit, dintr-o poză</a></p></div></div></div>
 
 <h2>Valoarea de revânzare în funcție de stare</h2>
 <table><thead><tr><th>Stare</th><th style="text-align:right">Preț tipic</th></tr></thead>
-<tbody><tr><td>Ca nou</td><td class='val'>$65–$85</td></tr><tr><td>Bun</td><td class='val'>$40–$60</td></tr><tr><td>Purtat / cu scame</td><td class='val'>$25–$38</td></tr></tbody></table>
+<tbody><tr><td>Ca nou</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:100%'></i></span>$65–$85</td></tr><tr><td>Bun</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:71%'></i></span>$40–$60</td></tr><tr><td>Purtat / cu scame</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:45%'></i></span>$25–$38</td></tr></tbody></table>
 <p class="disclaimer">Intervalele sunt prețuri tipice la mâna a doua în SUA, în dolari, exact cum își afișează aplicația estimările. Sunt orientative, nu o evaluare; prețul real depinde de cerere, de moment, de țară și de comisioanele platformei.</p>
 
 <h2>Ce influențează prețul</h2>
@@ -133,6 +162,7 @@ footer.site .wrap>div,footer.site .wrap>p{flex-basis:100%;}
 <a href="/ro/worth" style="color:var(--terra-text);font-weight:700;margin-top:8px">Vezi toate valorile de revânzare →</a></div>
 </div></main>
 <footer class="site"><div class="wrap"><a href="/">Acasă</a><a href="/ro/worth">Valori de revânzare</a><a href="/support">Support</a><a href="https://api.snapworth.eu/privacy">Confidențialitate</a><p class="langs" style="margin-top:10px"><a href="/worth/patagonia-better-sweater" lang="en" hreflang="en" style="display:inline;margin-right:0">English</a> · <a href="/de/worth/patagonia-better-sweater" lang="de" hreflang="de" style="display:inline;margin-right:0">Deutsch</a> · <a href="/es/worth/patagonia-better-sweater" lang="es" hreflang="es" style="display:inline;margin-right:0">Español</a> · <strong lang="ro">Română</strong></p><div style="margin-top:12px">© 2026 SnapWorth</div></div></footer>
+<div class="mbar-space"></div><div class="mbar"><span class="mbar-txt"><strong>SnapWorth</strong><span>Gratuit · 1 scanare pe zi · iPhone</span></span><a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=worth_ro_patagonia-better-sweater&amp;mt=8">Descarcă aplicația</a></div>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body></html>

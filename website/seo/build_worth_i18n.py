@@ -26,6 +26,7 @@ import html
 import importlib
 import json
 import pathlib
+import re
 
 from campaigns import app_store
 
@@ -77,7 +78,7 @@ def platforms(item, loc) -> list[str]:
 
 
 def money(low: int, high: int) -> str:
-    return f"${low}–${high}"
+    return f"${low:,}–${high:,}"
 
 
 def header(loc, ct):
@@ -105,6 +106,66 @@ def cta(loc, ct):
     return (f'<div class="cta"><h3>{html.escape(c["cta_h"])}</h3>'
             f'<p>{html.escape(c["cta_p"])}</p>'
             f'<a href="{html.escape(app_store(ct))}">{html.escape(c["cta_button"])}</a></div>')
+
+
+def quick_cta(ct, label):
+    """The download button under the headline range.
+
+    The closing CTA sits below the table, the factors and the platform list,
+    so a reader who came from search for the number got it in the range box
+    and left: 89% of visits were one page. This puts the next step beside the
+    answer, where that reader already is.
+    """
+    return (f'<p class="quick-cta"><a href="{html.escape(app_store(ct))}">'
+            f'{html.escape(label)}</a></p>')
+
+
+def _high(v):
+    nums = [int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*\d|\d", v)]
+    return max(nums) if nums else 0
+
+
+def tier_rows(pairs):
+    """The by-condition table's rows, each value with a bar scaled to the top tier.
+
+    The bar is drawn from the row's own figures, so it shows exactly what the
+    number beside it says: how far a worn one falls from a like-new one.
+    """
+    e = html.escape
+    top = max((_high(v) for _, v in pairs), default=0) or 1
+    return "".join(
+        f"<tr><td>{e(label)}</td><td class='val'><span class='bar' aria-hidden='true'>"
+        f"<i style='width:{max(12, round(_high(v) * 100 / top))}%'></i></span>{e(v)}</td></tr>"
+        for label, v in pairs)
+
+
+def price_card(kicker, range_text, ct, cta_label):
+    """The answer a searcher came for, and the next step, in one card under the h1."""
+    e = html.escape
+    return (f'<div class="price-card"><div class="pc-kicker">{e(kicker)}</div>'
+            f'<div class="range">{e(range_text)}</div>{quick_cta(ct, cta_label)}</div>')
+
+
+def hero(text_html, photo_html=""):
+    cls = "hero has-photo" if photo_html else "hero"
+    return f'<div class="{cls}"><div class="hero-text">{text_html}</div>{photo_html}</div>'
+
+
+def mobile_bar(ct, label, sub):
+    """A download bar pinned to the bottom on phones, like the homepage's.
+
+    The header's "Get the app" scrolls away within a screen. Hidden at 768px
+    and up, where the header is in view for longer and there is no thumb reach
+    to design for. No script: unlike the homepage there is no hero button for
+    it to give way to.
+    """
+    e = html.escape
+    # Placed after the footer: the spacer keeps the bar off its last line. The
+    # bottom padding it stands in for would have landed on every page sharing
+    # the stylesheet, /guess included.
+    return (f'<div class="mbar-space"></div><div class="mbar"><span class="mbar-txt"><strong>SnapWorth</strong>'
+            f'<span>{e(sub)}</span></span>'
+            f'<a href="{e(app_store(ct))}">{e(label)}</a></div>')
 
 
 def head(loc, title, desc, url, path, og_type, ld, style, smart_banner):
@@ -143,8 +204,7 @@ def page_html(loc, item, related, bounds, style, analytics, smart_banner, year):
     if len(t["conditions"]) != len(item["conditions"]):
         raise ValueError(f"{loc.LANG}/{item['slug']}: {len(t['conditions'])} condition "
                          f"labels for {len(item['conditions'])} rows")
-    rows = "".join(f"<tr><td>{e(label)}</td><td class='val'>{e(v)}</td></tr>"
-                   for label, (_, v) in zip(t["conditions"], item["conditions"]))
+    rows = tier_rows([(label, v) for label, (_, v) in zip(t["conditions"], item["conditions"])])
     factors = "".join(f"<li>{e(f)}</li>" for f in t["factors"])
     plats = "".join(f"<li>{e(p)}</li>" for p in platforms(item, loc))
     faqs = t["faqs"]
@@ -167,9 +227,7 @@ def page_html(loc, item, related, bounds, style, analytics, smart_banner, year):
 {header(loc, ct)}
 <main><div class="wrap">
 <nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/">{e(c['home'])}</a> › <a href="/{loc.LANG}/worth">{e(c['hub'])}</a> › {e(t['name'])}</nav>
-<h1>{e(t['h1'])}</h1>
-<p class="lede">{e(t['intro'])}</p>
-<div class="range">{e(c['range'].format(range=money(low, high)))}</div>
+{hero(f"<h1>{e(t['h1'])}</h1><p class='lede'>{e(t['intro'])}</p>" + price_card(c['by_condition'], money(low, high), ct, c['quick_cta']))}
 
 <h2>{e(c['by_condition'])}</h2>
 <table><thead><tr><th>{e(c['th_condition'])}</th><th style="text-align:right">{e(c['th_resale'])}</th></tr></thead>
@@ -192,6 +250,7 @@ def page_html(loc, item, related, bounds, style, analytics, smart_banner, year):
 <a href="/{loc.LANG}/worth" style="color:var(--terra-text);font-weight:700;margin-top:8px">{e(c['all'])}</a></div>
 </div></main>
 {footer(loc, path, year)}
+{mobile_bar(ct, c['get_app'], c['bar_sub'])}
 {analytics}</body></html>"""
 
 
@@ -228,6 +287,7 @@ def hub_html(loc, items, bounds, style, analytics, smart_banner, year):
 {cta(loc, ct)}
 </div></main>
 {footer(loc, "/worth", year)}
+{mobile_bar(ct, c['get_app'], c['bar_sub'])}
 {analytics}</body></html>"""
 
 
