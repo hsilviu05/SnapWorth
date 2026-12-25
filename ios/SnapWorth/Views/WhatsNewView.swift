@@ -87,6 +87,20 @@ enum WhatsNew {
     /// patch releases) shows nothing, and is recorded as seen.
     static var releases: [Release] {
         [
+            Release(version: "1.12.1", items: [
+                Item(icon: "square.grid.2x2",
+                     title: String(localized: "Your finds come first"),
+                     detail: String(localized: "My Finds opens on your items, with their total value at the top."),
+                     isPro: false),
+                Item(icon: "chart.bar.xaxis",
+                     title: String(localized: "Profit at a glance"),
+                     detail: String(localized: "My Flips shows your profit and your items. The stats and the six-month chart are in Insights."),
+                     isPro: false),
+                Item(icon: "gearshape",
+                     title: String(localized: "A tidier Settings"),
+                     detail: String(localized: "The switches you change most are at the top, grouped the way you'd look for them."),
+                     isPro: false),
+            ]),
             Release(version: "1.12.0", items: [
                 Item(icon: "rectangle.stack",
                      title: String(localized: "A calmer result"),

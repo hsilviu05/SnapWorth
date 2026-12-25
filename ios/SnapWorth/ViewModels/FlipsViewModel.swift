@@ -181,10 +181,32 @@ final class FlipsViewModel {
             return label
         }
         var totalInvested = LedgerMath.Amounts()
+        /// Paid on the sales in scope: the cost behind `realizedProfit`, so
+        /// it is this month's for a free user, as the headline is.
+        /// `totalInvested` is all-time whatever the scope.
+        var soldInvested = LedgerMath.Amounts()
         var averageROI: Decimal?          // fraction, e.g. 0.42: no currency
         var bestFlip: ScanResult?
         var unrealizedCount: Int = 0
         var unrealizedInvested = LedgerMath.Amounts()
+
+        /// The one line under the header's profit: "3 items sold · $42
+        /// invested · 2 not sold yet". Every figure is the headline's scope
+        /// except the open count, which is what is held now.
+        var headerLine: String {
+            var line = soldLabel
+            if !soldInvested.isEmpty {
+                let invested = String(localized: "\(SaleCurrency.format(soldInvested)) invested",
+                                      comment: "My Flips header: what was paid for the items sold in the headline's period.")
+                line = String(localized: "\(line) · \(invested)")
+            }
+            if unrealizedCount > 0 {
+                let open = String(localized: "\(unrealizedCount) not sold yet",
+                                  comment: "My Flips header: items owned or listed, not yet sold.")
+                line = String(localized: "\(line) · \(open)")
+            }
+            return line
+        }
     }
 
     /// The best flip among `sold`, by profit.
@@ -247,6 +269,7 @@ final class FlipsViewModel {
         let paid: (ScanResult) -> Decimal? = { $0.paidPrice.map { Decimal($0) } }
         s.totalInvested = LedgerMath.amounts(all.filter { $0.status != .scanned },
                                              locale: locale, paid)
+        s.soldInvested = LedgerMath.amounts(scopedSold, locale: locale, paid)
 
         // Open positions (money still on the table).
         let open = all.filter { $0.status == .owned || $0.status == .listed }
