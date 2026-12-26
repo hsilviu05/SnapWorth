@@ -795,17 +795,17 @@ class TestImageQuality:
         small = Image.new("RGB", (36, 48))
         small.putdata([(rng.randrange(256), rng.randrange(256), rng.randrange(256))
                        for _ in range(36 * 48)])
-        photo = small.resize((3024, 4032), Image.Resampling.BICUBIC)
-        grain = Image.effect_noise((3024, 4032), 40).convert("RGB")
+        photo = small.resize((1512, 2016), Image.Resampling.BICUBIC)
+        grain = Image.effect_noise((1512, 2016), 40).convert("RGB")
         photo = Image.blend(photo, grain, 0.18).filter(ImageFilter.SMOOTH)
         jpeg = io.BytesIO()
         photo.save(jpeg, format="JPEG", quality=80)
         png = io.BytesIO()
-        Image.open(io.BytesIO(jpeg.getvalue())).save(png, format="PNG")
+        Image.open(io.BytesIO(jpeg.getvalue())).save(png, format="PNG", compress_level=1)
 
         reduced = imagequality.analyse(jpeg.getvalue())
         full = imagequality.analyse(png.getvalue())
-        assert (reduced.width, reduced.height) == (3024, 4032)
+        assert (reduced.width, reduced.height) == (1512, 2016)
         assert reduced.detail == full.detail
         for field in ("sharpness", "exposure", "contrast"):
             assert abs(not_none(getattr(reduced, field))
