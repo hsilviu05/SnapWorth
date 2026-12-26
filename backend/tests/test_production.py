@@ -440,6 +440,26 @@ class TestRedaction:
         text = "scan ok item=Patagonia Better Sweater value_low=45"
         assert obs.redact(text) == text
 
+    def test_short_string_shortcut_covers_every_pattern(self):
+        # `redact` skips strings shorter than the cutoff that have no "@".
+        # That is only safe while no pattern without an "@" in it can match
+        # something that short. The minimum width comes from the regex parser.
+        import re
+        for pattern, _ in obs._REDACTIONS:
+            if "@" in pattern.pattern:
+                continue
+            shortest = re._parser.parse(pattern.pattern, pattern.flags).getwidth()[0]
+            assert shortest >= obs._SHORTEST_MATCH_WITHOUT_AT, pattern.pattern
+
+    @pytest.mark.parametrize("secret,marker", [
+        ("bearer 12345678", "Bearer <redacted>"),
+        ("a@b.co", "<email-redacted>"),
+        ("redis://a:b@c", "<redacted>@"),
+    ])
+    def test_shortest_secrets_are_still_stripped(self, secret, marker):
+        assert len(secret) <= obs._SHORTEST_MATCH_WITHOUT_AT
+        assert marker in obs.redact(secret)
+
     def test_redaction_never_raises(self):
         assert obs.redact("") == ""
         # None deliberately — the test is named for it. redact() is called

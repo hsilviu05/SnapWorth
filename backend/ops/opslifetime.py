@@ -69,8 +69,13 @@ async def roll_up(now: datetime | None = None) -> int:
         return 0
     folded = 0
     try:
-        for day in opsstats.days_ending_today(WINDOW_DAYS, now)[1:]:
-            values = {name: await opsstats.read_stat(day, name) for name in NAMES}
+        days = opsstats.days_ending_today(WINDOW_DAYS, now)[1:]
+        # Every day's values in one read rather than one per day and name.
+        # These days are complete, so reading them all before the loop reads
+        # what reading each at its turn would.
+        flat = await opsstats.read_stats([(day, name) for day in days for name in NAMES])
+        for i, day in enumerate(days):
+            values = dict(zip(NAMES, flat[i * len(NAMES):(i + 1) * len(NAMES)]))
             if not any(values.values()):
                 continue
             if not await _cache.add(rolled_key(day), "1", ROLLED_TTL):

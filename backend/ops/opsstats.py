@@ -180,11 +180,30 @@ async def read_doc_for_update(key: str) -> dict | None:
     return doc if isinstance(doc, dict) else {}
 
 
+async def read_stats(keys: list[tuple[str, str]]) -> list[int]:
+    """`read_stat` for each (day, name), in order, in one cache call.
+
+    The reports read hundreds of these, and one awaited GET each was one Redis
+    round trip each: /ops/report made 4,577 of them in a row. A value that is
+    not a number reads 0, as in `read_stat`; a failed read makes every value 0.
+    """
+    if _cache is None or not keys:
+        return [0] * len(keys)
+    try:
+        raws = await _cache.get_many([stat_key(day, name) for day, name in keys])
+    except Exception:
+        return [0] * len(keys)
+    values = []
+    for raw in raws:
+        try:
+            values.append(int(raw or 0))
+        except (TypeError, ValueError):
+            values.append(0)
+    return values
+
+
 async def sum_stat(days: list[str], name: str) -> int:
-    total = 0
-    for day in days:
-        total += await read_stat(day, name)
-    return total
+    return sum(await read_stats([(day, name) for day in days]))
 
 
 def days_ending_today(n: int, now: datetime | None = None) -> list[str]:
@@ -194,9 +213,6 @@ def days_ending_today(n: int, now: datetime | None = None) -> list[str]:
 
 async def sub_counts(days: list[str]) -> tuple[int, int, int]:
     """(trial starts, trial conversions, direct purchases), summed over `days`."""
-    trials = conversions = direct = 0
-    for day in days:
-        trials += await read_stat(day, START_COUNTERS["trial"])
-        conversions += await read_stat(day, TRIAL_CONVERSIONS)
-        direct += await read_stat(day, START_COUNTERS["paid"])
-    return trials, conversions, direct
+    names = (START_COUNTERS["trial"], TRIAL_CONVERSIONS, START_COUNTERS["paid"])
+    values = await read_stats([(day, name) for day in days for name in names])
+    return sum(values[0::3]), sum(values[1::3]), sum(values[2::3])
