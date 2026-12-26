@@ -783,6 +783,34 @@ class TestImageQuality:
         small = imagequality.analyse(_png(320, 240))
         assert not_none(big.detail) > not_none(small.detail)
 
+    def test_jpeg_reports_full_size_and_scores_like_a_full_decode(self):
+        # A JPEG is decoded at reduced scale (`draft`); a PNG of the very same
+        # pixels is decoded in full. The JPEG must still report the upload's
+        # own dimensions, which feed `detail`, and score within the drift the
+        # reduced decode was measured to cause.
+        from PIL import Image, ImageFilter
+        import random as _random
+
+        rng = _random.Random(7)
+        small = Image.new("RGB", (36, 48))
+        small.putdata([(rng.randrange(256), rng.randrange(256), rng.randrange(256))
+                       for _ in range(36 * 48)])
+        photo = small.resize((3024, 4032), Image.Resampling.BICUBIC)
+        grain = Image.effect_noise((3024, 4032), 40).convert("RGB")
+        photo = Image.blend(photo, grain, 0.18).filter(ImageFilter.SMOOTH)
+        jpeg = io.BytesIO()
+        photo.save(jpeg, format="JPEG", quality=80)
+        png = io.BytesIO()
+        Image.open(io.BytesIO(jpeg.getvalue())).save(png, format="PNG")
+
+        reduced = imagequality.analyse(jpeg.getvalue())
+        full = imagequality.analyse(png.getvalue())
+        assert (reduced.width, reduced.height) == (3024, 4032)
+        assert reduced.detail == full.detail
+        for field in ("sharpness", "exposure", "contrast"):
+            assert abs(not_none(getattr(reduced, field))
+                       - not_none(getattr(full, field))) < 0.05, field
+
     def test_garbage_bytes_do_not_raise(self):
         q = imagequality.analyse(b"not an image at all")
         assert not q.measured

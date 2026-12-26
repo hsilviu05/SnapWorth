@@ -226,6 +226,14 @@ _REDACTIONS: tuple[tuple[re.Pattern, str], ...] = (
     (re.compile(r"\b[a-f0-9]{64}\b"), "<subject-redacted>"),
 )
 
+#: Below this length, only the patterns that need an "@" (the email and the
+#: database URL) can match: the shortest of the rest is a bearer token, 15
+#: characters. Most strings a request logs are shorter (methods, statuses,
+#: route names, ids), so `redact` returns those without running eight regexes
+#: over each. `test_short_string_shortcut_covers_every_pattern` fails if a
+#: pattern added above could match something shorter without an "@".
+_SHORTEST_MATCH_WITHOUT_AT = 15
+
 
 #: Ceiling for a caller-supplied value interpolated into a log record. Matches
 #: the inbound `X-Request-ID` bound in `RequestContextMiddleware`, which exists
@@ -266,6 +274,8 @@ def log_safe(value: object, limit: int = MAX_LOGGED_VALUE) -> str:
 def redact(text: str) -> str:
     """Strip credential-shaped substrings. Never raises."""
     if not text:
+        return text
+    if len(text) < _SHORTEST_MATCH_WITHOUT_AT and "@" not in text:
         return text
     try:
         for pattern, replacement in _REDACTIONS:
