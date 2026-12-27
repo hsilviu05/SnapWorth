@@ -15,6 +15,7 @@ struct NotificationSettingsView: View {
     @State private var portfolioOn = NotificationManager.shared.isEnabled(.portfolio)
     @State private var priceDropOn = NotificationManager.shared.isEnabled(.priceDrop)
     @State private var freeScanOn = NotificationManager.shared.isEnabled(.freeScan)
+    @State private var dailyGuessOn = NotificationManager.shared.isEnabled(.dailyGuess)
     @State private var freeScanTime: Date = {
         let t = NotificationManager.shared.freeScanReminderTime
         return Calendar.current.date(bySettingHour: t.hour, minute: t.minute, second: 0, of: Date()) ?? Date()
@@ -113,6 +114,12 @@ struct NotificationSettingsView: View {
             }
 
             Section {
+                toggle("Daily guess", "dollarsign.circle", $dailyGuessOn, .dailyGuess)
+            } footer: {
+                Text("Off by default. One reminder on days you haven't played yet. If your free scan is back the same day, one notification covers both.")
+            }
+
+            Section {
                 toggle("Weekly portfolio", "bag", $portfolioOn, .portfolio)
                 toggle("Monthly recap", "chart.bar.doc.horizontal", $recapOn, .recap)
                 toggle("Ledger reminders", "tag", $ledgerOn, .ledger)
@@ -183,6 +190,9 @@ struct NotificationSettingsView: View {
                 let allowed = await NotificationManager.shared.requestAuthorizationIfNeeded(source: .settings)
                 await refreshSystemState()
                 if allowed, category == .freeScan { resyncFreeScan() }
+                if allowed, category == .dailyGuess {
+                    await NotificationManager.shared.syncDailyGuessReminder()
+                }
             }
         }
     }
@@ -198,6 +208,8 @@ struct NotificationSettingsView: View {
         Task {
             await NotificationManager.shared.syncFreeScanReminder(
                 isPro: isPro, lastScan: ScanStreak.lastScan, streak: ScanStreak.current())
+            // The Daily guess's goes at the same time of day.
+            await NotificationManager.shared.syncDailyGuessReminder()
         }
     }
 }

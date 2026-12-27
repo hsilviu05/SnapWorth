@@ -1,0 +1,132 @@
+{
+  "_comment": "App Store screenshot captions, v4 (1.12.1, dark glass). One accent word per headline, marked *like this*. Headlines at most 5 words in English; translations may run longer but must fit two lines (the builder fails otherwise). No brand names, no accuracy or sold-listings claims, no trial length (see SCREENSHOT-SPEC.md, Never show).",
+  "frames": ["01_result", "02_scan", "03_thrift-flip", "04_my-finds", "05_my-flips", "06_plans"],
+  "en": {
+    "01_result": ["Know before you *buy.*", "An AI resale estimate from one photo."],
+    "02_scan": ["Point, snap, *decide.*", "No account. No typing. One photo is enough."],
+    "03_thrift-flip": ["Profit, after *fees.*", "Shop price in, fees out: a verdict before you buy."],
+    "04_my-finds": ["Every find, in *one place.*", "Your scans, saved with what they're worth."],
+    "05_my-flips": ["Every flip, *tracked.*", "What you paid, what it sold for, what you made."],
+    "06_plans": ["One *free* scan, every day.", "Then Pro, when you want more. Cancel anytime."]
+  },
+  "ro": {
+    "01_result": ["Afli înainte să *cumperi.*", "O estimare AI a valorii de revânzare, dintr-o singură poză."],
+    "02_scan": ["Țintești, fotografiezi, *decizi.*", "Fără cont. Fără tastat. O poză e de ajuns."],
+    "03_thrift-flip": ["Profitul, după *comisioane.*", "Prețul din magazin intră, comisioanele ies: verdictul înainte să cumperi."],
+    "04_my-finds": ["Tot ce găsești, *într-un loc.*", "Scanările tale, salvate cu valoarea lor."],
+    "05_my-flips": ["Fiecare revânzare, *urmărită.*", "Cât ai dat, pe cât ai vândut, cât ai câștigat."],
+    "06_plans": ["O scanare *gratuită* pe zi.", "Apoi Pro, când vrei mai mult. Anulezi oricând."]
+  },
+  "es": {
+    "01_result": ["Sabe antes de *comprar.*", "Una estimación de reventa con IA a partir de una foto."],
+    "02_scan": ["Apunta, dispara, *decide.*", "Sin cuenta. Sin escribir. Basta una foto."],
+    "03_thrift-flip": ["Beneficio, tras *comisiones.*", "Precio de tienda dentro, comisiones fuera: un veredicto antes de comprar."],
+    "04_my-finds": ["Todos tus hallazgos, *en un sitio.*", "Tus escaneos, guardados con lo que valen."],
+    "05_my-flips": ["Cada reventa, *registrada.*", "Lo que pagaste, por cuánto lo vendiste y cuánto ganaste."],
+    "06_plans": ["Un escaneo *gratis* cada día.", "Luego Pro, cuando quieras más. Cancela cuando quieras."]
+  },
+  "de": {
+    "01_result": ["Wissen vor dem *Kauf.*", "Eine KI-Schätzung des Wiederverkaufswerts aus einem Foto."],
+    "02_scan": ["Zielen, knipsen, *entscheiden.*", "Kein Konto. Kein Tippen. Ein Foto genügt."],
+    "03_thrift-flip": ["Gewinn, nach *Gebühren.*", "Ladenpreis rein, Gebühren raus: ein Urteil vor dem Kauf."],
+    "04_my-finds": ["Alle Funde *an einem Ort.*", "Deine Scans, gespeichert mit ihrem Wert."],
+    "05_my-flips": ["Jeder Flip, *im Blick.*", "Was du bezahlt hast, wofür es verkauft wurde, was du verdient hast."],
+    "06_plans": ["Ein *kostenloser* Scan pro Tag.", "Dann Pro, wenn du mehr willst. Jederzeit kündbar."]
+  },
+  "zh-Hans": {
+    "01_result": ["买之前，先*知道。*", "一张照片，AI 估算转卖价值。"],
+    "02_scan": ["对准、拍照、*决定。*", "无需账号，无需打字，一张照片就够。"],
+    "03_thrift-flip": ["扣除费用后的*利润。*", "输入店内价格，扣除平台费用：买之前就有结论。"],
+    "04_my-finds": ["所有好物，*一处收藏。*", "你的扫描记录，连同它们的价值一起保存。"],
+    "05_my-flips": ["每次转卖，*都有记录。*", "买入价、卖出价、赚了多少，一目了然。"],
+    "06_plans": ["每天一次*免费*扫描。", "想要更多时再升级 Pro，随时取消。"]
+  },
+  "fr": {
+    "01_result": ["Savoir avant *d'acheter.*", "Une estimation de revente par IA, à partir d'une photo."],
+    "02_scan": ["Visez, photographiez, *décidez.*", "Sans compte. Sans rien taper. Une photo suffit."],
+    "03_thrift-flip": ["Le bénéfice, frais *déduits.*", "Prix en boutique d'un côté, frais de l'autre : un verdict avant d'acheter."],
+    "04_my-finds": ["Toutes vos trouvailles, *au même endroit.*", "Vos scans, enregistrés avec leur valeur."],
+    "05_my-flips": ["Chaque revente, *suivie.*", "Ce que vous avez payé, vendu et gagné."],
+    "06_plans": ["Un scan *gratuit* chaque jour.", "Puis Pro, quand vous en voulez plus. Résiliable à tout moment."]
+  },
+  "it": {
+    "01_result": ["Sapere prima di *comprare.*", "Una stima di rivendita con l'IA, da una sola foto."],
+    "02_scan": ["Inquadra, scatta, *decidi.*", "Niente account. Niente da scrivere. Basta una foto."],
+    "03_thrift-flip": ["Il profitto, al netto delle *commissioni.*", "Prezzo in negozio dentro, commissioni fuori: un verdetto prima di comprare."],
+    "04_my-finds": ["Tutti i tuoi oggetti, *in un posto.*", "Le tue scansioni, salvate con il loro valore."],
+    "05_my-flips": ["Ogni rivendita, *sotto controllo.*", "Quanto hai pagato, a quanto hai venduto, quanto hai guadagnato."],
+    "06_plans": ["Una scansione *gratis* al giorno.", "Poi Pro, quando vuoi di più. Disdici quando vuoi."]
+  },
+  "pt-BR": {
+    "01_result": ["Saiba antes de *comprar.*", "Uma estimativa de revenda por IA a partir de uma foto."],
+    "02_scan": ["Aponte, fotografe, *decida.*", "Sem conta. Sem digitar. Uma foto basta."],
+    "03_thrift-flip": ["Lucro, já sem as *taxas.*", "Preço da loja entra, taxas saem: um veredito antes de comprar."],
+    "04_my-finds": ["Todos os achados, *num só lugar.*", "Seus escaneamentos, salvos com o quanto valem."],
+    "05_my-flips": ["Cada revenda, *acompanhada.*", "Quanto você pagou, por quanto vendeu e quanto ganhou."],
+    "06_plans": ["Um escaneamento *grátis* por dia.", "Depois o Pro, quando quiser mais. Cancele quando quiser."]
+  },
+  "pt-PT": {
+    "01_result": ["Saiba antes de *comprar.*", "Uma estimativa de revenda por IA a partir de uma fotografia."],
+    "02_scan": ["Aponte, fotografe, *decida.*", "Sem conta. Sem escrever. Uma fotografia chega."],
+    "03_thrift-flip": ["Lucro, já sem as *taxas.*", "Preço da loja entra, taxas saem: um veredicto antes de comprar."],
+    "04_my-finds": ["Todos os achados, *num só sítio.*", "As suas digitalizações, guardadas com o que valem."],
+    "05_my-flips": ["Cada revenda, *acompanhada.*", "Quanto pagou, por quanto vendeu e quanto ganhou."],
+    "06_plans": ["Uma digitalização *grátis* por dia.", "Depois o Pro, quando quiser mais. Cancele quando quiser."]
+  },
+  "pl": {
+    "01_result": ["Wiedz, zanim *kupisz.*", "Wycena odsprzedaży przez AI na podstawie jednego zdjęcia."],
+    "02_scan": ["Wyceluj, zrób zdjęcie, *zdecyduj.*", "Bez konta. Bez pisania. Wystarczy jedno zdjęcie."],
+    "03_thrift-flip": ["Zysk po *opłatach.*", "Cena ze sklepu na wejściu, opłaty odjęte: werdykt przed zakupem."],
+    "04_my-finds": ["Wszystkie znaleziska *w jednym miejscu.*", "Twoje skany, zapisane razem z ich wartością."],
+    "05_my-flips": ["Każdy flip *pod kontrolą.*", "Ile zapłaciłeś, za ile sprzedałeś, ile zarobiłeś."],
+    "06_plans": ["Jeden *darmowy* skan dziennie.", "Potem Pro, gdy chcesz więcej. Anulujesz w każdej chwili."]
+  },
+  "ja": {
+    "01_result": ["買う前に、*わかる。*", "写真1枚から、AIが再販価格を見積もります。"],
+    "02_scan": ["向けて、撮って、*決める。*", "アカウント不要。入力不要。写真1枚で十分。"],
+    "03_thrift-flip": ["手数料を引いた*利益。*", "店頭価格を入れて手数料を引けば、買う前に判断できます。"],
+    "04_my-finds": ["見つけたものを*ひとつの場所に。*", "スキャンしたアイテムを、価値と一緒に保存。"],
+    "05_my-flips": ["すべてのリセールを*記録。*", "いくらで買って、いくらで売れて、いくら儲かったか。"],
+    "06_plans": ["毎日1回、*無料*でスキャン。", "もっと使いたくなったらPro。いつでも解約できます。"]
+  },
+  "nl": {
+    "01_result": ["Weet het voor je *koopt.*", "Een AI-schatting van de doorverkoopwaarde uit één foto."],
+    "02_scan": ["Richten, klikken, *beslissen.*", "Geen account. Niets typen. Eén foto is genoeg."],
+    "03_thrift-flip": ["Winst, na *kosten.*", "Winkelprijs erin, kosten eruit: een oordeel voordat je koopt."],
+    "04_my-finds": ["Al je vondsten *op één plek.*", "Je scans, bewaard met wat ze waard zijn."],
+    "05_my-flips": ["Elke flip, *bijgehouden.*", "Wat je betaalde, waarvoor het verkocht en wat je verdiende."],
+    "06_plans": ["Elke dag één *gratis* scan.", "Daarna Pro, als je meer wilt. Altijd opzegbaar."]
+  },
+  "cs": {
+    "01_result": ["Vědět dřív, než *koupíte.*", "Odhad prodejní ceny pomocí AI z jediné fotky."],
+    "02_scan": ["Zamiřte, cvakněte, *rozhodněte.*", "Bez účtu. Bez psaní. Stačí jedna fotka."],
+    "03_thrift-flip": ["Zisk po *poplatcích.*", "Cena v obchodě dovnitř, poplatky ven: verdikt ještě před nákupem."],
+    "04_my-finds": ["Všechny úlovky *na jednom místě.*", "Vaše skeny, uložené i s jejich hodnotou."],
+    "05_my-flips": ["Každý flip *pod kontrolou.*", "Kolik jste zaplatili, za kolik prodali a kolik vydělali."],
+    "06_plans": ["Jeden sken *zdarma* každý den.", "Pak Pro, až budete chtít víc. Zrušíte kdykoli."]
+  },
+  "sk": {
+    "01_result": ["Vedieť skôr, než *kúpite.*", "Odhad predajnej ceny pomocou AI z jedinej fotky."],
+    "02_scan": ["Namierte, cvaknite, *rozhodnite.*", "Bez účtu. Bez písania. Stačí jedna fotka."],
+    "03_thrift-flip": ["Zisk po *poplatkoch.*", "Cena v obchode dnu, poplatky von: verdikt ešte pred kúpou."],
+    "04_my-finds": ["Všetky úlovky *na jednom mieste.*", "Vaše skeny, uložené aj s ich hodnotou."],
+    "05_my-flips": ["Každý flip *pod kontrolou.*", "Koľko ste zaplatili, za koľko predali a koľko zarobili."],
+    "06_plans": ["Jeden sken *zadarmo* každý deň.", "Potom Pro, keď budete chcieť viac. Zrušíte kedykoľvek."]
+  },
+  "sv": {
+    "01_result": ["Vet innan du *köper.*", "En AI-uppskattning av andrahandsvärdet från ett foto."],
+    "02_scan": ["Sikta, knäpp, *bestäm.*", "Inget konto. Inget skrivande. Ett foto räcker."],
+    "03_thrift-flip": ["Vinst, efter *avgifter.*", "Butikspris in, avgifter ut: ett besked innan du köper."],
+    "04_my-finds": ["Alla fynd *på ett ställe.*", "Dina skanningar, sparade med vad de är värda."],
+    "05_my-flips": ["Koll på varje *flipp.*", "Vad du betalade, vad det såldes för och vad du tjänade."],
+    "06_plans": ["En *gratis* skanning varje dag.", "Sedan Pro, när du vill ha mer. Avsluta när du vill."]
+  },
+  "da": {
+    "01_result": ["Vid det, før du *køber.*", "Et AI-skøn over gensalgsværdien ud fra ét foto."],
+    "02_scan": ["Sigt, knips, *beslut.*", "Ingen konto. Ingen tastning. Ét foto er nok."],
+    "03_thrift-flip": ["Fortjeneste efter *gebyrer.*", "Butikspris ind, gebyrer ud: en dom, før du køber."],
+    "04_my-finds": ["Alle dine fund *ét sted.*", "Dine scanninger, gemt med det, de er værd."],
+    "05_my-flips": ["Styr på hvert *flip.*", "Hvad du betalte, hvad det blev solgt for, og hvad du tjente."],
+    "06_plans": ["Én *gratis* scanning hver dag.", "Derefter Pro, når du vil have mere. Opsig når som helst."]
+  }
+}

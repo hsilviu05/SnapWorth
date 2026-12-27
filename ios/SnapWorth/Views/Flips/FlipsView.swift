@@ -23,13 +23,20 @@ struct FlipsView: View {
     @State private var archiveFailed = false
     /// Read from StoreKit when Pro is on (`PurchaseService.proPayments`).
     @State private var proPayments: [ProPayment] = []
+    @State private var recapLabel: String?
+    @State private var path: [Route] = []
+    /// The month chart's two fixed columns, grown with the text in them.
+    @ScaledMetric(relativeTo: .footnote) private var monthColumn: CGFloat = 40
+    @ScaledMetric(relativeTo: .footnote) private var amountColumn: CGFloat = 80
+
+    private enum Route: Hashable { case insights }
 
     private var isPro: Bool { purchaseService.isSubscribed }
     private var scope: FlipsViewModel.Scope { isPro ? .allTime : .month }
     private var tracked: [ScanResult] { vm.trackedItems(allResults) }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if tracked.isEmpty {
                     emptyState
@@ -41,8 +48,14 @@ struct FlipsView: View {
             .navigationTitle("My Flips")
             .navigationBarTitleDisplayMode(.large)
             .toolbar { toolbarContent }
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                case .insights: insights
+                }
+            }
         }
         .onAppear { Analytics.shared.track(.ledgerDashboardViewed) }
+        .task { recapLabel = NotificationManager.shared.readyRecapLabel() }
         .task(id: isPro) {
             proPayments = isPro ? await purchaseService.proPayments() : []
         }
@@ -89,12 +102,17 @@ struct FlipsView: View {
 
         return ScrollView {
             VStack(spacing: 16) {
-                summaryHeader(summary)
-                if isPro, let payback = ProPayback(payments: proPayments, results: allResults) {
-                    ProPaybackCard(payback: payback)
+                if let recapLabel {
+                    // The recap is last month's result; Insights holds the
+                    // month chart it is about.
+                    RecapBanner(month: recapLabel) {
+                        NotificationManager.shared.markRecapViewed()
+                        self.recapLabel = nil
+                        path = [.insights]
+                    }
                 }
-                statsGrid(summary)
-                monthlyCard
+                summaryHeader(summary)
+                insightsRow
                 filterChips
 
                 LazyVStack(spacing: 10) {
@@ -128,12 +146,13 @@ struct FlipsView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
 
-            // `soldLabel`, not a raw count: the profit above drops sales
-            // with no paid price, and pairing it with a count of *every* sale
-            // rendered one uncosted sale as "+$0" above "1 item sold".
-            Text(s.soldLabel)
+            // Built on `soldLabel`, not a raw count: the profit above drops
+            // sales with no paid price, and pairing it with a count of *every*
+            // sale rendered one uncosted sale as "+$0" above "1 item sold".
+            Text(s.headerLine)
                 .font(.snapCaption)
                 .foregroundStyle(Color.snapWarmGray)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
@@ -145,13 +164,65 @@ struct FlipsView: View {
         )
     }
 
+    // MARK: - Insights
+
+    private var insightsRow: some View {
+        NavigationLink(value: Route.insights) {
+            HStack(spacing: 14) {
+                Image(systemName: "chart.bar.xaxis")
+                    .snapSymbol(18, weight: .medium)
+                    .foregroundStyle(Color.snapTerracottaText)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Insights")
+                        .font(.dmSans(15, weight: .semibold, relativeTo: .subheadline))
+                        .foregroundStyle(Color.snapEspresso)
+                    Text("Avg ROI, best flip, last 6 months")
+                        .font(.snapCaption)
+                        .foregroundStyle(Color.snapWarmGray)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .snapSymbol(13, weight: .semibold, relativeTo: .footnote)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .accessibilityHidden(true)
+            }
+            .padding(16)
+            .background(Color.snapCard)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var insights: some View {
+        let summary = vm.summary(allResults, scope: scope)
+        return ScrollView {
+            VStack(spacing: 16) {
+                if isPro, let payback = ProPayback(payments: proPayments, results: allResults) {
+                    ProPaybackCard(payback: payback)
+                }
+                statsGrid(summary)
+                monthlyCard
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
+        }
+        .scrollIndicators(.hidden)
+        .background(Color.snapBackground)
+        .navigationTitle("Insights")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
     // MARK: - Stats grid
 
     private func statsGrid(_ s: FlipsViewModel.Summary) -> some View {
         let cols = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
         return LazyVGrid(columns: cols, spacing: 12) {
-            // "(all-time)" because `totalInvested` is, and the header two
-            // rows above says "Profit this month" for a free user. Sell three
+            // "(all-time)" because `totalInvested` is, and a free user's
+            // headline is "Profit this month". Sell three
             // items in August and nothing in September and the card read
             // "Profit this month +$0 / 0 items sold" beside "Invested $150":
             // cost basis attributed to sales the same card said had not
@@ -198,7 +269,7 @@ struct FlipsView: View {
                 .minimumScaleFactor(0.55)
             if let caption {
                 Text(caption)
-                    .font(.dmSans(11))
+                    .font(.snapCaption)
                     .foregroundStyle(Color.snapWarmGray)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -243,15 +314,15 @@ struct FlipsView: View {
         let frac = maxVal > 0 ? Swift.max(0, val) / maxVal : 0
         return HStack(spacing: 12) {
             Text(bucket.label)
-                .font(.dmSans(13, weight: .medium))
+                .font(.dmSans(13, weight: .medium, relativeTo: .footnote))
                 .foregroundStyle(Color.snapWarmGray)
-                // Both columns are fixed widths sized for the default text
-                // size; the fonts are not. `statCard` above scales for the
-                // same reason — without it the month truncates to "Se…" and
-                // the amount wraps under its own bar.
+                // Both columns are fixed widths that grow with Dynamic Type,
+                // but a long currency or month name can still outgrow them.
+                // `statCard` above scales for the same reason — without it the
+                // month truncates to "Se…" and the amount wraps under its bar.
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
-                .frame(width: 40, alignment: .leading)
+                .frame(width: monthColumn, alignment: .leading)
 
             GeometryReader { geo in
                 Capsule()
@@ -262,11 +333,11 @@ struct FlipsView: View {
             .frame(height: 12)
 
             Text(vm.signedMoney(bucket.profit))
-                .font(.dmSans(12, weight: .semibold))
+                .font(.dmSans(13, weight: .semibold, relativeTo: .footnote))
                 .foregroundStyle(val < 0 ? Color.snapTerracottaText : Color.snapEspresso)
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
-                .frame(width: 74, alignment: .trailing)
+                .frame(width: amountColumn, alignment: .trailing)
         }
         // One stop per month, not three. VoiceOver stopped separately on the
         // month and the amount, with an unlabelled `Capsule` between them
@@ -323,7 +394,7 @@ struct FlipsView: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.itemName)
-                        .font(.dmSans(14, weight: .semibold))
+                        .font(.dmSans(14, weight: .semibold, relativeTo: .subheadline))
                         .foregroundStyle(Color.snapEspresso)
                         .lineLimit(1)
                     statusBadge(item.status)
@@ -386,8 +457,8 @@ struct FlipsView: View {
         HStack(spacing: 4) {
             // Status is already carried by a distinct glyph per case, so it
             // does not depend on colour.
-            Image(systemName: status.systemImage).snapSymbol(9, weight: .semibold)
-            Text(status.label).font(.dmSans(10, weight: .semibold, relativeTo: .caption2))
+            Image(systemName: status.systemImage).snapSymbol(11, weight: .semibold, relativeTo: .caption)
+            Text(status.label).font(.dmSans(12, weight: .semibold, relativeTo: .caption))
         }
         .foregroundStyle(Color.snapWarmGray)
         .padding(.horizontal, 8)
@@ -404,19 +475,19 @@ struct FlipsView: View {
         if item.status == .sold {
             if let profit = item.realizedProfit {
                 Text(vm.signedMoney(profit, code: SaleCurrency.of(item)))
-                    .font(.dmSans(15, weight: .bold))
+                    .font(.dmSans(15, weight: .bold, relativeTo: .subheadline))
                     .foregroundStyle(profit < 0 ? Color.snapTerracottaText : Color.snapSageText)
             } else {
                 Text("—")
-                    .font(.dmSans(15, weight: .bold))
+                    .font(.dmSans(15, weight: .bold, relativeTo: .subheadline))
                     .foregroundStyle(Color.snapWarmGray)
             }
         } else if let paid = item.paidPrice {
             VStack(alignment: .trailing, spacing: 1) {
                 Text(vm.money(Decimal(paid), code: SaleCurrency.of(item)))
-                    .font(.dmSans(14, weight: .semibold))
+                    .font(.dmSans(14, weight: .semibold, relativeTo: .subheadline))
                     .foregroundStyle(Color.snapEspresso)
-                Text("paid").font(.dmSans(10)).foregroundStyle(Color.snapWarmGray)
+                Text("paid").font(.dmSans(12, relativeTo: .caption)).foregroundStyle(Color.snapWarmGray)
             }
         }
     }

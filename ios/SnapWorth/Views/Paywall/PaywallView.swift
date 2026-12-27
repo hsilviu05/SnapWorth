@@ -9,6 +9,9 @@ struct PaywallView: View {
     /// Referrals (#97): the entry is hidden unless the server has them on.
     @State private var referralsEnabled = false
     @State private var showRedeemInvite = false
+    /// The trial's reminder can arrive, or iOS has yet to be asked. False
+    /// until read, so the timeline never promises one it then takes back.
+    @State private var canRemindOfTrialEnd = false
     /// "See everything in Pro": the Free vs Pro table over the paywall.
     @State private var showComparison = false
     /// At the accessibility sizes the purchase bar scrolls with the page
@@ -161,6 +164,21 @@ struct PaywallView: View {
                     }
                     .padding(.horizontal, 20)
 
+                    // ── The free trial, by date ────────────────────────────
+                    // 18 of the 29 trials cancelled by December 2026 were
+                    // cancelled on the day they started, which is what people
+                    // do when they expect to be charged without warning.
+                    if isYearly, let offer {
+                        let steps = PaywallCopy.trialSteps(offer: offer,
+                                                           price: yearly.displayPrice,
+                                                           canRemind: canRemindOfTrialEnd)
+                        if !steps.isEmpty {
+                            TrialTimeline(steps: steps)
+                                .padding(.horizontal, 20)
+                                .padding(.top, 20)
+                        }
+                    }
+
                     // ── Benefits ───────────────────────────────────────────
                     // Every row below is a real gate — one of the places that
                     // actually presents this paywall (see `PaywallTrigger`).
@@ -288,6 +306,11 @@ struct PaywallView: View {
                 .presentationDragIndicator(.visible)
         }
         .task { referralsEnabled = await ReferralAPIClient.shared.status().enabled }
+        .task {
+            let manager = NotificationManager.shared
+            let status = await manager.authorizationStatus()
+            canRemindOfTrialEnd = manager.isEnabled(.trial) && status != .denied
+        }
     }
 
     // ── Purchase bar ───────────────────────────────────────────────────────
@@ -367,7 +390,14 @@ struct PaywallView: View {
                 title: LocalizedStringKey(PaywallCopy.ctaTitle(isYearly: isYearly, offer: offer)),
                 isLoading: vm.isPurchasing
             ) {
-                Task { await vm.purchase(service: purchaseService, trigger: trigger) }
+                Task {
+                    await vm.purchase(service: purchaseService, trigger: trigger)
+                    // A trial just started, and this screen said a reminder
+                    // comes before the charge: ask iOS, if it still can be.
+                    if vm.isPurchaseComplete, let trialEnd = purchaseService.trialEndDate {
+                        await NotificationManager.shared.allowTrialReminder(endDate: trialEnd)
+                    }
+                }
             }
             // Never let a tap through before StoreKit has confirmed
             // the product exists — that path produced the "purchase
@@ -655,6 +685,63 @@ enum PaywallCopy {
             let noun = needsPlural ? unit + "s" : unit
             return String(localized: "\(count.formatted()) \(noun)")
         }
+    }
+
+    // ── The trial, by date ───────────────────────────────────────────
+
+    /// One dated line of the free trial: what happens, and when.
+    struct TrialStep: Equatable {
+        let icon: String
+        let title: String
+        let detail: String
+    }
+
+    /// Today, the reminder, the charge. Empty for a paid offer, and for a
+    /// trial too short to warn about a day ahead.
+    ///
+    /// The middle step is timed by the function that schedules the
+    /// notification, so the paywall cannot name another moment, and that
+    /// moment is always at least 24 hours before the end, which is the latest
+    /// Apple lets a trial be cancelled without the charge. Where the reminder
+    /// cannot arrive, the step still names the moment and promises nothing.
+    ///
+    /// Pure, for the tests.
+    static func trialSteps(offer: IntroOffer, price: String, canRemind: Bool,
+                           now: Date = Date(), calendar: Calendar = .current) -> [TrialStep] {
+        guard offer.isFree, price != "—",
+              let end = trialEnd(offer, from: now, calendar: calendar),
+              let reminder = NotificationManager.trialReminderFireDate(endDate: end, now: now,
+                                                                       calendar: calendar)
+        else { return [] }
+        var day = Date.FormatStyle(date: .omitted, time: .omitted).weekday(.abbreviated).month(.abbreviated).day()
+        day.timeZone = calendar.timeZone
+        var moment = day.hour().minute()
+        moment.timeZone = calendar.timeZone
+        return [
+            TrialStep(icon: "lock.open.fill",
+                      title: String(localized: "Today"),
+                      detail: String(localized: "Everything in Pro unlocks. You pay nothing.")),
+            TrialStep(icon: canRemind ? "bell.fill" : "calendar",
+                      title: reminder.formatted(moment),
+                      detail: canRemind
+                        ? String(localized: "If you allow notifications, we remind you. Cancel by then and you still pay nothing.")
+                        : String(localized: "Cancel by then and you still pay nothing.")),
+            TrialStep(icon: "creditcard.fill",
+                      title: end.formatted(day),
+                      detail: String(localized: "Pro continues at \(price)/year, unless you've cancelled.")),
+        ]
+    }
+
+    private static func trialEnd(_ offer: IntroOffer, from now: Date, calendar: Calendar) -> Date? {
+        let component: Calendar.Component
+        switch singular(offer.unit) {
+        case "day":   return calendar.date(byAdding: .day, value: offer.totalUnits, to: now)
+        case "week":  return calendar.date(byAdding: .day, value: offer.totalUnits * 7, to: now)
+        case "month": component = .month
+        case "year":  component = .year
+        default:      return nil
+        }
+        return calendar.date(byAdding: component, value: offer.totalUnits, to: now)
     }
 
     /// One row of the paywall's "what's included" card.
@@ -1008,5 +1095,46 @@ private struct BenefitRow: View {
         // The icon is decorative — the text already names the benefit.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
+    }
+}
+
+// MARK: - Trial timeline
+
+/// The free trial as three dated steps. See `PaywallCopy.trialSteps`.
+private struct TrialTimeline: View {
+    let steps: [PaywallCopy.TrialStep]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("How your free trial works")
+                .font(.dmSans(16, weight: .semibold))
+                .foregroundStyle(Color.snapEspresso)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(steps, id: \.icon) { step in
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: step.icon)
+                        .snapSymbol(14, weight: .semibold)
+                        .foregroundStyle(Color.snapTerracottaText)
+                        .frame(width: 24)
+                        .padding(.top, 2)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: step.title)
+                            .font(.snapBodyMedium)
+                            .foregroundStyle(Color.snapEspresso)
+                        Text(verbatim: step.detail)
+                            .font(.snapCaption)
+                            .foregroundStyle(Color.snapWarmGray)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .snapCard()
     }
 }
