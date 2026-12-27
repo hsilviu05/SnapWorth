@@ -61503,7 +61503,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mes trouvailles s'ouvre sur vos articles, avec leur valeur totale en haut."
+            "value" : "Mes trouvailles s'ouvre sur tes articles, avec leur valeur totale en haut."
           }
         },
         "it" : {
@@ -61809,7 +61809,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mes reventes affiche vos bénéfices et vos articles. Les chiffres et le graphique sur six mois sont dans Statistiques."
+            "value" : "Mes reventes affiche tes bénéfices et tes articles. Les chiffres et le graphique sur six mois sont dans Statistiques."
           }
         },
         "it" : {
@@ -67751,7 +67751,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cel mult o notificare pe zi. Duminica primești și valoarea totală a descoperirilor tale. Schimbi ora sau o oprești din Setări."
+            "value" : "Cel mult o notificare pe zi. Duminica primești și valoarea totală a găselnițelor tale. Schimbi ora sau o oprești din Setări."
           }
         },
         "sk" : {
@@ -74521,7 +74521,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos bénéfices en un coup d'œil"
+            "value" : "Tes bénéfices en un coup d'œil"
           }
         },
         "it" : {
@@ -101757,7 +101757,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les réglages que vous changez le plus sont en haut, regroupés comme vous les chercheriez."
+            "value" : "Les réglages que tu changes le plus sont en haut, regroupés comme tu les chercherais."
           }
         },
         "it" : {
@@ -120569,7 +120569,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos trouvailles d'abord"
+            "value" : "Tes trouvailles d'abord"
           }
         },
         "it" : {
