@@ -3942,7 +3942,9 @@ final class FreeScanReminderTests: XCTestCase {
 
     func test_categoryIsOptInAndSitsBelowTheWeeklyDigest() {
         XCTAssertFalse(NotificationManager.Category.freeScan.defaultEnabled)
-        for other in NotificationManager.Category.allCases where other != .freeScan {
+        XCTAssertFalse(NotificationManager.Category.dailyGuess.defaultEnabled)
+        for other in NotificationManager.Category.allCases
+        where other != .freeScan && other != .dailyGuess {
             XCTAssertTrue(other.defaultEnabled, "\(other) must stay on by default")
         }
         XCTAssertLessThan(NotificationManager.Category.freeScan.priority,

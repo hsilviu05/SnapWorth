@@ -424,6 +424,12 @@ struct ResultView: View {
                                      isCovered: isCoveredByAnotherScreen) else { return }
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled, !isCoveredByAnotherScreen else { return }
+            // Nor on the one asking where they heard of the app, which is up
+            // by now if it is going to be. Except on the last result that
+            // asks: someone who leaves the card alone would otherwise reach
+            // the end of a first day's free scans and never be asked to rate.
+            guard !asksHeardAbout
+                    || ScanTally.completedCount() >= HeardAboutQuestion.lastScanAsked else { return }
             ReviewPrompt.requestIfDue(.estimate)
         }
         // A flip saved as sold at a profit (#413): the profit row is the

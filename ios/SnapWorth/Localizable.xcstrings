@@ -16177,107 +16177,6 @@
         }
       }
     },
-    "+$32 profit" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zisk +$32"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+$32 i fortjeneste"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+32 $ Gewinn"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+$32 profit"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+32 $ de ganancia"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+32 $ de bénéfice"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+32 $ di guadagno"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+$32 の利益"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+$32 winst"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+32 $ zysku"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+$32 de lucro"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+$32 de lucro"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+32 $ profit"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zisk +$32"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+$32 i vinst"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "+32 美元利润"
-          }
-        }
-      }
-    },
     "/ 100 confidence" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17494,6 +17393,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "为 %@ 量身写好的描述，定价好卖，还带一个合理的底价…"
+          }
+        }
+      }
+    },
+    "A reminder to guess" : {
+      "comment" : "What's New in 1.12.1: title of the Daily guess reminder row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připomínka na hádání"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En påmindelse om at gætte"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Erinnerung zum Raten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reminder to guess"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aviso para adivinar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un rappel pour deviner"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un promemoria per indovinare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "値当てのリマインダー"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een herinnering om te raden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnienie o zgadywance"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um lembrete para palpitar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um lembrete para dar o palpite"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un memento pentru ghicitoare"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pripomienka na hádanie"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En påminnelse om att gissa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "猜价提醒"
           }
         }
       }
@@ -20751,6 +20752,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同意并继续"
+          }
+        }
+      }
+    },
+    "Agree and start scanning" : {
+      "comment" : "Onboarding's last page (1.12.1): agrees to the AI disclosure above it and opens the camera. Must contain the agreement.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souhlasím, začít skenovat"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepter og begynd at scanne"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zustimmen und losscannen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agree and start scanning"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar y empezar a escanear"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepter et commencer à scanner"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accetta e inizia a scansionare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意してスキャンを始める"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akkoord en beginnen met scannen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zgadzam się, zacznij skanować"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concordar e começar a escanear"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceitar e começar a digitalizar"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunt de acord, începe scanarea"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Súhlasím, začať skenovať"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkänn och börja skanna"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同意并开始扫描"
           }
         }
       }
@@ -26044,107 +26147,6 @@
         }
       }
     },
-    "Buy smart.\nFlip for profit." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nakupuj chytře.\nFlipuj se ziskem."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Køb smart.\nFlip med fortjeneste."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klug kaufen.\nMit Gewinn verkaufen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buy smart.\nFlip for profit."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compra con cabeza.\nRevende con ganancia."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Achète malin.\nRevends avec bénéfice."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compra con furbizia.\nRivendi con guadagno."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "賢く買って、\n利益を出して売る。"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Koop slim.\nVerkoop met winst."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kupuj z głową.\nSprzedawaj z zyskiem."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compre com esperteza.\nRevenda com lucro."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compra com cabeça.\nRevende com lucro."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cumperi deștept.\nRevinzi cu profit."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nakupuj šikovne.\nFlipuj so ziskom."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Köp smart.\nFlippa med vinst."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "买得聪明。\n转手赚钱。"
-          }
-        }
-      }
-    },
     "Calculates fees for %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -27154,6 +27156,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消"
+          }
+        }
+      }
+    },
+    "Cancel by then and you still pay nothing." : {
+      "comment" : "Paywall, free trial timeline (1.12.1): the same step when notifications are off, so no reminder is promised.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když do té doby zrušíš, pořád nic neplatíš."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opsig inden da, så betaler du stadig ingenting."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kündigst du bis dahin, zahlst du weiterhin nichts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel by then and you still pay nothing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancela antes de esa hora y no pagas nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annule d'ici là et tu ne paies toujours rien."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla entro allora e non paghi nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "それまでに解約すれば料金はかかりません。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeg je voor die tijd op, dan betaal je nog steeds niets."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj do tego czasu, a nadal nic nie zapłacisz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancele até lá e continua sem pagar nada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancela até essa altura e continuas sem pagar nada."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulezi până atunci și tot nu plătești nimic."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ak dovtedy zrušíš, stále nič neplatíš."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säg upp innan dess så betalar du fortfarande ingenting."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此之前取消，仍然无需付费。"
           }
         }
       }
@@ -42491,107 +42595,6 @@
         }
       }
     },
-    "Every find,\nin one place." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Každý nález\nna jednom místě."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hvert fund\nét sted."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Funde,\nan einem Ort."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every find,\nin one place."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos tus hallazgos,\nen un solo sitio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes tes trouvailles,\nau même endroit."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutte le tue scoperte,\nin un solo posto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてのお宝を、\nひとつの場所に。"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al je vondsten\nop één plek."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wszystkie znaleziska\nw jednym miejscu."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os achados,\nem um só lugar."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os achados,\nnum só lugar."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toate găselnițele,\nîntr-un singur loc."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Každý nález\nna jednom mieste."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Varje fynd\npå ett ställe."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所有好物，\n都在一处。"
-          }
-        }
-      }
-    },
     "Every item is left out. Add one back to see an offer." : {
       "comment" : "Offer for the lot: all items unticked.",
       "extractionState" : "manual",
@@ -42894,6 +42897,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全部销售，可导出 CSV"
+          }
+        }
+      }
+    },
+    "Everything in Pro unlocks. You pay nothing." : {
+      "comment" : "Paywall, free trial timeline (1.12.1), under 'Today'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odemkne se vše v Pro. Nic neplatíš."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt i Pro låses op. Du betaler ingenting."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles in Pro wird freigeschaltet. Du zahlst nichts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything in Pro unlocks. You pay nothing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se desbloquea todo Pro. No pagas nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout Pro se débloque. Tu ne paies rien."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si sblocca tutto Pro. Non paghi nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proの全機能が使えます。料金はかかりません。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles in Pro gaat open. Je betaalt niets."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokowuje się wszystko w Pro. Nic nie płacisz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo do Pro é liberado. Você não paga nada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueias tudo o que há no Pro. Não pagas nada."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se deblochează tot ce include Pro. Nu plătești nimic."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odomkne sa všetko v Pro. Nič neplatíš."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allt i Pro låses upp. Du betalar ingenting."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁 Pro 的全部功能，无需付费。"
           }
         }
       }
@@ -52077,6 +52182,108 @@
         }
       }
     },
+    "How your free trial works" : {
+      "comment" : "Paywall: heading of the free trial timeline (1.12.1).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak funguje zkušební doba zdarma"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sådan fungerer din gratis prøveperiode"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So läuft deine Gratis-Testphase"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How your free trial works"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así funciona tu prueba gratis"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment marche ton essai gratuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come funziona la prova gratuita"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料トライアルの流れ"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zo werkt je gratis proefperiode"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak działa darmowy okres próbny"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como funciona seu teste grátis"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como funciona o teu teste gratuito"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cum funcționează perioada gratuită"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ako funguje skúšobné obdobie zadarmo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Så fungerar din gratis provperiod"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费试用如何进行"
+          }
+        }
+      }
+    },
     "Hype level" : {
       "comment" : "Rare-find easter egg (RareFind.swift). The joke is hype and rarity only — keep it that way in translation.",
       "extractionState" : "manual",
@@ -52887,6 +53094,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如果照片可能是别的物品，结果会列出最多两个其他可能。按其中一个重新估价需要 Pro。"
+          }
+        }
+      }
+    },
+    "If you allow notifications, we remind you. Cancel by then and you still pay nothing." : {
+      "comment" : "Paywall, free trial timeline (1.12.1), under a date and time at least 24 hours before the trial ends.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud povolíš oznámení, připomeneme ti to. Když do té doby zrušíš, pořád nic neplatíš."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvis du tillader notifikationer, minder vi dig om det. Opsig inden da, så betaler du stadig ingenting."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du Mitteilungen erlaubst, erinnern wir dich. Kündigst du bis dahin, zahlst du weiterhin nichts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you allow notifications, we remind you. Cancel by then and you still pay nothing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si permites las notificaciones, te avisamos. Cancela antes de esa hora y no pagas nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu autorises les notifications, on te le rappelle. Annule d'ici là et tu ne paies toujours rien."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se consenti le notifiche, te lo ricordiamo. Annulla entro allora e non paghi nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知を許可すると、この時刻にお知らせします。それまでに解約すれば料金はかかりません。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je meldingen toestaat, herinneren we je eraan. Zeg je voor die tijd op, dan betaal je nog steeds niets."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli zezwolisz na powiadomienia, przypomnimy Ci. Anuluj do tego czasu, a nadal nic nie zapłacisz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você permitir notificações, avisamos. Cancele até lá e continua sem pagar nada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se permitires notificações, avisamos-te. Cancela até essa altura e continuas sem pagar nada."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dacă permiți notificările, îți amintim. Anulezi până atunci și tot nu plătești nimic."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ak povolíš upozornenia, pripomenieme ti to. Ak dovtedy zrušíš, stále nič neplatíš."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om du tillåter notiser påminner vi dig. Säg upp innan dess så betalar du fortfarande ingenting."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你允许通知，我们会提醒你。在此之前取消，仍然无需付费。"
           }
         }
       }
@@ -56073,107 +56382,6 @@
         }
       }
     },
-    "Leather Tote" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kožená taška"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lædermulepose"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ledertasche"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leather Tote"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bolso de piel"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cabas en cuir"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Borsa shopper in pelle"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レザートート"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leren shopper"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skórzana torba shopper"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bolsa de couro"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saco de pele"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geantă de piele"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kožená taška"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skinnväska"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "皮质托特包"
-          }
-        }
-      }
-    },
     "Ledger reminders" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -57187,6 +57395,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "几乎全新"
+          }
+        }
+      }
+    },
+    "Like the Daily guess? Tap Remind me under today's answer and we'll tell you when the next one is ready." : {
+      "comment" : "What's New in 1.12.1. 'Daily guess' and 'Remind me' are the names in the app: keep their translations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baví tě Hádanka dne? Klepni pod dnešní odpovědí na „Připomeň mi“ a dáme ti vědět, až bude připravená další."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan du lide Dagens gæt? Tryk på »Påmind mig« under dagens svar, så siger vi til, når det næste er klar."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefällt dir das Tagesrätsel? Tippe unter der heutigen Antwort auf „Erinnere mich“, und wir melden uns, wenn das nächste bereit ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Like the Daily guess? Tap Remind me under today's answer and we'll tell you when the next one is ready."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Te gusta la Adivinanza diaria? Toca «Avísame» bajo la respuesta de hoy y te diremos cuándo está lista la siguiente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu aimes la Devinette du jour ? Touche « Me le rappeler » sous la réponse du jour et on te dira quand la suivante est prête."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti piace l'Indovinello del giorno? Tocca «Ricordamelo» sotto la risposta di oggi e ti diremo quando è pronto il prossimo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「今日の値当て」が気に入ったら、今日の答えの下の「リマインド」をタップ。次の問題の準備ができたらお知らせします。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leuk, Raad van de dag? Tik op ‘Herinner me’ onder het antwoord van vandaag en we laten je weten wanneer de volgende klaarstaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lubisz Zgadywankę dnia? Stuknij „Przypomnij mi” pod dzisiejszą odpowiedzią, a damy znać, gdy będzie gotowa następna."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gosta do Palpite do dia? Toque em “Lembrar” abaixo da resposta de hoje e avisaremos quando o próximo estiver pronto."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gostas do Palpite do dia? Toca em “Lembrar-me” por baixo da resposta de hoje e avisamos-te quando o próximo estiver pronto."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Îți place Ghicitoarea zilei? Atinge „Amintește-mi” sub răspunsul de azi și îți spunem când e gata următoarea."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baví ťa Hádanka dňa? Klepni pod dnešnou odpoveďou na „Pripomeň mi“ a dáme ti vedieť, keď bude pripravená ďalšia."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gillar du Dagens gissning? Tryck på ”Påminn mig” under dagens svar så säger vi till när nästa är klar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "喜欢每日猜价？在今天的答案下方点“提醒我”，下一题准备好时我们会告诉你。"
           }
         }
       }
@@ -61193,7 +61503,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mes trouvailles s'ouvre sur vos articles, avec leur valeur totale en haut."
+            "value" : "Mes trouvailles s'ouvre sur tes articles, avec leur valeur totale en haut."
           }
         },
         "it" : {
@@ -61499,7 +61809,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mes reventes affiche vos bénéfices et vos articles. Les chiffres et le graphique sur six mois sont dans Statistiques."
+            "value" : "Mes reventes affiche tes bénéfices et tes articles. Les chiffres et le graphique sur six mois sont dans Statistiques."
           }
         },
         "it" : {
@@ -65733,104 +66043,104 @@
         }
       }
     },
-    "Nothing to scan right now? Type it instead" : {
-      "comment" : "Onboarding, last page, under Start scanning: value an item from a typed description when there is nothing to photograph.",
+    "Nothing to scan? Agree and type it instead" : {
+      "comment" : "Onboarding's last page (1.12.1), under 'Agree and start scanning': agrees to the AI disclosure and opens the typed description instead of the camera. Must contain the agreement.",
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teď nemáš co skenovat? Napiš to"
+            "value" : "Nemáš co skenovat? Odsouhlas a napiš to"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Intet at scanne lige nu? Skriv det i stedet"
+            "value" : "Intet at scanne? Accepter og skriv det i stedet"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerade nichts zum Scannen? Stattdessen eintippen"
+            "value" : "Nichts zum Scannen? Zustimmen und eintippen"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing to scan right now? Type it instead"
+            "value" : "Nothing to scan? Agree and type it instead"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Nada que escanear ahora? Mejor escríbelo"
+            "value" : "¿Nada que escanear? Acepta y escríbelo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien à scanner pour l'instant ? Écris-le plutôt"
+            "value" : "Rien à scanner ? Accepte et décris-le"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niente da scansionare ora? Scrivilo"
+            "value" : "Niente da scansionare? Accetta e scrivilo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今スキャンするものがない？文字で入力"
+            "value" : "スキャンする物がない？同意して文字で入力"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niets om te scannen? Typ het in"
+            "value" : "Niets om te scannen? Ga akkoord en typ het"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie masz teraz czego skanować? Wpisz"
+            "value" : "Nie masz czego skanować? Zgódź się i wpisz opis"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada para escanear agora? Digite"
+            "value" : "Nada para escanear? Concorde e digite"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada para digitalizar agora? Escreve-o"
+            "value" : "Nada para digitalizar? Aceita e escreve"
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nimic de scanat acum? Scrie-l în schimb"
+            "value" : "Nu ai ce scana? Acceptă și descrie în cuvinte"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teraz nemáš čo skenovať? Napíš to"
+            "value" : "Nemáš čo skenovať? Odsúhlas a napíš to"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inget att skanna just nu? Skriv in det i stället"
+            "value" : "Inget att skanna? Godkänn och skriv i stället"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "现在没有可扫描的物品？改为输入文字"
+            "value" : "没有东西可扫？同意并改用文字描述"
           }
         }
       }
@@ -66543,6 +66853,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关"
+          }
+        }
+      }
+    },
+    "Off by default. One reminder on days you haven't played yet. If your free scan is back the same day, one notification covers both." : {
+      "comment" : "Settings → Notifications, under the Daily guess switch (1.12.1).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve výchozím stavu vypnuto. Jedna připomínka ve dnech, kdy ještě není odehráno. Pokud se týž den vrátí sken zdarma, stačí na obojí jedno oznámení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slået fra som standard. Én påmindelse på dage, hvor du ikke har spillet endnu. Er din gratis scanning tilbage samme dag, dækker én notifikation begge dele."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standardmäßig aus. Eine Erinnerung an Tagen, an denen du noch nicht gespielt hast. Ist dein Gratis-Scan am selben Tag wieder da, deckt eine Mitteilung beides ab."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off by default. One reminder on days you haven't played yet. If your free scan is back the same day, one notification covers both."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado por defecto. Un aviso los días que aún no hayas jugado. Si tu escaneo gratis vuelve el mismo día, una sola notificación cubre ambos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivé par défaut. Un rappel les jours où tu n'as pas encore joué. Si ton scan gratuit revient le même jour, une seule notification couvre les deux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disattivato di default. Un promemoria nei giorni in cui non hai ancora giocato. Se la scansione gratis torna lo stesso giorno, una sola notifica vale per entrambi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初期設定はオフ。まだ遊んでいない日に1回お知らせします。同じ日に無料スキャンが復活する場合は、1件の通知にまとめます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standaard uit. Eén herinnering op dagen dat je nog niet hebt gespeeld. Is je gratis scan dezelfde dag terug, dan krijg je één melding voor beide."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domyślnie wyłączone. Jedno przypomnienie w dni, w które jeszcze nie było gry. Jeśli tego samego dnia wróci darmowy skan, jedno powiadomienie obejmie oba."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativado por padrão. Um lembrete nos dias em que você ainda não jogou. Se seu escaneamento grátis voltar no mesmo dia, uma notificação cobre os dois."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativado por predefinição. Um lembrete nos dias em que ainda não jogaste. Se a tua digitalização grátis voltar no mesmo dia, uma só notificação cobre as duas coisas."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oprit implicit. Un memento în zilele în care nu ai jucat încă. Dacă ai scanarea gratuită în aceeași zi, o singură notificare le acoperă pe ambele."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predvolene vypnuté. Jedna pripomienka v dňoch, keď ešte nie je odohrané. Ak sa v ten istý deň vráti sken zadarmo, na oboje stačí jedno upozornenie."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av som standard. En påminnelse de dagar du inte har spelat än. Om din gratis skanning är tillbaka samma dag täcker en notis båda."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认关闭。只在你当天还没玩时提醒一次。如果免费扫描在同一天恢复，两件事合成一条通知。"
           }
         }
       }
@@ -67260,6 +67672,108 @@
         }
       }
     },
+    "One notification a day at most. You'll also get your finds' total on Sundays. Change the time or turn it off in Settings." : {
+      "comment" : "Alert text under 'Want a reminder when your free scan is back?' (1.12.1). The Sunday total is the weekly notification saying what the saved finds are worth.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejvýš jedno oznámení denně. V neděli dostaneš i celkovou hodnotu svých nálezů. Čas změníš nebo je vypneš v Nastavení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Højst én notifikation om dagen. Om søndagen får du også dine funds samlede værdi. Skift tidspunkt eller slå det fra i Indstillinger."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstens eine Mitteilung pro Tag. Sonntags bekommst du auch den Gesamtwert deiner Funde. Uhrzeit ändern oder ausschalten kannst du in den Einstellungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One notification a day at most. You'll also get your finds' total on Sundays. Change the time or turn it off in Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como mucho, una notificación al día. Los domingos también verás el total de tus hallazgos. Cambia la hora o desactívala en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une notification par jour au maximum. Tu recevras aussi le total de tes trouvailles le dimanche. Change l'heure ou désactive-la dans les Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al massimo una notifica al giorno. La domenica ricevi anche il totale delle tue scoperte. Cambia l'orario o disattivala in Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知は1日1件まで。日曜日にはお宝の合計額もお知らせします。時刻の変更やオフは「設定」からできます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hooguit één melding per dag. Op zondag krijg je ook het totaal van je vondsten. Pas de tijd aan of zet het uit in Instellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najwyżej jedno powiadomienie dziennie. W niedziele dostaniesz też łączną wartość swoich znalezisk. Godzinę zmienisz lub wyłączysz je w Ustawieniach."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No máximo uma notificação por dia. Aos domingos você também recebe o total dos seus achados. Mude o horário ou desative em Ajustes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No máximo, uma notificação por dia. Ao domingo recebes também o total dos teus achados. Muda a hora ou desativa nas Definições."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cel mult o notificare pe zi. Duminica primești și valoarea totală a găselnițelor tale. Schimbi ora sau o oprești din Setări."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najviac jedno upozornenie denne. V nedeľu dostaneš aj celkovú hodnotu svojich nálezov. Čas zmeníš alebo ho vypneš v Nastaveniach."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Högst en notis om dagen. På söndagar får du också dina fynds totala värde. Ändra tiden eller stäng av i Inställningar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天最多一条通知。周日还会告诉你所有发现的总价值。可在“设置”中更改时间或关闭。"
+          }
+        }
+      }
+    },
     "One or more details differ from what genuine items usually show. Look closer before you pay." : {
       "comment" : "Legit check: under 'Some details look off'.",
       "extractionState" : "manual",
@@ -67562,107 +68076,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拍一张衣架、货架或货箱的照片。我们会指出最多三件值得细看的物品。"
-          }
-        }
-      }
-    },
-    "One snap.\nA ready listing." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jedna fotka.\nHotový inzerát."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ét billede.\nEn færdig annonce."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Foto.\nEin fertiges Inserat."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One snap.\nA ready listing."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una foto.\nUn anuncio listo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une photo.\nUne annonce prête."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una foto.\nUn annuncio pronto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1枚撮るだけ。\n出品文が完成。"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eén foto.\nEen kant-en-klare advertentie."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jedno zdjęcie.\nGotowe ogłoszenie."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma foto.\nUm anúncio pronto."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma fotografia.\nUm anúncio pronto."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O poză.\nUn anunț gata scris."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jedna fotka.\nHotový inzerát."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ett foto.\nEn färdig annons."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拍一张。\n描述就写好了。"
           }
         }
       }
@@ -73563,6 +73976,108 @@
         }
       }
     },
+    "Pro continues at %@/year, unless you've cancelled." : {
+      "comment" : "Paywall, free trial timeline (1.12.1), under the date the trial ends. %@ is the yearly price, e.g. $39.99.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro pokračuje za %@/rok, pokud nedojde ke zrušení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro fortsætter til %@/år, medmindre du har opsagt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro läuft für %@/Jahr weiter, wenn du nicht gekündigt hast."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro continues at %@/year, unless you've cancelled."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro sigue por %@/año, salvo que hayas cancelado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro continue à %@/an, sauf si tu as annulé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro continua a %@/anno, a meno che tu non abbia annullato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解約していなければ、Proは%@／年で継続します。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro loopt door voor %@/jaar, tenzij je hebt opgezegd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro działa dalej za %@/rok, chyba że anulujesz wcześniej."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pro continua por %@/ano, a menos que você tenha cancelado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pro continua por %@/ano, a menos que tenhas cancelado."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro continuă la %@/an, dacă nu ai anulat."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro pokračuje za %@/rok, ak nedôjde k zrušeniu."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro fortsätter för %@/år, om du inte har sagt upp."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若未取消，Pro 将以 %@/年 继续。"
+          }
+        }
+      }
+    },
     "Pro feature" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -74006,7 +74521,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos bénéfices en un coup d'œil"
+            "value" : "Tes bénéfices en un coup d'œil"
           }
         },
         "it" : {
@@ -80169,108 +80684,6 @@
         }
       }
     },
-    "Resell" : {
-      "comment" : "Onboarding mock: the resale price.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prodej"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sælg"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verkaufst"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resell"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revendes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revente"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rivendi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リセール"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doorverkoop"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odsprzedaż"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revenda"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revenda"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revinzi"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Predaj"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sälj"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "转卖"
-          }
-        }
-      }
-    },
     "Resell at %@ → %@ after fees. Not worth it." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -80772,107 +81185,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "结果卡片"
-          }
-        }
-      }
-    },
-    "Retro Sneakers" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retro tenisky"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retrosneakers"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retro-Sneaker"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retro Sneakers"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zapatillas retro"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Baskets rétro"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sneaker retrò"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レトロスニーカー"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retro sneakers"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sneakersy retro"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tênis retrô"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sapatilhas retro"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sneakers retro"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retro tenisky"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retrosneakers"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "复古球鞋"
           }
         }
       }
@@ -85344,108 +85656,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "看看为什么是这个价"
-          }
-        }
-      }
-    },
-    "See your estimated profit after marketplace fees, right there in the aisle." : {
-      "comment" : "Onboarding, Thrift Flip slide. 'Estimated', never 'exact': the resale side is an AI estimate and the fees are approximate, which Thrift Flip itself says.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odhadovaný zisk po poplatcích tržiště uvidíš přímo v uličce."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se din anslåede fortjeneste efter markedspladsens gebyrer, lige der i gangen."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sieh deinen geschätzten Gewinn nach Plattformgebühren – direkt im Laden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See your estimated profit after marketplace fees, right there in the aisle."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mira una estimación de tu ganancia tras las comisiones, allí mismo, en la tienda."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vois une estimation de ton bénéfice après les frais de la plateforme, directement dans le rayon."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vedi una stima del guadagno al netto delle commissioni, direttamente tra gli scaffali."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "マーケットの手数料を引いた推定利益が、売り場でそのまま分かります。"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zie je geschatte winst na platformkosten, gewoon in het gangpad."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zobacz szacowany zysk po prowizjach platformy, od razu przy półce."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veja uma estimativa do seu lucro após as taxas da plataforma, ali mesmo no corredor."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vê uma estimativa do teu lucro depois das comissões da plataforma, ali mesmo no corredor."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vezi profitul estimat după comisioane, chiar acolo, în magazin."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odhadovaný zisk po poplatkoch trhoviska uvidíš priamo v uličke."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se din uppskattade vinst efter marknadsplatsens avgifter, direkt i gången."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "就站在货架前，估算扣掉平台手续费后能赚多少。"
           }
         }
       }
@@ -90531,107 +90741,6 @@
         }
       }
     },
-    "Skips the introduction" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Přeskočí úvod"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Springer introduktionen over"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Überspringt die Einführung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skips the introduction"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se salta la introducción"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passe l'introduction"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salta l'introduzione"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "紹介をスキップします"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slaat de introductie over"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pomija wprowadzenie"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pula a introdução"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salta a introdução"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sare peste introducere"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preskočí úvod"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoppar över introduktionen"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "跳过介绍"
-          }
-        }
-      }
-    },
     "Slow connection. Still sending your photo." : {
       "comment" : "Analyzing overlay, after 12 seconds, when the photo is still uploading.",
       "extractionState" : "manual",
@@ -92557,107 +92666,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SnapWorth 负责写，你负责复制发布。我们绝不替你发布。"
-          }
-        }
-      }
-    },
-    "SnapWorth writes the title and description for eBay, Poshmark, Mercari and more. You paste and post." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorth napíše název a popis pro eBay, Poshmark, Mercari a další. Ty je vložíš a zveřejníš."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorth skriver titel og beskrivelse til eBay, Poshmark, Mercari og flere. Du indsætter og slår op."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorth schreibt Titel und Beschreibung für Vinted, eBay, Kleinanzeigen und mehr. Du kopierst und stellst ein."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorth writes the title and description for eBay, Poshmark, Mercari and more. You paste and post."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorth escribe el título y la descripción para Vinted, Wallapop, eBay y más. Tú copias y publicas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorth rédige le titre et la description pour Vinted, eBay, Depop et d'autres. Tu colles et tu publies."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorth scrive titolo e descrizione per Vinted, eBay, Depop e altri. Tu incolli e pubblichi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorthがメルカリ、eBay、Vintedなどのタイトルと説明文を書きます。あなたは貼り付けて投稿するだけ。"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorth schrijft de titel en beschrijving voor Vinted, eBay, Depop en meer. Jij plakt en plaatst."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorth pisze tytuł i opis dla Vinted, OLX, eBay i innych. Ty wklejasz i publikujesz."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O SnapWorth escreve o título e a descrição para Vinted, eBay, Depop e outras. Você cola e publica."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O SnapWorth escreve o título e a descrição para Vinted, OLX, eBay e outras. Tu colas e publicas."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorth scrie titlul și descrierea pentru OLX, Vinted, eBay și altele. Tu doar copiezi și postezi."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorth napíše názov a popis pre eBay, Poshmark, Mercari a ďalšie. Ty ich vložíš a zverejníš."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorth skriver titel och beskrivning för eBay, Poshmark, Mercari med flera. Du klistrar in och publicerar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SnapWorth 帮你写好闲鱼、eBay 等平台的标题和描述。你只管复制发布。"
           }
         }
       }
@@ -101749,7 +101757,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les réglages que vous changez le plus sont en haut, regroupés comme vous les chercheriez."
+            "value" : "Les réglages que tu changes le plus sont en haut, regroupés comme tu les chercherais."
           }
         },
         "it" : {
@@ -104589,6 +104597,312 @@
         }
       }
     },
+    "Today" : {
+      "comment" : "Paywall, free trial timeline (1.12.1): title of the first step, the day the trial starts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dnes"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dag"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd'hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Astăzi"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dnes"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dag"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        }
+      }
+    },
+    "Today's Daily guess is ready. Day %lld of your streak is waiting." : {
+      "comment" : "Daily guess notification when the play streak is alive (1.12.1). %lld is the day today's play would make it: 5 after a 4-day streak.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dnešní Hádanka dne je tady. Čeká tě %lld. den série."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens gæt er klar. Dag %lld i din stime venter."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Tagesrätsel von heute ist da. Tag %lld deiner Serie wartet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's Daily guess is ready. Day %lld of your streak is waiting."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Adivinanza diaria de hoy está lista. Te espera el día %lld de tu racha."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Devinette du jour est prête. Le jour %lld de ta série t'attend."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'Indovinello del giorno è pronto. Il giorno %lld della tua serie ti aspetta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「今日の値当て」の準備ができました。連続%lld日目が待っています。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Raad van de dag van vandaag staat klaar. Dag %lld van je reeks wacht."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiejsza Zgadywanka dnia czeka, a z nią dzień %lld Twojej serii."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Palpite do dia está pronto. O dia %lld da sua sequência está esperando."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Palpite do dia está pronto. O dia %lld da tua sequência está à espera."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghicitoarea zilei e gata. Ziua %lld din serie te așteaptă."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dnešná Hádanka dňa je tu. Čaká ťa %lld. deň série."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens gissning är klar. Dag %lld i din svit väntar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的每日猜价来了，连续第 %lld 天在等你。"
+          }
+        }
+      }
+    },
+    "Today's Daily guess is ready. What would you say it's worth?" : {
+      "comment" : "Daily guess notification (1.12.1).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dnešní Hádanka dne je tady. Co myslíš, jakou má cenu?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens gæt er klar. Hvad tror du, det er værd?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Tagesrätsel von heute ist da. Was, meinst du, ist es wert?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's Daily guess is ready. What would you say it's worth?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Adivinanza diaria de hoy está lista. ¿Cuánto dirías que vale?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Devinette du jour est prête. À ton avis, ça vaut combien ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'Indovinello del giorno è pronto. Secondo te quanto vale?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「今日の値当て」の準備ができました。いくらだと思いますか？"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Raad van de dag van vandaag staat klaar. Wat denk jij dat het waard is?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiejsza Zgadywanka dnia czeka. Jak myślisz, ile to jest warte?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Palpite do dia está pronto. Quanto você acha que vale?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Palpite do dia está pronto. Quanto achas que vale?"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghicitoarea zilei e gata. Cât crezi că valorează?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dnešná Hádanka dňa je tu. Čo myslíš, akú má cenu?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagens gissning är klar. Vad tror du att det är värt?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的每日猜价来了。你觉得它值多少？"
+          }
+        }
+      }
+    },
     "Too many tries today. Try again tomorrow." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -106717,6 +107031,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关掉扫描和选择时的震动反馈"
+          }
+        }
+      }
+    },
+    "Turns on a daily reminder for the Daily guess" : {
+      "comment" : "VoiceOver hint for 'Remind me' under the Daily guess's answer (1.12.1).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapne denní připomínku na Hádanku dne"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slår en daglig påmindelse om Dagens gæt til"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiviert eine tägliche Erinnerung an das Tagesrätsel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turns on a daily reminder for the Daily guess"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa un aviso diario para la Adivinanza diaria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active un rappel quotidien pour la Devinette du jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva un promemoria quotidiano per l'Indovinello del giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「今日の値当て」の毎日のリマインダーをオンにします"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet een dagelijkse herinnering aan voor Raad van de dag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącza codzienne przypomnienie o Zgadywance dnia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativa um lembrete diário para o Palpite do dia"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativa um lembrete diário para o Palpite do dia"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pornește un memento zilnic pentru Ghicitoarea zilei"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapne dennú pripomienku na Hádanku dňa"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slår på en daglig påminnelse om Dagens gissning"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启每日猜价的每日提醒"
           }
         }
       }
@@ -111723,107 +112139,6 @@
         }
       }
     },
-    "Vintage Frames" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintage obroučky"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintagestel"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintage-Brille"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintage Frames"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gafas vintage"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lunettes vintage"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Occhiali vintage"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ヴィンテージフレーム"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintage montuur"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Okulary vintage"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Óculos vintage"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Óculos vintage"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ramă vintage"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintage rámy"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintagebågar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "复古眼镜框"
-          }
-        }
-      }
-    },
     "Vintage Wool Blazer" : {
       "comment" : "Invented item on the onboarding mock card.",
       "extractionState" : "manual",
@@ -111922,107 +112237,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "复古羊毛西装外套"
-          }
-        }
-      }
-    },
-    "Vintage Wool Blazer — Timeless Tailored Fit" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintage vlněné sako — nadčasový střih"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintage uldblazer — tidløs skræddersyet pasform"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintage-Wollblazer – zeitloser, taillierter Schnitt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintage Wool Blazer — Timeless Tailored Fit"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blazer vintage de lana — corte clásico atemporal"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blazer vintage en laine — coupe tailleur intemporelle"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blazer vintage in lana — taglio sartoriale senza tempo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ヴィンテージ ウールブレザー — 時代を問わないテーラードフィット"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintage wollen blazer — tijdloze getailleerde pasvorm"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wełniana marynarka vintage — ponadczasowy krój"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blazer vintage de lã — corte alfaiataria atemporal"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blazer vintage de lã — corte clássico intemporal"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sacou vintage din lână — croială clasică"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintage vlnené sako — nadčasový strih"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vintage ullkavaj — tidlös skräddarsydd passform"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "复古羊毛西装外套 — 经典修身版型"
           }
         }
       }
@@ -112737,6 +112951,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "等待估价"
+          }
+        }
+      }
+    },
+    "Want a reminder when your free scan is back?" : {
+      "comment" : "Alert title after a free user's first result closes (1.12.1). Buttons: 'Remind me' and 'Not now'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připomenout ti, až bude sken zdarma zpátky?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vil du have en påmindelse, når din gratis scanning er tilbage?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sollen wir dich erinnern, wenn dein Gratis-Scan wieder da ist?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Want a reminder when your free scan is back?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Te avisamos cuando vuelva tu escaneo gratis?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un rappel quand ton scan gratuit est de retour ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoi un promemoria quando torna la scansione gratis?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料スキャンが復活したらお知らせしますか？"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een herinnering als je gratis scan terug is?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przypomnieć Ci, gdy wróci darmowy skan?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quer um lembrete quando seu escaneamento grátis voltar?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queres um lembrete quando a tua digitalização grátis voltar?"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrei un memento când ai iar scanarea gratuită?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pripomenúť ti, keď bude sken zadarmo späť?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vill du ha en påminnelse när din gratis skanning är tillbaka?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费扫描恢复时要提醒你吗？"
           }
         }
       }
@@ -116497,107 +116813,6 @@
         }
       }
     },
-    "Wool Blazer" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vlněné sako"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uldblazer"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wollblazer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wool Blazer"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blazer de lana"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blazer en laine"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blazer in lana"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ウールブレザー"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wollen blazer"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wełniana marynarka"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blazer de lã"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blazer de lã"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sacou de lână"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vlnené sako"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ullkavaj"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "羊毛西装外套"
-          }
-        }
-      }
-    },
     "Working motor and gears" : {
       "comment" : "Daily guess (#411): what moves this item's price, shown after the guess. From the website's /worth guides (website/seo/build_seo.py ITEMS).",
       "extractionState" : "manual",
@@ -118558,108 +118773,6 @@
         }
       }
     },
-    "You pay" : {
-      "comment" : "Onboarding mock: the shop price.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Platíš"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du betaler"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du zahlst"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You pay"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tú pagas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu paies"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paghi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入価格"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jij betaalt"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Płacisz"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você paga"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pagas"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu dai"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Platíš"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du betalar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你花"
-          }
-        }
-      }
-    },
     "You've hit the scan limit." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -120456,7 +120569,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos trouvailles d'abord"
+            "value" : "Tes trouvailles d'abord"
           }
         },
         "it" : {
@@ -120517,6 +120630,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的好物优先"
+          }
+        }
+      }
+    },
+    "Your free scan is back, and there's a new Daily guess." : {
+      "comment" : "Daily notification for someone who asked for both the free-scan and the Daily guess reminder (1.12.1).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sken zdarma je zpátky a čeká nová Hádanka dne."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din gratis scanning er tilbage, og der er et nyt Dagens gæt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Gratis-Scan ist wieder da, und ein neues Tagesrätsel wartet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your free scan is back, and there's a new Daily guess."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya tienes tu escaneo gratis y una nueva Adivinanza diaria."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton scan gratuit est de retour, avec une nouvelle Devinette du jour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La scansione gratis è tornata e c'è un nuovo Indovinello del giorno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料スキャンが復活。「今日の値当て」も新しくなりました。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je gratis scan is terug, en er is een nieuwe Raad van de dag."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darmowy skan wrócił i jest nowa Zgadywanka dnia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu escaneamento grátis voltou, e há um novo Palpite do dia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua digitalização grátis voltou e há um novo Palpite do dia."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ai iar scanarea gratuită, plus o nouă Ghicitoare a zilei."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sken zadarmo je späť a čaká nová Hádanka dňa."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din gratis skanning är tillbaka, och det finns en ny Dagens gissning."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费扫描又有了，每日猜价也有新题了。"
           }
         }
       }
@@ -121535,107 +121750,6 @@
         }
       }
     },
-    "Your scans are saved to your closet so you can watch the hidden value add up over time." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tvé skeny se ukládají do šatníku, takže uvidíš, jak skrytá hodnota v čase roste."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dine scanninger gemmes i dit skab, så du kan se den skjulte værdi vokse over tid."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Scans landen in deiner Sammlung, damit du siehst, wie sich der Wert mit der Zeit summiert."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your scans are saved to your closet so you can watch the hidden value add up over time."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus escaneos se guardan en tu colección para que veas cómo se acumula el valor con el tiempo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tes scans sont enregistrés dans ton dressing pour que tu voies la valeur cachée grimper au fil du temps."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le tue scansioni vengono salvate nel tuo armadio, così vedi il valore nascosto crescere nel tempo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スキャンはクローゼットに保存され、眠っている価値が積み上がっていく様子を見られます。"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je scans worden in je kast bewaard, zodat je de verborgen waarde in de loop van de tijd ziet groeien."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoje skany trafiają do Twojej szafy, żebyś widział(a), jak ukryta wartość rośnie z czasem."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seus escaneamentos ficam salvos no seu acervo para você ver o valor escondido crescer com o tempo."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As tuas digitalizações ficam guardadas na tua coleção para veres o valor escondido a crescer com o tempo."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scanările se salvează în colecția ta, ca să vezi cum se adună valoarea în timp."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tvoje skeny sa ukladajú do šatníka, takže uvidíš, ako skrytá hodnota v čase rastie."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dina skanningar sparas i din garderob så att du kan se det dolda värdet växa över tid."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "扫描都会存进你的收藏，让你看着这些藏着的价值一点点累积起来。"
-          }
-        }
-      }
-    },
     "Your server data was deleted." : {
       "comment" : "After Delete my server data succeeded.",
       "extractionState" : "manual",
@@ -122549,107 +122663,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "货源充足"
-          }
-        }
-      }
-    },
-    "after marketplace fees" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "po poplatcích tržiště"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "efter markedspladsens gebyrer"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nach Plattformgebühren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "after marketplace fees"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tras las comisiones de la plataforma"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "après frais de la plateforme"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "al netto delle commissioni"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "マーケット手数料差し引き後"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "na platformkosten"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "po prowizjach platformy"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "após as taxas da plataforma"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "depois das comissões da plataforma"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "după comisioanele platformei"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "po poplatkoch trhoviska"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "efter marknadsplatsens avgifter"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "扣掉平台手续费后"
           }
         }
       }

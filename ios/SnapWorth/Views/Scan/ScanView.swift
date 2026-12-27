@@ -154,7 +154,8 @@ struct ScanView: View {
             // A moment of demonstrated value — prime for notifications once,
             // only if never decided.
             Task {
-                if await NotificationManager.shared.shouldPrimeAfterScan() {
+                if await NotificationManager.shared.shouldPrimeAfterScan(),
+                   AskPacing.claim(.notifications) {
                     showNotifPriming = true
                 }
             }
@@ -228,19 +229,8 @@ struct ScanView: View {
         .modifier(HaulPresentation(isPresented: $showHaul, session: $haul,
                                    purchaseService: purchaseService,
                                    makeRepository: { ScanRepository(context: modelContext) }))
-        .alert("Stay on top of your flips", isPresented: $showNotifPriming) {
-            Button("Enable notifications") {
-                Task {
-                    await NotificationManager.shared.enableFromPriming(
-                        context: modelContext, purchaseService: purchaseService)
-                }
-            }
-            Button("Not now", role: .cancel) {
-                NotificationManager.shared.declinePriming()
-            }
-        } message: {
-            Text("We'll let you know when your monthly recap is ready and remind you to update your ledger. Functional only — no spam, and you can turn these off anytime in Settings.")
-        }
+        .modifier(NotificationPrimingAlert(isPresented: $showNotifPriming,
+                                           purchaseService: purchaseService))
         .alert("Scan Failed", isPresented: Binding(
             get: { vm.errorMessage != nil },
             set: { if !$0 { vm.errorMessage = nil } }
@@ -1855,6 +1845,48 @@ private struct FreeScanReminderControl: View {
 }
 
 // MARK: - More ways to scan
+
+/// The alert as a result closes, once, before iOS asks for notifications.
+///
+/// A free user is offered the one reminder they have a use for today: when
+/// the free scan is back. It used to offer everyone a monthly recap and
+/// ledger nudges, to someone who had valued one item and listed none.
+private struct NotificationPrimingAlert: ViewModifier {
+    @Binding var isPresented: Bool
+    let purchaseService: any PurchaseService
+    @Environment(\.modelContext) private var modelContext
+
+    private var isPro: Bool { purchaseService.isSubscribed }
+
+    func body(content: Content) -> some View {
+        content.alert(
+            isPro ? Text("Stay on top of your flips")
+                  : Text("Want a reminder when your free scan is back?"),
+            isPresented: $isPresented
+        ) {
+            Button {
+                // Read at the tap, before the Task: what was offered is what
+                // is switched on.
+                let freeScan = !isPro
+                Task {
+                    await NotificationManager.shared.enableFromPriming(
+                        freeScan: freeScan, context: modelContext, purchaseService: purchaseService)
+                }
+            } label: {
+                isPro ? Text("Enable notifications") : Text("Remind me")
+            }
+            Button("Not now", role: .cancel) {
+                NotificationManager.shared.declinePriming()
+            }
+        } message: {
+            if isPro {
+                Text("We'll let you know when your monthly recap is ready and remind you to update your ledger. Functional only — no spam, and you can turn these off anytime in Settings.")
+            } else {
+                Text("One notification a day at most. You'll also get your finds' total on Sundays. Change the time or turn it off in Settings.")
+            }
+        }
+    }
+}
 
 /// The ••• beside the shutter: the ways to scan that are not the camera's
 /// Photo, Haul, Rack or Flip. Presents nothing itself — `onChoose` closes the
