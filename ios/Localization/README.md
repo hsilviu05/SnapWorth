@@ -339,7 +339,9 @@ three source files and regenerate. Nothing in the Swift changes; the Romanian,
 Spanish and German passes each needed none.
 
 Note that the marketplaces the app knows are eBay, Poshmark, Mercari, Depop,
-Vinted, OLX, Facebook, Xianyu and Kleinanzeigen. A language whose sellers use
+Vinted, OLX, Facebook, Xianyu and Kleinanzeigen, and since 1.12.1 leboncoin,
+Wallapop, Subito, Marktplaats and メルカリ (Mercari Japan, a separate case from
+the US Mercari). A language whose sellers use
 none of them gets a translated app that still points them at the wrong places,
 which is a product change and not a translation — Chinese needed Xianyu added
 before it could ship, and that was the larger half of the work.
@@ -348,14 +350,19 @@ before it could ship, and that was the larger half of the work.
 
 A generated listing is read by buyers on the platform, not by its author, so
 its language follows the marketplace. Xianyu's is written in Chinese and
-Kleinanzeigen's in German, whatever language the seller's phone is in.
-`Condition.xianyuPhrase` and `Condition.kleinanzeigenPhrase` are separate
+Kleinanzeigen's in German, whatever language the seller's phone is in; since
+1.12.1 leboncoin's in French, Wallapop's in Spanish, Subito's in Italian,
+Marktplaats's in Dutch and メルカリ's in Japanese.
+`Condition.xianyuPhrase`, `Condition.kleinanzeigenPhrase` and the five
+added beside them (`leboncoinPhrase` … `mercariJPPhrase`) are separate
 members from `Condition.listingPhrase` for exactly that reason — that one is an
 input to English listing text — and each marketplace's entry in the backend's
 `MARKETPLACE_GUIDANCE` says so to the model in as many words.
 
 **The rule is single-country, not non-English.** Xianyu is China and
-Kleinanzeigen is Germany, so each has a language. Vinted and OLX both operate
+Kleinanzeigen is Germany, so each has a language, as do the five added in
+1.12.1. Wallapop is the near case — it runs in Italy and Portugal too — and is
+Spanish because Spain is nearly all of it and Italian sellers start on Subito. Vinted and OLX both operate
 across a dozen countries and have no one language, so they stay English;
 picking one from the seller's phone would put a German ad on a French listing.
 eBay is the same case in reverse — international, and English is the sane

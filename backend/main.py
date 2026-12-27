@@ -1371,8 +1371,57 @@ MARKETPLACE_GUIDANCE = {
                      "private sellers are expected to add a disclaimer that the sale is "
                      "private with no returns or warranty; include one. Do not translate "
                      "the price or add a currency symbol.",
+    # Five more single-country marketplaces, each the default secondhand site
+    # of its country, and each written in that country's language by the rule
+    # above. Wallapop is the one stretch: it also runs in Italy and Portugal,
+    # but Spain is its home and nearly all of it, and the app starts Italian
+    # sellers on Subito. Mercari Japan is a different site from the US
+    # "mercari" above, with its own key, fees and language.
+    "leboncoin": "leboncoin is France's largest classifieds site, local and private-seller "
+                 "first — ads are plain, direct and practical. WRITE THE TITLE AND "
+                 "DESCRIPTION IN FRENCH, addressing the reader as tu. Title: plain and "
+                 "searchable, brand and item first. Description: a few sentences — "
+                 "condition stated honestly, size or dimensions if relevant, and whether "
+                 "it is hand-over in person (remise en main propre) or can be sent. Do not "
+                 "translate the price or add a currency symbol.",
+    "wallapop": "Wallapop is Spain's largest secondhand app, local and conversational. "
+                "WRITE THE TITLE AND DESCRIPTION IN SPANISH (Spain), addressing the reader "
+                "as tú. Title: short and searchable, brand and item first. Description: a "
+                "few friendly sentences — condition stated honestly, size or dimensions if "
+                "relevant, and whether it is hand-delivered or shipped with Wallapop. Do not "
+                "translate the price or add a currency symbol.",
+    "subito": "Subito is Italy's largest classifieds site, local and private-seller first. "
+              "WRITE THE TITLE AND DESCRIPTION IN ITALIAN, addressing the reader as tu. "
+              "Title: plain and searchable, brand and item first. Description: a few "
+              "sentences — condition stated honestly, size or dimensions if relevant, and "
+              "whether it is hand-delivered or can be shipped. Do not translate the price "
+              "or add a currency symbol.",
+    "marktplaats": "Marktplaats is the Netherlands' largest classifieds site, local and "
+                   "matter-of-fact. WRITE THE TITLE AND DESCRIPTION IN DUTCH, addressing the "
+                   "reader as je. Title: plain and searchable, brand and item first. "
+                   "Description: a few short sentences — condition stated honestly, size or "
+                   "dimensions if relevant, and whether it is collection (ophalen) or can be "
+                   "posted. Do not translate the price or add a currency symbol.",
+    "mercari_jp": "メルカリ (Mercari Japan) is Japan's largest flea-market app — a "
+                  "different site from the US Mercari. WRITE THE TITLE AND DESCRIPTION IN "
+                  "JAPANESE, in polite です/ます form. Title: at most 40 characters, brand "
+                  "and item first, no decoration. Description: a few short sentences — "
+                  "condition stated honestly, size or dimensions if relevant, what is "
+                  "included, and that the buyer should check the photos. Do not translate "
+                  "the price or add a currency symbol.",
 }
 SUPPORTED_MARKETPLACES = set(MARKETPLACE_GUIDANCE)
+
+#: Titles longer than the marketplace accepts, where that is less than the 80
+#: characters every other one takes. メルカリ's item name field stops at 40
+#: ("「商品名」は、40文字まで入力できます", help.jp.mercari.com/guide/articles/62/),
+#: and a longer title would be cut by the seller's own paste.
+LISTING_TITLE_MAX = {"mercari_jp": 40}
+_DEFAULT_TITLE_MAX = 80
+
+
+def _title_max(req: "ListingRequest") -> int:
+    return LISTING_TITLE_MAX.get(req.marketplace, _DEFAULT_TITLE_MAX)
 
 _VALID_CONDITIONS = {"new", "likeNew", "good", "used"}
 _CONDITION_LABEL = {"new": "New", "likeNew": "Like New", "good": "Good", "used": "Used"}
@@ -1429,7 +1478,7 @@ Estimated resale range: {req.currency} {req.price_low_usd:.0f}–{req.price_high
 
 Return ONLY a valid JSON object — no markdown, no explanation, no extra text:
 {{
-  "title": "Listing title tailored to the marketplace above, under 80 chars",
+  "title": "Listing title tailored to the marketplace above, under {_title_max(req)} chars",
   "description": "2-4 sentence description in the marketplace's voice",
   "listing_price": {req.price_likely_usd:.0f},
   "negotiation_floor": {req.price_low_usd:.0f},
@@ -1453,10 +1502,11 @@ def _fallback_listing(req: ListingRequest) -> ListingResponse:
     cond = _CONDITION_LABEL.get(req.condition, "Good")
     brand = req.brand.strip()
     # Skip the brand prefix when unknown or already part of the item name.
+    limit = _title_max(req)
     if brand.lower() in {"", "unknown"} or req.item_name.lower().startswith(brand.lower()):
-        title = req.item_name.strip()[:80] or "Item for sale"
+        title = req.item_name.strip()[:limit] or "Item for sale"
     else:
-        title = f"{brand} {req.item_name}".strip()[:80]
+        title = f"{brand} {req.item_name}".strip()[:limit]
     price = req.price_likely_usd or req.price_high_usd or req.price_low_usd
     floor = req.price_low_usd or price
     return ListingResponse(
@@ -1481,7 +1531,7 @@ def _validate_listing(data: dict, req: ListingRequest) -> ListingResponse:
     fb = _fallback_listing(req)
     # Model output lands in the user's clipboard and then in a public listing —
     # sanitise before it leaves the API.
-    title = promptsafety.sanitize_text(data.get("title"), 80, "title") or fb.title
+    title = promptsafety.sanitize_text(data.get("title"), _title_max(req), "title") or fb.title
     description = promptsafety.sanitize_text(
         data.get("description"), 1200, "description") or fb.description
     category = promptsafety.sanitize_text(

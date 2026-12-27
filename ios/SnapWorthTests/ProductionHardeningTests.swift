@@ -12759,13 +12759,28 @@ final class MarketplaceRegionDefaultTests: XCTestCase {
         let cases: [(String, Marketplace)] = [
             ("ro_RO", .olx), ("pl_PL", .olx), ("pt_PT", .olx),
             ("de_DE", .kleinanzeigen),
-            ("fr_FR", .vinted), ("es_ES", .vinted), ("it_IT", .vinted), ("nl_NL", .vinted),
+            ("fr_FR", .leboncoin), ("es_ES", .wallapop), ("it_IT", .subito),
+            ("nl_NL", .marktplaats), ("ja_JP", .mercariJP),
+            ("nl_BE", .vinted), ("fr_BE", .vinted), ("sv_SE", .vinted),
             ("zh_CN", .xianyu),
-            ("en_US", .ebay), ("en_GB", .ebay), ("de_AT", .ebay), ("ja_JP", .ebay),
+            ("en_US", .ebay), ("en_GB", .ebay), ("de_AT", .ebay),
+            // The region decides, not the language: English in France sells
+            // on leboncoin, and Spanish in the US on eBay.
+            ("en_FR", .leboncoin), ("es_US", .ebay),
         ]
         for (id, expected) in cases {
             XCTAssertEqual(Marketplace.regionDefault(locale: Locale(identifier: id)), expected, id)
         }
+    }
+
+    func test_pickerOrderLeadsWithTheRegionsOwn() {
+        let france = Marketplace.ordered(locale: Locale(identifier: "fr_FR"))
+        XCTAssertEqual(france.first, .leboncoin)
+        XCTAssertEqual(Set(france), Set(Marketplace.allCases))
+        XCTAssertEqual(france.count, Marketplace.allCases.count, "no marketplace twice")
+        XCTAssertEqual(Array(france.dropFirst()), Marketplace.allCases.filter { $0 != .leboncoin })
+        XCTAssertEqual(Marketplace.ordered(locale: Locale(identifier: "en_US")), Marketplace.allCases)
+        XCTAssertEqual(Marketplace.ordered(locale: Locale(identifier: "ja_JP")).first, .mercariJP)
     }
 
     func test_noRegionIsEBay() {

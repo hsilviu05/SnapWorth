@@ -88,7 +88,8 @@ CURRENCIES = frozenset({"USD", "EUR", "GBP", "RON", "PLN", "CHF", "CAD", "AUD",
 
 #: `Marketplace` raw values in the app.
 MARKETPLACES = frozenset({"ebay", "poshmark", "mercari", "depop", "vinted", "facebook",
-                          "olx", "xianyu", "kleinanzeigen"})
+                          "olx", "xianyu", "kleinanzeigen", "leboncoin", "wallapop",
+                          "subito", "marktplaats", "mercari_jp"})
 
 #: The ceiling on any price field. A thrift flip above this is not one this
 #: product prices, and a typo of a few zeros should not skew a median.

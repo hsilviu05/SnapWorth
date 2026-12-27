@@ -1305,7 +1305,7 @@ final class USMarketplaceWiringTests: XCTestCase {
         XCTAssertTrue(Set(Marketplace.allCases).isSuperset(
             of: [.ebay, .poshmark, .mercari, .depop, .facebook, .vinted, .olx]),
             "existing marketplaces are kept, not replaced")
-        XCTAssertEqual(Marketplace.allCases.count, 9,
+        XCTAssertEqual(Marketplace.allCases.count, 14,
                        "a new marketplace needs a fee entry, a sell URL and backend guidance")
     }
 
@@ -1331,8 +1331,64 @@ final class USMarketplaceWiringTests: XCTestCase {
                      "no public scheme could be cited, so none is claimed")
         XCTAssertEqual(MarketplaceFees.fee(for: .kleinanzeigen)?.sellingFeePercent, 0,
                        "a private ad on Kleinanzeigen pays no commission")
-        // Last in the picker: the chip order is US-first by user share.
-        XCTAssertEqual(Marketplace.allCases.last, .kleinanzeigen)
+        // After the US platforms and the earlier European ones: declaration
+        // order is US-first by user share, and later additions follow.
+        XCTAssertEqual(Array(Marketplace.allCases.suffix(6)),
+                       [.kleinanzeigen, .leboncoin, .wallapop, .subito, .marktplaats, .mercariJP])
+    }
+
+    /// The five one-country marketplaces added in 1.12.1: each has the key the
+    /// backend's `MARKETPLACE_GUIDANCE` and `outcomes.MARKETPLACES` use, an
+    /// https front page, no claimed URL scheme, and its fee table entry.
+    func test_singleCountryMarketplacesAreWiredLikeTheRest() {
+        let expected: [(Marketplace, String, String)] = [
+            (.leboncoin, "leboncoin", "leboncoin"),
+            (.wallapop, "wallapop", "Wallapop"),
+            (.subito, "subito", "Subito"),
+            (.marktplaats, "marktplaats", "Marktplaats"),
+            (.mercariJP, "mercari_jp", "メルカリ"),
+        ]
+        for (marketplace, api, name) in expected {
+            XCTAssertEqual(marketplace.apiValue, api)
+            XCTAssertEqual(marketplace.displayName, name)
+            XCTAssertEqual(marketplace.webSellURL.scheme, "https", api)
+            XCTAssertNil(marketplace.appURLScheme, "no public scheme could be cited for \(api)")
+            XCTAssertNotNil(MarketplaceFees.fee(for: marketplace), api)
+        }
+        // Each private-seller fee is the buyer's, so the seller pays nothing.
+        for marketplace in [Marketplace.leboncoin, .wallapop, .subito, .marktplaats] {
+            XCTAssertEqual(MarketplaceFees.defaults[marketplace]?.sellingFeePercent, 0,
+                           marketplace.rawValue)
+        }
+    }
+
+    /// メルカリ is not the US Mercari: a different case, key, name and site.
+    func test_mercariJapanIsNotMercariUS() {
+        XCTAssertNotEqual(Marketplace.mercariJP, .mercari)
+        XCTAssertNotEqual(Marketplace.mercariJP.apiValue, Marketplace.mercari.apiValue)
+        XCTAssertNotEqual(Marketplace.mercariJP.displayName, Marketplace.mercari.displayName)
+        XCTAssertEqual(Marketplace.mercariJP.webSellURL.host, "jp.mercari.com")
+        XCTAssertEqual(Marketplace(rawValue: "mercari_jp"), .mercariJP)
+        // 10% of the selling price, no fixed fee: ¥1,000 → ¥100.
+        XCTAssertEqual(MarketplaceFees.defaults[.mercariJP]?.fees(on: 1000), 100)
+    }
+
+    /// Each one-country marketplace's grade is in that country's language and
+    /// differs from the English one and from every other's.
+    func test_singleCountryConditionPhrasesAreTheirOwn() {
+        for condition in Condition.allCases {
+            let phrases = [condition.listingPhrase, condition.xianyuPhrase,
+                           condition.kleinanzeigenPhrase, condition.leboncoinPhrase,
+                           condition.wallapopPhrase, condition.subitoPhrase,
+                           condition.marktplaatsPhrase, condition.mercariJPPhrase]
+            XCTAssertFalse(phrases.contains(where: \.isEmpty), "\(condition)")
+            XCTAssertEqual(Set(phrases).count, phrases.count, "\(condition)")
+            XCTAssertTrue(condition.mercariJPPhrase.unicodeScalars.contains {
+                (0x3040...0x30FF).contains($0.value) || (0x4E00...0x9FFF).contains($0.value)
+            }, "\(condition) should read as Japanese")
+        }
+        XCTAssertEqual(Condition.likeNew.mercariJPPhrase, "未使用に近い")
+        XCTAssertEqual(Condition.likeNew.leboncoinPhrase, "comme neuf, très peu utilisé")
     }
 
     /// A Kleinanzeigen ad is read by German buyers, so the grade is German
