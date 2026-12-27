@@ -50,6 +50,7 @@ class KeyValueStore(Protocol):
 
 class Cache(Protocol):
     async def get(self, key: str) -> str | None: ...
+    async def get_many(self, keys: list[str]) -> list[str | None]: ...
     async def set(self, key: str, value: str, ttl: int | None = None) -> None: ...
     async def add(self, key: str, value: str, ttl: int | None = None) -> bool: ...
     async def incr(self, key: str, ttl: int | None = None, amount: int = 1) -> int: ...
@@ -79,6 +80,10 @@ class InMemoryCache:
     async def get(self, key: str) -> str | None:
         async with self._lock:
             return self._live(key)
+
+    async def get_many(self, keys: list[str]) -> list[str | None]:
+        async with self._lock:
+            return [self._live(key) for key in keys]
 
     async def set(self, key: str, value: str, ttl: int | None = None) -> None:
         async with self._lock:
@@ -144,6 +149,13 @@ class RedisCache:
 
     async def get(self, key: str) -> str | None:
         return await self._redis.get(key)
+
+    async def get_many(self, keys: list[str]) -> list[str | None]:
+        """One MGET, so a report reading a month of daily counters waits for
+        one round trip instead of one per key."""
+        if not keys:
+            return []
+        return list(await self._redis.mget(keys))
 
     async def set(self, key: str, value: str, ttl: int | None = None) -> None:
         await self._redis.set(key, value, ex=ttl)
@@ -284,6 +296,10 @@ class ResilientCache:
 
     async def get(self, key: str, *, required: bool = False) -> str | None:
         return await self._call("get", key, required=required)
+
+    async def get_many(self, keys: list[str], *, required: bool = False) -> list[str | None]:
+        """`get` for each key, in order, in one call to the backend."""
+        return await self._call("get_many", keys, required=required)
 
     async def set(self, key: str, value: str, ttl: int | None = None,
                   *, required: bool = False) -> None:

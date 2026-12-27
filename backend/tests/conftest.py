@@ -50,6 +50,11 @@ import dotenv  # noqa: E402
 dotenv.load_dotenv = lambda *args, **kwargs: False
 # What CI passes; `main` warns at import without one.
 os.environ.setdefault("GEMINI_API_KEY", "ci-placeholder-not-real")
+# No real backoff between model retries. Every test that fails the model
+# through a route slept 0.4-0.6s in `_generate_with_retry` before its 502, and
+# none of them is about the delay; the ones that are about retry timing patch
+# `main._RETRY_BASE_DELAY` themselves. Read by `main` at import.
+os.environ.setdefault("GEMINI_RETRY_BASE_DELAY", "0")
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

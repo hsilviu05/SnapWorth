@@ -138,6 +138,17 @@ def analyse(data: bytes) -> ImageQuality:
     try:
         with Image.open(io.BytesIO(data)) as img:
             width, height = img.size
+            # Let the JPEG decoder scale down by 1/2, 1/4 or 1/8 while it
+            # decodes, luma only, instead of decoding every pixel in colour and
+            # throwing nearly all of them away in the resize below. No-op for
+            # other formats. `size` must be read before this, since it changes.
+            # The target is twice the analysis edge, not the edge itself: the
+            # decoder's scaling is not the BILINEAR resize the blur thresholds
+            # were calibrated with, and at 2x the sharpness score moves by
+            # 0.003 on average (0.03 at most) over the real photos it was
+            # checked on, with no issue changing, while an upload-sized photo
+            # decodes about 3x faster and a 12 MP one 6x.
+            img.draft("L", (ANALYSIS_EDGE * 2, ANALYSIS_EDGE * 2))
             grey = img.convert("L")
 
             # Normalise scale before measuring sharpness.

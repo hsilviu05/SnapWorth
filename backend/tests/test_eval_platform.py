@@ -704,9 +704,22 @@ def synthetic_examples(n=400, seed=7):
     return out
 
 
+# Each fit is about a second of pure-Python gradient descent on the same seeded
+# examples, so the identical fits that several tests read are made once per
+# module. The tests only read them.
+@pytest.fixture(scope="module")
+def logistic_fit():
+    return calib.fit_logistic(synthetic_examples())
+
+
+@pytest.fixture(scope="module")
+def projected_fit():
+    return calib.fit(synthetic_examples(), provenance=Provenance.PROJECTED)
+
+
 class TestCalibration:
-    def test_logistic_recovers_the_signal_ordering(self):
-        model = calib.fit_logistic(synthetic_examples())
+    def test_logistic_recovers_the_signal_ordering(self, logistic_fit):
+        model = logistic_fit
         assert model is not None
         assert model is not None
         weights = model.weights
@@ -717,8 +730,8 @@ class TestCalibration:
         """Weights fitted on 10 points look authoritative and are arbitrary."""
         assert calib.fit_logistic(synthetic_examples(10)) is None
 
-    def test_normalised_weights_are_comparable_to_the_hand_chosen_prior(self):
-        model = calib.fit_logistic(synthetic_examples())
+    def test_normalised_weights_are_comparable_to_the_hand_chosen_prior(self, logistic_fit):
+        model = logistic_fit
         assert model is not None
         normalised = model.normalised_weights()
         assert abs(sum(abs(v) for v in normalised.values()) - 1.0) < 1e-6
@@ -842,8 +855,8 @@ class TestCalibration:
             fitted_at=datetime.now(timezone.utc), n_examples=100)
         assert model.provenance is Provenance.PROJECTED
 
-    def test_fit_without_dataset_version_is_projected(self):
-        model = calib.fit(synthetic_examples(), provenance=Provenance.PROJECTED)
+    def test_fit_without_dataset_version_is_projected(self, projected_fit):
+        model = projected_fit
         assert model is not None
         assert model is not None
         assert model.provenance is Provenance.PROJECTED
@@ -866,8 +879,8 @@ class TestCalibration:
         assert 0.0 <= result["ece"] <= 1.0
         assert result["brier"] is not None
 
-    def test_evaluation_on_empty_holdout_is_none(self):
-        model = calib.fit(synthetic_examples(), provenance=Provenance.PROJECTED)
+    def test_evaluation_on_empty_holdout_is_none(self, projected_fit):
+        model = projected_fit
         assert model is not None
         assert calib.evaluate_calibration(model, [])["ece"] is None
 

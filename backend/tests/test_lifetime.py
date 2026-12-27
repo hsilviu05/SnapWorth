@@ -153,3 +153,63 @@ class TestText:
         assert (await notify.handle_command("/lifetime")).startswith("🏁")
         assert "lifetime" in dict(notify.COMMANDS)
         assert "🏁 <b>Lifetime</b>" in await notify._weekly_text(NOW)
+
+
+class TestBatchedReads:
+    """The reports read their day counters in one cache call, not one each."""
+
+    @pytest.mark.asyncio
+    async def test_read_stats_keeps_order_and_reads_junk_as_zero(self, configured):
+        a = await put(configured, 1, "scans_pro", 4)
+        b = await put(configured, 2, "scans_pro", 6)
+        await configured.set(opsstats.stat_key(b, "tok_in"), "not-a-number")
+        assert await opsstats.read_stats(
+            [(a, "scans_pro"), (b, "tok_in"), (b, "scans_pro"), (a, "missing")]
+        ) == [4, 0, 6, 0]
+
+    @pytest.mark.asyncio
+    async def test_sum_stat_is_one_cache_call(self, configured, monkeypatch):
+        for days_ago in range(30):
+            await put(configured, days_ago, "scans_free", 1)
+        calls = []
+        real_get, real_many = configured.get, configured.get_many
+
+        async def get(key, **kw):
+            calls.append("get")
+            return await real_get(key, **kw)
+
+        async def get_many(keys, **kw):
+            calls.append("get_many")
+            return await real_many(keys, **kw)
+
+        monkeypatch.setattr(configured, "get", get)
+        monkeypatch.setattr(configured, "get_many", get_many)
+        days = [opsstats.day(NOW - timedelta(days=i)) for i in range(30)]
+        assert await opsstats.sum_stat(days, "scans_free") == 30
+        assert calls == ["get_many"]
+
+    @pytest.mark.asyncio
+    async def test_a_failed_read_is_all_zero(self, configured, monkeypatch):
+        async def broken(keys, **kw):
+            raise RuntimeError("down")
+
+        monkeypatch.setattr(configured, "get_many", broken)
+        assert await opsstats.read_stats([("20261101", "scans_pro")] * 3) == [0, 0, 0]
+
+    @pytest.mark.asyncio
+    async def test_redis_reads_them_with_one_mget(self):
+        from core.cache import RedisCache
+
+        class Client:
+            def __init__(self):
+                self.calls = []
+
+            async def mget(self, keys):
+                self.calls.append(list(keys))
+                return ["1", None, "3"]
+
+        client = Client()
+        store = RedisCache(client)
+        assert await store.get_many(["a", "b", "c"]) == ["1", None, "3"]
+        assert await store.get_many([]) == []
+        assert client.calls == [["a", "b", "c"]]
