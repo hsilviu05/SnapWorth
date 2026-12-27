@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING
 
@@ -72,6 +73,49 @@ def paywall_views_counter(trigger: str) -> str:
 #: ios/SnapWorth/Views/Flips/HistoryView.swift). The round and the choices are
 #: the app's, copied exactly; a new round with new options is a new pair here
 #: and in the app. Closed sets, because each becomes a counter key.
+# Taps on the website's App Store buttons (`POST /events/web-click`), per
+# surface. The button's own campaign (`ct`, website/README.md) names ~250
+# pages, and a client must not be able to create counter names, so the server
+# counts the closed set of surfaces those campaigns fall into. ASC's campaign
+# rows give the downloads per page; these give the taps, so a page's
+# view → tap step can be told apart from its tap → download step.
+WEB_CLICK_SURFACES: tuple[str, ...] = (
+    "home", "worth_en", "worth_de", "worth_es", "worth_fr", "worth_it", "worth_ro",
+    "fees", "topic", "guess", "invite", "other",
+)
+_WORTH_LANGS = ("de", "es", "fr", "it", "ro")
+# campaigns.CT_SHAPE on the website, capped at 64 characters.
+_WEB_CT = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
+
+
+def web_click_surface(ct: str) -> str | None:
+    """The surface a website button's campaign belongs to; None for a value no
+    page could carry (wrong shape or too long)."""
+    if not _WEB_CT.fullmatch(ct):
+        return None
+    if ct.startswith("site_"):
+        return "home"
+    if ct.startswith("worth_"):
+        lang = ct[len("worth_"):].split("_", 1)[0]
+        return f"worth_{lang}" if lang in _WORTH_LANGS else "worth_en"
+    for prefix, surface in (("fees_", "fees"), ("topic_", "topic"),
+                            ("guess_", "guess"), ("invite_", "invite")):
+        if ct.startswith(prefix):
+            return surface
+    return "other"
+
+
+def web_clicks_counter(surface: str) -> str:
+    return f"web_clicks:{surface}"
+
+
+async def web_click_tallies(days: list[str]) -> dict[str, int]:
+    """Taps per surface over `days`, every surface present."""
+    counts = await read_stats([(d, web_clicks_counter(s)) for s in WEB_CLICK_SURFACES for d in days])
+    n = len(days)
+    return {s: sum(counts[i * n:(i + 1) * n]) for i, s in enumerate(WEB_CLICK_SURFACES)}
+
+
 FEATURE_VOTE_ROUND = "2026-11"
 FEATURE_VOTE_CHOICES: tuple[str, ...] = (
     "sold_prices", "shipping", "ebay_post", "barcode", "other",

@@ -35,7 +35,7 @@ import re
 import sys
 
 from build_seo import ANALYTICS, ITEMS, SITE, STYLE
-from campaigns import APP_ID, MissingProviderToken, app_store
+from campaigns import MissingProviderToken, app_store, smart_banner
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -71,8 +71,7 @@ def rounds() -> list[dict]:
 
 PAGE = """<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="apple-itunes-app" content="app-id={app_id}">
-<title>Guess the Resale Price — How Good Is Your Thrift Eye?</title>
+{banner}<title>Guess the Resale Price — How Good Is Your Thrift Eye?</title>
 <meta name="description" content="Ten rounds. Guess what each secondhand item is really worth. Most people overrate anything that looks old and underrate plain workwear — find out if you do.">
 <link rel="canonical" href="{site}/guess">
 <meta property="og:type" content="website">
@@ -399,7 +398,7 @@ def build() -> None:
         # written into; the browser unescapes it when the result card's
         # HTML is parsed.
         app_store=html.escape(app_store("guess_web")),
-        app_id=APP_ID,
+        banner=smart_banner("banner_guess", f"{SITE}/guess"),
         style=STYLE,
         analytics=ANALYTICS,
         data=html.escape(json.dumps(data, ensure_ascii=False), quote=False),

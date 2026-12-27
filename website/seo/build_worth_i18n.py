@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the /worth guides in German, Spanish and Romanian: /<lang>/worth/<slug>.
+"""Generate the /worth guides in German, Spanish, Romanian, French and Italian: /<lang>/worth/<slug>.
 
 The app and its store listing speak these languages; the site spoke English
 only, so a search in German for what a Le Creuset is worth could not find us.
@@ -14,7 +14,7 @@ a committed page, and would read as a local market price, which it is not.
 Only the words come from the locale files in `worth_locales/`.
 
 **Marketplaces are the reader's.** Each locale names the marketplaces people
-there actually sell on (Kleinanzeigen, Wallapop, OLX, Vinted) ahead of the
+there actually sell on (Kleinanzeigen, Wallapop, OLX, Leboncoin, Subito, Vinted) ahead of the
 item's own list, from which the US-only ones are dropped. The /fees pages are
 not linked: their rates are the US sites'.
 
@@ -30,14 +30,14 @@ import re
 
 import build_qr
 import guide_hub
-from campaigns import app_store
+from campaigns import app_store, smart_banner
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]          # website/
 SITE = "https://www.snapworth.eu"
-LANGS = ("de", "es", "ro")
+LANGS = ("de", "es", "ro", "fr", "it")
 
-# Marketplaces in an item's English list that a reader in Germany, Spain or
-# Romania cannot sell on.
+# Marketplaces in an item's English list that a reader in Germany, Spain,
+# Romania, France or Italy cannot sell on.
 US_ONLY = {"Poshmark", "Mercari", "Craigslist", "OfferUp"}
 
 
@@ -58,7 +58,8 @@ def alternates(path: str) -> str:
 
 
 def switcher(path: str, current: str) -> str:
-    names = {"en": "English", "de": "Deutsch", "es": "Español", "ro": "Română"}
+    names = {"en": "English", "de": "Deutsch", "es": "Español", "ro": "Română",
+             "fr": "Français", "it": "Italiano"}
     parts = []
     for l in ("en", *LANGS):
         href = path if l == "en" else f"/{l}{path}"
@@ -83,10 +84,35 @@ def money(low: int, high: int) -> str:
     return f"${low:,}–${high:,}"
 
 
+# What a search result shows of a title before cutting it, as build_seo.py's
+# English titles assume.
+TITLE_MAX = 60
+
+
+def guide_title(loc, t, rng):
+    """The guide's question with its range, as the English title carries it.
+
+    Search Console showed the English guides clicked on 0.5% of impressions
+    while the title asked a question and kept the answer behind the click;
+    the range in the link fixed that, and the translations asked the same
+    question without it. Most localized questions already run 45-60
+    characters, so the range rides on the question only where the two fit;
+    otherwise the shorter "<name>: <resale value> <range>" (`title_short`),
+    and the bare "<name>: <range>" (`title_bare`) only for a name too long
+    even for that.
+    The figure is `money(*bounds(item))`, the page's own headline range.
+    """
+    for title in (f"{t['title']} {rng}",
+                  loc.CHROME["title_short"].format(name=t["name"], range=rng)):
+        if len(title) <= TITLE_MAX:
+            return title
+    return loc.CHROME["title_bare"].format(name=t["name"], range=rng)
+
+
 def header(loc, ct):
     c = loc.CHROME
     return (f'<header class="site"><div class="wrap">'
-            f'<a class="logo" href="/"><img src="/favicon-192.png" width="28" height="28" alt="">SnapWorth</a>'
+            f'<a class="logo" href="/"><img src="/logo-84.webp" width="28" height="28" alt="">SnapWorth</a>'
             f'<a class="nav-cta" href="{html.escape(app_store(ct))}">{html.escape(c["get_app"])}</a>'
             f'</div></header>')
 
@@ -191,11 +217,11 @@ def mobile_bar(ct, label, sub):
             f'<a href="{e(app_store(ct))}">{e(label)}</a></div>')
 
 
-def head(loc, title, desc, url, path, og_type, ld, style, smart_banner):
+def head(loc, title, desc, url, path, og_type, ld, style):
     e = html.escape
     return f"""<!doctype html><html lang="{loc.LANG}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-{smart_banner}<title>{e(title)}</title>
+{smart_banner(f'banner_worth_{loc.LANG}', url)}<title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
 {alternates(path)}<meta property="og:type" content="{og_type}"><meta property="og:title" content="{e(title)}">
@@ -212,7 +238,7 @@ def head(loc, title, desc, url, path, og_type, ld, style, smart_banner):
 </head><body>"""
 
 
-def page_html(loc, item, related, bounds, style, analytics, smart_banner, year, price_basis):
+def page_html(loc, item, related, bounds, style, analytics, year, price_basis):
     e = html.escape
     c = loc.CHROME
     t = loc.ITEMS[item["slug"]]
@@ -221,6 +247,7 @@ def page_html(loc, item, related, bounds, style, analytics, smart_banner, year, 
     url = f"{SITE}/{loc.LANG}{path}"
     ct = f"worth_{loc.LANG}_{item['slug']}"
     desc = c["desc"].format(name=t["name"], range=money(low, high))
+    title = guide_title(loc, t, money(low, high))
 
     # The labels are translated; the figures beside them are the English
     # table's, row for row.
@@ -246,7 +273,7 @@ def page_html(loc, item, related, bounds, style, analytics, smart_banner, year, 
             {"@type": "ListItem", "position": 3, "name": t["name"], "item": url}]},
     ]}
 
-    return head(loc, t["title"], desc, url, path, "article", ld, style + GUIDE_STYLE, smart_banner) + f"""
+    return head(loc, title, desc, url, path, "article", ld, style + GUIDE_STYLE) + f"""
 {header(loc, ct)}
 <main><div class="wrap">
 <nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/">{e(c['home'])}</a> › <a href="/{loc.LANG}/worth">{e(c['hub'])}</a> › {e(t['name'])}</nav>
@@ -277,7 +304,7 @@ def page_html(loc, item, related, bounds, style, analytics, smart_banner, year, 
 {analytics}</body></html>"""
 
 
-def hub_html(loc, items, bounds, style, analytics, smart_banner, year, photos):
+def hub_html(loc, items, bounds, style, analytics, year, photos):
     e = html.escape
     c = loc.CHROME
     url = f"{SITE}/{loc.LANG}/worth"
@@ -293,7 +320,7 @@ def hub_html(loc, items, bounds, style, analytics, smart_banner, year, photos):
             {"@type": "ListItem", "position": n, "name": loc.ITEMS[it["slug"]]["name"],
              "url": f"{url}/{it['slug']}"} for n, it in enumerate(items, start=1)]},
     ]}
-    return head(loc, c["hub_title"], c["hub_desc"], url, "/worth", "website", ld, style + guide_hub.STYLE, smart_banner).replace("</head>", guide_hub.NOSCRIPT + "</head>") + f"""
+    return head(loc, c["hub_title"], c["hub_desc"], url, "/worth", "website", ld, style + guide_hub.STYLE).replace("</head>", guide_hub.NOSCRIPT + "</head>") + f"""
 {header(loc, ct)}
 <main><div class="wrap">
 <nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/">{e(c['home'])}</a> › {e(c['hub'])}</nav>
@@ -312,7 +339,7 @@ def hub_html(loc, items, bounds, style, analytics, smart_banner, year, photos):
 {analytics}</body></html>"""
 
 
-def build(items, bounds, style, analytics, smart_banner, year, photos, price_basis):
+def build(items, bounds, style, analytics, year, photos, price_basis):
     """Write every locale's guides and hub; return (url, path) pairs for the sitemap."""
     pages = []
     for lang in LANGS:
@@ -323,13 +350,13 @@ def build(items, bounds, style, analytics, smart_banner, year, photos, price_bas
         out = ROOT / lang / "worth"
         out.mkdir(parents=True, exist_ok=True)
         hub = out / "index.html"
-        hub.write_text(hub_html(loc, items, bounds, style, analytics, smart_banner, year, photos),
+        hub.write_text(hub_html(loc, items, bounds, style, analytics, year, photos),
                        encoding="utf-8")
         pages.append((f"{SITE}/{lang}/worth", hub))
         for i, item in enumerate(items):
             related = [items[(i + k) % len(items)] for k in (1, 2, 3, 4)]
             path = out / f"{item['slug']}.html"
             path.write_text(page_html(loc, item, related, bounds, style, analytics,
-                                      smart_banner, year, price_basis), encoding="utf-8")
+                                      year, price_basis), encoding="utf-8")
             pages.append((f"{SITE}/{lang}/worth/{item['slug']}", path))
     return pages

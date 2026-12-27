@@ -26,7 +26,9 @@ import sys
 WEBSITE = pathlib.Path(__file__).resolve().parent.parent
 ROOT = WEBSITE / "worth"
 # The translated guides (build_worth_i18n.py) carry the same FAQPage markup.
-DIRS = [ROOT, *(WEBSITE / lang / "worth" for lang in ("de", "es", "ro"))]
+DIRS = [ROOT, *(WEBSITE / lang / "worth" for lang in ("de", "es", "ro", "fr", "it"))]
+# The topic pages (build_topics.py) sit at the top level, so they are named.
+TOPICS = ["resale-value.html", "what-is-it-worth.html", "thrift-flip-calculator.html"]
 LD_JSON = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
 SCRIPTS = re.compile(r"<script.*?</script>", re.S)
 TAGS = re.compile(r"<[^>]+>")
@@ -55,7 +57,8 @@ def faq_pairs(doc: str) -> list[tuple[str, str]]:
 
 
 def main() -> int:
-    pages = sorted(p for d in DIRS for p in d.glob("*.html"))
+    pages = sorted([p for d in DIRS for p in d.glob("*.html")]
+                   + [WEBSITE / t for t in TOPICS if (WEBSITE / t).is_file()])
     if not pages:
         print(f"no pages under {ROOT} — did the generator run?")
         return 1

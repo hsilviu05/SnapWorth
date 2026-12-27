@@ -1,0 +1,218 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6788521307, affiliate-data=pt=129137132&amp;ct=banner_topics&amp;mt=8, app-argument=https://www.snapworth.eu/resale-value">
+<title>Resale Value: What Your Secondhand Items Are Worth</title>
+<meta name="description" content="What resale value means, why sold prices beat asking prices, how condition, brand and demand move it, what fees take, and guides for 36 common finds.">
+<link rel="canonical" href="https://www.snapworth.eu/resale-value">
+<meta property="og:type" content="article"><meta property="og:title" content="Resale Value: What Your Secondhand Items Are Worth">
+<meta property="og:description" content="What resale value means, why sold prices beat asking prices, how condition, brand and demand move it, what fees take, and guides for 36 common finds."><meta property="og:url" content="https://www.snapworth.eu/resale-value">
+<meta property="og:image" content="https://www.snapworth.eu/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Resale Value: What Your Secondhand Items Are Worth"><meta name="twitter:description" content="What resale value means, why sold prices beat asking prices, how condition, brand and demand move it, what fees take, and guides for 36 common finds.">
+<meta name="twitter:image" content="https://www.snapworth.eu/og-image.png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32">
+<style>
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/fraunces-latin.woff2') format('woff2');}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:100 900;font-display:swap;src:url('/fonts/fraunces-italic-latin.woff2') format('woff2');}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/dmsans-latin.woff2') format('woff2');}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{color-scheme:light;accent-color:#A94E29;--bg:#FAF7F4;--card:#F3EDE8;--surface:#fff;/* --surface is read by build_guess.py, which appends to this STYLE */--band:#1C1410;--ink:#1C1410;--warm-gray:#6E625B;--text-muted:#726860;--terra-fill:#A94E29;--terra-text:#A94E29;--sage-text:#4F7355;--sage-dim:rgba(122,158,126,0.12);--border:#E8DDD7;}
+/* Dark theme. Same palette as index.html, and the same split: --ink is text,
+   --band is the deliberately dark CTA card, and the two used to be one token
+   (--dark) which cannot serve both once the page can invert. --on-band and
+   --terra-fill do not change: both describe white text on a surface that is
+   dark in either theme. */
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;accent-color:#EC8A63;--bg:#1A1512;--card:#231D1A;--surface:#2A2320;--band:#0C0A08;--ink:#F6F1ED;--warm-gray:#ABA098;--text-muted:#A2978F;--terra-text:#EC8A63;--sage-text:#A3C9A8;--sage-dim:rgba(143,184,148,0.18);--border:#3A302A;}}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+a{color:var(--terra-text);}
+/* ── Motion ─────────────────────────────────────────────────────────────────
+   CSS-only on these pages, deliberately. They are SEO content: the homepage
+   can justify an IntersectionObserver, but here an entrance animation that
+   depends on JavaScript would risk hiding article text from a reader (or a
+   crawler) if the script never runs. A pure keyframe with `both` fill always
+   resolves to the visible state, so the worst case is that the text simply
+   appears.
+   Everything is disabled under prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference){
+  @keyframes riseIn{from{opacity:.001;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+  h1,.lede,.crumbs,table,h2,p,ul,.cta,.related,.price-card,.hero .find{animation:riseIn .5s cubic-bezier(.22,.61,.36,1) both}
+  .crumbs{animation-delay:.02s} h1{animation-delay:.06s} .lede{animation-delay:.12s}
+  table{animation-delay:.18s}
+  .cta{animation-delay:.24s}
+  a,.cta a{transition:transform .18s cubic-bezier(.22,.61,.36,1),opacity .18s ease}
+  .cta a:hover{transform:translateY(-2px)}
+  .related a:hover{transform:translateX(3px)}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--terra-text);outline-offset:3px;border-radius:4px;}
+/* --terra-fill, not --terracotta: white on the lighter brand tone is 3.39:1,
+   and a selection nobody can read is worse than the default one. */
+::selection{background:var(--terra-fill);color:#fff;}
+/* Ranges and figures sit in aligned columns; proportional digits make the
+   column ragged and shift it as the numbers change. */
+.range,.val{font-variant-numeric:tabular-nums;}
+h1,h2{text-wrap:balance;}
+.lede{text-wrap:pretty;}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px;}
+header.site{border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--bg) 86%,transparent);position:sticky;top:0;z-index:50;-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);}
+header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;}
+.logo{display:inline-flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:var(--ink);text-decoration:none;}
+.logo img{display:block;border-radius:22%;}
+.nav-cta{background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:9px 18px;border-radius:10px;}
+main{padding:48px 0 24px;}
+.crumbs{font-size:14px;color:var(--warm-gray);margin-bottom:20px;}
+.crumbs a{color:var(--warm-gray);display:inline-block;padding:4px 0;}
+h1{font-family:'Fraunces',serif;font-weight:600;font-size:40px;line-height:1.1;letter-spacing:-1px;color:var(--ink);margin-bottom:12px;}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:26px;color:var(--ink);margin:36px 0 12px;}
+p{margin-bottom:16px;}
+.lede{font-size:19px;color:var(--ink);}
+.hub-game{margin-top:10px;font-size:15px;color:var(--warm-gray);}
+.hub-game a{color:var(--terra-text);font-weight:600;}
+.range{display:inline-block;background:var(--sage-dim);color:var(--sage-text);font-weight:700;font-family:'Fraunces',serif;font-size:22px;padding:6px 16px;border-radius:12px;margin:6px 0 8px;}
+/* Guide hero: the question, the answer and the next step, with the item's
+   photo beside them where there is one. */
+.hero{display:grid;gap:28px;align-items:center;margin-bottom:8px;}
+.hero.has-photo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);}
+.hero:not(.has-photo) .price-card{max-width:480px;}
+.hero .find{margin:0;}
+.hero .find img{width:100%;max-height:none;aspect-ratio:4/5;object-fit:cover;box-shadow:0 18px 40px -18px rgba(28,20,16,.35);}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px;margin-top:20px;box-shadow:0 1px 0 rgba(28,20,16,.03),0 14px 30px -20px rgba(28,20,16,.25);}
+.pc-kicker{font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--warm-gray);}
+.price-card .range{display:block;background:none;padding:0;margin:4px 0 14px;font-size:40px;line-height:1.1;letter-spacing:-.5px;color:var(--sage-text);}
+.price-card .quick-cta{margin:0;}
+.price-card .quick-cta a{display:block;text-align:center;}
+td .bar{display:inline-block;vertical-align:middle;width:72px;height:6px;border-radius:3px;background:var(--sage-dim);margin-right:12px;overflow:hidden;}
+td .bar i{display:block;height:100%;border-radius:3px;background:var(--sage-text);opacity:.75;}
+main ul li::marker{color:var(--terra-text);}
+@media(max-width:700px){.hero.has-photo{grid-template-columns:1fr;}.hero .find img{aspect-ratio:3/2;}.price-card .range{font-size:34px;}td .bar{width:32px;margin-right:8px;}}
+table{width:100%;border-collapse:collapse;margin:8px 0 4px;}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--warm-gray);}
+td.val{font-weight:700;color:var(--sage-text);text-align:right;white-space:nowrap;}
+ul{margin:0 0 16px 20px;}li{margin-bottom:6px;}
+.cta{background:radial-gradient(120% 140% at 0% 0%,#3A2418 0%,var(--band) 55%);border-radius:24px;padding:32px 28px;margin:40px 0;text-align:center;box-shadow:0 24px 48px -28px rgba(28,20,16,.6);}
+.cta h3{font-family:'Fraunces',serif;color:#fff;font-size:24px;font-weight:600;margin-bottom:8px;}
+.cta p{color:#C0B6AB;margin-bottom:18px;}
+.cta a{display:inline-block;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:12px;}
+.related{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px 24px;margin:28px 0;}
+.related h2{font-size:20px;margin:0 0 10px;}
+.related a{display:block;padding:6px 0;}
+details{border-bottom:1px solid var(--border);padding:14px 0;}
+summary{font-weight:600;cursor:pointer;color:var(--ink);}
+details p{margin:10px 0 0;color:var(--text-muted);}
+.quick-cta{margin:4px 0 8px;}
+.quick-cta a{display:inline-block;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:11px 20px;border-radius:12px;}
+.mbar,.mbar-space{display:none;}
+@media(max-width:767px){
+  .mbar-space{display:block;height:84px;}
+  .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:12px;right:12px;bottom:12px;z-index:90;background:var(--band);border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 8px 28px rgba(0,0,0,.28);}
+  .mbar-txt{display:flex;flex-direction:column;min-width:0;}
+  .mbar-txt strong{font-family:'Fraunces',serif;font-size:15px;color:#FAF7F4;}
+  .mbar-txt span{font-size:11.5px;color:rgba(250,247,244,.6);white-space:nowrap;}
+  .mbar a{flex:0 0 auto;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:11px;}
+}
+.find{margin:24px 0 8px;}
+.find img{display:block;width:auto;max-width:100%;height:auto;max-height:420px;border-radius:16px;background:var(--card);}
+.find figcaption{font-size:12px;color:var(--warm-gray);margin-top:6px;}
+.find figcaption a{color:var(--warm-gray);}
+footer.site{border-top:1px solid var(--border);margin-top:40px;padding:28px 0;font-size:14px;color:var(--warm-gray);}
+footer.site .wrap{display:flex;flex-wrap:wrap;column-gap:18px;}
+footer.site a{color:var(--warm-gray);display:inline-block;padding:6px 0;}
+footer.site .wrap>div,footer.site .wrap>p{flex-basis:100%;}
+.disclaimer{font-size:13px;color:var(--warm-gray);margin-top:24px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0;}
+.grid a{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--ink);font-weight:600;}
+.grid a span{display:block;font-size:13px;color:var(--sage-text);font-weight:700;margin-top:4px;}
+@media(max-width:600px){h1{font-size:32px;}.grid{grid-template-columns:1fr;}}
+
+h2[id]{scroll-margin-top:80px;}
+.toc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 20px;margin:24px 0;font-size:15px;}
+.toc strong{display:block;font-size:12.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--warm-gray);margin-bottom:6px;}
+.toc ol{margin:0 0 0 20px;}.toc li{margin-bottom:2px;}
+h3.cat-h{font-family:'Fraunces',serif;font-weight:600;font-size:20px;color:var(--ink);margin:26px 0 0;}
+.grid{margin:12px 0 8px;}
+table td:first-child{font-weight:600;white-space:nowrap;}
+table.tiers td:last-child{color:var(--text-muted);}
+@media(max-width:600px){table.tiers td:first-child{white-space:normal;}.grid{grid-template-columns:1fr 1fr;gap:10px;}.grid a{padding:12px 14px;font-size:15px;line-height:1.35;}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.snapworth.eu/"}, {"@type": "ListItem", "position": 2, "name": "Resale value", "item": "https://www.snapworth.eu/resale-value"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is resale value?", "acceptedAnswer": {"@type": "Answer", "text": "Resale value is the price a used item sells for to its next owner. It is set by recent sales of the same item in similar condition, not by what it cost new or by what other sellers are asking for it."}}, {"@type": "Question", "name": "How do I find the resale value of an item?", "acceptedAnswer": {"@type": "Answer", "text": "Identify the exact brand and model, judge its condition honestly, then look at recent sold listings for the same item on a marketplace such as eBay, Poshmark or Mercari. Take the middle of the sales that match yours, not the highest one."}}, {"@type": "Question", "name": "Is the resale value what I will actually get?", "acceptedAnswer": {"@type": "Answer", "text": "Not quite. The marketplace's fee and any shipping you pay come out of the sale price, so what you keep is less. The fee calculators on this site show how much less for eBay, Poshmark, Mercari, Depop."}}, {"@type": "Question", "name": "Does SnapWorth look up sold listings?", "acceptedAnswer": {"@type": "Answer", "text": "No. SnapWorth's AI identifies the item in your photo and estimates what similar items typically resell for, as a range with a confidence level. It is not based on live sold listings or market comps, and it is not an appraisal or a guaranteed sale price."}}, {"@type": "Question", "name": "Why do two of the same item sell for different prices?", "acceptedAnswer": {"@type": "Answer", "text": "Condition, size, color, the photos and the timing all move the price, and so does whether the right buyer happens to be looking that week. That is why a resale value is best given as a range."}}]}]}</script>
+</head><body>
+<header class="site"><div class="wrap"><a class="logo" href="/"><img src="/logo-84.webp" width="28" height="28" alt="">SnapWorth</a><a class="nav-cta" href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=topic_resale_value&amp;mt=8">Get the app</a></div></header>
+<main><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › Resale value</nav>
+<h1>Resale value: what your secondhand items are worth</h1>
+<p class="lede">Resale value is what a used item actually sells for to its next owner. It is not what the item cost new, and it is not what someone happens to be asking for it. Here is how that number is set, what moves it up or down, and how much of it you keep once a marketplace takes its fee.</p>
+
+<nav class="toc" aria-label="On this page"><strong>On this page</strong><ol>
+<li><a href="#sold">Sold prices, not asking prices</a></li>
+<li><a href="#condition">Condition</a></li>
+<li><a href="#demand">Brand, era and demand</a></li>
+<li><a href="#fees">What you keep after fees</a></li>
+<li><a href="#snapworth">How SnapWorth estimates resale value</a></li>
+<li><a href="#guides">Resale value guides by category</a></li>
+</ol></nav>
+
+<h2 id="sold">Sold prices, not asking prices</h2>
+<p>An asking price is what a seller hopes to get. A sold price is what a buyer agreed to pay. The two can be far apart: listings that sit for months are often the ones priced too high, so scrolling through what is for sale today tends to overstate what an item is worth.</p>
+<p>The honest reference is recent sales of the same item in the same condition. Most large marketplaces let you see them. On eBay, search for the item and turn on the Sold items filter. On Poshmark and Mercari, filter the search to sold listings. Look at several, keep the ones that match your item's model, size and condition, and take the middle of them rather than the best one.</p>
+<p>Even sold prices make a range, not one figure. Two identical jackets can sell a long way apart in the same week because one had better photos, or because a buyer needed that size. That is why every SnapWorth guide gives its prices as a range, and why it is worth pricing toward the middle unless your item has something the others did not.</p>
+
+<h2 id="condition">Condition decides where in the range you land</h2>
+<p>Once you know what an item is, its condition decides which end of the range it sells at. The guides on this site use the same handful of tiers, so the prices line up from one item to the next:</p>
+<table class="tiers"><thead><tr><th>Condition</th><th>What it means</th></tr></thead><tbody>
+<tr><td>Deadstock / unworn</td><td>Never worn, usually with tags or the original box. Mostly used for sneakers.</td></tr>
+<tr><td>Like new</td><td>Worn or used a few times, with no flaw a buyer would notice.</td></tr>
+<tr><td>Good</td><td>Normal signs of use, but nothing broken and nothing the buyer has to fix.</td></tr>
+<tr><td>Worn</td><td>Visible wear such as pilling, creases, fading, scuffs or chips, and priced for it.</td></tr>
+</tbody></table>
+<p>Some items get tiers of their own, because something other than wear decides their price: <a href="/worth/levis-501-vintage">Levi's 501s</a> have a tier for vintage, made-in-USA pairs, <a href="/worth/dr-martens-1460-boots">Dr. Martens</a> one for pairs made in England, and <a href="/worth/le-creuset-dutch-oven">Le Creuset</a> one for chipped enamel.</p>
+<p>Whatever the tier, describe flaws plainly and photograph them. A buyer who finds a stain you did not mention asks for a refund or a discount, and that costs more than pricing for the stain in the first place.</p>
+
+<h2 id="demand">Brand, era and demand</h2>
+<p>Brand sets the ceiling. A well-made item from a brand people search for by name sells, and the same item without the label often does not. Within a brand, a few things move the price again:</p>
+<ul>
+<li><strong>Era and origin.</strong> Older production is often worth more when it was made differently: Levi's with the big-E red tab are from before 1971, and union-made Carhartt and made-in-England Dr. Martens sell above current pairs.</li>
+<li><strong>Rarity.</strong> Retired Le Creuset colors, promotional <a href="/worth/vintage-pyrex-bowls">Pyrex</a> patterns and discontinued <a href="/worth/lululemon-align-leggings">Lululemon</a> colors bring more than the everyday ones.</li>
+<li><strong>Season.</strong> Search interest in the <a href="/worth/north-face-nuptse-700">North Face Nuptse</a> peaks in November and December, so a puffer listed in October meets that demand. A swimsuit listed in January does not.</li>
+<li><strong>Completeness.</strong> The original box, the lid, the attachments or the strap all count, and a missing one pushes the price toward the bottom of the range.</li>
+<li><strong>Size.</strong> Common sizes sell faster. Unusual ones can take longer to find their buyer.</li>
+<li><strong>Proof it is real.</strong> Clear photos of tags, serial numbers and stitching make buyers more willing to pay, especially for brands that are often copied.</li>
+</ul>
+
+<h2 id="fees">What you keep after fees</h2>
+<p>The sale price is not what you take home. Each marketplace takes a fee, and if you pay for shipping, that comes out too. These are the fees the SnapWorth app uses:</p>
+<ul><li>eBay takes 13.6% of the sale price plus $0.40 per order, or $0.30 per order on sales of $10 or less. <a href="/fees/ebay">eBay fee calculator</a></li><li>Poshmark takes a flat $2.95 on sales under $15, and 20% of the sale price at $15 and above. <a href="/fees/poshmark">Poshmark fee calculator</a></li><li>Mercari takes 10% of the sale price. <a href="/fees/mercari">Mercari fee calculator</a></li><li>Depop takes 3.3% of the sale price plus $0.45 per sale. <a href="/fees/depop">Depop fee calculator</a></li></ul>
+<p>A local sale for cash has no fee at all, but it reaches far fewer buyers. To see what a sale leaves you, use the fee calculator for <a href="/fees/ebay">eBay</a>, <a href="/fees/poshmark">Poshmark</a>, <a href="/fees/mercari">Mercari</a> or <a href="/fees/depop">Depop</a>. If you are deciding whether to buy something to resell, the <a href="/thrift-flip-calculator">thrift flip calculator</a> takes in what you would pay and the shipping as well, and tells you the most you can pay to still make a profit.</p>
+
+<h2 id="snapworth">How SnapWorth estimates resale value</h2>
+<p>SnapWorth is an iPhone app. Take a photo of an item and its AI identifies it and estimates what similar items typically resell for: a low-to-high range with a confidence level of High, Medium or Low. Clear photos of tags and logos help it get the identification right, and the confidence level tells you how strongly the photo backs the estimate.</p>
+<p>It is an AI estimate. It is not a lookup of live sold listings or market comps, and it is not an appraisal or a guaranteed sale price. Use it the way you would use one of our guides: to decide quickly, at the rack, whether something deserves a closer look. For anything expensive, check recent sales before you set your price.</p>
+<p>One scan a day is free, with no account. Each scan comes with a listing draft to copy into a marketplace, and Thrift Flip works out the profit after each marketplace's fee before you buy.</p>
+<div class="cta"><h3>Get a resale range for your own item</h3><p>Snap a photo and SnapWorth&#x27;s AI estimates a resale range for your item and its condition, with a confidence level.</p><a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=topic_resale_value&amp;mt=8">Download SnapWorth — free</a></div>
+
+<h2 id="guides">Resale value guides by category</h2>
+<p>Typical secondhand prices for 36 common finds, by condition, with what raises the price and where each sells best. <a href="/worth">See them all on one page</a>, or <a href="/what-is-it-worth">read how to value an item that is not listed</a>.</p>
+<h3 class="cat-h">Clothing</h3><div class="grid"><a href="/worth/arcteryx-beta-jacket">Arc&#x27;teryx Beta Jacket <span>$120–$400</span></a><a href="/worth/barbour-waxed-jacket">Barbour Waxed Jacket <span>$50–$220</span></a><a href="/worth/canada-goose-parka">Canada Goose Parka <span>$250–$750</span></a><a href="/worth/carhartt-detroit-jacket">Carhartt Detroit Jacket <span>$45–$150</span></a><a href="/worth/champion-reverse-weave-hoodie">Champion Reverse Weave Hoodie <span>$12–$120</span></a><a href="/worth/lululemon-align-leggings">Lululemon Align Leggings <span>$20–$60</span></a><a href="/worth/patagonia-better-sweater">Patagonia Better Sweater <span>$25–$85</span></a><a href="/worth/patagonia-synchilla-snap-t">Patagonia Synchilla Snap-T <span>$25–$140</span></a><a href="/worth/ralph-lauren-polo-sweater">Ralph Lauren Polo Sweater <span>$20–$70</span></a><a href="/worth/north-face-nuptse-700">The North Face Nuptse 700 <span>$80–$200</span></a><a href="/worth/vintage-band-t-shirt">Vintage Band T-Shirt <span>$25–$200</span></a><a href="/worth/levis-501-vintage">Vintage Levi&#x27;s 501 Jeans <span>$20–$90</span></a></div>
+<h3 class="cat-h">Shoes</h3><div class="grid"><a href="/worth/adidas-samba">Adidas Samba <span>$25–$80</span></a><a href="/worth/air-jordan-1">Air Jordan 1 <span>$40–$160</span></a><a href="/worth/birkenstock-arizona-sandals">Birkenstock Arizona Sandals <span>$25–$70</span></a><a href="/worth/dr-martens-1460-boots">Dr. Martens 1460 Boots <span>$40–$110</span></a><a href="/worth/new-balance-550">New Balance 550 <span>$25–$110</span></a><a href="/worth/nike-air-max-90">Nike Air Max 90 <span>$40–$120</span></a><a href="/worth/nike-dunk-low">Nike Dunk Low <span>$25–$95</span></a><a href="/worth/ugg-classic-boots">UGG Classic Boots <span>$20–$100</span></a></div>
+<h3 class="cat-h">Bags</h3><div class="grid"><a href="/worth/coach-leather-handbag">Coach Leather Handbag <span>$40–$150</span></a><a href="/worth/kate-spade-handbag">Kate Spade Handbag <span>$15–$80</span></a><a href="/worth/longchamp-le-pliage">Longchamp Le Pliage <span>$20–$110</span></a><a href="/worth/louis-vuitton-neverfull">Louis Vuitton Neverfull <span>$750–$2,200</span></a><a href="/worth/michael-kors-handbag">Michael Kors Handbag <span>$15–$80</span></a><a href="/worth/vera-bradley-bag">Vera Bradley Bag <span>$8–$60</span></a></div>
+<h3 class="cat-h">Accessories</h3><div class="grid"><a href="/worth/ray-ban-wayfarer-sunglasses">Ray-Ban Wayfarer Sunglasses <span>$30–$90</span></a></div>
+<h3 class="cat-h">Home</h3><div class="grid"><a href="/worth/all-clad-skillet">All-Clad Stainless Skillet <span>$15–$90</span></a><a href="/worth/corningware-blue-cornflower">CorningWare Blue Cornflower <span>$6–$100</span></a><a href="/worth/fiestaware-dishes">Fiestaware Dishes <span>$8–$90</span></a><a href="/worth/kitchenaid-stand-mixer">KitchenAid Stand Mixer <span>$120–$300</span></a><a href="/worth/le-creuset-dutch-oven">Le Creuset Dutch Oven <span>$70–$250</span></a><a href="/worth/stanley-quencher-tumbler">Stanley Quencher Tumbler <span>$20–$60</span></a><a href="/worth/vintage-pyrex-bowls">Vintage Pyrex Bowls <span>$18–$120</span></a><a href="/worth/vitamix-blender">Vitamix Blender <span>$70–$300</span></a><a href="/worth/yeti-rambler-tumbler">YETI Rambler Tumbler <span>$6–$40</span></a></div>
+<p class="disclaimer">Ranges reflect typical US secondhand prices and are a guide, not an appraisal. Actual value varies by demand, timing, and platform fees.</p>
+
+<h2>Frequently asked questions</h2>
+<details><summary>What is resale value?</summary><p>Resale value is the price a used item sells for to its next owner. It is set by recent sales of the same item in similar condition, not by what it cost new or by what other sellers are asking for it.</p></details><details><summary>How do I find the resale value of an item?</summary><p>Identify the exact brand and model, judge its condition honestly, then look at recent sold listings for the same item on a marketplace such as eBay, Poshmark or Mercari. Take the middle of the sales that match yours, not the highest one.</p></details><details><summary>Is the resale value what I will actually get?</summary><p>Not quite. The marketplace&#x27;s fee and any shipping you pay come out of the sale price, so what you keep is less. The fee calculators on this site show how much less for eBay, Poshmark, Mercari, Depop.</p></details><details><summary>Does SnapWorth look up sold listings?</summary><p>No. SnapWorth&#x27;s AI identifies the item in your photo and estimates what similar items typically resell for, as a range with a confidence level. It is not based on live sold listings or market comps, and it is not an appraisal or a guaranteed sale price.</p></details><details><summary>Why do two of the same item sell for different prices?</summary><p>Condition, size, color, the photos and the timing all move the price, and so does whether the right buyer happens to be looking that week. That is why a resale value is best given as a range.</p></details>
+
+<div class="related"><h2>More</h2>
+<a href="/what-is-it-worth">What is it worth? How to value anything secondhand</a>
+<a href="/thrift-flip-calculator">Thrift flip calculator: profit after fees and shipping</a>
+<a href="/guess">Guess the price: test your eye on ten real items</a></div>
+</div></main>
+<footer class="site"><div class="wrap"><a href="/">Home</a><a href="/worth">Resale Values</a><a href="/support">Support</a><a href="https://api.snapworth.eu/privacy">Privacy</a><div style="margin-top:12px">© 2026 SnapWorth</div></div></footer>
+<div class="mbar-space"></div><div class="mbar"><span class="mbar-txt"><strong>SnapWorth</strong><span>Free · 1 scan a day · iPhone</span></span><a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=topic_resale_value&amp;mt=8">Get the app</a></div>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="apps.apple.com"]');var m=a&&/[?&]ct=([a-z0-9_-]+)/.exec(a.href);if(m&&navigator.sendBeacon)navigator.sendBeacon("https://api.snapworth.eu/events/web-click",m[1]);},true);</script>
+</body></html>

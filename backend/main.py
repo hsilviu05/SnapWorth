@@ -2039,7 +2039,9 @@ deletes them.</p>
 processes the IP address of each visit in order to serve the page. Vercel Web
 Analytics counts page views: the page, the site that linked to it, and the
 visitor's country, browser, operating system and device type. It uses no cookies
-and does not identify you or follow you to other sites.</p>
+and does not identify you or follow you to other sites. When you tap a button
+that opens the App Store, the page tells our server which button it was, so we
+can count taps per kind of page; nothing else is sent with it.</p>
 <p>The website sets no cookies. The home page remembers, in your browser's local
 storage, whether you have hidden its guide. That stays in your browser, is never
 sent to us, and is removed when you clear the site's data.</p>
@@ -3821,6 +3823,42 @@ async def paywall_view(
     if principal.authenticated:
         await _enforce_paywall_view_limit(principal.subject, _client_ip(request))
         notify.paywall_viewed(principal.subject, body.trigger)
+    return Response(status_code=204)
+
+
+WEB_CLICK_BUCKET = "webclick"
+WEB_CLICK_RATE_MAX_REQUESTS = int(os.environ.get("WEB_CLICK_RATE_MAX_REQUESTS", "30"))
+WEB_CLICK_MAX_BYTES = 80
+
+
+@app.post("/events/web-click", status_code=204, response_class=Response)
+async def web_click(request: Request) -> Response:
+    """A tap on one of snapworth.eu's App Store buttons, for the bot's `/web`.
+
+    The site sends the button's campaign (`ct`) as a plain-text body with
+    `navigator.sendBeacon`: plain text is a CORS-simple request, so the page
+    needs no preflight and no `ALLOWED_ORIGINS`, and it never reads the
+    answer. No device, cookie or identifier is involved; the count is per
+    surface (`opsstats.web_click_surface`), never per `ct`, so the body cannot
+    create counter names. Anything unreadable is a 204 all the same: the page
+    has nothing to do with an error, and a beacon is not retried. Per-IP
+    limited so one script cannot inflate the tallies quickly.
+    """
+    raw = await request.body()
+    surface = None
+    if len(raw) <= WEB_CLICK_MAX_BYTES:
+        surface = opsstats.web_click_surface(raw.decode("utf-8", "replace").strip())
+    if surface is None:
+        return Response(status_code=204)
+    key = f"{WEB_CLICK_BUCKET}-ip:{_client_ip(request)}"
+    try:
+        if _ip_limiter is None:
+            _ip_memory.check_sync(key, WEB_CLICK_RATE_MAX_REQUESTS)
+        else:
+            await _ip_limiter.check(key, WEB_CLICK_RATE_MAX_REQUESTS)
+    except RateLimitExceeded:
+        return Response(status_code=204)
+    await opsstats.bump(opsstats.web_clicks_counter(surface))
     return Response(status_code=204)
 
 

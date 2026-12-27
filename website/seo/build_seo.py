@@ -10,10 +10,12 @@ Run:  python3 website/seo/build_seo.py
 """
 import html, pathlib, datetime, re, subprocess, sys
 
-from campaigns import APP_ID, MissingProviderToken, app_store
+from campaigns import MissingProviderToken, app_store, smart_banner
 import build_fees
+import build_topics
 import build_worth_i18n
 import guide_hub
+import guide_sections
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]          # website/
 OUT = ROOT / "worth"
@@ -27,15 +29,27 @@ SITE = "https://www.snapworth.eu"
 # Smart App Banner. The product is iPhone-only and every CTA on every page is
 # "download it from the App Store", so on iOS Safari this is the shortest path
 # from a search result to an install — and it was on none of the 19 pages.
-SMART_BANNER = f'<meta name="apple-itunes-app" content="app-id={APP_ID}">\n'
 # Vercel Web Analytics: the same two tags index.html and support.html carry,
 # cookieless, so no consent banner. 940d471 added them by hand to the two
 # pages that existed then, and every page built since was generated without
 # them, so the /worth guides and /guess could not be measured against each
 # other or against the homepage. build_guess.py imports this.
+#
+# The third tag counts taps on App Store buttons (index.html carries the same
+# one): it sends the button's campaign, as plain text and nothing else, to the
+# API's /events/web-click, which counts it per kind of page for the bot's
+# /web. Vercel's own custom events need a paid plan. No cookie, no id.
+WEB_CLICK_BEACON = ('<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(\'a[href*="apps.apple.com"]\');var m=a&&/[?&]ct=([a-z0-9_-]+)/.exec(a.href);if(m&&navigator.sendBeacon)navigator.sendBeacon("https://api.snapworth.eu/events/web-click",m[1]);},true);</script>')
 ANALYTICS = ('<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>\n'
-             '<script defer src="/_vercel/insights/script.js"></script>\n')
+             '<script defer src="/_vercel/insights/script.js"></script>\n'
+             + WEB_CLICK_BEACON + '\n')
 TODAY = datetime.date.today().isoformat()
+# When the English guides' content last changed: the "Updated" line under each
+# h1 and the `dateModified` in its JSON-LD. A constant, not today's date or a
+# git date, so a clean checkout regenerates the pages byte for byte and CI's
+# freshness check passes; and a page is not "updated" by a rebuild that
+# changed nothing in it. Move it when the guides' figures or words change.
+GUIDES_UPDATED = datetime.date(2026, 12, 27)
 YEAR = datetime.date.today().year
 
 # ── Item dataset ─────────────────────────────────────────────────────────────
@@ -839,9 +853,20 @@ TEXT = {
                        "estimates."),
 }
 
+# English-only words for the "How these prices were set" section, which only
+# the English guides with a `guide_sections.PRICE_NOTES` entry carry. Not in
+# TEXT, whose keys the translated pages' CHROME mirrors.
+PRICES_H2 = "How these prices were set"
+# For a guide not in PRICE_BASIS: what its ranges are, without claiming a
+# source nobody checked them against.
+BASIS_UNCHECKED = ("These are SnapWorth's estimates of typical secondhand prices for each condition, not an "
+                   "average of counted sales, so check them against recent sold listings for your exact item.")
+PRICES_TAIL = ("Whatever it sells for, platform fees and shipping come out of the price, so check what the "
+               "marketplace takes before you set yours.")
+
 def header(ct):
     return (f'<header class="site"><div class="wrap">'
-            f'<a class="logo" href="/"><img src="/favicon-192.png" width="28" height="28" alt="">SnapWorth</a>'
+            f'<a class="logo" href="/"><img src="/logo-84.webp" width="28" height="28" alt="">SnapWorth</a>'
             f'<a class="nav-cta" href="{html.escape(app_store(ct))}">Get the app</a>'
             f'</div></header>')
 
@@ -919,7 +944,9 @@ def photo_html(item):
     e = html.escape
     lic = (f'<a href="{e(c["license_url"])}" target="_blank" rel="noopener license">{e(c["license"])}</a>'
            if c.get("license_url") else e(c["license"]))
-    return (f'<figure class="find"><img src="/finds/{slug}.webp" width="{w}" height="{h}" loading="lazy" alt="{e(alt)}">'
+    # The photo is in the first screen at every width and is the page's LCP
+    # element, so it loads eagerly and first; lazy held it until layout.
+    return (f'<figure class="find"><img src="/finds/{slug}.webp" width="{w}" height="{h}" fetchpriority="high" alt="{e(alt)}">'
             f'<figcaption>Photo: <a href="{e(c["file_page_url"])}" target="_blank" rel="noopener">{e(c["author"])}</a>, {lic}{", cropped" if c.get("cropped") else ""}</figcaption></figure>\n')
 
 def sections_html(item):
@@ -933,7 +960,7 @@ def sections_html(item):
     """
     e = html.escape
     out = []
-    for sec in item.get("sections", []):
+    for sec in item.get("sections") or guide_sections.SECTIONS.get(item["slug"], []):
         part = [f"<h2>{e(sec['h2'])}</h2>"]
         part += [f"<p>{e(para)}</p>" for para in sec.get("paras", [])]
         if sec.get("bullets"):
@@ -945,6 +972,26 @@ def sections_html(item):
                         + "</tbody></table>")
         out.append("\n".join(part))
     return "\n\n".join(out) + ("\n" if out else "")
+
+def prices_html(item):
+    """What a deepened guide's ranges describe and what they rest on, as its own section.
+
+    The disclaimer under the table says the same in one line; a guide with
+    long-form sections says it where a reader of those sections will see it.
+    The basis is PRICE_BASIS's sentence, the one the disclaimer and the
+    translations use, or BASIS_UNCHECKED for a guide no source was checked for.
+    """
+    note = guide_sections.PRICE_NOTES.get(item["slug"])
+    if not note:
+        return ""
+    kind = PRICE_BASIS.get(item["slug"])
+    basis = f'{TEXT["checked"]} {TEXT["basis_" + kind]}' if kind else BASIS_UNCHECKED
+    e = html.escape
+    return (f"<h2>{e(PRICES_H2)}</h2>\n<p>{e(note)}</p>\n<p>{e(basis)}</p>\n<p>{e(PRICES_TAIL)}</p>\n")
+
+def updated_html():
+    return (f'<p class="updated" style="font-size:14px;color:var(--warm-gray);margin:-4px 0 0">Updated '
+            f'<time datetime="{GUIDES_UPDATED.isoformat()}">{GUIDES_UPDATED:%B %Y}</time></p>')
 
 def page_html(item, related):
     RANGE_LOW, RANGE_HIGH = condition_bounds(item)
@@ -1012,7 +1059,7 @@ def page_html(item, related):
     # — in the intro line and in the by-condition table. FAQPage also earns no
     # rich result for a site like this (see the note below), so there is
     # nothing to weigh against the noise.
-    all_faqs = list(item["faqs"])
+    all_faqs = list(item["faqs"]) + guide_sections.FAQS.get(item["slug"], [])
     faqs_html = "".join(
         f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in all_faqs)
     related_html = "".join(
@@ -1031,6 +1078,20 @@ def page_html(item, related):
     ld = {
         "@context": "https://schema.org",
         "@graph": [
+            # The page itself, so its structured data says when it last
+            # changed: GUIDES_UPDATED, the same date as the visible line.
+            {
+                "@type": "Article",
+                "headline": question(item),
+                "description": desc,
+                "url": url,
+                "mainEntityOfPage": url,
+                "inLanguage": "en",
+                "image": f"{SITE}/og-image.png",
+                "dateModified": GUIDES_UPDATED.isoformat(),
+                "author": {"@type": "Organization", "name": "SnapWorth", "url": f"{SITE}/"},
+                "publisher": {"@type": "Organization", "name": "SnapWorth", "url": f"{SITE}/"},
+            },
             {
                 "@type": "FAQPage",
                 "mainEntity": [
@@ -1056,7 +1117,7 @@ def page_html(item, related):
 
     return f"""<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-{SMART_BANNER}<title>{e(title)}</title>
+{smart_banner('banner_worth', url)}<title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
 {build_worth_i18n.alternates(f"/worth/{item['slug']}")}<meta property="og:type" content="article"><meta property="og:title" content="{e(title)}">
@@ -1073,7 +1134,7 @@ def page_html(item, related):
 {header(ct)}
 <main><div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/worth">Resale Values</a> › {e(name)}</nav>
-{build_worth_i18n.hero(f"<h1>{e(question(item))}</h1><p class='lede'>{e(item['intro'])}</p>" + build_worth_i18n.price_card("Resale value by condition", rng, ct, "Check yours free with a photo", TEXT), photo_html(item))}
+{build_worth_i18n.hero(f"<h1>{e(question(item))}</h1><p class='lede'>{e(item['intro'])}</p>" + updated_html() + build_worth_i18n.price_card("Resale value by condition", rng, ct, "Check yours free with a photo", TEXT), photo_html(item))}
 
 <h2>{e(name)} resale value by condition</h2>
 <table><thead><tr><th>Condition</th><th style="text-align:right">Typical resale</th></tr></thead>
@@ -1085,7 +1146,7 @@ def page_html(item, related):
 
 <h2>Best places to sell {e(obj(item))}</h2>
 <ul>{plats}</ul>
-{sections_html(item)}
+{sections_html(item)}{prices_html(item)}
 {cta(base(name), ct)}
 
 <h2>Frequently asked questions</h2>
@@ -1094,6 +1155,8 @@ def page_html(item, related):
 <div class="related"><h2>Check other items</h2>{related_html}
 <a href="/guess">Guess the price: test your eye on ten real items</a>
 <p style="margin:10px 0 0;font-size:15px">What marketplaces take: {fee_links}</p>
+<a href="/thrift-flip-calculator">Thrift flip calculator: profit after fees and shipping</a>
+<a href="/resale-value">How resale value works, and what moves it</a>
 <a href="/worth" style="color:var(--terra-text);font-weight:700;margin-top:8px">See all resale values →</a></div>
 {build_worth_i18n.switcher(f"/worth/{item['slug']}", "en")}
 </div></main>
@@ -1142,7 +1205,7 @@ def hub_html():
 
     return f"""<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-{SMART_BANNER}<title>{e(title)}</title><meta name="description" content="{e(desc)}">
+{smart_banner('banner_worth', f'{SITE}/worth')}<title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/worth">
 {build_worth_i18n.alternates("/worth")}<meta property="og:type" content="website"><meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{SITE}/worth">
@@ -1203,7 +1266,7 @@ def llms_full():
                 *([f"- How the prices were set: {TEXT['checked']} {TEXT['basis_' + PRICE_BASIS[it['slug']]]}"]
                   if it["slug"] in PRICE_BASIS else []),
                 "", it["intro"], ""]
-        for q, a in it["faqs"]:
+        for q, a in it["faqs"] + guide_sections.FAQS.get(it["slug"], []):
             out += [f"Q: {q}", f"A: {a}", ""]
     return "\n".join(out).rstrip() + "\n"
 
@@ -1283,9 +1346,12 @@ def build():
              (f"{SITE}/support", ROOT / "support.html")]
     pages += [(f"{SITE}/worth/{it['slug']}", OUT / f"{it['slug']}.html") for it in ITEMS]
     # The fee pages (#228), written before the sitemap so each has a lastmod.
-    pages += build_fees.build(STYLE, header, footer, ANALYTICS, SMART_BANNER)
+    pages += build_fees.build(STYLE, header, footer, ANALYTICS)
+    # /resale-value, /what-is-it-worth and /thrift-flip-calculator.
+    pages += build_topics.build(STYLE, header, footer, ANALYTICS, ITEMS, condition_bounds,
+                                MOBILE_BAR_SUB)
     # The guides in German, Spanish and Romanian: same figures, translated words.
-    pages += build_worth_i18n.build(ITEMS, condition_bounds, STYLE, ANALYTICS, SMART_BANNER, YEAR,
+    pages += build_worth_i18n.build(ITEMS, condition_bounds, STYLE, ANALYTICS, YEAR,
                                     photo_credits(), PRICE_BASIS)
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -1297,6 +1363,7 @@ def build():
     (ROOT / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
     print(f"Built {len(ITEMS)} pages + hub + {len(build_fees.PUBLISHED)} fee pages + "
+          f"{len(build_topics.PAGES)} topic pages + "
           f"{len(build_worth_i18n.LANGS)} translations of the guides and hub + "
           f"sitemap ({len(pages)} urls) + robots.txt -> {OUT}")
 

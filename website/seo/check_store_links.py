@@ -23,7 +23,8 @@ rather than the product page and cannot carry a campaign: the offer-code
 redeem URL backend/billing/referral.py builds,
 `https://apps.apple.com/redeem?ctx=offercodes&id=…&code=…`. So is any other
 non-product store URL, such as Manage Subscriptions. The Smart App Banner's
-`apple-itunes-app` meta holds no URL.
+`apple-itunes-app` meta is held to `campaigns.smart_banner` instead: a ct
+from BANNER_CAMPAIGNS and the page's own address as its app-argument.
 
 Run: python3 website/seo/check_store_links.py
 """
@@ -44,6 +45,7 @@ WEBSITE = campaigns.WEBSITE
 # inside an attribute ends where the attribute does.
 STORE_URL = re.compile(r"https?://(?:apps|itunes)\.apple\.com/[^\s\"'<>\\]*")
 STOREFRONT = re.compile(r"^/([a-z]{2})(?:/|$)")
+BANNER = re.compile(r"<meta\s+name=\"apple-itunes-app\"[^>]*>", re.IGNORECASE)
 ANCHOR = re.compile(r"<a\b[^>]*>", re.IGNORECASE)
 ATTR = re.compile(r"""\b(href|data-ct)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.IGNORECASE)
 
@@ -102,6 +104,7 @@ def main() -> int:
                         "for the owner's provider token, so no link can carry it")
     checked = 0
     used: dict[str, set[str]] = {}
+    banners_used: set[str] = set()
 
     for missing in sorted(set(table.values())):
         if not (WEBSITE / missing).is_file():
@@ -123,6 +126,23 @@ def main() -> int:
                 failures.append(f"website/{page}:{line_of(text, match.start())}: "
                                 f"{match.group(0)}\n    " + "; ".join(found))
 
+        # The Smart App Banner: its own campaign, and the page as app-argument.
+        if path.suffix == ".html":
+            for tag in BANNER.finditer(text):
+                content = re.search(r'content="([^"]*)"', tag.group(0))
+                ct = re.search(r"[?&=]ct=([a-z0-9_-]+)", html.unescape(content.group(1))) if content else None
+                ct = ct.group(1) if ct else None
+                where = f"website/{page}:{line_of(text, tag.start())}"
+                if ct not in campaigns.BANNER_CAMPAIGNS:
+                    failures.append(f"{where}: Smart App Banner ct={ct} is not in "
+                                    "BANNER_CAMPAIGNS (campaigns.py)")
+                    continue
+                banners_used.add(ct)
+                want = campaigns.smart_banner(ct, campaigns.page_url(page)).strip()
+                if tag.group(0) != want:
+                    failures.append(f"{where}: Smart App Banner is not what "
+                                    f"smart_banner builds for this page:\n    {want}")
+
         # A hand-written link's data-ct is where apply_campaigns.py reads its
         # campaign from; it must name the ct its href carries.
         for tag in ANCHOR.finditer(text):
@@ -142,6 +162,10 @@ def main() -> int:
     if unused:
         failures.append(f"{len(unused)} campaign table row(s) with no link on their page: "
                         + ", ".join(unused))
+
+    idle = sorted(set(campaigns.BANNER_CAMPAIGNS) - banners_used)
+    if idle:
+        failures.append("BANNER_CAMPAIGNS with no page: " + ", ".join(idle))
 
     if failures:
         print("\n".join(failures))

@@ -228,6 +228,7 @@ COMMANDS: tuple[tuple[str, str], ...] = (
     ("paywall", "28 days: trial starts and direct purchases per paywall, trial → paid"),
     ("revenue", "MRR over time, and each month's payments, refunds and churn"),
     ("votes", "The in-app vote: what users want added next"),
+    ("web", "28 days: taps on the website's App Store buttons, per kind of page"),
     ("lifetime", "Totals since launch: scans, users, trials, paid, Gemini spend, revenue"),
     ("trials", "Every trial of 30 days: paid, cancelled (after how long), card failed, scans used"),
     ("minbuild", "Tell app builds below a number to update, without a redeploy"),
@@ -475,6 +476,30 @@ async def _votes_text() -> str:
         share = round(100 * count / total)
         lines.append(f"{count:>4}  {share:>3}%  {html.escape(VOTE_LABELS.get(choice, choice))}")
     lines.append(f"\n{total} device{'s' if total != 1 else ''} voted, one vote each.")
+    return "\n".join(lines)
+
+
+WEB_CLICK_LABELS = {
+    "home": "Homepage", "worth_en": "/worth guides (English)", "worth_de": "/de/worth",
+    "worth_es": "/es/worth", "worth_fr": "/fr/worth", "worth_it": "/it/worth",
+    "worth_ro": "/ro/worth", "fees": "/fees calculators",
+    "topic": "/resale-value, /what-is-it-worth, flip calculator",
+    "guess": "/guess", "invite": "Invite page", "other": "Other",
+}
+
+
+async def _web_clicks_text() -> str:
+    tallies = await opsstats.web_click_tallies(opsstats.days_ending_today(28))
+    total = sum(tallies.values())
+    lines = ["<b>🌐 Website App Store taps</b> (28 days)"]
+    if total == 0:
+        lines.append("None yet. Taps are counted from the site version of 2026-12-27 on.")
+        return "\n".join(lines)
+    for surface, count in sorted(tallies.items(), key=lambda kv: (-kv[1], kv[0])):
+        if count:
+            lines.append(f"{count:>5}  {html.escape(WEB_CLICK_LABELS.get(surface, surface))}")
+    lines.append(f"\n{total} tap{'s' if total != 1 else ''}. Downloads per page are in "
+                 "App Store Connect → Campaigns.")
     return "\n".join(lines)
 
 
@@ -1720,6 +1745,8 @@ async def handle_command_with_buttons(text: str) -> tuple[str, opsformat.Buttons
         return await _weekly_text(datetime.now(timezone.utc)), await _buttons()
     if command == "/votes":
         return await _votes_text(), await _buttons()
+    if command == "/web":
+        return await _web_clicks_text(), await _buttons()
     if command == "/feed":
         return await _feed_command(argument), await _buttons()
     if command == "/subs":

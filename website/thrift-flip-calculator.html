@@ -1,0 +1,265 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6788521307, affiliate-data=pt=129137132&amp;ct=banner_topics&amp;mt=8, app-argument=https://www.snapworth.eu/thrift-flip-calculator">
+<title>Thrift Flip Calculator: Profit After Fees and Shipping</title>
+<meta name="description" content="Free thrift flip calculator: enter the shop price, expected resale and shipping, and see the fee, your profit and the most to pay on eBay, Poshmark, Mercari, Depop.">
+<link rel="canonical" href="https://www.snapworth.eu/thrift-flip-calculator">
+<meta property="og:type" content="article"><meta property="og:title" content="Thrift Flip Calculator: Profit After Fees and Shipping">
+<meta property="og:description" content="Free thrift flip calculator: enter the shop price, expected resale and shipping, and see the fee, your profit and the most to pay on eBay, Poshmark, Mercari, Depop."><meta property="og:url" content="https://www.snapworth.eu/thrift-flip-calculator">
+<meta property="og:image" content="https://www.snapworth.eu/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Thrift Flip Calculator: Profit After Fees and Shipping"><meta name="twitter:description" content="Free thrift flip calculator: enter the shop price, expected resale and shipping, and see the fee, your profit and the most to pay on eBay, Poshmark, Mercari, Depop.">
+<meta name="twitter:image" content="https://www.snapworth.eu/og-image.png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32">
+<style>
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/fraunces-latin.woff2') format('woff2');}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:100 900;font-display:swap;src:url('/fonts/fraunces-italic-latin.woff2') format('woff2');}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/dmsans-latin.woff2') format('woff2');}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{color-scheme:light;accent-color:#A94E29;--bg:#FAF7F4;--card:#F3EDE8;--surface:#fff;/* --surface is read by build_guess.py, which appends to this STYLE */--band:#1C1410;--ink:#1C1410;--warm-gray:#6E625B;--text-muted:#726860;--terra-fill:#A94E29;--terra-text:#A94E29;--sage-text:#4F7355;--sage-dim:rgba(122,158,126,0.12);--border:#E8DDD7;}
+/* Dark theme. Same palette as index.html, and the same split: --ink is text,
+   --band is the deliberately dark CTA card, and the two used to be one token
+   (--dark) which cannot serve both once the page can invert. --on-band and
+   --terra-fill do not change: both describe white text on a surface that is
+   dark in either theme. */
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;accent-color:#EC8A63;--bg:#1A1512;--card:#231D1A;--surface:#2A2320;--band:#0C0A08;--ink:#F6F1ED;--warm-gray:#ABA098;--text-muted:#A2978F;--terra-text:#EC8A63;--sage-text:#A3C9A8;--sage-dim:rgba(143,184,148,0.18);--border:#3A302A;}}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+a{color:var(--terra-text);}
+/* ── Motion ─────────────────────────────────────────────────────────────────
+   CSS-only on these pages, deliberately. They are SEO content: the homepage
+   can justify an IntersectionObserver, but here an entrance animation that
+   depends on JavaScript would risk hiding article text from a reader (or a
+   crawler) if the script never runs. A pure keyframe with `both` fill always
+   resolves to the visible state, so the worst case is that the text simply
+   appears.
+   Everything is disabled under prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference){
+  @keyframes riseIn{from{opacity:.001;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+  h1,.lede,.crumbs,table,h2,p,ul,.cta,.related,.price-card,.hero .find{animation:riseIn .5s cubic-bezier(.22,.61,.36,1) both}
+  .crumbs{animation-delay:.02s} h1{animation-delay:.06s} .lede{animation-delay:.12s}
+  table{animation-delay:.18s}
+  .cta{animation-delay:.24s}
+  a,.cta a{transition:transform .18s cubic-bezier(.22,.61,.36,1),opacity .18s ease}
+  .cta a:hover{transform:translateY(-2px)}
+  .related a:hover{transform:translateX(3px)}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--terra-text);outline-offset:3px;border-radius:4px;}
+/* --terra-fill, not --terracotta: white on the lighter brand tone is 3.39:1,
+   and a selection nobody can read is worse than the default one. */
+::selection{background:var(--terra-fill);color:#fff;}
+/* Ranges and figures sit in aligned columns; proportional digits make the
+   column ragged and shift it as the numbers change. */
+.range,.val{font-variant-numeric:tabular-nums;}
+h1,h2{text-wrap:balance;}
+.lede{text-wrap:pretty;}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px;}
+header.site{border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--bg) 86%,transparent);position:sticky;top:0;z-index:50;-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);}
+header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;}
+.logo{display:inline-flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:var(--ink);text-decoration:none;}
+.logo img{display:block;border-radius:22%;}
+.nav-cta{background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:9px 18px;border-radius:10px;}
+main{padding:48px 0 24px;}
+.crumbs{font-size:14px;color:var(--warm-gray);margin-bottom:20px;}
+.crumbs a{color:var(--warm-gray);display:inline-block;padding:4px 0;}
+h1{font-family:'Fraunces',serif;font-weight:600;font-size:40px;line-height:1.1;letter-spacing:-1px;color:var(--ink);margin-bottom:12px;}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:26px;color:var(--ink);margin:36px 0 12px;}
+p{margin-bottom:16px;}
+.lede{font-size:19px;color:var(--ink);}
+.hub-game{margin-top:10px;font-size:15px;color:var(--warm-gray);}
+.hub-game a{color:var(--terra-text);font-weight:600;}
+.range{display:inline-block;background:var(--sage-dim);color:var(--sage-text);font-weight:700;font-family:'Fraunces',serif;font-size:22px;padding:6px 16px;border-radius:12px;margin:6px 0 8px;}
+/* Guide hero: the question, the answer and the next step, with the item's
+   photo beside them where there is one. */
+.hero{display:grid;gap:28px;align-items:center;margin-bottom:8px;}
+.hero.has-photo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);}
+.hero:not(.has-photo) .price-card{max-width:480px;}
+.hero .find{margin:0;}
+.hero .find img{width:100%;max-height:none;aspect-ratio:4/5;object-fit:cover;box-shadow:0 18px 40px -18px rgba(28,20,16,.35);}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px;margin-top:20px;box-shadow:0 1px 0 rgba(28,20,16,.03),0 14px 30px -20px rgba(28,20,16,.25);}
+.pc-kicker{font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--warm-gray);}
+.price-card .range{display:block;background:none;padding:0;margin:4px 0 14px;font-size:40px;line-height:1.1;letter-spacing:-.5px;color:var(--sage-text);}
+.price-card .quick-cta{margin:0;}
+.price-card .quick-cta a{display:block;text-align:center;}
+td .bar{display:inline-block;vertical-align:middle;width:72px;height:6px;border-radius:3px;background:var(--sage-dim);margin-right:12px;overflow:hidden;}
+td .bar i{display:block;height:100%;border-radius:3px;background:var(--sage-text);opacity:.75;}
+main ul li::marker{color:var(--terra-text);}
+@media(max-width:700px){.hero.has-photo{grid-template-columns:1fr;}.hero .find img{aspect-ratio:3/2;}.price-card .range{font-size:34px;}td .bar{width:32px;margin-right:8px;}}
+table{width:100%;border-collapse:collapse;margin:8px 0 4px;}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--warm-gray);}
+td.val{font-weight:700;color:var(--sage-text);text-align:right;white-space:nowrap;}
+ul{margin:0 0 16px 20px;}li{margin-bottom:6px;}
+.cta{background:radial-gradient(120% 140% at 0% 0%,#3A2418 0%,var(--band) 55%);border-radius:24px;padding:32px 28px;margin:40px 0;text-align:center;box-shadow:0 24px 48px -28px rgba(28,20,16,.6);}
+.cta h3{font-family:'Fraunces',serif;color:#fff;font-size:24px;font-weight:600;margin-bottom:8px;}
+.cta p{color:#C0B6AB;margin-bottom:18px;}
+.cta a{display:inline-block;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:12px;}
+.related{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px 24px;margin:28px 0;}
+.related h2{font-size:20px;margin:0 0 10px;}
+.related a{display:block;padding:6px 0;}
+details{border-bottom:1px solid var(--border);padding:14px 0;}
+summary{font-weight:600;cursor:pointer;color:var(--ink);}
+details p{margin:10px 0 0;color:var(--text-muted);}
+.quick-cta{margin:4px 0 8px;}
+.quick-cta a{display:inline-block;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:11px 20px;border-radius:12px;}
+.mbar,.mbar-space{display:none;}
+@media(max-width:767px){
+  .mbar-space{display:block;height:84px;}
+  .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:12px;right:12px;bottom:12px;z-index:90;background:var(--band);border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 8px 28px rgba(0,0,0,.28);}
+  .mbar-txt{display:flex;flex-direction:column;min-width:0;}
+  .mbar-txt strong{font-family:'Fraunces',serif;font-size:15px;color:#FAF7F4;}
+  .mbar-txt span{font-size:11.5px;color:rgba(250,247,244,.6);white-space:nowrap;}
+  .mbar a{flex:0 0 auto;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:11px;}
+}
+.find{margin:24px 0 8px;}
+.find img{display:block;width:auto;max-width:100%;height:auto;max-height:420px;border-radius:16px;background:var(--card);}
+.find figcaption{font-size:12px;color:var(--warm-gray);margin-top:6px;}
+.find figcaption a{color:var(--warm-gray);}
+footer.site{border-top:1px solid var(--border);margin-top:40px;padding:28px 0;font-size:14px;color:var(--warm-gray);}
+footer.site .wrap{display:flex;flex-wrap:wrap;column-gap:18px;}
+footer.site a{color:var(--warm-gray);display:inline-block;padding:6px 0;}
+footer.site .wrap>div,footer.site .wrap>p{flex-basis:100%;}
+.disclaimer{font-size:13px;color:var(--warm-gray);margin-top:24px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0;}
+.grid a{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--ink);font-weight:600;}
+.grid a span{display:block;font-size:13px;color:var(--sage-text);font-weight:700;margin-top:4px;}
+@media(max-width:600px){h1{font-size:32px;}.grid{grid-template-columns:1fr;}}
+
+.fc{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px 22px 20px;margin:24px 0;box-shadow:0 1px 0 rgba(28,20,16,.03),0 14px 30px -20px rgba(28,20,16,.25);}
+.fc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fc-field{display:block;}
+.fc-field>span{display:block;font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--warm-gray);margin-bottom:6px;}
+.fc-field.wide{grid-column:1/-1;}
+.fc-money{position:relative;display:block;}
+.fc-money::before{content:"$";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-family:'Fraunces',serif;font-weight:700;font-size:19px;color:var(--warm-gray);pointer-events:none;}
+.fc input,.fc select{font:inherit;font-size:19px;width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--ink);}
+.fc-money input{padding-left:28px;}
+.fc select{font-size:17px;}
+.fc-out{margin-top:18px;background:var(--card);border-radius:16px;padding:18px 20px;}
+.fc-verdict{font-weight:700;font-size:18px;color:var(--sage-text);margin:0 0 12px;}
+.fc-out.is-bad .fc-verdict{color:var(--terra-text);}
+.fc-figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;font-variant-numeric:tabular-nums;}
+.fc-figs span{display:block;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--warm-gray);}
+.fc-figs strong{font-family:'Fraunces',serif;font-size:26px;line-height:1.2;color:var(--ink);}
+.fc-figs .profit strong{color:var(--sage-text);}
+.fc-out.is-bad .fc-figs .profit strong{color:var(--terra-text);}
+.fc-pay{margin:14px 0 0;font-size:16px;}
+.fc-note{font-size:13.5px;color:var(--text-muted);margin:10px 0 0;}
+.fc-cta{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--border);}
+.fc-cta p{margin:0 0 10px;font-size:15px;}
+.fc-cta a{display:inline-block;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:11px 20px;border-radius:12px;}
+@media(max-width:600px){.fc{padding:18px 16px;}.fc-figs{grid-template-columns:1fr 1fr;}.fc-figs strong{font-size:24px;}.fc-cta a{display:block;text-align:center;}}
+.math{background:var(--card);border-radius:16px;padding:16px 20px;font-variant-numeric:tabular-nums;}
+.math p{margin:0 0 8px;}.math p:last-child{margin:0;}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.snapworth.eu/"}, {"@type": "ListItem", "position": 2, "name": "Thrift flip calculator", "item": "https://www.snapworth.eu/thrift-flip-calculator"}]}]}</script>
+</head><body>
+<header class="site"><div class="wrap"><a class="logo" href="/"><img src="/logo-84.webp" width="28" height="28" alt="">SnapWorth</a><a class="nav-cta" href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=topic_flip_calculator&amp;mt=8">Get the app</a></div></header>
+<main><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › Thrift flip calculator</nav>
+<h1>Thrift flip calculator</h1>
+<p class="lede">Enter what the shop wants, what you expect it to resell for and the shipping you will pay. The calculator takes off the marketplace's fee and shows your profit, and the most you can pay and still come out ahead.</p>
+
+<div class="fc" id="fc" role="group" aria-label="Thrift flip calculator">
+<div class="fc-grid">
+<label class="fc-field"><span>Shop price</span><span class="fc-money"><input id="fc-paid" type="text" inputmode="decimal" value="12" autocomplete="off"></span></label>
+<label class="fc-field"><span>Expected resale</span><span class="fc-money"><input id="fc-resale" type="text" inputmode="decimal" value="40" autocomplete="off"></span></label>
+<label class="fc-field"><span>Shipping you pay</span><span class="fc-money"><input id="fc-ship" type="text" inputmode="decimal" value="8" autocomplete="off"></span></label>
+<label class="fc-field"><span>Target profit (optional)</span><span class="fc-money"><input id="fc-target" type="text" inputmode="decimal" value="" placeholder="0" autocomplete="off"></span></label>
+<label class="fc-field wide"><span>Where you'll sell</span><select id="fc-mp"><option value="ebay" selected data-pct="0.136" data-fixed="0.40" data-small-max="10" data-small-fixed="0.30" data-note="eBay takes 13.6% of the sale price plus $0.40 per order, or $0.30 per order on sales of $10 or less. That is the rate for most categories without an eBay Store; some categories differ, such as books, handbags, jewelry and athletic shoes over $150.">eBay</option><option value="poshmark" data-pct="0.20" data-fixed="0" data-flat-below="15" data-flat-fee="2.95" data-note="Poshmark takes a flat $2.95 on sales under $15, and 20% of the sale price at $15 and above. The buyer pays for the prepaid shipping label, so shipping is not part of the fee.">Poshmark</option><option value="mercari" data-pct="0.10" data-fixed="0" data-note="Mercari takes 10% of the sale price. Since 6 January 2025 there is no separate payment processing fee, and the fee is charged on the item price plus any shipping the buyer pays.">Mercari</option><option value="depop" data-pct="0.033" data-fixed="0.45" data-note="Depop takes 3.3% of the sale price plus $0.45 per sale. Depop dropped its 10% selling fee for US sellers in July 2024. What remains is payment processing, charged on the item price and shipping together.">Depop</option><option value="none" data-pct="0" data-fixed="0" data-note="A local sale for cash has no seller fee, so the only costs are what you paid and any shipping.">No seller fee (local sale)</option></select></label>
+</div>
+<div class="fc-out" id="fc-out">
+<p class="fc-verdict" id="fc-verdict" aria-live="polite">Worth flipping: $14.16 profit after fees.</p>
+<div class="fc-figs">
+<div><span>Fee</span><strong id="fc-fee">$5.84</strong></div>
+<div class="profit"><span>Profit</span><strong id="fc-net">$14.16</strong></div>
+<div><span>ROI</span><strong id="fc-roi">118%</strong></div>
+<div><span>Pay up to</span><strong id="fc-max">$26.16</strong></div>
+</div>
+<p class="fc-pay" id="fc-pay">Pay up to $26.16 to break even.</p>
+<p class="fc-note" id="fc-note">eBay takes 13.6% of the sale price plus $0.40 per order, or $0.30 per order on sales of $10 or less. That is the rate for most categories without an eBay Store; some categories differ, such as books, handbags, jewelry and athletic shoes over $150.</p>
+<div class="fc-cta"><p>Not sure what it will resell for? Snap a photo and SnapWorth's AI estimates a resale range, then runs these numbers for you.</p>
+<a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=topic_flip_calculator&amp;mt=8">Check it with SnapWorth — free</a></div>
+</div>
+</div>
+
+<h2>How the math works</h2>
+<div class="math">
+<p><strong>Profit</strong> = expected resale − marketplace fee − shipping − shop price</p>
+<p><strong>ROI</strong> = profit ÷ shop price</p>
+<p><strong>Pay up to</strong> = expected resale − marketplace fee − shipping − target profit</p>
+</div>
+<p>The fee depends only on the resale price, so "pay up to" is exact: pay that much and you make your target, pay less and you make more. It is rounded down to the cent so that paying it never misses the target by a fraction. With no target, it is the price at which you break even.</p>
+<p>These are the fee rates the SnapWorth app uses, from the same table:</p>
+<ul><li>eBay takes 13.6% of the sale price plus $0.40 per order, or $0.30 per order on sales of $10 or less. That is the rate for most categories without an eBay Store; some categories differ, such as books, handbags, jewelry and athletic shoes over $150. <a href="/fees/ebay">eBay fee calculator</a></li><li>Poshmark takes a flat $2.95 on sales under $15, and 20% of the sale price at $15 and above. The buyer pays for the prepaid shipping label, so shipping is not part of the fee. <a href="/fees/poshmark">Poshmark fee calculator</a></li><li>Mercari takes 10% of the sale price. Since 6 January 2025 there is no separate payment processing fee, and the fee is charged on the item price plus any shipping the buyer pays. <a href="/fees/mercari">Mercari fee calculator</a></li><li>Depop takes 3.3% of the sale price plus $0.45 per sale. Depop dropped its 10% selling fee for US sellers in July 2024. What remains is payment processing, charged on the item price and shipping together. <a href="/fees/depop">Depop fee calculator</a></li></ul>
+<p>The calculator applies each fee to the sale price only. On a shipped sale, eBay, Mercari and Depop also charge their percentage on the shipping the buyer pays, so the real fee there is a little higher. You can type amounts the way you write them: "12,50" and "12.50" both read as twelve dollars fifty.</p>
+<p>What the calculator cannot tell you is the number that matters most: what the item will resell for. That is a guess until you check it.</p>
+
+<h2>Where the expected resale comes from</h2>
+<p>Use recent sold prices for the same item in the same condition, not what other sellers are asking. Our <a href="/resale-value">guide to resale value</a> explains why, and <a href="/what-is-it-worth">how to value anything secondhand</a> walks through finding them. For 36 common finds, from Levi's 501s to Le Creuset, the <a href="/worth">resale value guides</a> give a typical range by condition. At the rack, SnapWorth's AI gives you an estimated range from a photo; it is an estimate, not a lookup of sold listings, so check recent sales before you pay a lot.</p>
+
+<div class="related"><h2>More</h2>
+<a href="/resale-value">Resale value: what it is and what moves it</a>
+<a href="/what-is-it-worth">What is it worth? How to value anything secondhand</a>
+<a href="/fees/ebay">eBay fee calculator</a>
+<a href="/guess">Guess the price: test your eye on ten real items</a></div>
+</div></main>
+<footer class="site"><div class="wrap"><a href="/">Home</a><a href="/worth">Resale Values</a><a href="/support">Support</a><a href="https://api.snapworth.eu/privacy">Privacy</a><div style="margin-top:12px">© 2026 SnapWorth</div></div></footer>
+<div class="mbar-space"></div><div class="mbar"><span class="mbar-txt"><strong>SnapWorth</strong><span>Free · 1 scan a day · iPhone</span></span><a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=topic_flip_calculator&amp;mt=8">Get the app</a></div>
+<script src="/flip.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var sel = $("fc-mp");
+  if (!sel || !window.SnapFlip) return;
+  var F = window.SnapFlip;
+  function feeOf() {
+    var d = sel.options[sel.selectedIndex].dataset;
+    return { pct: parseFloat(d.pct), fixed: parseFloat(d.fixed),
+             flatBelow: d.flatBelow ? parseFloat(d.flatBelow) : 0,
+             flatFee: d.flatFee ? parseFloat(d.flatFee) : 0,
+             smallMax: d.smallMax ? parseFloat(d.smallMax) : 0,
+             smallFixed: d.smallFixed ? parseFloat(d.smallFixed) : 0 };
+  }
+  function render() {
+    var fee = feeOf();
+    var paid = F.num($("fc-paid").value), resale = F.num($("fc-resale").value);
+    var ship = F.num($("fc-ship").value), target = F.num($("fc-target").value);
+    var fees = F.feesOn(fee, resale);
+    var net = resale - fees - ship - paid;
+    var good = net > 0;
+    $("fc-out").classList.toggle("is-bad", !good);
+    $("fc-verdict").textContent = !(resale > 0)
+      ? "Enter the expected resale to see your profit."
+      : (good ? "Worth flipping: " + F.money(net) + " profit after fees."
+              : "Skip it: " + F.money(net) + " after fees.");
+    $("fc-fee").textContent = F.money(fees);
+    $("fc-net").textContent = F.money(net);
+    $("fc-roi").textContent = paid > 0
+      ? (net < 0 ? "\u2212" : "") + Math.abs(Math.round(net / paid * 100)) + "%" : "\u2014";
+    var max = F.maxPurchase(fee, resale, ship, target);
+    $("fc-max").textContent = max === null || max < 0 ? "\u2014" : F.money(max);
+    $("fc-pay").textContent = max === null
+      ? "Enter the expected resale to see the most to pay."
+      : max < 0
+        ? (target > 0 ? "Even a free find won\u2019t make " + F.money(target) + " at this resale price."
+                      : "This resale price doesn\u2019t cover the fees and shipping.")
+        : (target > 0 ? "Pay up to " + F.money(max) + " to make " + F.money(target) + "."
+                      : "Pay up to " + F.money(max) + " to break even.");
+    $("fc-note").textContent = sel.options[sel.selectedIndex].getAttribute("data-note");
+  }
+  ["fc-paid", "fc-resale", "fc-ship", "fc-target"].forEach(function (id) {
+    $(id).addEventListener("input", render);
+  });
+  sel.addEventListener("change", render);
+  render();
+})();
+</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="apps.apple.com"]');var m=a&&/[?&]ct=([a-z0-9_-]+)/.exec(a.href);if(m&&navigator.sendBeacon)navigator.sendBeacon("https://api.snapworth.eu/events/web-click",m[1]);},true);</script>
+</body></html>

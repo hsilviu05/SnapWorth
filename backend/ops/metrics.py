@@ -446,6 +446,7 @@ KNOWN_ENDPOINTS = frozenset({
     "/apple/notifications", "/apple/notifications/sandbox", "/referral/status", "/referral/claim",
     "/social/tiktok/callback", "/outcomes", "/me/data", "/events/paywall",
     "/events/vote",
+    "/events/web-click",
 })
 
 

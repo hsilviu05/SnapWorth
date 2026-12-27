@@ -16,6 +16,9 @@ Checked, per marketplace:
 - the note the calculator prints under the arithmetic names those figures, or
   says "no seller fee" when there are none;
 - the prose footnote under the calculator names the same figures;
+- /thrift-flip-calculator: one option per marketplace with a /fees page (the
+  US sites it is written for), each carrying the app's rate, and its text
+  naming the figures;
 - each generated /fees page (#228): its calculator's data attributes are the
   app's rate, its text names the app's figures, and its worked examples are
   the app's rule applied to their prices.
@@ -181,6 +184,43 @@ def fee_page_problems(app: dict[str, Fee]) -> list[str]:
     return problems
 
 
+def topic_calc_problems(app: dict[str, Fee]) -> list[str]:
+    """/thrift-flip-calculator's marketplaces against the app's table."""
+    where = "thrift-flip-calculator.html"
+    path = WEBSITE / where
+    if not path.is_file():
+        return [f"{where} not built (run build_seo.py)"]
+    page = path.read_text(encoding="utf-8")
+    problems: list[str] = []
+    seen: set[str] = set()
+    for value, attrs_text in re.findall(r'<option value="(\w+)"([^>]*)>', page):
+        attrs = dict(re.findall(r'data-([\w-]+)="([^"]*)"', attrs_text))
+        flat = ((Decimal(attrs["flat-below"]), Decimal(attrs["flat-fee"]))
+                if "flat-below" in attrs else None)
+        small = ((Decimal(attrs["small-max"]), Decimal(attrs["small-fixed"]))
+                 if "small-max" in attrs else None)
+        web = Fee(Decimal(attrs.get("pct", "0")), Decimal(attrs.get("fixed", "0")), flat, small)
+        if value == "none":
+            if web != Fee(Decimal(0), Decimal(0), None):
+                problems.append(f"{where}: the no-fee option charges {web!r}")
+            continue
+        seen.add(value)
+        if value not in app:
+            problems.append(f"{where}: {value} is not in MarketplaceFees.defaults")
+        elif web != app[value]:
+            problems.append(f"{where}: the app charges {value} {app[value]!r}, "
+                            f"the calculator {web!r}")
+    import build_fees   # here, not at the top: build_fees imports this module
+    charging = {k for k in build_fees.PUBLISHED if k in app}
+    if missing := sorted(charging - seen):
+        problems.append(f"{where}: no option for {', '.join(missing)}, which has a /fees page")
+    text = html.unescape(re.sub(r"<[^>]+>", " ", page))
+    for key in sorted(charging & seen):
+        if missing := [f for f in figures(app[key]) if f not in text]:
+            problems.append(f"{where}: does not say {', '.join(missing)} for {key}")
+    return problems
+
+
 def main() -> int:
     if not shutil.which("node"):
         print("node is not on PATH")
@@ -229,6 +269,7 @@ def main() -> int:
                                 f"the calculator does not name {entry['name']!r}")
 
     problems += fee_page_problems(app)
+    problems += topic_calc_problems(app)
 
     for problem in problems:
         print(problem)
