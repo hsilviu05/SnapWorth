@@ -1566,6 +1566,114 @@ final class PaywallSelectionTests: XCTestCase {
     }
 }
 
+// MARK: - The paywall after the first result (1.12.1)
+//
+// An experiment that ships off: shown only when a token's
+// `after_first_result_paywall` says so, once, to a free user whose first
+// result just closed and who can take the trial.
+
+@MainActor
+final class AfterFirstResultPaywallTests: XCTestCase {
+    private func isDue(lever: AfterFirstResultPaywall? = .on, isPro: Bool = false,
+                       completedScans: Int = 1, trialEligible: Bool = true,
+                       alreadyShown: Bool = false, paywallViewed: Bool = false) -> Bool {
+        AfterFirstResultPaywall.isDue(lever: lever, isPro: isPro, completedScans: completedScans,
+                                      trialEligible: trialEligible, alreadyShown: alreadyShown,
+                                      paywallViewed: paywallViewed)
+    }
+
+    func test_itIsDueOnlyOnTheFirstResultOfAnEligibleFreeUser() {
+        XCTAssertTrue(isDue())
+        XCTAssertTrue(isDue(lever: .treatment))
+        XCTAssertFalse(isDue(isPro: true))
+        XCTAssertFalse(isDue(completedScans: 2), "only the first result")
+        XCTAssertFalse(isDue(completedScans: 0))
+        XCTAssertFalse(isDue(trialEligible: false), "the trial timeline is why it is back")
+        XCTAssertFalse(isDue(alreadyShown: true), "once per install")
+        XCTAssertFalse(isDue(paywallViewed: true), "the Pro card already opened one")
+    }
+
+    func test_itShipsOffAndTheControlArmNeverSeesIt() {
+        XCTAssertFalse(isDue(lever: nil))
+        XCTAssertFalse(isDue(lever: .control))
+    }
+
+    func test_theStoredLeverFollowsTheLastToken() {
+        defer { AfterFirstResultPaywall.store(serverValue: nil) }
+        AfterFirstResultPaywall.store(serverValue: nil)
+        XCTAssertNil(AfterFirstResultPaywall.current)
+        AfterFirstResultPaywall.store(serverValue: "treatment")
+        XCTAssertEqual(AfterFirstResultPaywall.current, .treatment)
+        AfterFirstResultPaywall.store(serverValue: "always")
+        XCTAssertNil(AfterFirstResultPaywall.current, "an unknown value is off")
+        AfterFirstResultPaywall.store(serverValue: "on")
+        AfterFirstResultPaywall.store(serverValue: nil)
+        XCTAssertNil(AfterFirstResultPaywall.current, "the lever was switched off")
+    }
+
+    func test_anArmIsReportedWhenItChangesAndNotOnEveryToken() {
+        XCTAssertEqual(AfterFirstResultPaywall.armToReport(before: nil, after: .treatment), "treatment")
+        XCTAssertEqual(AfterFirstResultPaywall.armToReport(before: .treatment, after: .control), "control")
+        XCTAssertNil(AfterFirstResultPaywall.armToReport(before: .control, after: .control))
+        XCTAssertNil(AfterFirstResultPaywall.armToReport(before: nil, after: .on), "on is not a test")
+        XCTAssertNil(AfterFirstResultPaywall.armToReport(before: .treatment, after: nil))
+    }
+
+    func test_eligibilityIsAFreeTrialStoreKitOffered() {
+        XCTAssertTrue(AfterFirstResultPaywall.trialEligible(MockPurchaseService.samplePricing))
+        let noOffer = PlanPricing(productID: Config.yearlyProductID, displayPrice: "$39.99",
+                                  displayPricePerWeek: nil, introductoryOffer: nil,
+                                  savingsPercent: nil)
+        XCTAssertFalse(AfterFirstResultPaywall.trialEligible([Config.yearlyProductID: noOffer]))
+        XCTAssertFalse(AfterFirstResultPaywall.trialEligible([:]), "unknown is ineligible")
+    }
+
+    func test_itsTriggerIsItsOwnRowAndLeadsWithTheOffer() {
+        XCTAssertEqual(PaywallTrigger.afterFirstResult.rawValue, "after_first_result")
+        XCTAssertNotEqual(PaywallTrigger.afterFirstResult, .onboarding)
+        XCTAssertNotEqual(PaywallTrigger.afterFirstResult, .firstResult)
+        XCTAssertNil(PaywallCopy.pitch(for: .afterFirstResult))
+    }
+
+    func test_theArmRidesOnPaywallAndPurchaseEventsOnlyDuringASplit() {
+        let base = ["trigger": "scan_limit"]
+        let control = AnalyticsEvent.withExperimentArms(base, afterFirstResult: .control)
+        XCTAssertEqual(control["after_first_result_arm"], "control")
+        let treatment = AnalyticsEvent.withExperimentArms(base, afterFirstResult: .treatment)
+        XCTAssertEqual(treatment["after_first_result_arm"], "treatment")
+        XCTAssertEqual(AnalyticsEvent.withExperimentArms(base, afterFirstResult: .on), base)
+        XCTAssertEqual(AnalyticsEvent.withExperimentArms(base, afterFirstResult: nil), base)
+    }
+
+    func test_theAssignmentEventCarriesOnlyFixedValues() {
+        let event = AnalyticsEvent.afterFirstResultArmAssigned(arm: "treatment", isFirst: true)
+        XCTAssertEqual(event.name, "after_first_result_arm_assigned")
+        XCTAssertEqual(event.parameters, ["arm": "treatment", "is_first": "true"])
+    }
+
+    func test_revenueCatGetsTheTriggerAndTheArm() {
+        XCTAssertEqual(RevenueCatObserver.purchaseAttributes(trigger: .afterFirstResult,
+                                                             afterFirstResult: .treatment),
+                       ["paywall_trigger": "after_first_result",
+                        "after_first_result_arm": "treatment"])
+        XCTAssertEqual(RevenueCatObserver.purchaseAttributes(trigger: .scanLimit,
+                                                             afterFirstResult: nil),
+                       ["paywall_trigger": "scan_limit"])
+    }
+
+    /// Source-level: presented from the result sheet's close, paced, and
+    /// before the notification prompt that runs on the same close.
+    func test_theScanScreenPresentsItBeforeTheNotificationPrompt() throws {
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("SnapWorth/Views/Scan/ScanView.swift"), encoding: .utf8)
+        let paywall = try XCTUnwrap(source.range(of: "AskPacing.claim(.paywall)"))
+        let priming = try XCTUnwrap(source.range(of: "AskPacing.claim(.notifications)"))
+        XCTAssertLessThan(paywall.lowerBound, priming.lowerBound)
+        XCTAssertTrue(source.contains("vm.paywallTrigger = .afterFirstResult"))
+    }
+}
+
 // MARK: - Paywall pricing
 //
 // Prices were hardcoded as "$39.99/yr" etc., so every non-US storefront showed a
@@ -9622,11 +9730,38 @@ final class ReviewPromptTimingTests: XCTestCase {
         XCTAssertTrue(view.contains("guard !Task.isCancelled, !isCoveredByAnotherScreen else { return }"))
     }
 
+    /// 1.12.1: "Where did you hear…" used to hold the request back on the
+    /// first three results, so a free user (whose first result never asks)
+    /// was asked on scan 2 only after answering it. Now the card steps aside
+    /// where a request is due, and the request no longer checks for it.
+    func test_theAttributionCardNoLongerHoldsTheRequestBack() throws {
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("SnapWorth/Views/Result/ResultView.swift"), encoding: .utf8)
+        XCTAssertFalse(view.contains("guard !asksHeardAbout\n"), "the old gate is back")
+        XCTAssertFalse(view.contains("HeardAboutQuestion.lastScanAsked else { return }"),
+                       "the request waits on the attribution card again")
+        XCTAssertTrue(view.contains("&& ReviewPrompt.wouldRequest()) else { return }"),
+                      "the attribution card no longer steps aside for a due request")
+    }
+
+    func test_wouldRequestFollowsTheCountAndTheGapWithoutSpendingAnything() {
+        AskPacing.current = AskPacing()
+        XCTAssertFalse(ReviewPrompt.wouldRequest(defaults: defaults, now: now), "no scan yet")
+        ReviewPrompt.recordSuccessfulScan(defaults: defaults)
+        XCTAssertTrue(ReviewPrompt.wouldRequest(defaults: defaults, now: now))
+        XCTAssertTrue(ReviewPrompt.wouldRequest(defaults: defaults, now: now), "asking spent it")
+        XCTAssertNil(defaults.object(forKey: "snapworth_review_last_requested"))
+        defaults.set(now.addingTimeInterval(-86_400), forKey: "snapworth_review_last_requested")
+        XCTAssertFalse(ReviewPrompt.wouldRequest(defaults: defaults, now: now), "inside the gap")
+    }
+
     /// Each moment is named, so the sold-flip moment (#413) can be read
     /// apart from the estimate one it shipped after.
     func test_theRequestIsCountedWithItsMoment() {
         let cases: [(ReviewPrompt.Moment, String)] = [
             (.estimate, "estimate"), (.haul, "haul"), (.soldAtProfit, "sold_at_profit"),
+            (.subscribed, "subscribed"),
         ]
         for (moment, raw) in cases {
             let event = AnalyticsEvent.reviewPromptRequested(moment: moment)
@@ -10694,6 +10829,60 @@ final class ConfidenceReasonCodeTests: XCTestCase {
 // redirects that path to the card's App Store campaign. The two halves live in
 // different directories and ship on different schedules, so this reads the
 // site's vercel.json and fails when a card's path would 404 there.
+
+// A shared card carried its link only as pixels — a QR code and a footer —
+// so Messages and WhatsApp got a picture of a URL nobody could tap. The link
+// now rides beside the image, to the destinations that can use one.
+@MainActor
+final class ShareCardLinkTests: XCTestCase {
+
+    private func image() -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { _ in }
+    }
+
+    func test_theLinkIsTheCardsOwnCampaignURL() throws {
+        for kind in ShareCardKind.allCases {
+            let link = try XCTUnwrap(ShareCardLinkItem(kind: kind))
+            XCTAssertEqual(link.url.absoluteString, Config.shareCardURL(for: kind))
+        }
+    }
+
+    func test_theImagesComeFirstInOrderAndTheLinkLast() throws {
+        let first = image(), second = image()
+        let items = ShareCardLink.items([first, second], kind: .haul)
+        XCTAssertEqual(items.count, 3)
+        XCTAssertTrue((items[0] as? UIImage) === first)
+        XCTAssertTrue((items[1] as? UIImage) === second)
+        let link = try XCTUnwrap(items[2] as? ShareCardLinkItem)
+        XCTAssertEqual(link.url.absoluteString, Config.shareCardURL(for: .haul))
+    }
+
+    func test_noImageMeansNothingToShare() {
+        // The guess pair's renders can both fail; a link alone is not a card.
+        XCTAssertTrue(ShareCardLink.items([], kind: .guess).isEmpty)
+    }
+
+    func test_chatsAndMailGetTheLink() {
+        for type in [UIActivity.ActivityType.message.rawValue,
+                     UIActivity.ActivityType.mail.rawValue,
+                     "net.whatsapp.WhatsApp.ShareExtension",
+                     "ph.telegra.Telegraph.Share",
+                     nil] {
+            XCTAssertTrue(ShareCardLink.carriesLink(to: type), type ?? "nil")
+        }
+    }
+
+    func test_photoAndStoryDestinationsStayImageOnly() {
+        for type in [UIActivity.ActivityType.saveToCameraRoll.rawValue,
+                     UIActivity.ActivityType.copyToPasteboard.rawValue,
+                     UIActivity.ActivityType.airDrop.rawValue,
+                     "com.burbn.instagram.shareextension",
+                     "com.zhiliaoapp.musically.ShareExtension",
+                     "com.toyopagroup.picaboo.share"] {
+            XCTAssertFalse(ShareCardLink.carriesLink(to: type), type)
+        }
+    }
+}
 
 final class ShareCardURLTests: XCTestCase {
 
@@ -11903,6 +12092,8 @@ final class TrialTipTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
 
+        XCTAssertEqual(TrialTip.next(defaults: defaults), .listing)
+        TrialTip.markOpened(.listing, defaults: defaults)
         XCTAssertEqual(TrialTip.next(defaults: defaults), .haul)
         TrialTip.markOpened(.haul, defaults: defaults)
         XCTAssertEqual(TrialTip.next(defaults: defaults), .rack)
@@ -11921,7 +12112,15 @@ final class TrialTipTests: XCTestCase {
         }
     }
 
+    /// A pending tip's `route` is its raw value, so renaming one would strand
+    /// a tip already scheduled by an earlier build.
+    func test_theRoutesAreStable() {
+        XCTAssertEqual(TrialTip.allCases.map(\.rawValue), ["listing", "haul", "rack"])
+    }
+
     func test_eachTipOpensItsOwnFeature() {
+        // A listing is written from a find: the tip opens My Finds.
+        XCTAssertEqual(TrialTip.listing.destination, .snapWidgetOpenHistory)
         XCTAssertEqual(TrialTip.haul.destination, .snapOpenHaul)
         XCTAssertEqual(TrialTip.rack.destination, .snapOpenRack)
     }
@@ -11937,6 +12136,10 @@ final class TrialTipTests: XCTestCase {
         let tabs = try source("SnapWorth/Views/MainTabView.swift")
         XCTAssertTrue(tabs.contains("publisher(for: .snapOpenHaul)"))
         XCTAssertTrue(tabs.contains("publisher(for: .snapOpenRack)"))
+        XCTAssertTrue(tabs.contains("publisher(for: .snapWidgetOpenHistory)"))
+        let result = try source("SnapWorth/ViewModels/ResultViewModel.swift")
+        XCTAssertTrue(result.contains("TrialTip.markOpened(.listing)"),
+                      "a generated listing must end the listing tip")
         let manager = try source("SnapWorth/Services/System/NotificationManager.swift")
         XCTAssertTrue(manager.contains("await syncTrialTip(endDate: endDate)"))
         XCTAssertTrue(manager.contains("[Self.trialID, Self.trialTipID]"),
@@ -11948,6 +12151,155 @@ final class TrialTipTests: XCTestCase {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .appendingPathComponent(path), encoding: .utf8)
+    }
+}
+
+// MARK: - Pro welcome and trial activation (1.12.1)
+
+final class TrialActivationTests: XCTestCase {
+    private func withDefaults(_ body: (UserDefaults) throws -> Void) throws {
+        let name = "TrialActivationTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        try body(defaults)
+    }
+
+    func test_wireNamesAndParameters() {
+        XCTAssertEqual(AnalyticsEvent.proWelcomeShown(isTrial: true).name, "pro_welcome_shown")
+        XCTAssertEqual(AnalyticsEvent.proWelcomeShown(isTrial: true).parameters, ["is_trial": "true"])
+        XCTAssertEqual(AnalyticsEvent.proWelcomeShown(isTrial: false).parameters, ["is_trial": "false"])
+        let cases: [(TrialActivation.Step, String)] = [
+            (.listing, "listing"), (.askTag, "ask_tag"), (.haul, "haul"),
+        ]
+        for (step, raw) in cases {
+            let event = AnalyticsEvent.trialActivationStep(step: step)
+            XCTAssertEqual(event.name, "trial_activation_step")
+            XCTAssertEqual(event.parameters, ["step": raw])
+        }
+    }
+
+    func test_eachStepIsCountedOnceDuringATrial() throws {
+        try withDefaults { defaults in
+            let now = Date(timeIntervalSince1970: 1_800_000_000)
+            TrialActivation.noteTrial(endDate: now.addingTimeInterval(3 * 86_400), defaults: defaults)
+            for step in TrialActivation.Step.allCases {
+                XCTAssertNotNil(TrialActivation.record(step, now: now, defaults: defaults), "\(step)")
+                XCTAssertNil(TrialActivation.record(step, now: now, defaults: defaults),
+                             "\(step) counted twice")
+            }
+        }
+    }
+
+    /// Outside a trial nothing is sent and nothing is spent: a use before
+    /// the trial still leaves the trial's first use to count.
+    func test_aUseOutsideATrialIsNotCountedAndSpendsNothing() throws {
+        try withDefaults { defaults in
+            let now = Date(timeIntervalSince1970: 1_800_000_000)
+            XCTAssertNil(TrialActivation.record(.haul, now: now, defaults: defaults), "no trial")
+
+            TrialActivation.noteTrial(endDate: now.addingTimeInterval(-60), defaults: defaults)
+            XCTAssertNil(TrialActivation.record(.haul, now: now, defaults: defaults), "trial over")
+
+            TrialActivation.noteTrial(endDate: now.addingTimeInterval(86_400), defaults: defaults)
+            XCTAssertNotNil(TrialActivation.record(.haul, now: now, defaults: defaults))
+
+            TrialActivation.noteTrial(endDate: nil, defaults: defaults)
+            XCTAssertNil(defaults.object(forKey: TrialActivation.trialEndKey))
+        }
+    }
+
+    /// Source-inspected: each step is reported where the feature is
+    /// actually used, and the trial is recorded where StoreKit reads it.
+    func test_theStepsAreReportedWhereEachFeatureIsUsed() throws {
+        func source(_ path: String) throws -> String {
+            try String(contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent().deletingLastPathComponent()
+                .appendingPathComponent(path), encoding: .utf8)
+        }
+        XCTAssertTrue(try source("SnapWorth/ViewModels/ResultViewModel.swift")
+            .contains("TrialActivation.reportUse(.listing)"))
+        XCTAssertTrue(try source("SnapWorth/Views/Result/AskTagView.swift")
+            .contains("TrialActivation.reportUse(.askTag)"))
+        XCTAssertTrue(try source("SnapWorth/Views/Scan/ScanView.swift")
+            .contains("TrialActivation.reportUse(.haul)"))
+        XCTAssertTrue(try source("SnapWorth/Services/Purchases/StoreKitPurchaseService.swift")
+            .contains("TrialActivation.noteTrial(endDate: trialEnd)"))
+    }
+}
+
+final class ProWelcomeTests: XCTestCase {
+    private let end = Date(timeIntervalSince1970: 1_800_000_000)
+
+    func test_aPaidStartIsNotDated() {
+        let summary = ProWelcomeCopy.summary(trialEnd: nil, promisesReminder: true)
+        XCTAssertEqual(summary, "Everything in Pro is unlocked. Here's where to start.")
+    }
+
+    /// The trial's end, by the system's format, and how to leave before the
+    /// charge. The reminder only when it was allowed.
+    func test_aTrialSaysWhenItEndsAndPromisesAReminderOnlyWhenAllowed() {
+        var format = Date.FormatStyle(date: .abbreviated, time: .shortened)
+        format.timeZone = TimeZone(identifier: "UTC")!
+        let quiet = ProWelcomeCopy.summary(trialEnd: end, promisesReminder: false, format: format)
+        XCTAssertTrue(quiet.contains(end.formatted(format)))
+        XCTAssertTrue(quiet.contains("at least 24 hours before"))
+        XCTAssertFalse(quiet.contains("reminder"))
+
+        let reminded = ProWelcomeCopy.summary(trialEnd: end, promisesReminder: true, format: format)
+        XCTAssertTrue(reminded.hasSuffix("We'll send you a reminder before then."))
+    }
+
+    func test_aReminderIsPromisedOnlyWhenItCanArrive() {
+        let now = end.addingTimeInterval(-3 * 86_400)
+        XCTAssertTrue(ProWelcomeCopy.promisesReminder(trialRemindersOn: true, authorized: true,
+                                                      endDate: end, now: now))
+        XCTAssertFalse(ProWelcomeCopy.promisesReminder(trialRemindersOn: false, authorized: true,
+                                                       endDate: end, now: now), "toggle off")
+        XCTAssertFalse(ProWelcomeCopy.promisesReminder(trialRemindersOn: true, authorized: false,
+                                                       endDate: end, now: now), "not allowed")
+        XCTAssertFalse(ProWelcomeCopy.promisesReminder(trialRemindersOn: true, authorized: true,
+                                                       endDate: end,
+                                                       now: end.addingTimeInterval(-3_600)),
+                       "the warning's moment has passed")
+    }
+
+    /// Three things, each a feature that exists, with an icon VoiceOver
+    /// skips and a unique id for the list.
+    func test_threeIdeasEachNamedOnce() {
+        let ideas = ProWelcomeCopy.ideas
+        XCTAssertEqual(ideas.map(\.title), ["Snap → Sell", "Ask Tag", "Haul"])
+        XCTAssertEqual(Set(ideas.map(\.icon)).count, ideas.count)
+    }
+
+    /// Only a purchase made on the paywall gets the welcome; a restore
+    /// closes the sheet as it always has.
+    @MainActor
+    func test_onlyAPurchaseIsWelcomed() async {
+        let purchased = PaywallViewModel()
+        await purchased.purchase(service: RestoreStub(), trigger: .settings)
+        XCTAssertTrue(purchased.isPurchaseComplete)
+        XCTAssertTrue(purchased.completedByPurchase)
+
+        let restored = PaywallViewModel()
+        let stub = RestoreStub()
+        stub.isSubscribed = true
+        await restored.restore(service: stub)
+        XCTAssertTrue(restored.isPurchaseComplete)
+        XCTAssertFalse(restored.completedByPurchase)
+    }
+
+    /// Source-inspected: the purchase holds the sheet on the welcome rather
+    /// than dismissing, and the welcome's one way out is the sheet's own
+    /// dismiss, so the presenter's onDismiss (a held scan resuming) runs the
+    /// same for the button as for a swipe.
+    func test_theWelcomeOnlyDelaysTheDismiss() throws {
+        let paywall = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("SnapWorth/Views/Paywall/PaywallView.swift"), encoding: .utf8)
+        XCTAssertTrue(paywall.contains("guard vm.completedByPurchase else {"))
+        XCTAssertTrue(paywall.contains("promisesReminder: welcomePromisesReminder) { dismiss() }"))
+        XCTAssertFalse(paywall.contains("interactiveDismissDisabled"),
+                       "a swipe must close the welcome like its button")
     }
 }
 
@@ -12407,13 +12759,28 @@ final class MarketplaceRegionDefaultTests: XCTestCase {
         let cases: [(String, Marketplace)] = [
             ("ro_RO", .olx), ("pl_PL", .olx), ("pt_PT", .olx),
             ("de_DE", .kleinanzeigen),
-            ("fr_FR", .vinted), ("es_ES", .vinted), ("it_IT", .vinted), ("nl_NL", .vinted),
+            ("fr_FR", .leboncoin), ("es_ES", .wallapop), ("it_IT", .subito),
+            ("nl_NL", .marktplaats), ("ja_JP", .mercariJP),
+            ("nl_BE", .vinted), ("fr_BE", .vinted), ("sv_SE", .vinted),
             ("zh_CN", .xianyu),
-            ("en_US", .ebay), ("en_GB", .ebay), ("de_AT", .ebay), ("ja_JP", .ebay),
+            ("en_US", .ebay), ("en_GB", .ebay), ("de_AT", .ebay),
+            // The region decides, not the language: English in France sells
+            // on leboncoin, and Spanish in the US on eBay.
+            ("en_FR", .leboncoin), ("es_US", .ebay),
         ]
         for (id, expected) in cases {
             XCTAssertEqual(Marketplace.regionDefault(locale: Locale(identifier: id)), expected, id)
         }
+    }
+
+    func test_pickerOrderLeadsWithTheRegionsOwn() {
+        let france = Marketplace.ordered(locale: Locale(identifier: "fr_FR"))
+        XCTAssertEqual(france.first, .leboncoin)
+        XCTAssertEqual(Set(france), Set(Marketplace.allCases))
+        XCTAssertEqual(france.count, Marketplace.allCases.count, "no marketplace twice")
+        XCTAssertEqual(Array(france.dropFirst()), Marketplace.allCases.filter { $0 != .leboncoin })
+        XCTAssertEqual(Marketplace.ordered(locale: Locale(identifier: "en_US")), Marketplace.allCases)
+        XCTAssertEqual(Marketplace.ordered(locale: Locale(identifier: "ja_JP")).first, .mercariJP)
     }
 
     func test_noRegionIsEBay() {
@@ -12822,8 +13189,8 @@ final class HeardAboutQuestionTests: XCTestCase {
         super.tearDown()
     }
 
-    func test_dueOnTheFirstThreeResultsOnly() {
-        for (count, due) in [(0, false), (1, true), (3, true), (4, false)] {
+    func test_dueOnTheFirstFourResultsOnly() {
+        for (count, due) in [(0, false), (1, true), (3, true), (4, true), (5, false)] {
             defaults.set(count, forKey: ScanTally.countKey)
             XCTAssertEqual(HeardAboutQuestion.isDue(defaults: defaults), due, "after \(count) scans")
         }

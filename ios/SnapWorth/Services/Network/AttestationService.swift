@@ -340,6 +340,11 @@ actor AttestationService {
             SupportMail.supportID = id
         }
         PaywallDefaultPlan.store(serverValue: decoded.paywallDefaultPlan)
+        if let arm = AfterFirstResultPaywall.store(serverValue: decoded.afterFirstResultPaywall) {
+            Analytics.shared.track(.afterFirstResultArmAssigned(arm: arm,
+                                                                isFirst: ScanTally.isFirstScan()))
+            RevenueCatObserver.setAfterFirstResultArm(arm)
+        }
         return token.value
     }
 
@@ -405,6 +410,10 @@ private struct TokenResponse: Decodable {
     /// type costs the default plan, never the mint that carries the token.
     let paywallDefaultPlan: String?
 
+    /// The paywall after the first result, from `/lever after_first_result`
+    /// (1.12.1). Absent while off. Read with `try?`, like the plan.
+    let afterFirstResultPaywall: String?
+
     enum CodingKeys: String, CodingKey {
         case accessToken = "access_token"
         case expiresIn = "expires_in"
@@ -412,6 +421,7 @@ private struct TokenResponse: Decodable {
         case freeScansRemaining = "free_scans_remaining"
         case supportID = "support_id"
         case paywallDefaultPlan = "paywall_default_plan"
+        case afterFirstResultPaywall = "after_first_result_paywall"
     }
 
     init(from decoder: Decoder) throws {
@@ -422,6 +432,8 @@ private struct TokenResponse: Decodable {
         freeScansRemaining = try c.decodeIfPresent(Int.self, forKey: .freeScansRemaining)
         supportID = try c.decodeIfPresent(String.self, forKey: .supportID)
         paywallDefaultPlan = try? c.decodeIfPresent(String.self, forKey: .paywallDefaultPlan)
+        afterFirstResultPaywall = try? c.decodeIfPresent(String.self,
+                                                         forKey: .afterFirstResultPaywall)
     }
 }
 

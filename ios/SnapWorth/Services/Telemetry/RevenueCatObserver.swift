@@ -51,18 +51,49 @@ enum RevenueCatObserver {
                 .build())
     }
 
+    /// The subscriber attributes a purchase is recorded with: which paywall
+    /// sold it, and this device's arm of the paywall-after-the-first-result
+    /// test while one runs, so trial starts and conversions can be read by
+    /// either in RevenueCat. Fixed values only — a `PaywallTrigger` raw value
+    /// and `treatment`/`control` — never anything about the user.
+    static func purchaseAttributes(trigger: PaywallTrigger,
+                                   afterFirstResult: AfterFirstResultPaywall?) -> [String: String] {
+        var attributes = [paywallTriggerAttribute: trigger.rawValue]
+        if let arm = afterFirstResult?.arm { attributes[afterFirstResultArmAttribute] = arm }
+        return attributes
+    }
+
+    static let paywallTriggerAttribute = "paywall_trigger"
+    static let afterFirstResultArmAttribute = "after_first_result_arm"
+
     /// Hands RevenueCat the result of a purchase the app made itself.
     ///
     /// Best-effort and never awaited by the purchase flow: a failure costs a
     /// chart entry, not a sale, and the SDK also picks up unrecorded StoreKit 2
     /// transactions by itself whenever the app becomes active.
-    static func record(_ result: Product.PurchaseResult) async {
+    ///
+    /// The attributes are set first: the SDK sends attributes it has not yet
+    /// synced with the transaction it posts, so the purchase arrives with the
+    /// trigger it was made from. A later purchase overwrites it, which is the
+    /// point — the attribute is the paywall that sold the latest one.
+    static func record(_ result: Product.PurchaseResult, trigger: PaywallTrigger) async {
         guard Purchases.isConfigured, Analytics.shared.isEnabled else { return }
+        Purchases.shared.attribution.setAttributes(
+            purchaseAttributes(trigger: trigger, afterFirstResult: AfterFirstResultPaywall.current))
         do {
             _ = try await Purchases.shared.recordPurchase(result)
         } catch {
             log.error("recordPurchase failed: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    /// A token moved this device into an arm of the paywall-after-the-first-
+    /// result test: recorded before any purchase, so RevenueCat can count
+    /// the arm's subscribers against its trials. Sent with the SDK's next
+    /// request.
+    static func setAfterFirstResultArm(_ arm: String) {
+        guard Purchases.isConfigured, Analytics.shared.isEnabled else { return }
+        Purchases.shared.attribution.setAttributes([afterFirstResultArmAttribute: arm])
     }
 
     /// After a restore: sends what is on the device without a sign-in prompt

@@ -52,7 +52,7 @@ OTHER_COMPANIES = {
     "ebay", "poshmark", "mercari", "depop", "vinted", "goodwill", "etsy",
     "grailed", "thredup", "kleinanzeigen", "olx", "wallapop", "facebook",
     "marketplace", "vestiaire", "leboncoin", "subito", "amazon", "craigslist",
-    "okazii", "闲鱼", "转转", "得物",
+    "okazii", "闲鱼", "转转", "得物", "marktplaats", "メルカリ", "めるかり",
     "bazoš", "bazos", "aukro", "sbazar", "tradera", "blocket", "sellpy", "dba",
     "trendsales", "guloggratis", "custojusto",
 }

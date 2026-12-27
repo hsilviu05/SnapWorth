@@ -151,7 +151,7 @@ struct HaulView: View {
             case .paywall(let trigger):
                 PaywallView(purchaseService: purchaseService, trigger: trigger)
             case .shareCard(let images, let format):
-                ActivityShareSheet(items: images, onComplete: { _ in
+                ActivityShareSheet(items: ShareCardLink.items(images, kind: .haul), onComplete: { _ in
                     Analytics.shared.track(.haulShared(format: format))
                 })
             case .shareDrafts(let text):
@@ -1039,7 +1039,7 @@ private struct HaulLotOfferSection: View {
                         .foregroundStyle(Color.snapWarmGray)
                     Spacer()
                     Menu {
-                        ForEach(Marketplace.allCases) { option in
+                        ForEach(Marketplace.ordered()) { option in
                             Button(option.displayName) {
                                 Haptics.selection()
                                 savedMarketplace = option.rawValue
@@ -1214,7 +1214,7 @@ private struct HaulDraftsSection: View {
 
             Picker("Marketplace", selection: $marketplace) {
                 Text("Choose a marketplace").tag(Marketplace?.none)
-                ForEach(Marketplace.allCases) { market in
+                ForEach(Marketplace.ordered()) { market in
                     Text(verbatim: market.displayName).tag(Marketplace?.some(market))
                 }
             }

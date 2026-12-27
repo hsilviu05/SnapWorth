@@ -2192,6 +2192,11 @@ details[open] .faq-x::after { transform: rotate(90deg); }
               <button type="button" class="tf-chip" data-mp="olx" aria-pressed="false">OLX</button>
               <button type="button" class="tf-chip" data-mp="kleinanzeigen" aria-pressed="false">Kleinanzeigen</button>
               <button type="button" class="tf-chip" data-mp="xianyu" aria-pressed="false"><span lang="zh-Hans">闲鱼</span> (Xianyu)</button>
+              <button type="button" class="tf-chip" data-mp="leboncoin" aria-pressed="false">leboncoin</button>
+              <button type="button" class="tf-chip" data-mp="wallapop" aria-pressed="false">Wallapop</button>
+              <button type="button" class="tf-chip" data-mp="subito" aria-pressed="false">Subito</button>
+              <button type="button" class="tf-chip" data-mp="marktplaats" aria-pressed="false">Marktplaats</button>
+              <button type="button" class="tf-chip" data-mp="mercariJP" aria-pressed="false"><span lang="ja">メルカリ</span> (Mercari Japan)</button>
             </div>
           </div>
           <div class="tf-inputs">
@@ -2280,7 +2285,7 @@ details[open] .faq-x::after { transform: rotate(90deg); }
           <a href="#pricing" class="tf-foot-cta">See pricing</a>
         </div>
         <div class="tf-foot-note">
-          Poshmark takes <strong>20%</strong>, or a flat <strong>$2.95</strong> on sales under $15. Mercari takes <strong>10%</strong>, Depop <strong>3.3% + $0.45</strong> and eBay <strong>13.6% + $0.40</strong> per order (<strong>$0.30</strong> on sales of <strong>$10</strong> or less). Vinted, Facebook Marketplace, OLX and Kleinanzeigen take no seller fee, and <span lang="zh-Hans">闲鱼</span> (Xianyu) takes none on an ordinary personal sale, so the only costs are the shop price and shipping. Rates are approximate and reviewed against each marketplace&rsquo;s published schedule.
+          Poshmark takes <strong>20%</strong>, or a flat <strong>$2.95</strong> on sales under $15. Mercari takes <strong>10%</strong>, Depop <strong>3.3% + $0.45</strong> and eBay <strong>13.6% + $0.40</strong> per order (<strong>$0.30</strong> on sales of <strong>$10</strong> or less). <span lang="ja">メルカリ</span> (Mercari Japan) takes <strong>10%</strong>. Vinted, Facebook Marketplace, OLX, Kleinanzeigen, leboncoin, Wallapop, Subito and Marktplaats take no seller fee, and <span lang="zh-Hans">闲鱼</span> (Xianyu) takes none on an ordinary personal sale, so the only costs are the shop price and shipping. Rates are approximate and reviewed against each marketplace&rsquo;s published schedule.
         </div>
       </div>
     </div>
@@ -2909,7 +2914,13 @@ details[open] .faq-x::after { transform: rotate(90deg); }
                 note: "\u95f2\u9c7c (Xianyu) takes no seller fee on an ordinary " +
                       "personal sale, so the only cost is what you paid and shipping." },
     kleinanzeigen: { pct: 0, fixed: 0, name: "Kleinanzeigen",
-                note: "Kleinanzeigen" + NO_FEE }
+                note: "Kleinanzeigen" + NO_FEE },
+    leboncoin: { pct: 0, fixed: 0, name: "leboncoin", note: "leboncoin" + NO_FEE },
+    wallapop:  { pct: 0, fixed: 0, name: "Wallapop",  note: "Wallapop" + NO_FEE },
+    subito:    { pct: 0, fixed: 0, name: "Subito",    note: "Subito" + NO_FEE },
+    marktplaats: { pct: 0, fixed: 0, name: "Marktplaats", note: "Marktplaats" + NO_FEE },
+    mercariJP: { pct: 0.10, fixed: 0, name: "\u30e1\u30eb\u30ab\u30ea (Mercari Japan)",
+                note: "\u30e1\u30eb\u30ab\u30ea (Mercari Japan) is charged at a flat 10%." }
   };
 
   /* The fee rule, the money parser and money formatting live in /flip.js,

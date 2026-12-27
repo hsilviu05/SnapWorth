@@ -6,7 +6,8 @@ authentic or better than its stated condition, so a draft that says "100%
 authentic" or "new with tags" on a "Good" item is a claim the user cannot
 stand behind. Marketplaces pull listings for it, and beside Legit check it
 reads like a certificate. A regex cannot catch it: drafts are written in
-English, German and Chinese, and paraphrase.
+English, German, Chinese, French, Spanish, Italian, Dutch and Japanese, and
+paraphrase.
 
 So, when enabled, `/listing` asks TypeSafe's Jev the two questions in
 `CLAIMS` about each draft, beside the scan it was written from. If either is

@@ -547,6 +547,10 @@ final class ResultViewModel {
             // listing — inflating the headline adoption metric for a brand-new
             // feature with exactly the cases where it didn't work.
             Analytics.shared.track(.listingGenerated(marketplace: requested.rawValue))
+            // A listing the user has seen is the feature used: no trial tip
+            // about it, and the trial's first listing counted.
+            TrialTip.markOpened(.listing)
+            TrialActivation.reportUse(.listing)
         } catch {
             // Same test on the failure path: a retry banner for a request the
             // user has already navigated away from is noise, and it would sit

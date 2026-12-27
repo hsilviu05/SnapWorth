@@ -260,6 +260,24 @@ enum AnalyticsEvent {
     /// `moment` says which moment of value asked (`ReviewPrompt.Moment`).
     case reviewPromptRequested(moment: ReviewPrompt.Moment)
 
+    // ── Trial activation (1.12.1) ────────────────────────────────────
+    /// The "You're in" screen after a purchase on the paywall. `is_trial`
+    /// says whether it started a free trial, which is what the screen dates.
+    case proWelcomeShown(isTrial: Bool)
+    /// A trial user used one of the three features that screen suggests,
+    /// for the first time on this install (`TrialActivation`). Read against
+    /// `purchase_completed`, it says whether a trial reached what it unlocks
+    /// before it was cancelled.
+    case trialActivationStep(step: TrialActivation.Step)
+
+    // ── Experiments ──────────────────────────────────────────────────
+    /// A token put this device in an arm of the paywall-after-the-first-
+    /// result A/B test (`/lever after_first_result split`), or moved it to
+    /// the other one. `arm` is `treatment` or `control`; `is_first` is
+    /// whether no scan has finished yet, the devices the test can still
+    /// reach. Sent when the arm changes, not on every token.
+    case afterFirstResultArmAssigned(arm: String, isFirst: Bool)
+
     // ── Stability (MetricKit) ────────────────────────────────────────
     /// A crash reported by MetricKit on a later launch. Signal and termination
     /// are both bucketed — never raw call stacks or termination text.
@@ -295,6 +313,16 @@ enum AnalyticsEvent {
     /// wire key, one of the fixed `ScanAPIResponse.CodingKeys`, never the
     /// value — so server-side type drift shows here before a user reports it.
     case scanFieldUndecodable(field: String)
+
+    /// `p` with `after_first_result_arm` added while this device is in an
+    /// arm of that A/B test (`AfterFirstResultPaywall.arm`).
+    static func withExperimentArms(_ p: [String: String],
+                                   afterFirstResult: AfterFirstResultPaywall? = AfterFirstResultPaywall.current)
+        -> [String: String] {
+        var p = p
+        if let arm = afterFirstResult?.arm { p["after_first_result_arm"] = arm }
+        return p
+    }
 
     /// The wire name sent off-device.
     var name: String {
@@ -368,6 +396,9 @@ enum AnalyticsEvent {
         case .planComparisonShown:  return "plan_comparison_shown"
         case .soldListingsOpened:   return "sold_listings_opened"
         case .reviewPromptRequested: return "review_prompt_requested"
+        case .proWelcomeShown:      return "pro_welcome_shown"
+        case .trialActivationStep:  return "trial_activation_step"
+        case .afterFirstResultArmAssigned: return "after_first_result_arm_assigned"
         case .persistentStoreFallback: return "persistent_store_fallback"
         case .certificatePinMismatch: return "certificate_pin_mismatch"
         case .scanFieldUndecodable: return "scan_field_undecodable"
@@ -403,23 +434,33 @@ enum AnalyticsEvent {
             return ["goal": goal]
         case let .reviewPromptRequested(moment):
             return ["moment": moment.rawValue]
+        case let .proWelcomeShown(isTrial):
+            return ["is_trial": String(isTrial)]
+        case let .trialActivationStep(step):
+            return ["step": step.rawValue]
         case let .dailyGuessPlayed(verdict, streak):
             return ["verdict": verdict, "streak": streak]
         // `default_plan` (#220): which plan the paywall preselected, so each
         // arm of the trial experiment can be read from these events alone.
+        // `after_first_result_arm` likewise, only while that test runs.
         case let .paywallViewed(trigger, isFirst):
-            return ["trigger": trigger.rawValue, "is_first": String(isFirst),
-                    "default_plan": PaywallDefaultPlan.current.rawValue]
+            return Self.withExperimentArms(
+                ["trigger": trigger.rawValue, "is_first": String(isFirst),
+                 "default_plan": PaywallDefaultPlan.current.rawValue])
         case let .ledgerPaywallHit(trigger), let .paywallDismissed(trigger):
             return ["trigger": trigger.rawValue]
         case let .purchaseStarted(productID, isFirst, trigger),
              let .purchaseCompleted(productID, isFirst, trigger):
-            return ["product_id": productID, "is_first": String(isFirst),
-                    "trigger": trigger.rawValue,
-                    "default_plan": PaywallDefaultPlan.current.rawValue]
+            return Self.withExperimentArms(
+                ["product_id": productID, "is_first": String(isFirst),
+                 "trigger": trigger.rawValue,
+                 "default_plan": PaywallDefaultPlan.current.rawValue])
         case let .purchaseFailed(productID, reason, trigger):
-            return ["product_id": productID, "reason": reason, "trigger": trigger.rawValue,
-                    "default_plan": PaywallDefaultPlan.current.rawValue]
+            return Self.withExperimentArms(
+                ["product_id": productID, "reason": reason, "trigger": trigger.rawValue,
+                 "default_plan": PaywallDefaultPlan.current.rawValue])
+        case let .afterFirstResultArmAssigned(arm, isFirst):
+            return ["arm": arm, "is_first": String(isFirst)]
         case let .entitlementSyncFailed(reason):
             return ["reason": reason]
         case let .shareCardShared(activityType):
@@ -665,9 +706,70 @@ enum PaywallTrigger: String, CaseIterable {
     case fixItem = "fix_item"
     /// The locked "Profit by outcome" card in Thrift Flip (1.11).
     case flipOutcomes = "flip_outcomes"
+    /// The paywall that opens by itself as a free user's first result
+    /// closes, while the operator's `/lever after_first_result` says so
+    /// (1.12.1, `AfterFirstResultPaywall`). Not `.onboarding`, the one
+    /// removed in 1.8.2: that had no trial timeline, and the two rows are
+    /// read against each other.
+    case afterFirstResult = "after_first_result"
 }
 
 // ═══════════════════════════════════════════════════════════════════
+// MARK: - Trial activation
+
+/// The first use, during a free trial, of each feature the "You're in"
+/// screen suggests — `trial_activation_step`, once per step per install.
+///
+/// None of the last 21 trials converted and most were cancelled on the day
+/// they started, and nothing said whether those trials ever reached anything
+/// Pro does. The trial is read from what `StoreKitPurchaseService` last saw
+/// rather than threaded to each call site: Ask Tag's sheet has no purchase
+/// service, and a stored end date also stops counting by itself once the
+/// trial is over, whether or not the app was opened since.
+enum TrialActivation {
+    enum Step: String, CaseIterable {
+        /// A Snap → Sell listing generated.
+        case listing
+        /// Tag answered a question.
+        case askTag = "ask_tag"
+        /// Haul mode opened.
+        case haul
+    }
+
+    static let trialEndKey = "trial_activation_trial_end"
+
+    static func usedKey(_ step: Step) -> String { "trial_activation_\(step.rawValue)" }
+
+    /// The active free trial's end, or nil when there is none — from every
+    /// entitlement refresh.
+    static func noteTrial(endDate: Date?, defaults: UserDefaults = .standard) {
+        if let endDate {
+            defaults.set(endDate, forKey: trialEndKey)
+        } else {
+            defaults.removeObject(forKey: trialEndKey)
+        }
+    }
+
+    /// The event a use of `step` now should send, or nil: outside a trial,
+    /// or not the first in-trial use. A use outside a trial spends nothing,
+    /// so someone who tried Haul before subscribing is still counted when
+    /// they use it in the trial.
+    ///
+    /// Pure apart from `defaults`, for the tests.
+    static func record(_ step: Step, now: Date = Date(),
+                       defaults: UserDefaults = .standard) -> AnalyticsEvent? {
+        guard let end = defaults.object(forKey: trialEndKey) as? Date, end > now,
+              !defaults.bool(forKey: usedKey(step))
+        else { return nil }
+        defaults.set(true, forKey: usedKey(step))
+        return .trialActivationStep(step: step)
+    }
+
+    static func reportUse(_ step: Step) {
+        if let event = record(step) { Analytics.shared.track(event) }
+    }
+}
+
 // MARK: - Analytics facade (gated, no-op until configured)
 // ═══════════════════════════════════════════════════════════════════
 

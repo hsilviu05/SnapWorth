@@ -60,7 +60,7 @@ struct DailyGuessView: View {
         .onAppear { if !played { focused = true } }
         .sheet(item: Binding(get: { shareImage.map(ShareImage.init) },
                              set: { shareImage = $0?.image })) { item in
-            ActivityShareSheet(items: [item.image]) { _ in
+            ActivityShareSheet(items: ShareCardLink.items([item.image], kind: .guess)) { _ in
                 Analytics.shared.track(.guessCardShared(style: "daily"))
             }
         }

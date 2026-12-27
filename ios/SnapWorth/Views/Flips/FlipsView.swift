@@ -617,7 +617,7 @@ struct FlipsView: View {
     private func shareMonth() {
         guard let card = vm.renderMonthCard(allResults) else { return }
         shareOnComplete = { _ in Analytics.shared.track(.ledgerMonthShared) }
-        shareItems = [card]
+        shareItems = ShareCardLink.items([card], kind: .month)
         showShare = true
     }
 
