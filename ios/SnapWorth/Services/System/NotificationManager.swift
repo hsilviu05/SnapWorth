@@ -7,7 +7,8 @@ import SwiftData
 extension Notification.Name {
     static let snapOpenFlips    = Notification.Name("snapOpenFlips")
     static let snapOpenSettings = Notification.Name("snapOpenSettings")
-    /// The trial tip's two destinations, on the Scan tab (`TrialTip`).
+    /// Two of the trial tip's destinations, on the Scan tab (`TrialTip`).
+    /// The listing tip's is My Finds, `snapWidgetOpenHistory`.
     static let snapOpenHaul     = Notification.Name("snapOpenHaul")
     static let snapOpenRack     = Notification.Name("snapOpenRack")
 }
@@ -572,8 +573,8 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     ///
     /// It names a feature the trial already includes, never a price or an
     /// upgrade — guideline 4.5.4 needs a separate opt-in for promotional
-    /// notifications, and this is the trial's own content. No tip once Haul
-    /// and Rack have both been opened.
+    /// notifications, and this is the trial's own content. No tip once a
+    /// listing has been generated and Haul and Rack have both been opened.
     private func syncTrialTip(endDate: Date) async {
         guard let tip = TrialTip.next(),
               let fireDate = Self.trialTipDate(endDate: endDate, now: Date())
@@ -1582,9 +1583,16 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 // MARK: - Trial tip
 
 /// The Pro feature the trial tip points to: the first of these the user has
-/// not opened. Both are on the Scan tab, behind a button a new subscriber has
-/// no reason to try before they know what it does.
+/// not opened. Haul and Rack are on the Scan tab, behind a button a new
+/// subscriber has no reason to try before they know what it does. The
+/// listing is first because it is what a find is for, and it sits folded
+/// under "Tailor for a marketplace" on a result.
+///
+/// The order is the declaration order (`next`), and the raw values are the
+/// notification's `route`, so a pending tip from an earlier build still
+/// opens what it named.
 enum TrialTip: String, CaseIterable {
+    case listing
     case haul
     case rack
 
@@ -1603,6 +1611,8 @@ enum TrialTip: String, CaseIterable {
 
     var body: String {
         switch self {
+        case .listing:
+            return String(localized: "Your trial includes ready-to-post listings: open a find in My Finds and tap Tailor for a marketplace.")
         case .haul:
             return String(localized: "Your trial includes Haul mode: snap item after item and watch the total add up.")
         case .rack:
@@ -1610,10 +1620,13 @@ enum TrialTip: String, CaseIterable {
         }
     }
 
-    /// Where a tap on the tip goes. `ScanView` opens the feature, or its
-    /// paywall if the trial has ended by then.
+    /// Where a tap on the tip goes. `ScanView` opens Haul or Rack, or its
+    /// paywall if the trial has ended by then. A listing is written from a
+    /// find, so its tip opens My Finds — the route the weekly digest already
+    /// uses — rather than a find the app would have to pick for the user.
     var destination: Notification.Name {
         switch self {
+        case .listing: return .snapWidgetOpenHistory
         case .haul: return .snapOpenHaul
         case .rack: return .snapOpenRack
         }

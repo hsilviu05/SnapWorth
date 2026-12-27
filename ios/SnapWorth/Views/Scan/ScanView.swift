@@ -216,7 +216,10 @@ struct ScanView: View {
         // Every way in, the mode switcher's, a purchase's and the tip's: a
         // feature that has been opened gets no tip.
         .onChange(of: showHaul) { _, open in
-            if open { TrialTip.markOpened(.haul) }
+            if open {
+                TrialTip.markOpened(.haul)
+                TrialActivation.reportUse(.haul)
+            }
         }
         // What's New and the Free vs Pro table wait for a scan to finish:
         // presented from above this tab, either would drop its result sheet.

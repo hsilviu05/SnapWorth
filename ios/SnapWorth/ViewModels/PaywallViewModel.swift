@@ -55,6 +55,10 @@ final class PaywallViewModel {
     /// the way out has to be as visible as the way in.
     let showCloseButton = true
     var isPurchaseComplete: Bool = false
+    /// Whether `isPurchaseComplete` came from a purchase made here rather
+    /// than a restore. Only a purchase gets the "You're in" welcome: someone
+    /// restoring already has Pro and is on their way somewhere.
+    private(set) var completedByPurchase = false
 
     /// Point the selection at a plan StoreKit actually returned.
     ///
@@ -120,6 +124,8 @@ final class PaywallViewModel {
         do {
             switch try await service.purchase(productID: selectedProductID, trigger: trigger) {
             case .completed:
+                // Before the flag the view watches, so it reads both together.
+                completedByPurchase = true
                 isPurchaseComplete = true
             case .pending:
                 // Ask to Buy or an SCA challenge. Dismissing here — which is

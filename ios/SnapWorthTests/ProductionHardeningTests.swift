@@ -11930,6 +11930,8 @@ final class TrialTipTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
 
+        XCTAssertEqual(TrialTip.next(defaults: defaults), .listing)
+        TrialTip.markOpened(.listing, defaults: defaults)
         XCTAssertEqual(TrialTip.next(defaults: defaults), .haul)
         TrialTip.markOpened(.haul, defaults: defaults)
         XCTAssertEqual(TrialTip.next(defaults: defaults), .rack)
@@ -11948,7 +11950,15 @@ final class TrialTipTests: XCTestCase {
         }
     }
 
+    /// A pending tip's `route` is its raw value, so renaming one would strand
+    /// a tip already scheduled by an earlier build.
+    func test_theRoutesAreStable() {
+        XCTAssertEqual(TrialTip.allCases.map(\.rawValue), ["listing", "haul", "rack"])
+    }
+
     func test_eachTipOpensItsOwnFeature() {
+        // A listing is written from a find: the tip opens My Finds.
+        XCTAssertEqual(TrialTip.listing.destination, .snapWidgetOpenHistory)
         XCTAssertEqual(TrialTip.haul.destination, .snapOpenHaul)
         XCTAssertEqual(TrialTip.rack.destination, .snapOpenRack)
     }
@@ -11964,6 +11974,10 @@ final class TrialTipTests: XCTestCase {
         let tabs = try source("SnapWorth/Views/MainTabView.swift")
         XCTAssertTrue(tabs.contains("publisher(for: .snapOpenHaul)"))
         XCTAssertTrue(tabs.contains("publisher(for: .snapOpenRack)"))
+        XCTAssertTrue(tabs.contains("publisher(for: .snapWidgetOpenHistory)"))
+        let result = try source("SnapWorth/ViewModels/ResultViewModel.swift")
+        XCTAssertTrue(result.contains("TrialTip.markOpened(.listing)"),
+                      "a generated listing must end the listing tip")
         let manager = try source("SnapWorth/Services/System/NotificationManager.swift")
         XCTAssertTrue(manager.contains("await syncTrialTip(endDate: endDate)"))
         XCTAssertTrue(manager.contains("[Self.trialID, Self.trialTipID]"),
@@ -11975,6 +11989,155 @@ final class TrialTipTests: XCTestCase {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .appendingPathComponent(path), encoding: .utf8)
+    }
+}
+
+// MARK: - Pro welcome and trial activation (1.12.1)
+
+final class TrialActivationTests: XCTestCase {
+    private func withDefaults(_ body: (UserDefaults) throws -> Void) throws {
+        let name = "TrialActivationTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        try body(defaults)
+    }
+
+    func test_wireNamesAndParameters() {
+        XCTAssertEqual(AnalyticsEvent.proWelcomeShown(isTrial: true).name, "pro_welcome_shown")
+        XCTAssertEqual(AnalyticsEvent.proWelcomeShown(isTrial: true).parameters, ["is_trial": "true"])
+        XCTAssertEqual(AnalyticsEvent.proWelcomeShown(isTrial: false).parameters, ["is_trial": "false"])
+        let cases: [(TrialActivation.Step, String)] = [
+            (.listing, "listing"), (.askTag, "ask_tag"), (.haul, "haul"),
+        ]
+        for (step, raw) in cases {
+            let event = AnalyticsEvent.trialActivationStep(step: step)
+            XCTAssertEqual(event.name, "trial_activation_step")
+            XCTAssertEqual(event.parameters, ["step": raw])
+        }
+    }
+
+    func test_eachStepIsCountedOnceDuringATrial() throws {
+        try withDefaults { defaults in
+            let now = Date(timeIntervalSince1970: 1_800_000_000)
+            TrialActivation.noteTrial(endDate: now.addingTimeInterval(3 * 86_400), defaults: defaults)
+            for step in TrialActivation.Step.allCases {
+                XCTAssertNotNil(TrialActivation.record(step, now: now, defaults: defaults), "\(step)")
+                XCTAssertNil(TrialActivation.record(step, now: now, defaults: defaults),
+                             "\(step) counted twice")
+            }
+        }
+    }
+
+    /// Outside a trial nothing is sent and nothing is spent: a use before
+    /// the trial still leaves the trial's first use to count.
+    func test_aUseOutsideATrialIsNotCountedAndSpendsNothing() throws {
+        try withDefaults { defaults in
+            let now = Date(timeIntervalSince1970: 1_800_000_000)
+            XCTAssertNil(TrialActivation.record(.haul, now: now, defaults: defaults), "no trial")
+
+            TrialActivation.noteTrial(endDate: now.addingTimeInterval(-60), defaults: defaults)
+            XCTAssertNil(TrialActivation.record(.haul, now: now, defaults: defaults), "trial over")
+
+            TrialActivation.noteTrial(endDate: now.addingTimeInterval(86_400), defaults: defaults)
+            XCTAssertNotNil(TrialActivation.record(.haul, now: now, defaults: defaults))
+
+            TrialActivation.noteTrial(endDate: nil, defaults: defaults)
+            XCTAssertNil(defaults.object(forKey: TrialActivation.trialEndKey))
+        }
+    }
+
+    /// Source-inspected: each step is reported where the feature is
+    /// actually used, and the trial is recorded where StoreKit reads it.
+    func test_theStepsAreReportedWhereEachFeatureIsUsed() throws {
+        func source(_ path: String) throws -> String {
+            try String(contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent().deletingLastPathComponent()
+                .appendingPathComponent(path), encoding: .utf8)
+        }
+        XCTAssertTrue(try source("SnapWorth/ViewModels/ResultViewModel.swift")
+            .contains("TrialActivation.reportUse(.listing)"))
+        XCTAssertTrue(try source("SnapWorth/Views/Result/AskTagView.swift")
+            .contains("TrialActivation.reportUse(.askTag)"))
+        XCTAssertTrue(try source("SnapWorth/Views/Scan/ScanView.swift")
+            .contains("TrialActivation.reportUse(.haul)"))
+        XCTAssertTrue(try source("SnapWorth/Services/Purchases/StoreKitPurchaseService.swift")
+            .contains("TrialActivation.noteTrial(endDate: trialEnd)"))
+    }
+}
+
+final class ProWelcomeTests: XCTestCase {
+    private let end = Date(timeIntervalSince1970: 1_800_000_000)
+
+    func test_aPaidStartIsNotDated() {
+        let summary = ProWelcomeCopy.summary(trialEnd: nil, promisesReminder: true)
+        XCTAssertEqual(summary, "Everything in Pro is unlocked. Here's where to start.")
+    }
+
+    /// The trial's end, by the system's format, and how to leave before the
+    /// charge. The reminder only when it was allowed.
+    func test_aTrialSaysWhenItEndsAndPromisesAReminderOnlyWhenAllowed() {
+        var format = Date.FormatStyle(date: .abbreviated, time: .shortened)
+        format.timeZone = TimeZone(identifier: "UTC")!
+        let quiet = ProWelcomeCopy.summary(trialEnd: end, promisesReminder: false, format: format)
+        XCTAssertTrue(quiet.contains(end.formatted(format)))
+        XCTAssertTrue(quiet.contains("at least 24 hours before"))
+        XCTAssertFalse(quiet.contains("reminder"))
+
+        let reminded = ProWelcomeCopy.summary(trialEnd: end, promisesReminder: true, format: format)
+        XCTAssertTrue(reminded.hasSuffix("We'll send you a reminder before then."))
+    }
+
+    func test_aReminderIsPromisedOnlyWhenItCanArrive() {
+        let now = end.addingTimeInterval(-3 * 86_400)
+        XCTAssertTrue(ProWelcomeCopy.promisesReminder(trialRemindersOn: true, authorized: true,
+                                                      endDate: end, now: now))
+        XCTAssertFalse(ProWelcomeCopy.promisesReminder(trialRemindersOn: false, authorized: true,
+                                                       endDate: end, now: now), "toggle off")
+        XCTAssertFalse(ProWelcomeCopy.promisesReminder(trialRemindersOn: true, authorized: false,
+                                                       endDate: end, now: now), "not allowed")
+        XCTAssertFalse(ProWelcomeCopy.promisesReminder(trialRemindersOn: true, authorized: true,
+                                                       endDate: end,
+                                                       now: end.addingTimeInterval(-3_600)),
+                       "the warning's moment has passed")
+    }
+
+    /// Three things, each a feature that exists, with an icon VoiceOver
+    /// skips and a unique id for the list.
+    func test_threeIdeasEachNamedOnce() {
+        let ideas = ProWelcomeCopy.ideas
+        XCTAssertEqual(ideas.map(\.title), ["Snap → Sell", "Ask Tag", "Haul"])
+        XCTAssertEqual(Set(ideas.map(\.icon)).count, ideas.count)
+    }
+
+    /// Only a purchase made on the paywall gets the welcome; a restore
+    /// closes the sheet as it always has.
+    @MainActor
+    func test_onlyAPurchaseIsWelcomed() async {
+        let purchased = PaywallViewModel()
+        await purchased.purchase(service: RestoreStub(), trigger: .settings)
+        XCTAssertTrue(purchased.isPurchaseComplete)
+        XCTAssertTrue(purchased.completedByPurchase)
+
+        let restored = PaywallViewModel()
+        let stub = RestoreStub()
+        stub.isSubscribed = true
+        await restored.restore(service: stub)
+        XCTAssertTrue(restored.isPurchaseComplete)
+        XCTAssertFalse(restored.completedByPurchase)
+    }
+
+    /// Source-inspected: the purchase holds the sheet on the welcome rather
+    /// than dismissing, and the welcome's one way out is the sheet's own
+    /// dismiss, so the presenter's onDismiss (a held scan resuming) runs the
+    /// same for the button as for a swipe.
+    func test_theWelcomeOnlyDelaysTheDismiss() throws {
+        let paywall = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("SnapWorth/Views/Paywall/PaywallView.swift"), encoding: .utf8)
+        XCTAssertTrue(paywall.contains("guard vm.completedByPurchase else {"))
+        XCTAssertTrue(paywall.contains("promisesReminder: welcomePromisesReminder) { dismiss() }"))
+        XCTAssertFalse(paywall.contains("interactiveDismissDisabled"),
+                       "a swipe must close the welcome like its button")
     }
 }
 

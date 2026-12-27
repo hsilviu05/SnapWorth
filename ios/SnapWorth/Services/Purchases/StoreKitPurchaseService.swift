@@ -483,6 +483,7 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
         }
         setSubscribed(active)
         trialEndDate = trialEnd
+        TrialActivation.noteTrial(endDate: trialEnd)
 
         // Push proof of purchase to the backend so it can lift the free-scan
         // quota. Purchase, restore and the transaction listener always send.
