@@ -867,21 +867,6 @@
       margin-bottom: 40px;
       position: relative;
     }
-    .btn-primary-light {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--on-band);
-      color: #1C1410;
-      font-size: 15px;
-      font-weight: 600;
-      padding: 14px 28px;
-      border-radius: 12px;
-      text-decoration: none;
-      transition: opacity 0.15s, transform 0.12s;
-      position: relative;
-    }
-    .btn-primary-light:hover { opacity: 0.9; transform: translateY(-1px); }
 
     /* ── Footer ───────────────────────────────────────────────────── */
     footer {
@@ -1193,9 +1178,13 @@ a:focus-visible, button:focus-visible, summary:focus-visible, label:focus-within
 .hd-actions { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
 /* The site's base `a` rule underlines links; these are buttons and a jump
    affordance, not prose links. */
-.hd-cta, .hd-jump, .tf-foot-cta { text-decoration: none; }
-.hd-cta { display: inline-flex; align-items: center; gap: 10px; background: var(--terra-fill);
-  color: #fff; font-size: 16px; font-weight: 600; padding: 16px 28px; border-radius: 999px; }
+.hd-jump, .tf-foot-cta { text-decoration: none; }
+/* Apple's own badge (app-store-badge.svg, from developer.apple.com's marketing
+   guidelines), unaltered; its guidelines forbid a home-made badge or the
+   standalone Apple logo. 52px tall, above Apple's 40px on-screen minimum. */
+.store-badge { display: inline-block; position: relative; line-height: 0; border-radius: 9px; transition: transform .15s; }
+.store-badge img { display: block; width: 156px; height: 52px; }
+.store-badge:hover { transform: translateY(-1px); }
 .hd-jump { font-size: 15px; font-weight: 500; color: rgba(250,247,244,.66);
   border-bottom: 1px solid rgba(250,247,244,.3); padding-bottom: 3px; }
 
@@ -1806,7 +1795,7 @@ details[open] .faq-x::after { transform: rotate(90deg); }
           <p class="hd-lede">Photograph an item on the rack. SnapWorth returns an AI-estimated resale range, then Thrift Flip tells you the most to pay for it and what&rsquo;s left after the marketplace takes its cut, while you&rsquo;re still holding the thing.</p>
 
           <div class="hd-actions">
-            <a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=site_hero&amp;mt=8" data-ct="site_hero" class="hd-cta"><svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg> Download on the App Store</a>
+            <a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=site_hero&amp;mt=8" data-ct="site_hero" class="store-badge"><img src="/app-store-badge.svg" width="156" height="52" alt="Download on the App Store"></a>
             <a href="#thrift-flip" class="hd-jump">Do the math yourself &darr;</a>
           </div>
 
@@ -2517,10 +2506,7 @@ details[open] .faq-x::after { transform: rotate(90deg); }
   <div class="cta-dark" data-tag-tour="6" data-tag-tip="That&rsquo;s the tour! Your next great find is waiting.">
     <h2>Your next great find<br>is waiting. <em>Know its worth.</em></h2>
     <p>Join thrift flippers who price smarter.</p>
-    <a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=site_cta&amp;mt=8" data-ct="site_cta" class="btn-primary-light">
-      <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-      Download on the App Store
-    </a>
+    <a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=site_cta&amp;mt=8" data-ct="site_cta" class="store-badge"><img src="/app-store-badge.svg" width="156" height="52" alt="Download on the App Store"></a>
   </div>
 
   </main>
@@ -2561,7 +2547,6 @@ details[open] .faq-x::after { transform: rotate(90deg); }
     <span>Free &middot; 1 scan a day &middot; iPhone</span>
   </div>
   <a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=site_mobile_cta&amp;mt=8" data-ct="site_mobile_cta" class="mcta-btn">
-    <svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
     Get the app
   </a>
 </div>
