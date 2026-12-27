@@ -590,7 +590,7 @@ ITEMS = [
     # narrower: those play on /guess but not in the app. Leave the flag out,
     # or set it True, to put an item in the games.
     dict(slug='maison-margiela-replica-sneakers', name='Maison Margiela Replica Sneakers', cat='Shoes', in_game=False,
-         intro="Maison Margiela's Replica is a copy of the German Army Trainer, a plain leather and suede trainer with a gum sole. "
+         intro="Maison Margiela's Replica is a reissue of the German Army Trainer, a plain leather and suede trainer with a gum sole. "
                "Replica is the model's real name, not a sign of a fake, and used pairs sell for far more than other GAT-style shoes.",
          conditions=[('Like new / box and dust bag', '$280–$400'), ('Good', '$180–$270'), ('Worn / scuffed or yellowed sole', '$120–$170')],
          factors=['Low top or high top, and leather, suede or canvas', 'Creasing and scuffs on the white leather', 'Gum sole wear and darkening', 'Box, dust bag and spare laces included', 'Size (Margiela sizes are European; give the US size too)'],
@@ -955,6 +955,10 @@ GUIDE_PHOTOS = {
     "vera-bradley-bag": (640, 457, "A blue and white patterned Vera Bradley shoulder bag with a smaller pouch and an open wallet in front"),
     "vitamix-blender": (480, 640, "A black Vitamix 5200 blender with a tall clear jar on a kitchen counter"),
     "yeti-rambler-tumbler": (480, 640, "A stainless steel YETI Rambler tumbler standing in beach sand"),
+    # The owner's photos, chosen on 2026-12-27 for the homepage; not openly
+    # licensed (source "owner" in guide_photos.json), so captioned without one.
+    "maison-margiela-replica-sneakers": (367, 275, "Burgundy suede and leather Maison Margiela Replica sneakers with a gum sole"),
+    "stone-island-hoodie": (480, 640, "A grey Stone Island hoodie with the compass badge on the left sleeve"),
 }
 
 def photo_credits():
@@ -972,6 +976,9 @@ def photo_html(item):
     c = photo_credits()[slug]
     w, h, alt = GUIDE_PHOTOS[slug]
     e = html.escape
+    if c.get("source") == "owner":
+        return (f'<figure class="find"><img src="/finds/{slug}.webp" width="{w}" height="{h}" fetchpriority="high" alt="{e(alt)}">'
+                f'<figcaption>Photo: {e(c["author"])}</figcaption></figure>\n')
     lic = (f'<a href="{e(c["license_url"])}" target="_blank" rel="noopener license">{e(c["license"])}</a>'
            if c.get("license_url") else e(c["license"]))
     # The photo is in the first screen at every width and is the page's LCP

@@ -10,6 +10,13 @@ Wikimedia Commons images, the same ones the app's Daily Guess uses, with the
 author and licence in `tools/daily_guess_photos.json`. The guides the app has no
 round for, and the Stanley one, have theirs in `seo/guide_photos.json`. Each is
 credited where it appears on the page; a new photo needs that credit too.
+Two photos are the exception: `maison-margiela-replica-sneakers` and
+`stone-island-hoodie` are photos the owner chose on 2026-12-27 for the homepage
+(as in the 1.12.1 App Store screenshots), with `"source": "owner"` in
+`seo/guide_photos.json`. They are not openly licensed, so they are captioned
+"Photo: SnapWorth" with no licence, and were saved with their metadata
+(location included) stripped and cropped below the model's face. If a rights
+holder asks, swap them for openly licensed photos and the captions follow.
 The /worth hubs show each guide's `<slug>-thumb.webp`, a 160 px centre crop of
 its photo, with one credits line for all of them; a new entry in `GUIDE_PHOTOS`
 needs both files.
