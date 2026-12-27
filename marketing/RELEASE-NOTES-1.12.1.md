@@ -25,10 +25,16 @@ Record the archive commit and Organizer's date below.
 | **Paywall:** the free trial as three dated steps (today, the reminder, the charge). Starting a trial asks for notifications if iOS has not been asked (45) | Free, eligible for the trial |
 | Pop-ups kept apart: a launch pop-up is the only one of the visit, and the reminder alert and the rating request never come around the same result (45) | — |
 | What's New sheet for 1.12.1 (4 rows) | Once, after updating |
+| **Experiment, off:** the paywall opens once as the first result closes, for an account that can take the trial, when `/lever after_first_result` says so (trigger `after_first_result`). It claims the result's ask, so the reminder alert waits for the second result. Skipped if a paywall was already opened (46) | Free, eligible for the trial |
 
 ### Ships with the server
 
-Nothing. No backend change.
+`/lever after_first_result` (`on`, `split`, `off`; off until set), sent on the
+token as `after_first_result_paywall` to builds 46 and later only, and
+`after_first_result` counted as a paywall trigger. Deploy before 46 reaches
+anyone; it changes nothing until the lever is set. The privacy policy's
+RevenueCat paragraph names the two new attributes (both copies, dated
+December 27, 2026).
 
 ### Privacy
 
@@ -37,7 +43,12 @@ Settings are moved, not shortened. App Privacy label unchanged. The AI consent
 is the same screen with the same text, now onboarding's last page; nothing is
 sent before it is agreed to (guideline 5.1.2(i)). New analytics values only:
 `reminder_opt_in` and `notification_permission_answered` gain `priming`,
-`daily_guess` and `trial` as sources.
+`daily_guess` and `trial` as sources; `after_first_result_arm_assigned`
+(`arm`, `is_first`) and `after_first_result_arm` on the paywall and purchase
+events while a split runs (46). RevenueCat, already sent the purchase, now
+also gets two fixed-value subscriber attributes: `paywall_trigger` and, during
+a split, `after_first_result_arm` (46). Nothing about the user; label
+unchanged.
 
 ### TestFlight — What to Test
 
@@ -74,6 +85,8 @@ Please test on this build:
 - [ ] Paywall, yearly selected, account that can take the trial: three steps with the right dates; monthly selected, or trial already used: no steps.
 - [ ] Sandbox trial with notifications never asked: iOS asks as the paywall closes.
 - [ ] Page 2 and the paywall in German and at the largest accessibility text size.
+- [ ] Paywall after the first result (46), with `/lever after_first_result on` set and the app relaunched (a new token): fresh install, sandbox account that can take the trial, close the first result without tapping the Pro card → the paywall opens with the trial steps, and no reminder alert; close the second result → the reminder alert. Fresh install again, open the Pro card's paywall, close it and the result → nothing opens. Lever off: nothing opens. Set the lever back to off afterwards.
+- [ ] Purchase from it in sandbox: RevenueCat's customer page shows `paywall_trigger = after_first_result`.
 
 ---
 

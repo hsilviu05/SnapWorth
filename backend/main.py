@@ -1794,7 +1794,7 @@ def privacy():
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy Policy — SnapWorth</title><style>{_STYLE}</style></head><body>
 <h1>Privacy Policy</h1>
-<p>Last updated: December 13, 2026</p>
+<p>Last updated: December 27, 2026</p>
 <p>SnapWorth ("we", "our", or "us") operates the SnapWorth mobile application.
 This page informs you of our policies regarding the collection, use, and
 disclosure of personal data when you use our Service.</p>
@@ -1933,8 +1933,10 @@ a random identifier its software creates for your install, your device's
 identifier for vendor (an identifier Apple gives one developer's apps on a
 device, not the advertising identifier), your device model, operating system and
 app version, language settings and App Store country. If you subscribe, it also
-receives Apple's signed record of your purchase, described above. It never
-receives photos, item names or scan results, or your name, email address or
+receives Apple's signed record of your purchase, described above, and which
+screen in the app you subscribed from. While we test a change to the app, it
+also receives which of the versions being compared your install is shown. It
+never receives photos, item names or scan results, or your name, email address or
 payment details, and it is not used to track you across other apps or websites.
 Turning analytics off in Settings turns it off too, from the next time the app
 starts. When we started using RevenueCat, our server also sent it, once,

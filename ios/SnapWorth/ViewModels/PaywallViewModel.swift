@@ -35,6 +35,95 @@ enum PaywallDefaultPlan: String {
     }
 }
 
+/// The paywall after the first result, as the operator's
+/// `/lever after_first_result` set it for this device (1.12.1). The server
+/// sends it on every token as `after_first_result_paywall`: `on`, or under a
+/// split this device's arm, from a hash of its subject so it keeps the arm
+/// across tokens. Absent is off, which is how the release ships.
+///
+/// What it decides is `isDue`; ScanView presents it.
+enum AfterFirstResultPaywall: String {
+    case on
+    case treatment
+    case control
+
+    private static let key = "afterFirstResultPaywall"
+    /// Set once it has been presented: once per install.
+    static let shownKey = "afterFirstResultPaywallShown"
+    /// Set whenever any paywall comes on screen (`PaywallViewModel.didAppear`),
+    /// so a user who opened one from the first result's Pro card, or from
+    /// anywhere else before it closed, is not shown another as it closes.
+    static let paywallViewedKey = "snapworth_paywall_ever_viewed"
+
+    /// Whether this device is shown the paywall.
+    var shows: Bool { self != .control }
+
+    /// The A/B arm, for analytics and RevenueCat: nil under plain `on`,
+    /// which is not a test.
+    var arm: String? {
+        switch self {
+        case .on:        return nil
+        case .treatment: return "treatment"
+        case .control:   return "control"
+        }
+    }
+
+    /// The last value a token carried; nil (off) when none did.
+    static var current: AfterFirstResultPaywall? {
+        UserDefaults.standard.string(forKey: key).flatMap(Self.init(rawValue:))
+    }
+
+    /// From each token response. Absent or unknown clears it, as
+    /// `PaywallDefaultPlan.store`: the lever's "off" is the absent field.
+    /// Returns the arm to report when it changed (`armToReport`).
+    @discardableResult
+    static func store(serverValue: String?) -> String? {
+        let before = current
+        let after = serverValue.flatMap(Self.init(rawValue:))
+        if let after {
+            UserDefaults.standard.set(after.rawValue, forKey: key)
+        } else {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+        return armToReport(before: before, after: after)
+    }
+
+    /// The arm to send `after_first_result_arm_assigned` for: the new one,
+    /// when a token moved the device into an arm or across to the other.
+    /// Nothing when it stayed put, so the event counts devices, not tokens.
+    static func armToReport(before: AfterFirstResultPaywall?,
+                            after: AfterFirstResultPaywall?) -> String? {
+        guard let arm = after?.arm, arm != before?.arm else { return nil }
+        return arm
+    }
+
+    /// Whether to present it as the result sheet closes.
+    ///
+    /// - A free user whose first result this was (`completedScans == 1`),
+    ///   once per install.
+    /// - Only while the lever shows it to this device.
+    /// - Only when StoreKit says this account can take the free trial: the
+    ///   paywall's trial timeline is the reason it is back. The 1.8.2 one,
+    ///   without it, had 100 views and no trial.
+    /// - Not when a paywall has been on screen already: the first result's
+    ///   Pro card is the same offer, asked for.
+    ///
+    /// `AskPacing` is asked after this, so it does not stack with a launch
+    /// pop-up or the notification prompt.
+    static func isDue(lever: AfterFirstResultPaywall?, isPro: Bool, completedScans: Int,
+                      trialEligible: Bool, alreadyShown: Bool, paywallViewed: Bool) -> Bool {
+        guard let lever, lever.shows else { return false }
+        return !isPro && completedScans == 1 && trialEligible && !alreadyShown && !paywallViewed
+    }
+
+    /// Whether any plan StoreKit returned offers this account a free trial.
+    /// The intro offer is only there when StoreKit said it is eligible
+    /// (`StoreKitPurchaseService.buildPricing`).
+    static func trialEligible(_ pricing: [String: PlanPricing]) -> Bool {
+        pricing.values.contains { $0.introductoryOffer?.isFree == true }
+    }
+}
+
 @MainActor
 @Observable
 final class PaywallViewModel {
@@ -88,6 +177,7 @@ final class PaywallViewModel {
 
     /// The paywall came on screen: `paywall_viewed` is sent.
     func didAppear(trigger: PaywallTrigger) {
+        UserDefaults.standard.set(true, forKey: AfterFirstResultPaywall.paywallViewedKey)
         // `isFirstRun`, not `isFirstScan`: both first-run paywalls open
         // after the first result has been recorded.
         Analytics.shared.track(.paywallViewed(trigger: trigger, isFirst: ScanTally.isFirstRun()))

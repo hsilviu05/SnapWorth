@@ -261,6 +261,26 @@ final class AskPacingTests: XCTestCase {
         pacing.appReturned()
         XCTAssertFalse(pacing.claim(.review, scans: 1))
     }
+
+    /// The paywall after the first result is claimed first as that result
+    /// closes, so the notification prompt waits for the next one.
+    func test_thePaywallAfterTheFirstResultHoldsTheNotificationPromptBack() {
+        var pacing = AskPacing()
+        XCTAssertTrue(pacing.claim(.paywall, scans: 1))
+        XCTAssertFalse(pacing.claim(.notifications, scans: 1))
+        XCTAssertFalse(pacing.claim(.review, scans: 1))
+        XCTAssertTrue(pacing.claim(.notifications, scans: 2))
+    }
+
+    func test_thePaywallWaitsBehindALaunchPopUpAndAnEarlierAsk() {
+        var launched = AskPacing()
+        XCTAssertTrue(launched.claim(.launch, scans: 0))
+        XCTAssertFalse(launched.claim(.paywall, scans: 1))
+
+        var asked = AskPacing()
+        XCTAssertTrue(asked.claim(.notifications, scans: 1))
+        XCTAssertFalse(asked.claim(.paywall, scans: 1))
+    }
 }
 
 // MARK: - Onboarding ends in the AI consent (1.12.1)

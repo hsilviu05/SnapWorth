@@ -1566,6 +1566,114 @@ final class PaywallSelectionTests: XCTestCase {
     }
 }
 
+// MARK: - The paywall after the first result (1.12.1)
+//
+// An experiment that ships off: shown only when a token's
+// `after_first_result_paywall` says so, once, to a free user whose first
+// result just closed and who can take the trial.
+
+@MainActor
+final class AfterFirstResultPaywallTests: XCTestCase {
+    private func isDue(lever: AfterFirstResultPaywall? = .on, isPro: Bool = false,
+                       completedScans: Int = 1, trialEligible: Bool = true,
+                       alreadyShown: Bool = false, paywallViewed: Bool = false) -> Bool {
+        AfterFirstResultPaywall.isDue(lever: lever, isPro: isPro, completedScans: completedScans,
+                                      trialEligible: trialEligible, alreadyShown: alreadyShown,
+                                      paywallViewed: paywallViewed)
+    }
+
+    func test_itIsDueOnlyOnTheFirstResultOfAnEligibleFreeUser() {
+        XCTAssertTrue(isDue())
+        XCTAssertTrue(isDue(lever: .treatment))
+        XCTAssertFalse(isDue(isPro: true))
+        XCTAssertFalse(isDue(completedScans: 2), "only the first result")
+        XCTAssertFalse(isDue(completedScans: 0))
+        XCTAssertFalse(isDue(trialEligible: false), "the trial timeline is why it is back")
+        XCTAssertFalse(isDue(alreadyShown: true), "once per install")
+        XCTAssertFalse(isDue(paywallViewed: true), "the Pro card already opened one")
+    }
+
+    func test_itShipsOffAndTheControlArmNeverSeesIt() {
+        XCTAssertFalse(isDue(lever: nil))
+        XCTAssertFalse(isDue(lever: .control))
+    }
+
+    func test_theStoredLeverFollowsTheLastToken() {
+        defer { AfterFirstResultPaywall.store(serverValue: nil) }
+        AfterFirstResultPaywall.store(serverValue: nil)
+        XCTAssertNil(AfterFirstResultPaywall.current)
+        AfterFirstResultPaywall.store(serverValue: "treatment")
+        XCTAssertEqual(AfterFirstResultPaywall.current, .treatment)
+        AfterFirstResultPaywall.store(serverValue: "always")
+        XCTAssertNil(AfterFirstResultPaywall.current, "an unknown value is off")
+        AfterFirstResultPaywall.store(serverValue: "on")
+        AfterFirstResultPaywall.store(serverValue: nil)
+        XCTAssertNil(AfterFirstResultPaywall.current, "the lever was switched off")
+    }
+
+    func test_anArmIsReportedWhenItChangesAndNotOnEveryToken() {
+        XCTAssertEqual(AfterFirstResultPaywall.armToReport(before: nil, after: .treatment), "treatment")
+        XCTAssertEqual(AfterFirstResultPaywall.armToReport(before: .treatment, after: .control), "control")
+        XCTAssertNil(AfterFirstResultPaywall.armToReport(before: .control, after: .control))
+        XCTAssertNil(AfterFirstResultPaywall.armToReport(before: nil, after: .on), "on is not a test")
+        XCTAssertNil(AfterFirstResultPaywall.armToReport(before: .treatment, after: nil))
+    }
+
+    func test_eligibilityIsAFreeTrialStoreKitOffered() {
+        XCTAssertTrue(AfterFirstResultPaywall.trialEligible(MockPurchaseService.samplePricing))
+        let noOffer = PlanPricing(productID: Config.yearlyProductID, displayPrice: "$39.99",
+                                  displayPricePerWeek: nil, introductoryOffer: nil,
+                                  savingsPercent: nil)
+        XCTAssertFalse(AfterFirstResultPaywall.trialEligible([Config.yearlyProductID: noOffer]))
+        XCTAssertFalse(AfterFirstResultPaywall.trialEligible([:]), "unknown is ineligible")
+    }
+
+    func test_itsTriggerIsItsOwnRowAndLeadsWithTheOffer() {
+        XCTAssertEqual(PaywallTrigger.afterFirstResult.rawValue, "after_first_result")
+        XCTAssertNotEqual(PaywallTrigger.afterFirstResult, .onboarding)
+        XCTAssertNotEqual(PaywallTrigger.afterFirstResult, .firstResult)
+        XCTAssertNil(PaywallCopy.pitch(for: .afterFirstResult))
+    }
+
+    func test_theArmRidesOnPaywallAndPurchaseEventsOnlyDuringASplit() {
+        let base = ["trigger": "scan_limit"]
+        let control = AnalyticsEvent.withExperimentArms(base, afterFirstResult: .control)
+        XCTAssertEqual(control["after_first_result_arm"], "control")
+        let treatment = AnalyticsEvent.withExperimentArms(base, afterFirstResult: .treatment)
+        XCTAssertEqual(treatment["after_first_result_arm"], "treatment")
+        XCTAssertEqual(AnalyticsEvent.withExperimentArms(base, afterFirstResult: .on), base)
+        XCTAssertEqual(AnalyticsEvent.withExperimentArms(base, afterFirstResult: nil), base)
+    }
+
+    func test_theAssignmentEventCarriesOnlyFixedValues() {
+        let event = AnalyticsEvent.afterFirstResultArmAssigned(arm: "treatment", isFirst: true)
+        XCTAssertEqual(event.name, "after_first_result_arm_assigned")
+        XCTAssertEqual(event.parameters, ["arm": "treatment", "is_first": "true"])
+    }
+
+    func test_revenueCatGetsTheTriggerAndTheArm() {
+        XCTAssertEqual(RevenueCatObserver.purchaseAttributes(trigger: .afterFirstResult,
+                                                             afterFirstResult: .treatment),
+                       ["paywall_trigger": "after_first_result",
+                        "after_first_result_arm": "treatment"])
+        XCTAssertEqual(RevenueCatObserver.purchaseAttributes(trigger: .scanLimit,
+                                                             afterFirstResult: nil),
+                       ["paywall_trigger": "scan_limit"])
+    }
+
+    /// Source-level: presented from the result sheet's close, paced, and
+    /// before the notification prompt that runs on the same close.
+    func test_theScanScreenPresentsItBeforeTheNotificationPrompt() throws {
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("SnapWorth/Views/Scan/ScanView.swift"), encoding: .utf8)
+        let paywall = try XCTUnwrap(source.range(of: "AskPacing.claim(.paywall)"))
+        let priming = try XCTUnwrap(source.range(of: "AskPacing.claim(.notifications)"))
+        XCTAssertLessThan(paywall.lowerBound, priming.lowerBound)
+        XCTAssertTrue(source.contains("vm.paywallTrigger = .afterFirstResult"))
+    }
+}
+
 // MARK: - Paywall pricing
 //
 // Prices were hardcoded as "$39.99/yr" etc., so every non-US storefront showed a

@@ -186,6 +186,11 @@ class TokenResponse(BaseModel):
     # return this model exclude None, so the response is byte-for-byte what
     # it was before the field, and a build before 1.5.2 ignores it anyway.
     paywall_default_plan: Literal["yearly", "monthly"] | None = None
+    # The paywall after the first result, from `/lever after_first_result`
+    # (1.12.1): `on`, or under a split this device's arm, `treatment` or
+    # `control`. Absent while off and for builds before 1.12.1, like the
+    # plan above.
+    after_first_result_paywall: Literal["on", "treatment", "control"] | None = None
 
 
 class EntitlementRequest(BaseModel):
@@ -303,6 +308,7 @@ async def _issue_token(subject: str, device_token: str | None,
         support_id=auditlog.pseudonymise(subject),
         # `build`: a split A/B test enrols only builds that read the field.
         paywall_default_plan=await levers.paywall_default_plan(subject, build),
+        after_first_result_paywall=await levers.after_first_result_paywall(subject, build),
     )
 
 
