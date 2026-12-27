@@ -16,8 +16,9 @@ Checked, per marketplace:
 - the note the calculator prints under the arithmetic names those figures, or
   says "no seller fee" when there are none;
 - the prose footnote under the calculator names the same figures;
-- /thrift-flip-calculator: one option per marketplace the app charges a fee
-  on, each carrying the app's rate, and its text naming the figures;
+- /thrift-flip-calculator: one option per marketplace with a /fees page (the
+  US sites it is written for), each carrying the app's rate, and its text
+  naming the figures;
 - each generated /fees page (#228): its calculator's data attributes are the
   app's rate, its text names the app's figures, and its worked examples are
   the app's rule applied to their prices.
@@ -209,9 +210,10 @@ def topic_calc_problems(app: dict[str, Fee]) -> list[str]:
         elif web != app[value]:
             problems.append(f"{where}: the app charges {value} {app[value]!r}, "
                             f"the calculator {web!r}")
-    charging = {k for k, f in app.items() if f.pct or f.fixed or f.flat}
+    import build_fees   # here, not at the top: build_fees imports this module
+    charging = {k for k in build_fees.PUBLISHED if k in app}
     if missing := sorted(charging - seen):
-        problems.append(f"{where}: no option for {', '.join(missing)}, which the app charges a fee on")
+        problems.append(f"{where}: no option for {', '.join(missing)}, which has a /fees page")
     text = html.unescape(re.sub(r"<[^>]+>", " ", page))
     for key in sorted(charging & seen):
         if missing := [f for f in figures(app[key]) if f not in text]:

@@ -405,19 +405,18 @@ NO_FEE_KEY = "none"
 
 
 def calc_options(fees: dict[str, Fee]) -> list[tuple[str, str, Fee, str]]:
-    """(key, name, fee, note): every marketplace the app charges a fee on, then none.
+    """(key, name, fee, note): every marketplace with a fee page, then none.
 
-    Every marketplace with a rate must have a name, from its fee page; one the
-    app adds without a page fails the build here rather than showing a key.
+    The page is written for US sellers, so it offers the marketplaces the
+    /fees pages cover (build_fees.PUBLISHED, all US sites) and leaves out the
+    app's other regions' sites, such as Mercari Japan. A published marketplace
+    the app no longer has fails the build rather than showing no rate.
     """
     out = []
-    for key, fee in fees.items():
-        if not (fee.pct or fee.fixed or fee.flat):
-            continue
-        meta = build_fees.PUBLISHED.get(key)
-        if meta is None:
-            raise SystemExit(f"build_topics: the app charges a fee on {key}, which has no "
-                             "name in build_fees.PUBLISHED; publish its fee page first")
+    for key, meta in build_fees.PUBLISHED.items():
+        fee = fees.get(key)
+        if fee is None:
+            raise SystemExit(f"build_topics: {key} has a fee page but is not in the app's table")
         note = build_fees.rule(meta["name"], fee) + " " + meta["extra"]
         out.append((key, meta["name"], fee, note))
     out.append((NO_FEE_KEY, "No seller fee (local sale)", Fee(Decimal(0), Decimal(0), None),
