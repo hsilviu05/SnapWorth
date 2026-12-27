@@ -361,4 +361,22 @@ ITEMS = {
         conditions=['Excelentă / 12 inci sau D5', 'Bună, 10 inci', 'Pătată / foarte zgâriată'],
         factors=['Linia (D3 în trei straturi, D5 și Copper Core)', 'Mărimea (8, 10 sau 12 inci)', 'Fundul drept, nedeformat', 'Pete și zgârieturi pe suprafața de gătit', 'Capacul inclus'],
         faqs=[('Se vinde o tigaie All-Clad pătată?', 'Da. All-Clad spune că petele curcubeu de la căldură sunt frecvente și se șterg cu puțin oțet, iar pentru petele arse recomandă o pastă de bicarbonat de sodiu. Curăță tigaia înainte s-o fotografiezi.'), ('Cum știu ce linie All-Clad am?', 'Caută marcajul ștanțat pe fundul tigăii. All-Clad trece D3 și D5 din inox printre liniile fabricate în fabrica sa din Canonsburg, Pennsylvania, iar linia din aluminiu anodizat dur apare ca fabricată în China.')]),
+    'maison-margiela-replica-sneakers': dict(
+        name='Sneakers Maison Margiela Replica',
+        title='Cât valorează niște Maison Margiela Replica la revânzare?',
+        h1='Cât valorează niște sneakers Maison Margiela Replica la revânzare?',
+        intro='Replica de la Maison Margiela este o copie a German Army Trainer, pantoful de antrenament al armatei germane: un sneaker simplu din piele și piele întoarsă, cu talpă din cauciuc natural. „Replica” e numele real al modelului, nu un semn de fals, iar perechile purtate se vând mult mai scump decât alți pantofi în stil GAT.',
+        conditions=['Ca noi / cu cutie și săculeț', 'Bun', 'Purtați / zgâriați sau cu talpa închisă la culoare'],
+        factors=['Model jos sau înalt, și piele, piele întoarsă sau pânză', 'Cute și zgârieturi pe pielea albă', 'Uzura și închiderea la culoare a tălpii de cauciuc', 'Cutia, săculețul și șireturile de rezervă incluse', 'Mărimea (Margiela folosește mărimi europene)'],
+        faqs=[('Sunt falși pantofii Maison Margiela Replica?', 'Nu. Replica e numele pantofului. Linia Replica de la Margiela copiază piese care existau deja, iar acesta copiază German Army Trainer, așa că pe o pereche originală scrie „Replica”. Există totuși Replica contrafăcuți, dar asta e altă discuție.'),
+              ('Cum deosebesc niște Margiela Replica originali de un fals?', 'Verifică cele patru cusături albe din spatele călcâiului, eticheta numerotată Margiela cu 22 încercuit, mențiunea „Made in Italy” și calitatea pielii întoarse și a tălpii de cauciuc. Compară totul cu fotografiile unei perechi despre care știi sigur că e originală și arată clar fiecare detaliu în anunț.')]),
+    'stone-island-hoodie': dict(
+        name='Hanorac Stone Island',
+        title='Cât valorează un hanorac Stone Island la revânzare?',
+        h1='Cât valorează un hanorac Stone Island la revânzare?',
+        intro='Un hanorac Stone Island se revinde datorită ecusonului cu busolă, petecul prins cu nasturi pe mâneca stângă. Cu ecusonul și o culoare nedecolorată, hanoracele purtate își păstrează o bună parte din prețul de la nou; fără ecuson se vând mult mai ieftin.',
+        conditions=['Ca nou / cu ecuson și etichete', 'Bun', 'Purtat / decolorat'],
+        factors=['Ecusonul cu busolă de pe mâneca stângă și cei doi nasturi ai lui', 'Decolorarea culorii vopsite în produs', 'Scame, pete și uzura manșetelor și a tivului', 'Etichetele interioare și codul de autenticitate prezente', 'Mărimea și culoarea'],
+        faqs=[('Mai valorează ceva un hanorac Stone Island fără ecuson?', 'Da, dar mult mai puțin. Ecusonul e primul lucru la care se uită cumpărătorii, iar fără el hanoracul inspiră mai puțină încredere și se vinde mai greu. Dacă mai ai ecusonul, prinde-l la loc înainte să faci fotografiile.'),
+              ('Cum arăt că hanoracul meu Stone Island e original?', 'Fotografiază ecusonul în față și în spate, cei doi nasturi, eticheta de la gât și etichetele interioare, inclusiv codul de autenticitate la piesele recente. Pe acestea le cer cumpărătorii mai întâi.')]),
 }

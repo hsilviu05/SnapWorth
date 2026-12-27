@@ -361,4 +361,22 @@ ITEMS = {
         conditions=['Ottimo / 12 pollici o D5', 'Buono, 10 pollici', 'Scolorita / molto graffiata'],
         factors=['Linea (D3 a tre strati, D5 e Copper Core)', 'Misura (8, 10 o 12 pollici)', 'Fondo piatto e non deformato', 'Macchie e graffi sulla superficie di cottura', 'Coperchio incluso'],
         faqs=[('Una padella All-Clad macchiata si vende ancora?', "Sì. All-Clad dice che gli aloni iridescenti dovuti al calore sono normali e si tolgono con un po' di aceto, e consiglia una pasta di bicarbonato per le macchie di bruciato. Pulisci la padella prima di fotografarla."), ('Come capisco quale linea All-Clad ho?', "Cerca un marchio sul fondo della padella. All-Clad elenca le D3 e D5 in acciaio inox tra le linee prodotte nel suo stabilimento di Canonsburg, in Pennsylvania, mentre la sua linea in alluminio anodizzato duro è indicata come prodotta in Cina.")]),
+    'maison-margiela-replica-sneakers': dict(
+        name='Sneaker Maison Margiela Replica',
+        title='Quanto valgono delle Maison Margiela Replica usate?',
+        h1='Quanto valgono delle sneaker Maison Margiela Replica usate?',
+        intro="La Replica di Maison Margiela è una copia della German Army Trainer, la scarpa da allenamento dell'esercito tedesco: una sneaker semplice in pelle e scamosciato con suola in gomma. «Replica» è il vero nome del modello, non un segno di falso, e le paia usate si vendono a molto più delle altre scarpe in stile GAT.",
+        conditions=['Come nuove / con scatola e sacchetto', 'Buono', 'Usate / segnate o con suola scurita'],
+        factors=['Bassa o alta, e pelle, scamosciato o tela', 'Pieghe e segni sulla pelle bianca', 'Usura e scurimento della suola in gomma', 'Scatola, sacchetto e lacci di ricambio inclusi', 'Taglia (Margiela usa le taglie europee)'],
+        faqs=[('Le Maison Margiela Replica sono false?', "No. Replica è il nome della scarpa. La linea Replica di Margiela copia capi che esistevano già, e questa copia la German Army Trainer, quindi un paio originale riporta la scritta «Replica». Esistono comunque Replica contraffatte, ma è un'altra questione."),
+              ('Come riconosco delle Margiela Replica originali da un falso?', "Controlla i quattro punti bianchi sul retro del tallone, l'etichetta numerata di Margiela con il 22 cerchiato, la scritta «Made in Italy» e la qualità dello scamosciato e della suola in gomma. Confronta tutto con le foto di un paio che sai essere originale e mostra ogni dettaglio chiaramente nel tuo annuncio.")]),
+    'stone-island-hoodie': dict(
+        name='Felpa con cappuccio Stone Island',
+        title='Quanto vale una felpa Stone Island usata?',
+        h1='Quanto vale una felpa con cappuccio Stone Island usata?',
+        intro="Una felpa con cappuccio Stone Island si rivende grazie al badge con la bussola, la toppa abbottonata sulla manica sinistra. Con il badge e un colore non sbiadito, le felpe usate conservano una buona parte del prezzo da nuove; senza il badge si vendono a molto meno.",
+        conditions=['Come nuova / con badge ed etichette', 'Buono', 'Usata / sbiadita'],
+        factors=['Il badge con la bussola sulla manica sinistra e i suoi due bottoni', 'Scolorimento del colore tinto in capo', 'Pallini, macchie e usura di polsini e fondo', 'Etichette interne e codice di autenticità presenti', 'Taglia e colore'],
+        faqs=[('Una felpa Stone Island senza badge vale ancora qualcosa?', "Sì, ma molto meno. Il badge è la prima cosa che guardano gli acquirenti, e senza di esso una felpa ispira meno fiducia e si vende con più fatica. Se hai ancora il badge, riabbottonalo prima di fare le foto."),
+              ('Come dimostro che la mia felpa Stone Island è originale?', "Fotografa il badge davanti e dietro, i suoi due bottoni, l'etichetta del collo e le etichette interne, compreso il codice di autenticità sui capi recenti. Sono le prime cose che chiedono gli acquirenti.")]),
 }

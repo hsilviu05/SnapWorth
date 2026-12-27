@@ -131,5 +131,31 @@
     "attribution_required": true,
     "description": "Cold Beverage placed on public beach",
     "why_chosen": "Steel Rambler tumbler with the embossed YETI logo, clearly in use."
+  },
+  {
+    "slug": "maison-margiela-replica-sneakers",
+    "source": "owner",
+    "file_page_url": null,
+    "image_url": null,
+    "license": null,
+    "license_url": null,
+    "author": null,
+    "attribution_required": false,
+    "cropped": true,
+    "description": "Burgundy suede and leather Maison Margiela Replica sneakers with a gum sole, worn with light jeans",
+    "why_chosen": "The owner's choice (2026-12-27), the same pair as the 1.12.1 App Store screenshots. Not openly licensed; location data stripped."
+  },
+  {
+    "slug": "stone-island-hoodie",
+    "source": "owner",
+    "file_page_url": null,
+    "image_url": null,
+    "license": null,
+    "license_url": null,
+    "author": null,
+    "attribution_required": false,
+    "cropped": true,
+    "description": "Grey Stone Island hooded sweatshirt with the compass badge on the left sleeve",
+    "why_chosen": "The owner's choice (2026-12-27), as in the 1.12.1 App Store screenshots. Not openly licensed; cropped below the model's face, location data stripped."
   }
 ]

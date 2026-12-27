@@ -156,6 +156,8 @@ def credits(text: dict, names: dict, photos: dict) -> str:
     e = html.escape
     parts = []
     for slug, c in photos.items():
+        if c.get("source") == "owner":      # no known author or licence to credit
+            continue
         licence = (f'<a href="{e(c["license_url"])}" target="_blank" rel="noopener license">{e(c["license"])}</a>'
                    if c.get("license_url") else e(c["license"]))
         parts.append(f'{e(names[slug])}: <a href="{e(c["file_page_url"])}" target="_blank" rel="noopener">'
