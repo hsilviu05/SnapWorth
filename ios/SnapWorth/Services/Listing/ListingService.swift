@@ -7,7 +7,14 @@ import Foundation
 /// that is where most users are (#54). OLX and Vinted stay for the European
 /// third of the user base. Xianyu is last and is the reason the Chinese
 /// localization could ship at all — China was 12% of installs with nowhere in
-/// this list to sell.
+/// this list to sell. The five after Kleinanzeigen are each one country's
+/// default secondhand site: France (the largest download country, which had
+/// only Vinted here, a clothes site), Spain, Italy, the Netherlands and
+/// Japan. `ordered(locale:)` moves the region's own one to the front.
+///
+/// `mercariJP` is a separate company's separate site from `mercari`, with its
+/// own fees, voice and language, so it is its own case rather than a region
+/// of the US one.
 enum Marketplace: String, CaseIterable, Identifiable {
     case ebay
     case poshmark
@@ -18,6 +25,11 @@ enum Marketplace: String, CaseIterable, Identifiable {
     case olx
     case xianyu
     case kleinanzeigen
+    case leboncoin
+    case wallapop
+    case subito
+    case marktplaats
+    case mercariJP = "mercari_jp"
 
     var id: String { rawValue }
 
@@ -35,6 +47,13 @@ enum Marketplace: String, CaseIterable, Identifiable {
         case .olx:      return "OLX"
         case .xianyu:   return "闲鱼"
         case .kleinanzeigen: return "Kleinanzeigen"
+        case .leboncoin:     return "leboncoin"
+        case .wallapop:      return "Wallapop"
+        case .subito:        return "Subito"
+        case .marktplaats:   return "Marktplaats"
+        // In katakana, as Xianyu is in hanzi: it is how the app is named on a
+        // Japanese phone, and it keeps the two Mercari chips apart.
+        case .mercariJP:     return "メルカリ"
         }
     }
 
@@ -50,6 +69,11 @@ enum Marketplace: String, CaseIterable, Identifiable {
         case .olx:      return "cart.fill"
         case .xianyu:   return "fish.fill"
         case .kleinanzeigen: return "newspaper.fill"
+        case .leboncoin:     return "house.fill"
+        case .wallapop:      return "mappin.and.ellipse"
+        case .subito:        return "bolt.fill"
+        case .marktplaats:   return "storefront.fill"
+        case .mercariJP:     return "shippingbox.circle.fill"
         }
     }
 
@@ -65,7 +89,9 @@ enum Marketplace: String, CaseIterable, Identifiable {
         // via `webSellURL` open their apps when installed.
         // Xianyu publishes no scheme this file can cite, and it does not
         // guess at one.
-        case .poshmark, .mercari, .depop, .vinted, .olx, .xianyu, .kleinanzeigen:
+        // Nor do the five European and Japanese additions.
+        case .poshmark, .mercari, .depop, .vinted, .olx, .xianyu, .kleinanzeigen,
+             .leboncoin, .wallapop, .subito, .marktplaats, .mercariJP:
             return nil
         }
     }
@@ -91,6 +117,12 @@ enum Marketplace: String, CaseIterable, Identifiable {
         case .xianyu:   return URL(string: "https://www.goofish.com/")!
         case .kleinanzeigen:
             return URL(string: "https://www.kleinanzeigen.de/")!
+        // Each site's own front page, for the reason given for OLX above.
+        case .leboncoin:   return URL(string: "https://www.leboncoin.fr/")!
+        case .wallapop:    return URL(string: "https://es.wallapop.com/")!
+        case .subito:      return URL(string: "https://www.subito.it/")!
+        case .marktplaats: return URL(string: "https://www.marktplaats.nl/")!
+        case .mercariJP:   return URL(string: "https://jp.mercari.com/")!
         }
     }
 
@@ -102,13 +134,30 @@ enum Marketplace: String, CaseIterable, Identifiable {
     /// private seller. Austria, Switzerland and the UK are left on eBay rather
     /// than guessed: their usual answers (willhaben, Ricardo) are not in
     /// this list, and the UK splits between eBay and Vinted.
+    ///
+    /// France, Spain, Italy and the Netherlands start on their own general
+    /// classifieds site rather than Vinted: SnapWorth values everything
+    /// secondhand, not only clothes, and leboncoin, Wallapop, Subito and
+    /// Marktplaats are where a private seller there lists a lamp or a
+    /// console. Belgium stays on Vinted — its Marktplaats is 2dehands, which
+    /// is not in this list.
     static func regionDefault(locale: Locale = .current) -> Marketplace {
         switch locale.region?.identifier {
         case "DE":
             return .kleinanzeigen
+        case "FR":
+            return .leboncoin
+        case "ES":
+            return .wallapop
+        case "IT":
+            return .subito
+        case "NL":
+            return .marktplaats
+        case "JP":
+            return .mercariJP
         case "RO", "PL", "PT", "BG", "UA", "KZ":
             return .olx
-        case "FR", "ES", "IT", "NL", "BE", "LU", "LT", "LV", "CZ", "SK", "HU",
+        case "BE", "LU", "LT", "LV", "CZ", "SK", "HU",
              "HR", "SI", "SE", "DK", "FI", "IE", "GR":
             return .vinted
         case "CN":
@@ -116,6 +165,15 @@ enum Marketplace: String, CaseIterable, Identifiable {
         default:
             return .ebay
         }
+    }
+
+    /// Chip and menu order for the phone's region: `regionDefault` first, then
+    /// the rest in declaration order. Fourteen chips scroll, and a picker that
+    /// starts selected on leboncoin should not start with it ten chips off
+    /// screen. Unchanged from `allCases` wherever the default is eBay.
+    static func ordered(locale: Locale = .current) -> [Marketplace] {
+        let first = regionDefault(locale: locale)
+        return [first] + allCases.filter { $0 != first }
     }
 }
 
@@ -385,6 +443,31 @@ actor ListingAPIClient {
             description = "\(input.itemName), \(input.condition.kleinanzeigenPhrase). "
                 + "Abholung bevorzugt, Versand nach Absprache. "
                 + "Privatverkauf, keine Rücknahme oder Garantie."
+        // The five below are single-country marketplaces too, so each mock ad
+        // is in its country's language, like the two above.
+        case .leboncoin:
+            title = String(input.itemName.prefix(80))
+            description = "\(input.itemName), \(input.condition.leboncoinPhrase). "
+                + "Remise en main propre de préférence, envoi possible. "
+                + "N'hésite pas à me contacter pour plus d'infos."
+        case .wallapop:
+            title = String(input.itemName.prefix(80))
+            description = "\(input.itemName), \(input.condition.wallapopPhrase). "
+                + "Entrega en mano o envío por Wallapop. Cualquier duda, pregúntame."
+        case .subito:
+            title = String(input.itemName.prefix(80))
+            description = "\(input.itemName), \(input.condition.subitoPhrase). "
+                + "Consegna a mano o spedizione. Per info scrivimi pure."
+        case .marktplaats:
+            title = String(input.itemName.prefix(80))
+            description = "\(input.itemName), \(input.condition.marktplaatsPhrase). "
+                + "Ophalen of verzenden in overleg. Vragen? Stuur gerust een bericht."
+        case .mercariJP:
+            // メルカリ's item name field takes 40 characters at most
+            // (help.jp.mercari.com/guide/articles/62/), not eBay's 80.
+            title = String(input.itemName.prefix(Self.mercariJPTitleMax))
+            description = "\(input.itemName)です。商品の状態：\(input.condition.mercariJPPhrase)。"
+                + "詳細は写真をご確認ください。ご質問はお気軽にどうぞ。"
         }
 
         return GeneratedListing(
@@ -393,6 +476,9 @@ actor ListingAPIClient {
             category: input.category, marketplace: marketplace
         )
     }
+
+    /// メルカリ's limit on an item name; the backend caps its titles to the same.
+    static let mercariJPTitleMax = 40
 
     private static func double(_ d: Decimal) -> Double {
         NSDecimalNumber(decimal: d).doubleValue

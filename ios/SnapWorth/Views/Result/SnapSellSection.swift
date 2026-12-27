@@ -128,10 +128,11 @@ struct SnapSellSection: View {
 
     private var marketplacePicker: some View {
         // Seven marketplaces no longer fit as equal-width capsules on an
-        // iPhone, so the row scrolls; US platforms come first (see `Marketplace`).
+        // iPhone, so the row scrolls; the region's own marketplace comes first,
+        // then the US platforms (see `Marketplace.ordered`).
         ScrollView(.horizontal, showsIndicators: false) {
           HStack(spacing: 8) {
-            ForEach(Marketplace.allCases) { marketplace in
+            ForEach(Marketplace.ordered()) { marketplace in
                 let selected = vm.selectedMarketplace == marketplace
                 Button {
                     Haptics.selection()

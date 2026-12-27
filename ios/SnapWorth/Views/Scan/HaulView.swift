@@ -1039,7 +1039,7 @@ private struct HaulLotOfferSection: View {
                         .foregroundStyle(Color.snapWarmGray)
                     Spacer()
                     Menu {
-                        ForEach(Marketplace.allCases) { option in
+                        ForEach(Marketplace.ordered()) { option in
                             Button(option.displayName) {
                                 Haptics.selection()
                                 savedMarketplace = option.rawValue
@@ -1214,7 +1214,7 @@ private struct HaulDraftsSection: View {
 
             Picker("Marketplace", selection: $marketplace) {
                 Text("Choose a marketplace").tag(Marketplace?.none)
-                ForEach(Marketplace.allCases) { market in
+                ForEach(Marketplace.ordered()) { market in
                     Text(verbatim: market.displayName).tag(Marketplace?.some(market))
                 }
             }

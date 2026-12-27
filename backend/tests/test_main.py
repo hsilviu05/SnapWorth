@@ -765,13 +765,48 @@ class TestListingEndpoint:
         assert r.json()["listing_price"] == MOCK_LISTING_JSON["listing_price"]
 
     def test_all_supported_marketplaces_accepted(self):
-        for mkt in ["ebay", "poshmark", "mercari", "depop", "vinted", "facebook", "olx"]:
+        # Every key the app's `Marketplace` sends, named, so a dropped entry
+        # fails here rather than as a 400 on a phone.
+        app_keys = {"ebay", "poshmark", "mercari", "depop", "vinted", "facebook", "olx",
+                    "xianyu", "kleinanzeigen", "leboncoin", "wallapop", "subito",
+                    "marktplaats", "mercari_jp"}
+        assert main.SUPPORTED_MARKETPLACES == app_keys
+        for mkt in sorted(app_keys):
             _rate_store.clear()
             _ip_rate_store.clear()
             with patch("main._model") as mm:
                 mm.generate_content_async = AsyncMock(return_value=self._mock(json.dumps(MOCK_LISTING_JSON)))
                 r = _post_listing(marketplace=mkt)
             assert r.status_code == 200, mkt
+
+    def test_outcomes_know_every_listing_marketplace(self):
+        """A sale recorded against a marketplace the listing endpoint writes for
+        must not be refused as unknown."""
+        from insights import outcomes
+        assert outcomes.MARKETPLACES == main.SUPPORTED_MARKETPLACES
+
+    def test_single_country_marketplaces_name_their_language(self):
+        for mkt, language in [("leboncoin", "FRENCH"), ("wallapop", "SPANISH"),
+                              ("subito", "ITALIAN"), ("marktplaats", "DUTCH"),
+                              ("mercari_jp", "JAPANESE")]:
+            prompt = main._listing_prompt(main.ListingRequest(**_listing_body(marketplace=mkt)))
+            assert f"IN {language}" in prompt, mkt
+
+    def test_mercari_japan_titles_are_capped_at_forty(self):
+        long_title = "ヴィンテージ " * 20
+        with patch("main._model") as mm:
+            mm.generate_content_async = AsyncMock(return_value=self._mock(json.dumps(
+                {**MOCK_LISTING_JSON, "title": long_title})))
+            r = _post_listing(marketplace="mercari_jp")
+        assert r.status_code == 200
+        assert 0 < len(r.json()["title"]) <= 40
+        req = main.ListingRequest(**_listing_body(marketplace="mercari_jp", item_name="x" * 120))
+        assert len(main._fallback_listing(req).title) <= 40
+        assert "under 40 chars" in main._listing_prompt(req)
+
+    def test_mercari_us_titles_keep_eighty(self):
+        req = main.ListingRequest(**_listing_body(marketplace="mercari", item_name="x" * 120))
+        assert len(main._fallback_listing(req).title) == 80
 
     def test_unsupported_marketplace_rejected(self):
         r = _post_listing(marketplace="craigslist")

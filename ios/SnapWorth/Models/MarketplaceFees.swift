@@ -219,6 +219,56 @@ enum MarketplaceFees {
         // plans for commercial sellers. Neither is a commission and neither
         // applies to the private reseller this app is for.
         .kleinanzeigen: MarketplaceFee(sellingFeePercent: 0, fixedFee: 0),
+        // leboncoin (France): no commission for a private seller — "il n'y a
+        // pas de commission, tout est pour vous". Its paiement sécurisé
+        // protection (about 5% + €0.70 delivered, a flat fee in person) is
+        // charged to the buyer, so it is excluded like Vinted's.
+        // NOT modelled: the optional paid boosts, and the listing fee past
+        // the free quota (50 ads in ordinary categories since 2026-04-27;
+        // vehicles get two a year) — neither is a commission on a sale.
+        // Source: leboncoin.fr/paiement-securise-livraison, read 2026-12-27;
+        // the buyer fee and quota from margeoapp.com's 2026 fee guide
+        // (updated 2026-09-23), not from leboncoin itself.
+        .leboncoin: MarketplaceFee(sellingFeePercent: 0, fixedFee: 0),
+        // Wallapop (Spain): no commission on an ordinary sale. "Los costes del
+        // servicio de Wallapop Envíos corren a cargo del comprador" — the
+        // Protección fee (€0.69 + 7.5% between €13 and €657, per a May 2025
+        // guide) is the buyer's, so it is excluded.
+        // NOT modelled: the 10% the seller pays on bulky items sent with
+        // the Wallapop Method service, and €2.25 for a home pickup — both
+        // opt-in, and the first only from a third-party guide. A seller of a
+        // sofa sees a figure that is optimistic by that 10%.
+        // Source: es.wallapop.com/envios-wallapop, read 2026-12-27;
+        // androidguias.com/envios-wallapop (2025-05-01) for the amounts.
+        .wallapop: MarketplaceFee(sellingFeePercent: 0, fixedFee: 0),
+        // Subito (Italy): no commission for a private seller. Protezione
+        // acquisti on a TuttoSubito sale "non prevede costi aggiuntivi per chi
+        // vende"; the buyer pays it (4%, capped at €20, as of 2021 — the
+        // current buyer rate could not be confirmed, and it is the buyer's
+        // either way). NOT modelled: optional paid promotion of an ad.
+        // Source: libero.it/tecnologia/compravendita-tra-privati-tuttosubito-48355;
+        // subito.it/magazine (updated 2026-04-05) on how the money is held.
+        // Subito publishes no fee page this entry could cite directly.
+        .subito: MarketplaceFee(sellingFeePercent: 0, fixedFee: 0),
+        // Marktplaats (Netherlands): no commission. Kopersbescherming, which
+        // replaced Gelijk Oversteken, is "gratis voor de verkoper"; the buyer
+        // pays "een klein percentage van de vraagprijs" (not stated by
+        // Marktplaats), and shipping booked through it is "altijd voor de
+        // koper". NOT modelled: paid ad placement and bumps, which are
+        // optional and not a commission.
+        // Source: marktplaats.nl/m/kopersbescherming, read 2026-12-27;
+        // androidworld.nl's Kopersbescherming explainer.
+        .marktplaats: MarketplaceFee(sellingFeePercent: 0, fixedFee: 0),
+        // メルカリ (Mercari Japan): 10% of the selling price when a sale
+        // completes; listing is free. A different company's table from
+        // `.mercari` above, which only happens to match today.
+        // NOT modelled: the ¥200 transfer fee (¥400 for an urgent one),
+        // which is charged per withdrawal of proceeds, not per sale, so it
+        // has no per-item figure; and `fixedFee` is dollars.
+        // Source: help.jp.mercari.com/guide/articles/65/ ("販売価格から10％を
+        // 販売手数料として"), read 2026-12-27; unchanged as of June 2026 per
+        // app-tatsujin.com's 2026 fee guide.
+        .mercariJP: MarketplaceFee(sellingFeePercent: Decimal(string: "0.10")!, fixedFee: 0),
     ]
 
     /// UserDefaults key holding an optional override table (JSON). A future
