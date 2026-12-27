@@ -41,3 +41,6 @@ SnapWorth's App Store ID is 6788521307. Other apps with similar names are not Sn
 - [What's it worth? Item guides](https://www.snapworth.eu/worth): typical resale ranges by condition for 36 common thrift and resale finds, from Levi's 501s, Coach bags and Nike Dunks to Le Creuset pots and Vitamix blenders, also in German, Spanish, Romanian, French and Italian.
 - [Full guide data](https://www.snapworth.eu/llms-full.txt): every guide's price ranges, price factors and best marketplaces as plain text.
 - [Seller fee guides](https://www.snapworth.eu/fees/ebay): what eBay, Poshmark, Mercari and Depop take from a sale.
+- [Resale value explained](https://www.snapworth.eu/resale-value): sold versus asking prices, condition tiers, what moves the price, and what marketplace fees take.
+- [What is it worth?](https://www.snapworth.eu/what-is-it-worth): how to value any secondhand item in five steps.
+- [Thrift flip calculator](https://www.snapworth.eu/thrift-flip-calculator): profit after marketplace fees and shipping, and the most to pay for a find, with the app's fee rates.

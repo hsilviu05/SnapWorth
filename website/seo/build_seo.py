@@ -12,6 +12,7 @@ import html, pathlib, datetime, re, subprocess, sys
 
 from campaigns import MissingProviderToken, app_store, smart_banner
 import build_fees
+import build_topics
 import build_worth_i18n
 import guide_hub
 
@@ -1285,6 +1286,9 @@ def build():
     pages += [(f"{SITE}/worth/{it['slug']}", OUT / f"{it['slug']}.html") for it in ITEMS]
     # The fee pages (#228), written before the sitemap so each has a lastmod.
     pages += build_fees.build(STYLE, header, footer, ANALYTICS)
+    # /resale-value, /what-is-it-worth and /thrift-flip-calculator.
+    pages += build_topics.build(STYLE, header, footer, ANALYTICS, ITEMS, condition_bounds,
+                                MOBILE_BAR_SUB)
     # The guides in German, Spanish and Romanian: same figures, translated words.
     pages += build_worth_i18n.build(ITEMS, condition_bounds, STYLE, ANALYTICS, YEAR,
                                     photo_credits(), PRICE_BASIS)
@@ -1298,6 +1302,7 @@ def build():
     (ROOT / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
     print(f"Built {len(ITEMS)} pages + hub + {len(build_fees.PUBLISHED)} fee pages + "
+          f"{len(build_topics.PAGES)} topic pages + "
           f"{len(build_worth_i18n.LANGS)} translations of the guides and hub + "
           f"sitemap ({len(pages)} urls) + robots.txt -> {OUT}")
 

@@ -94,6 +94,7 @@ BANNER_CAMPAIGNS = {
     "banner_worth_fr": "/fr/worth",
     "banner_worth_it": "/it/worth",
     "banner_fees": "the /fees calculators",
+    "banner_topics": "/resale-value, /what-is-it-worth and /thrift-flip-calculator",
     "banner_guess": "/guess",
 }
 
