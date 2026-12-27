@@ -80,129 +80,12 @@ struct SettingsView: View {
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
 
-                // ── Account ────────────────────────────────────────────────
-                Section("Account") {
-                    if !isPro {
-                        SettingsRow(icon: "rectangle.split.2x1", label: "Compare Free and Pro") {
-                            showComparison = true
-                        }
-                    }
-                    if isPro {
-                        SettingsRow(icon: "creditcard", label: "Manage subscription") {
-                            vm.openURL("https://apps.apple.com/account/subscriptions")
-                        }
-                    }
-                    SettingsRow(icon: "arrow.clockwise", label: "Restore purchases",
-                                isBusy: vm.isRestoring) {
-                        Task { await vm.restorePurchases(service: purchaseService) }
-                    }
-                    SettingsRow(icon: "ticket", label: "Redeem a code") {
-                        Analytics.shared.track(.offerCodeSheetOpened)
-                        showRedeemCode = true
-                    }
-                    if referral.enabled {
-                        SettingsRow(icon: "gift", label: "Invite a friend") { showInvite = true }
-                    }
-                }
-
-                // ── Notifications ──────────────────────────────────────────
-                Section("Notifications") {
+                // ── Preferences ────────────────────────────────────────────
+                Section {
                     NavigationLink {
                         NotificationSettingsView(isPro: isPro)
                     } label: {
                         SettingsRowLabel(icon: "bell", label: "Notifications")
-                    }
-                }
-
-                // ── Legal ──────────────────────────────────────────────────
-                Section("Legal") {
-                    NavigationLink {
-                        PrivacyPolicyView()
-                    } label: {
-                        SettingsRowLabel(icon: "lock.shield", label: "Privacy Policy")
-                    }
-                    NavigationLink {
-                        TermsOfServiceView()
-                    } label: {
-                        SettingsRowLabel(icon: "doc.text", label: "Terms of Service")
-                    }
-                }
-
-                // ── Support ────────────────────────────────────────────────
-                Section("Support") {
-                    if WhatsNew.release(for: WhatsNew.currentVersion) != nil {
-                        SettingsRow(icon: "sparkles", label: "What's New") { showWhatsNew = true }
-                    }
-                    NavigationLink {
-                        FeedbackView(initialType: .featureRequest)
-                    } label: {
-                        SettingsRowLabel(icon: "lightbulb", label: "Suggest a feature")
-                    }
-                    NavigationLink {
-                        FeedbackView(initialType: .bugReport)
-                    } label: {
-                        SettingsRowLabel(icon: "ant", label: "Report a bug")
-                    }
-                    SettingsRow(icon: "star", label: "Rate SnapWorth") {
-                        // A deep link, not the system review prompt.
-                        //
-                        // That API asks the system to *maybe* show a prompt: it
-                        // is rate-limited to roughly three per year per app and
-                        // ignored otherwise, with no error and no callback, and
-                        // Apple's own guidance is not to call it from a user
-                        // action for exactly this reason. `ReviewPrompt` already
-                        // spends the quota automatically, after a revealed
-                        // estimate once three scans are in — so for every engaged user,
-                        // which is the only kind who goes looking for this row,
-                        // tapping it did nothing at all. Twice.
-                        vm.rateApp()
-                    }
-                }
-
-                // ── Data ───────────────────────────────────────────────────
-                //
-                // Offered only when there is something to clear. On a fresh
-                // install the destructive row was still there, reading "This
-                // will permanently delete all 0 saved scans." — and confirming
-                // it ran a delete of nothing that still cancelled every ledger
-                // notification and rewrote the widget and Live Activity blobs.
-                if !results.isEmpty {
-                    Section("Data") {
-                        SettingsRow(icon: "trash", label: "Clear scan history", destructive: true) {
-                            showDeleteAlert = true
-                        }
-                    }
-                }
-
-                // ── Feel ───────────────────────────────────────────────────
-                Section {
-                    if UIApplication.shared.supportsAlternateIcons {
-                        NavigationLink {
-                            AppIconPickerView(source: "settings")
-                        } label: {
-                            SettingsRowLabel(icon: "app.badge", label: "App icon")
-                        }
-                    }
-
-                    Toggle(isOn: $hapticsEnabled) {
-                        HStack(spacing: 14) {
-                            Image(systemName: "hand.tap")
-                                .snapSymbol(16, weight: .medium)
-                                .foregroundStyle(Color.snapTerracottaText)
-                                .frame(minWidth: 24)
-                                .accessibilityHidden(true)
-                            Text("Haptic feedback")
-                                .font(.snapBody)
-                                .foregroundStyle(Color.snapEspresso)
-                        }
-                        .frame(minHeight: 44)
-                    }
-                    .tint(Color.snapTerracotta)
-                    .accessibilityLabel("Haptic feedback")
-                    .accessibilityHint("Turns off the taps you feel when scanning and selecting")
-                    .onChange(of: hapticsEnabled) { _, enabled in
-                        // Fire once on enable so the change is felt, not just read.
-                        if enabled { Haptics.selection() }
                     }
 
                     Toggle(isOn: $guessFirst) {
@@ -238,13 +121,98 @@ struct SettingsView: View {
                     .tint(Color.snapTerracotta)
                     .accessibilityLabel("Tag's tips")
                     .accessibilityHint("Shows Tag's pricing and listing advice on each result")
+
+                    if UIApplication.shared.supportsAlternateIcons {
+                        NavigationLink {
+                            AppIconPickerView(source: "settings")
+                        } label: {
+                            SettingsRowLabel(icon: "app.badge", label: "App icon")
+                        }
+                    }
+
+                    Toggle(isOn: $hapticsEnabled) {
+                        HStack(spacing: 14) {
+                            Image(systemName: "hand.tap")
+                                .snapSymbol(16, weight: .medium)
+                                .foregroundStyle(Color.snapTerracottaText)
+                                .frame(minWidth: 24)
+                                .accessibilityHidden(true)
+                            Text("Haptic feedback")
+                                .font(.snapBody)
+                                .foregroundStyle(Color.snapEspresso)
+                        }
+                        .frame(minHeight: 44)
+                    }
+                    .tint(Color.snapTerracotta)
+                    .accessibilityLabel("Haptic feedback")
+                    .accessibilityHint("Turns off the taps you feel when scanning and selecting")
+                    .onChange(of: hapticsEnabled) { _, enabled in
+                        // Fire once on enable so the change is felt, not just read.
+                        if enabled { Haptics.selection() }
+                    }
                 } header: {
-                    Text("Feel")
+                    Text("Preferences")
                 } footer: {
                     Text("Guess before the estimate covers the price on every new result until you tap Reveal. Turn it off to see the number straight away.")
                 }
 
-                // ── Privacy ────────────────────────────────────────────────
+                // ── Account ────────────────────────────────────────────────
+                Section("Account") {
+                    if !isPro {
+                        SettingsRow(icon: "rectangle.split.2x1", label: "Compare Free and Pro") {
+                            showComparison = true
+                        }
+                    }
+                    if isPro {
+                        SettingsRow(icon: "creditcard", label: "Manage subscription") {
+                            vm.openURL("https://apps.apple.com/account/subscriptions")
+                        }
+                    }
+                    SettingsRow(icon: "arrow.clockwise", label: "Restore purchases",
+                                isBusy: vm.isRestoring) {
+                        Task { await vm.restorePurchases(service: purchaseService) }
+                    }
+                    SettingsRow(icon: "ticket", label: "Redeem a code") {
+                        Analytics.shared.track(.offerCodeSheetOpened)
+                        showRedeemCode = true
+                    }
+                    if referral.enabled {
+                        SettingsRow(icon: "gift", label: "Invite a friend") { showInvite = true }
+                    }
+                }
+
+                // ── Help and feedback ──────────────────────────────────────
+                Section("Help and feedback") {
+                    if WhatsNew.release(for: WhatsNew.currentVersion) != nil {
+                        SettingsRow(icon: "sparkles", label: "What's New") { showWhatsNew = true }
+                    }
+                    NavigationLink {
+                        FeedbackView(initialType: .featureRequest)
+                    } label: {
+                        SettingsRowLabel(icon: "lightbulb", label: "Suggest a feature")
+                    }
+                    NavigationLink {
+                        FeedbackView(initialType: .bugReport)
+                    } label: {
+                        SettingsRowLabel(icon: "ant", label: "Report a bug")
+                    }
+                    SettingsRow(icon: "star", label: "Rate SnapWorth") {
+                        // A deep link, not the system review prompt.
+                        //
+                        // That API asks the system to *maybe* show a prompt: it
+                        // is rate-limited to roughly three per year per app and
+                        // ignored otherwise, with no error and no callback, and
+                        // Apple's own guidance is not to call it from a user
+                        // action for exactly this reason. `ReviewPrompt` already
+                        // spends the quota automatically, after a revealed
+                        // estimate once three scans are in — so for every engaged user,
+                        // which is the only kind who goes looking for this row,
+                        // tapping it did nothing at all. Twice.
+                        vm.rateApp()
+                    }
+                }
+
+                // ── Privacy and data ───────────────────────────────────────
                 Section {
                     Toggle(isOn: $analyticsEnabled) {
                         HStack(spacing: 14) {
@@ -300,14 +268,39 @@ struct SettingsView: View {
                                 destructive: true, isBusy: isDeletingServerData) {
                         showDeleteServerDataAlert = true
                     }
+
+                    // Offered only when there is something to clear. On a fresh
+                    // install the destructive row was still there, reading "This
+                    // will permanently delete all 0 saved scans." — and confirming
+                    // it ran a delete of nothing that still cancelled every ledger
+                    // notification and rewrote the widget and Live Activity blobs.
+                    if !results.isEmpty {
+                        SettingsRow(icon: "trash", label: "Clear scan history", destructive: true) {
+                            showDeleteAlert = true
+                        }
+                    }
                 } header: {
-                    Text("Privacy")
+                    Text("Privacy and data")
                 } footer: {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Helps us improve SnapWorth. Anonymous usage only — never your photos, item names, or prices.")
                         Text(SaleSharingCopy.explanation)
                     }
                     .fixedSize(horizontal: false, vertical: true)
+                }
+
+                // ── Legal ──────────────────────────────────────────────────
+                Section("Legal") {
+                    NavigationLink {
+                        PrivacyPolicyView()
+                    } label: {
+                        SettingsRowLabel(icon: "lock.shield", label: "Privacy Policy")
+                    }
+                    NavigationLink {
+                        TermsOfServiceView()
+                    } label: {
+                        SettingsRowLabel(icon: "doc.text", label: "Terms of Service")
+                    }
                 }
 
                 // App version

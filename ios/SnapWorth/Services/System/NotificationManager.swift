@@ -49,34 +49,39 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         case priceDrop
         case portfolio
         case freeScan
-        case recap      // lowest
+        case recap
+        case dailyGuess // lowest
 
         var priority: Int {
             switch self {
-            case .trial:     return 6
-            case .ledger:    return 5
+            case .trial:     return 7
+            case .ledger:    return 6
             // A Pro listing that has sat for a month: below "did it sell?",
             // which is about the same items and more urgent, and above the
             // weekly digest, which comes back next Sunday anyway.
-            case .priceDrop: return 4
+            case .priceDrop: return 5
             // Above the monthly recap, below anything time-critical: this is a
             // weekly habit nudge, so losing one to a trial warning costs
             // nothing, but it should outrank a once-a-month summary.
-            case .portfolio: return 3
+            case .portfolio: return 4
             // The daily free-scan nudge sits under the weekly digest: if both
             // land on a Sunday the digest carries more, and the nudge comes
             // back tomorrow anyway.
-            case .freeScan:  return 2
-            case .recap:     return 1
+            case .freeScan:  return 3
+            case .recap:     return 2
+            // There is a new item every day, so it gives way to everything.
+            // On a free-scan day that reminder's own text mentions the game
+            // (`freeScanBody(streak:withDailyGuess:)`).
+            case .dailyGuess: return 1
             }
         }
 
         var toggleKey: String { "notif_\(rawValue)_enabled" }
 
-        /// Everything functional is on until turned off. The daily free-scan
-        /// reminder is the one exception: a daily notification the user did
-        /// not ask for is the definition of nagging, so it is opt-in.
-        var defaultEnabled: Bool { self != .freeScan }
+        /// Everything functional is on until turned off. The two daily ones
+        /// are the exception: a daily notification the user did not ask for
+        /// is the definition of nagging, so each is opt-in.
+        var defaultEnabled: Bool { self != .freeScan && self != .dailyGuess }
     }
 
     // MARK: - Identifiers
@@ -257,8 +262,13 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
     /// User accepted the in-app priming → ask iOS, then schedule anything already
     /// eligible so a mid-session grant doesn't wait for the next trigger.
-    func enableFromPriming(context: ModelContext, purchaseService: any PurchaseService) async {
+    ///
+    /// - Parameter freeScan: the alert offered the free-scan reminder by name
+    ///   (it does to free users since 1.12.1), so accepting it is the opt-in.
+    func enableFromPriming(freeScan: Bool, context: ModelContext,
+                           purchaseService: any PurchaseService) async {
         primingShown = true
+        if freeScan { switchOnFreeScanReminder(source: .priming) }
         Analytics.shared.track(.notificationPrimingAnswered(accepted: true))
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
         Analytics.shared.track(.notificationPermissionAnswered(granted: granted, source: .priming))
@@ -546,6 +556,15 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         await syncTrialTip(endDate: endDate)
     }
 
+    /// Right after a trial starts on the paywall, which has just said that a
+    /// reminder comes before the charge if notifications are allowed. Asks
+    /// iOS where it can still be asked, then schedules the warning: the sync
+    /// inside the purchase ran before there was permission to.
+    func allowTrialReminder(endDate: Date) async {
+        guard isEnabled(.trial), await requestAuthorizationIfNeeded(source: .trial) else { return }
+        await syncTrialReminder(endDate: endDate)
+    }
+
     /// One tip during the trial, about a Pro feature the user has not opened
     /// yet. A trial that ends without the user finding what it unlocked is
     /// the likeliest one to be cancelled, and the result screen shows only
@@ -710,8 +729,11 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         for offset in 0..<Self.freeScanLadderDays {
             guard let fireDate = calendar.date(byAdding: .day, value: offset, to: first)
             else { continue }
-            let body = offset == 0 ? Self.freeScanBody(streak: namedStreak)
-                                   : Self.freeScanBody(streak: 0)
+            // Not on a rung due today, whose item may be guessed before it
+            // fires; from tomorrow on there is a new one, whatever happens.
+            let withGuess = isEnabled(.dailyGuess) && !calendar.isDate(fireDate, inSameDayAs: now)
+            let body = Self.freeScanBody(streak: offset == 0 ? namedStreak : 0,
+                                         withDailyGuess: withGuess)
             let added = await add(id: Self.freeScanLadderID(forDay: fireDate),
                                   category: .freeScan, fireDate: fireDate,
                                   body: body, track: false)
@@ -799,9 +821,8 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     /// The reminder stays opt-in; this is the opt-in. It was reachable only
     /// from Settings → Notifications, and the moment it is wanted — the free
     /// scan just spent — is on the Scan tab, where the only thing on offer was
-    /// "Upgrade to Pro". Accepting the post-scan priming alert does not turn
-    /// it on either, and should not: that alert promises a recap and ledger
-    /// nudges, not a daily notification.
+    /// "Upgrade to Pro". Since 1.12.1 the alert after a free user's first
+    /// result offers it too, by name (`enableFromPriming(freeScan:…)`).
     ///
     /// Asks iOS if it has never been asked, which is what makes one tap
     /// enough. Returns whether notifications can be delivered, so the caller
@@ -852,11 +873,99 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     /// The copy. A streak of two or more is worth naming — "day 5" is a reason
     /// to open the app that "your scan is back" is not. No guilt when it broke:
     /// the streak simply isn't mentioned.
-    nonisolated static func freeScanBody(streak: Int) -> String {
+    ///
+    /// `withDailyGuess` is for someone who asked for both reminders: one a day
+    /// is the limit, so the free scan's carries the other. Not beside a
+    /// streak, which would put two streaks' worth of news in one line.
+    nonisolated static func freeScanBody(streak: Int, withDailyGuess: Bool = false) -> String {
         if streak >= 2 {
             return String(localized: "Day \(streak + 1) of your streak is waiting — your free scan is back.")
         }
+        if withDailyGuess {
+            return String(localized: "Your free scan is back, and there's a new Daily guess.")
+        }
         return String(localized: "Your free scan is back. What did you find today?")
+    }
+
+    // MARK: - 5) Daily guess reminder (opt-in)
+
+    /// How many days are scheduled at a time, for `freeScanLadderDays`'
+    /// reasons: someone who ignores a week of them should stop getting them.
+    nonisolated static var dailyGuessLadderDays: Int { 7 }
+
+    /// One slot per rung rather than per day, so every id the ladder can
+    /// occupy is known. Prefix == Category.dailyGuess.rawValue:
+    /// `category(fromID:)` relies on it.
+    nonisolated static var dailyGuessIDs: [String] {
+        (0..<dailyGuessLadderDays).map { "dailyGuess.\($0)" }
+    }
+
+    struct DailyGuessReminder: Equatable {
+        let fireDate: Date
+        /// The play streak that day would continue; 0 when there is none, or
+        /// when it will have ended by then.
+        let streak: Int
+    }
+
+    /// The days to remind on, soonest first: the next week's, leaving out a
+    /// day already played and a time already past.
+    ///
+    /// Only the day right after the last one played can name the streak. On
+    /// any later one it has been broken, or carried on by a play that
+    /// rebuilds this ladder. Pure, for the tests.
+    nonisolated static func dailyGuessReminders(record: DailyGuessRecord, now: Date,
+                                                hour: Int, minute: Int,
+                                                calendar: Calendar = .current) -> [DailyGuessReminder] {
+        var reminders: [DailyGuessReminder] = []
+        // Two more than the ladder: today may be played, or past the hour.
+        for offset in 0..<(dailyGuessLadderDays + 2) where reminders.count < dailyGuessLadderDays {
+            guard let date = calendar.date(byAdding: .day, value: offset, to: now),
+                  let fireDate = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: date),
+                  fireDate > now else { continue }
+            let day = DailyGuess.dayNumber(for: fireDate, calendar: calendar)
+            guard !record.hasPlayed(day: day) else { continue }
+            reminders.append(DailyGuessReminder(fireDate: fireDate, streak: record.streak(on: day)))
+        }
+        return reminders
+    }
+
+    nonisolated static func dailyGuessBody(streak: Int) -> String {
+        if streak >= 2 {
+            return String(localized: "Today's Daily guess is ready. Day \(streak + 1) of your streak is waiting.")
+        }
+        return String(localized: "Today's Daily guess is ready. What would you say it's worth?")
+    }
+
+    /// Rebuilds the ladder, or clears it when the reminder is off. At the
+    /// time picked for the free-scan reminder, since a day has room for one
+    /// of the two. Idempotent; run after every play and on every foreground.
+    func syncDailyGuessReminder(now: Date = Date()) async {
+        cancel(.dailyGuess)
+        guard isEnabled(.dailyGuess) else { return }
+        let time = freeScanReminderTime
+        let reminders = Self.dailyGuessReminders(record: .load(), now: now,
+                                                 hour: time.hour, minute: time.minute)
+        var scheduledAny = false
+        for (id, reminder) in zip(Self.dailyGuessIDs, reminders) {
+            let added = await add(id: id, category: .dailyGuess, fireDate: reminder.fireDate,
+                                  body: Self.dailyGuessBody(streak: reminder.streak), track: false)
+            scheduledAny = scheduledAny || added
+        }
+        // One event for one logical reminder, as the other ladders do.
+        if scheduledAny {
+            Analytics.shared.track(.notificationScheduled(category: Category.dailyGuess.rawValue))
+        }
+    }
+
+    /// "Remind me" under the day's answer. Asks iOS if it has never been
+    /// asked, and returns whether reminders can be delivered.
+    func optInToDailyGuessReminder() async -> Bool {
+        let wasOn = isEnabled(.dailyGuess)
+        setEnabled(.dailyGuess, true)
+        if !wasOn { Analytics.shared.track(.reminderOptIn(source: .dailyGuess)) }
+        guard await requestAuthorizationIfNeeded(source: .dailyGuess) else { return false }
+        await syncDailyGuessReminder()
+        return true
     }
 
     // MARK: - Re-sync everything eligible (grant-later / app active)
@@ -888,6 +997,9 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         await syncFreeScanReminder(isPro: purchaseService.isSubscribed,
                                    lastScan: ScanStreak.lastScan,
                                    streak: ScanStreak.current())
+
+        // After everything it gives way to, so its days are the ones left.
+        await syncDailyGuessReminder()
     }
 
     // MARK: - Price-drop nudge (Pro)
@@ -991,16 +1103,21 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
             // Each count is inflected by itself and the amount is added after: a
             // plural key agrees with one number, and "you added N … your M are
-            // worth X" has two of them and an amount besides. The amount is
-            // appended rather than interpolated, so every translation has to end
-            // where an amount can follow. German did not: "Deine 7 Funde sind
-            // wert $340." puts it after the adjective it belongs before.
-            let held = String(localized: "Your \(itemCount) finds are worth") + " \(money)."
+            // worth X" has two of them and an amount besides. The amount comes
+            // last, so every translation has to end where an amount can follow.
+            // German did not: "Deine 7 Funde sind wert $340." puts it after the
+            // adjective it belongs before. The sentence's end and the space
+            // between sentences are catalog entries too, because Japanese ends
+            // with です。 and neither it nor Chinese puts a space after 。.
+            let worth = String(localized: "Your \(itemCount) finds are worth")
+            let held = String(localized: "\(worth) \(money).")
             guard addedThisWeek > 0 else {
                 // Nothing new: a plain status line rather than manufactured urgency.
                 return held
             }
-            return String(localized: "You added \(addedThisWeek) finds this week.") + " " + held
+            return String(localized: "You added \(addedThisWeek) finds this week.")
+                + String(localized: " ", comment: "Between two sentences of one notification")
+                + held
         }
     }
 
@@ -1118,6 +1235,8 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             center.removePendingNotificationRequests(
                 withIdentifiers: Self.freeScanIDs(around: Date()))
         case .ledger: cancelAllLedger()
+        case .dailyGuess:
+            center.removePendingNotificationRequests(withIdentifiers: Self.dailyGuessIDs)
         }
     }
 
@@ -1238,7 +1357,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     nonisolated static func isAnchoredToAnInstant(_ category: Category) -> Bool {
         switch category {
         case .trial:                              return true
-        case .recap, .ledger, .priceDrop, .portfolio, .freeScan: return false
+        case .recap, .ledger, .priceDrop, .portfolio, .freeScan, .dailyGuess: return false
         }
     }
 
@@ -1369,6 +1488,8 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         case .freeScan:
             // Straight to the camera: the notification promised a scan.
             SnapWorthApp.open(.snapWidgetOpenScan)
+        case .dailyGuess:
+            SnapWorthApp.open(.snapOpenDailyGuess)
         }
     }
 

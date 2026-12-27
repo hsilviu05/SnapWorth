@@ -3455,6 +3455,20 @@ final class ReferralTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(ReferralStatus.self, from: Data(json.utf8)), .disabled)
     }
 
+    /// The links are opened or shared as they come: nothing but Apple's
+    /// offer-code page to open, nothing but our own site to share.
+    func test_linksToOtherHostsAreRefused() {
+        let badRedeem = #"{"friend_code": "A", "redeem_url": "https://evil.example/redeem"}"#
+        XCTAssertThrowsError(try JSONDecoder().decode(ReferralClaim.self, from: Data(badRedeem.utf8)))
+        let plainHTTP = #"{"friend_code": "A", "redeem_url": "http://apps.apple.com/redeem"}"#
+        XCTAssertThrowsError(try JSONDecoder().decode(ReferralClaim.self, from: Data(plainHTTP.utf8)))
+        let badShare = #"{"enabled": true, "code": "K", "share_url": "https://evil.example/i/K", "rewards": [], "rewards_left_this_year": 1}"#
+        let status = try? JSONDecoder().decode(ReferralStatus.self, from: Data(badShare.utf8))
+        XCTAssertNotNil(status)
+        XCTAssertNil(status?.shareURL)
+        XCTAssertNil(status?.shareMessage)
+    }
+
     func test_claimFailuresAreWordedByStatus_notByTheServersEnglish() {
         XCTAssertEqual(ReferralClaimError.from(status: 404), .unknownCode)
         XCTAssertEqual(ReferralClaimError.from(status: 400), .ownCode)

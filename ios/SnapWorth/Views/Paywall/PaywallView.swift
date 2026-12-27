@@ -9,6 +9,14 @@ struct PaywallView: View {
     /// Referrals (#97): the entry is hidden unless the server has them on.
     @State private var referralsEnabled = false
     @State private var showRedeemInvite = false
+    /// The trial's reminder can arrive, or iOS has yet to be asked. False
+    /// until read, so the timeline never promises one it then takes back.
+    @State private var canRemindOfTrialEnd = false
+    /// "See everything in Pro": the Free vs Pro table over the paywall.
+    @State private var showComparison = false
+    /// At the accessibility sizes the purchase bar scrolls with the page
+    /// rather than sitting over it.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The service's pricing as this view last read it — what the body draws.
     ///
     /// The body used to read `purchaseService.pricing` and `.pricingFailed`
@@ -52,29 +60,29 @@ struct PaywallView: View {
     }
 
     var body: some View {
+        // Derived once per render and handed to the parts below, which used to
+        // be one long scroll and are now the scroll plus a sticky purchase bar.
+        let isYearly = vm.selectedProductID == Config.yearlyProductID
+        let yearly = pricing(Config.yearlyProductID)
+        let monthly = pricing(Config.monthlyProductID)
+        let selected = isYearly ? yearly : monthly
+        // Only promise an offer when StoreKit says one exists —
+        // and only call it free when StoreKit says it is.
+        let offer = yearly.introductoryOffer
+
         ZStack(alignment: .topTrailing) {
             ScrollView {
                 VStack(spacing: 0) {
                     // ── Header ─────────────────────────────────────────────
-                    let isYearly = vm.selectedProductID == Config.yearlyProductID
-                    let yearly = pricing(Config.yearlyProductID)
-                    let monthly = pricing(Config.monthlyProductID)
-                    let selected = isYearly ? yearly : monthly
-                    // Only promise an offer when StoreKit says one exists —
-                    // and only call it free when StoreKit says it is.
-                    let offer = yearly.introductoryOffer
-
-                    VStack(spacing: 16) {
-                        Image(systemName: "sparkle")
-                            .snapSymbol(44, weight: .light)
-                            .foregroundStyle(Color.snapTerracottaText)
-                            .symbolRenderingMode(.hierarchical)
-                            .padding(.top, 56)
-
+                    // No icon above it any more (1.12): the 44 pt sparkle and
+                    // its 56 pt of padding pushed the plans and the button
+                    // below the fold. The top padding only clears the ✕.
+                    VStack(spacing: 12) {
                         Text(PaywallCopy.headline(pitch: pitch, isYearly: isYearly, offer: offer))
                             .font(.fraunces(32, weight: .bold, relativeTo: .largeTitle))
                             .foregroundStyle(Color.snapEspresso)
                             .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                             .snapAnimation(.easeInOut(duration: 0.2), value: isYearly)
                             .accessibilityAddTraits(.isHeader)
 
@@ -84,6 +92,7 @@ struct PaywallView: View {
                             .font(.snapCaption)
                             .foregroundStyle(Color.snapWarmGray)
                             .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                             .snapAnimation(.easeInOut(duration: 0.2), value: isYearly)
 
                         // The free alternative, said on the paywall that the
@@ -103,7 +112,9 @@ struct PaywallView: View {
                                 .clipShape(Capsule())
                         }
                     }
-                    .padding(.bottom, 32)
+                    .padding(.horizontal, 28)
+                    .padding(.top, 60)
+                    .padding(.bottom, 24)
                     // One header stop: the offer and its price read together.
                     .accessibilityElement(children: .combine)
                     .accessibilitySortPriority(100)
@@ -153,132 +164,77 @@ struct PaywallView: View {
                     }
                     .padding(.horizontal, 20)
 
+                    // ── The free trial, by date ────────────────────────────
+                    // 18 of the 29 trials cancelled by December 2026 were
+                    // cancelled on the day they started, which is what people
+                    // do when they expect to be charged without warning.
+                    if isYearly, let offer {
+                        let steps = PaywallCopy.trialSteps(offer: offer,
+                                                           price: yearly.displayPrice,
+                                                           canRemind: canRemindOfTrialEnd)
+                        if !steps.isEmpty {
+                            TrialTimeline(steps: steps)
+                                .padding(.horizontal, 20)
+                                .padding(.top, 20)
+                        }
+                    }
+
                     // ── Benefits ───────────────────────────────────────────
                     // Every row below is a real gate — one of the places that
                     // actually presents this paywall (see `PaywallTrigger`).
                     // "Full scan history" used to head the list and is not
                     // gated at all: HistoryView's grid has no `isPro` check.
+                    //
+                    // Four rows, not ten (1.12): the one the user reached for
+                    // and the next three. The rest are a tap away in the
+                    // Free vs Pro table, which lists every one.
+                    let shown = PaywallCopy.leadBenefits(pitch: pitch, goal: UserGoal.current())
                     VStack(alignment: .leading, spacing: 14) {
-                        ForEach(PaywallCopy.benefits(pitch: pitch, goal: UserGoal.current()), id: \.text) { benefit in
+                        ForEach(shown, id: \.text) { benefit in
                             BenefitRow(icon: benefit.icon, text: benefit.text)
                         }
-                        Text(PaywallCopy.fairUse)
-                            .font(.snapCaption)
-                            .foregroundStyle(Color.snapWarmGray)
-                            .fixedSize(horizontal: false, vertical: true)
+                        // Said wherever "Unlimited scans" is sold. The table
+                        // carries it too, for when the row is not one of these.
+                        if PaywallCopy.showsFairUse(shown) {
+                            Text(PaywallCopy.fairUse)
+                                .font(.snapCaption)
+                                .foregroundStyle(Color.snapWarmGray)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     .padding(20)
                     .snapCard()
                     .padding(.horizontal, 20)
-                    .padding(.top, 24)
+                    .padding(.top, 20)
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel("What's included")
 
-                    // ── Deferred purchase (Ask to Buy / SCA) ───────────────
-                    // Not red: nothing failed, and nothing is owed.
-                    if let pending = vm.pendingMessage {
-                        Text(pending)
-                            .font(.snapCaption)
-                            .foregroundStyle(Color.snapWarmGray)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 20)
-                            .padding(.top, 12)
+                    Button("See everything in Pro") { showComparison = true }
+                        .font(.snapLabel)
+                        .foregroundStyle(Color.snapTerracottaText)
+                        .snapHitTarget()
+                        .padding(.top, 8)
+                        .padding(.bottom, 16)
+
+                    // At the accessibility sizes the bar would cover most of
+                    // the screen, so it scrolls with the page instead — every
+                    // word of it still readable, and still right under the
+                    // plans it is about.
+                    if dynamicTypeSize.isAccessibilitySize {
+                        purchaseBar(isYearly: isYearly, offer: offer)
                     }
-
-                    // ── Pricing unavailable ────────────────────────────────
-                    // The fetch didn't come back with every plan. Without this
-                    // the cards read "—" forever and the CTA sat there inert
-                    // with nothing said; the retry was reachable only by
-                    // dismissing and reopening the sheet. It no longer requires
-                    // a *total* failure: one plan missing is enough to strand a
-                    // user on it, because the missing one may be the selected
-                    // one.
-                    if shownPricingFailed {
-                        VStack(spacing: 10) {
-                            Text(PaywallCopy.pricingProblem(
-                                hasSomePricing: !shownPricing.isEmpty))
-                                .font(.snapCaption)
-                                .foregroundStyle(Color.snapWarmGray)
-                                .multilineTextAlignment(.center)
-
-                            GhostButton(title: "Try again", isLoading: isReloadingPricing) {
-                                Task {
-                                    isReloadingPricing = true
-                                    await purchaseService.reloadProducts()
-                                    syncPricing()
-                                    vm.reconcileSelection(with: shownPricing)
-                                    isReloadingPricing = false
-                                }
-                            }
-                            .disabled(isReloadingPricing)
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.top, 16)
-                    }
-
-                    // ── Error ──────────────────────────────────────────────
-                    if let error = vm.errorMessage {
-                        Text(error)
-                            .font(.snapCaption)
-                            .foregroundStyle(.red)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 20)
-                            .padding(.top, 12)
-                    }
-
-                    // ── CTA ────────────────────────────────────────────────
-                    VStack(spacing: 16) {
-                        PrimaryButton(
-                            // `ctaTitle` returns copy that is already translated, so this is a
-                            // key that will not be found — and `LocalizedStringKey` falls back to
-                            // showing the string it was built from, which is what we want.
-                            title: LocalizedStringKey(PaywallCopy.ctaTitle(isYearly: isYearly, offer: offer)),
-                            isLoading: vm.isPurchasing
-                        ) {
-                            Task { await vm.purchase(service: purchaseService, trigger: trigger) }
-                        }
-                        // Never let a tap through before StoreKit has confirmed
-                        // the product exists — that path produced the "purchase
-                        // unavailable" errors App Review rejects for.
-                        .disabled(vm.isPurchasing || vm.isRestoring || !isPurchasable)
-
-                        GhostButton(title: "Restore purchase", isLoading: vm.isRestoring) {
-                            Task { await vm.restore(service: purchaseService) }
-                        }
-                        .disabled(vm.isPurchasing || vm.isRestoring)
-
-                        if referralsEnabled {
-                            GhostButton(title: "Have an invite code?") { showRedeemInvite = true }
-                                .disabled(vm.isPurchasing || vm.isRestoring)
-                        }
-
-                        VStack(spacing: 8) {
-                            Text("Subscription automatically renews unless cancelled at least 24 hours before the end of the current period. Your Apple ID account will be charged for renewal within 24 hours prior to the end of the current period. Manage or cancel anytime in your Apple ID Account Settings. Any unused portion of a free trial will be forfeited upon purchase.")
-                                .font(.dmSans(10))
-                                .foregroundStyle(Color.snapWarmGray)
-                                .multilineTextAlignment(.center)
-
-                            HStack(spacing: 16) {
-                                Button("Terms of Service") { showTerms = true }
-                                    .snapHitTarget()
-                                    .accessibilityHint("Opens the terms of service")
-                                Text("·")
-                                    .foregroundStyle(Color.snapWarmGray)
-                                    .accessibilityHidden(true)
-                                Button("Privacy Policy") { showPrivacy = true }
-                                    .snapHitTarget()
-                                    .accessibilityHint("Opens the privacy policy")
-                            }
-                            .font(.dmSans(11, weight: .semibold, relativeTo: .caption2))
-                            .foregroundStyle(Color.snapWarmGray)
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 24)
-                    .padding(.bottom, 48)
                 }
             }
             .background(Color.snapBackground)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !dynamicTypeSize.isAccessibilitySize {
+                    VStack(spacing: 0) {
+                        Divider().overlay(Color.snapBorder)
+                        purchaseBar(isYearly: isYearly, offer: offer)
+                    }
+                    .background(Color.snapBackground)
+                }
+            }
 
             // ── Close button ───────────────────────────────────────────────
             if vm.showCloseButton {
@@ -293,8 +249,8 @@ struct PaywallView: View {
                         .clipShape(Circle())
                 }
                 .snapHitTarget()
-                .padding(.top, 56)
-                .padding(.trailing, 20)
+                .padding(.top, 12)
+                .padding(.trailing, 16)
                 .transition(.opacity.combined(with: .scale(scale: 0.8)))
                 .accessibilityLabel("Close")
                 .accessibilityHint("Dismisses this offer")
@@ -342,7 +298,189 @@ struct PaywallView: View {
         .sheet(isPresented: $showRedeemInvite) {
             RedeemInviteView()
         }
+        // The full Free vs Pro table, over the paywall. Its button comes back
+        // here rather than opening a second paywall (`Source.paywall`).
+        .sheet(isPresented: $showComparison) {
+            PlanComparisonView(purchaseService: purchaseService, source: .paywall)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
         .task { referralsEnabled = await ReferralAPIClient.shared.status().enabled }
+        .task {
+            let manager = NotificationManager.shared
+            let status = await manager.authorizationStatus()
+            canRemindOfTrialEnd = manager.isEnabled(.trial) && status != .denied
+        }
+    }
+
+    // ── Purchase bar ───────────────────────────────────────────────────────
+    //
+    // Sticky at the bottom (1.12), so the button is on screen however far the
+    // page is scrolled — it used to sit ~1,050 pt down, under ten benefits.
+    // Guideline 3.1.2 wants the renewal terms next to the buy button, so they
+    // come with it, unabridged. Restore and the invite code were two ghost
+    // buttons nearly as heavy as the CTA; they are text links beside the
+    // Terms and Privacy links now. The pending, pricing and error messages
+    // live here too, because this is where the tap that causes them is.
+    @ViewBuilder
+    private func purchaseBar(isYearly: Bool, offer: IntroOffer?) -> some View {
+        VStack(spacing: 10) {
+            // ── Deferred purchase (Ask to Buy / SCA) ───────────────────────
+            // Not red: nothing failed, and nothing is owed.
+            if let pending = vm.pendingMessage {
+                Text(pending)
+                    .font(.snapCaption)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            // ── Pricing unavailable ────────────────────────────────────────
+            // The fetch didn't come back with every plan. Without this
+            // the cards read "—" forever and the CTA sat there inert
+            // with nothing said; the retry was reachable only by
+            // dismissing and reopening the sheet. It no longer requires
+            // a *total* failure: one plan missing is enough to strand a
+            // user on it, because the missing one may be the selected
+            // one.
+            if shownPricingFailed {
+                VStack(spacing: 8) {
+                    Text(PaywallCopy.pricingProblem(
+                        hasSomePricing: !shownPricing.isEmpty))
+                        .font(.snapCaption)
+                        .foregroundStyle(Color.snapWarmGray)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    GhostButton(title: "Try again", isLoading: isReloadingPricing) {
+                        Task {
+                            isReloadingPricing = true
+                            await purchaseService.reloadProducts()
+                            syncPricing()
+                            vm.reconcileSelection(with: shownPricing)
+                            isReloadingPricing = false
+                        }
+                    }
+                    .disabled(isReloadingPricing)
+                }
+            }
+
+            // ── Error ──────────────────────────────────────────────────────
+            if let error = vm.errorMessage {
+                Text(error)
+                    .font(.snapCaption)
+                    .foregroundStyle(.red)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            // 11 pt, from 10: the smallest the app sets anything, and still
+            // the full text — not a summary of it.
+            Text("Subscription automatically renews unless cancelled at least 24 hours before the end of the current period. Your Apple ID account will be charged for renewal within 24 hours prior to the end of the current period. Manage or cancel anytime in your Apple ID Account Settings. Any unused portion of a free trial will be forfeited upon purchase.")
+                .font(.dmSans(11, relativeTo: .caption2))
+                .foregroundStyle(Color.snapWarmGray)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            // ── CTA ────────────────────────────────────────────────────────
+            PrimaryButton(
+                // `ctaTitle` returns copy that is already translated, so this is a
+                // key that will not be found — and `LocalizedStringKey` falls back to
+                // showing the string it was built from, which is what we want.
+                title: LocalizedStringKey(PaywallCopy.ctaTitle(isYearly: isYearly, offer: offer)),
+                isLoading: vm.isPurchasing
+            ) {
+                Task {
+                    await vm.purchase(service: purchaseService, trigger: trigger)
+                    // A trial just started, and this screen said a reminder
+                    // comes before the charge: ask iOS, if it still can be.
+                    if vm.isPurchaseComplete, let trialEnd = purchaseService.trialEndDate {
+                        await NotificationManager.shared.allowTrialReminder(endDate: trialEnd)
+                    }
+                }
+            }
+            // Never let a tap through before StoreKit has confirmed
+            // the product exists — that path produced the "purchase
+            // unavailable" errors App Review rejects for.
+            .disabled(vm.isPurchasing || vm.isRestoring || !isPurchasable)
+
+            footerLinks
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 4)
+    }
+
+    /// Restore, the invite code, Terms and Privacy: one row where it fits,
+    /// two where the language or the text size does not allow it.
+    private var footerLinks: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) {
+                restoreLink
+                if referralsEnabled { inviteLink }
+                termsLink
+                privacyLink
+            }
+            VStack(spacing: 0) {
+                HStack(spacing: 16) {
+                    restoreLink
+                    if referralsEnabled { inviteLink }
+                }
+                HStack(spacing: 16) {
+                    termsLink
+                    privacyLink
+                }
+            }
+            // Past two rows, one link a line, so none is cut.
+            VStack(spacing: 0) {
+                restoreLink
+                if referralsEnabled { inviteLink }
+                termsLink
+                privacyLink
+            }
+        }
+        .font(.dmSans(13, weight: .semibold, relativeTo: .footnote))
+        .foregroundStyle(Color.snapWarmGray)
+        .lineLimit(1)
+    }
+
+    /// "Restore purchases", as Settings says it. A spinner in its place while
+    /// a restore runs; its outcome lands in the messages above the button.
+    private var restoreLink: some View {
+        Button {
+            Task { await vm.restore(service: purchaseService) }
+        } label: {
+            ZStack {
+                // Kept for its width, so the row does not jump while the
+                // spinner shows.
+                Text("Restore purchases")
+                    .opacity(vm.isRestoring ? 0 : 1)
+                if vm.isRestoring {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+            }
+        }
+        .snapHitTarget()
+        .disabled(vm.isPurchasing || vm.isRestoring)
+    }
+
+    private var inviteLink: some View {
+        Button("Invite code") { showRedeemInvite = true }
+            .snapHitTarget()
+            .disabled(vm.isPurchasing || vm.isRestoring)
+    }
+
+    private var termsLink: some View {
+        Button("Terms") { showTerms = true }
+            .snapHitTarget()
+            .accessibilityHint("Opens the terms of service")
+    }
+
+    private var privacyLink: some View {
+        Button("Privacy") { showPrivacy = true }
+            .snapHitTarget()
+            .accessibilityHint("Opens the privacy policy")
     }
 }
 
@@ -472,7 +610,10 @@ enum PaywallCopy {
             case "week":  return String(localized: "\(offer.totalUnits)-week free trial")
             case "month": return String(localized: "\(offer.totalUnits)-month free trial")
             case "year":  return String(localized: "\(offer.totalUnits)-year free trial")
-            default:      return "\(offer.totalUnits)-\(offer.unit) free trial"
+            // StoreKit has no other unit (`introOffer(for:)` drops an unknown
+            // one), but a caller-built offer could; it still reads in the
+            // user's language rather than as English.
+            default:      return String(localized: "\(duration(offer)) free trial")
             }
         case .payUpFront:
             return String(localized: "\(offer.displayPrice) for your first \(duration(offer))")
@@ -536,9 +677,71 @@ enum PaywallCopy {
         case "month": return String(localized: "\(count) months")
         case "year":  return String(localized: "\(count) years")
         default:
+            // Not reachable from StoreKit (see `offerPhrase`). The unit is
+            // whatever word the caller passed, so only the number can be
+            // localised: formatted for the locale, through the catalog's
+            // "%@ %@" so it is not an English literal.
             let needsPlural = count != 1 && !unit.hasSuffix("s")
-            return "\(count) \(unit)\(needsPlural ? "s" : "")"
+            let noun = needsPlural ? unit + "s" : unit
+            return String(localized: "\(count.formatted()) \(noun)")
         }
+    }
+
+    // ── The trial, by date ───────────────────────────────────────────
+
+    /// One dated line of the free trial: what happens, and when.
+    struct TrialStep: Equatable {
+        let icon: String
+        let title: String
+        let detail: String
+    }
+
+    /// Today, the reminder, the charge. Empty for a paid offer, and for a
+    /// trial too short to warn about a day ahead.
+    ///
+    /// The middle step is timed by the function that schedules the
+    /// notification, so the paywall cannot name another moment, and that
+    /// moment is always at least 24 hours before the end, which is the latest
+    /// Apple lets a trial be cancelled without the charge. Where the reminder
+    /// cannot arrive, the step still names the moment and promises nothing.
+    ///
+    /// Pure, for the tests.
+    static func trialSteps(offer: IntroOffer, price: String, canRemind: Bool,
+                           now: Date = Date(), calendar: Calendar = .current) -> [TrialStep] {
+        guard offer.isFree, price != "—",
+              let end = trialEnd(offer, from: now, calendar: calendar),
+              let reminder = NotificationManager.trialReminderFireDate(endDate: end, now: now,
+                                                                       calendar: calendar)
+        else { return [] }
+        var day = Date.FormatStyle(date: .omitted, time: .omitted).weekday(.abbreviated).month(.abbreviated).day()
+        day.timeZone = calendar.timeZone
+        var moment = day.hour().minute()
+        moment.timeZone = calendar.timeZone
+        return [
+            TrialStep(icon: "lock.open.fill",
+                      title: String(localized: "Today"),
+                      detail: String(localized: "Everything in Pro unlocks. You pay nothing.")),
+            TrialStep(icon: canRemind ? "bell.fill" : "calendar",
+                      title: reminder.formatted(moment),
+                      detail: canRemind
+                        ? String(localized: "If you allow notifications, we remind you. Cancel by then and you still pay nothing.")
+                        : String(localized: "Cancel by then and you still pay nothing.")),
+            TrialStep(icon: "creditcard.fill",
+                      title: end.formatted(day),
+                      detail: String(localized: "Pro continues at \(price)/year, unless you've cancelled.")),
+        ]
+    }
+
+    private static func trialEnd(_ offer: IntroOffer, from now: Date, calendar: Calendar) -> Date? {
+        let component: Calendar.Component
+        switch singular(offer.unit) {
+        case "day":   return calendar.date(byAdding: .day, value: offer.totalUnits, to: now)
+        case "week":  return calendar.date(byAdding: .day, value: offer.totalUnits * 7, to: now)
+        case "month": component = .month
+        case "year":  component = .year
+        default:      return nil
+        }
+        return calendar.date(byAdding: component, value: offer.totalUnits, to: now)
     }
 
     /// One row of the paywall's "what's included" card.
@@ -710,6 +913,21 @@ enum PaywallCopy {
         return leads + benefits.filter { !leads.contains($0) }
     }
 
+    /// How many benefit rows the paywall itself shows (1.12). The rest are in
+    /// the Free vs Pro table behind "See everything in Pro".
+    static let shownBenefitCount = 4
+
+    /// The rows the paywall shows: `benefits(pitch:goal:)`'s order, cut to
+    /// `shownBenefitCount`, so what the user reached for is always first.
+    static func leadBenefits(pitch: Pitch?, goal: UserGoal? = nil) -> [Benefit] {
+        Array(benefits(pitch: pitch, goal: goal).prefix(shownBenefitCount))
+    }
+
+    /// The fair-use caption goes wherever "Unlimited scans" is sold.
+    static func showsFairUse(_ shown: [Benefit]) -> Bool {
+        shown.contains { $0.icon == "infinity" }
+    }
+
     /// Whether the paywall says when the free scan is back.
     ///
     /// Only where the spent allowance opened it, and only while it is spent:
@@ -877,5 +1095,46 @@ private struct BenefitRow: View {
         // The icon is decorative — the text already names the benefit.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
+    }
+}
+
+// MARK: - Trial timeline
+
+/// The free trial as three dated steps. See `PaywallCopy.trialSteps`.
+private struct TrialTimeline: View {
+    let steps: [PaywallCopy.TrialStep]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("How your free trial works")
+                .font(.dmSans(16, weight: .semibold))
+                .foregroundStyle(Color.snapEspresso)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(steps, id: \.icon) { step in
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: step.icon)
+                        .snapSymbol(14, weight: .semibold)
+                        .foregroundStyle(Color.snapTerracottaText)
+                        .frame(width: 24)
+                        .padding(.top, 2)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: step.title)
+                            .font(.snapBodyMedium)
+                            .foregroundStyle(Color.snapEspresso)
+                        Text(verbatim: step.detail)
+                            .font(.snapCaption)
+                            .foregroundStyle(Color.snapWarmGray)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .snapCard()
     }
 }

@@ -29,8 +29,9 @@ enum AnalyticsEvent {
     /// anything else the user could do — onboarding had no instrumentation at
     /// all until now, so a user who never reached the camera was invisible.
     case onboardingStarted
-    /// Onboarding ended, and how: `finished` walked to the last slide,
-    /// `skipped` used the Skip control.
+    /// Onboarding ended, and how: `finished` agreed and went to the camera,
+    /// `typed` to a description. `skipped` used the Skip control, gone since
+    /// 1.12.1, when the AI consent became the last page.
     case onboardingCompleted(via: OnboardingExit)
     case scanStarted(isFirst: Bool)
     case scanCompleted(success: Bool, category: ScanCategory?)
@@ -561,7 +562,6 @@ enum ScanFailureReason: String {
     }
 }
 
-/// Where the daily free-scan reminder was switched on.
 /// How a corrected identity was given (`identity_corrected`'s `via`).
 enum IdentityCorrectionSource: String {
     /// Typed into "Not this item?".
@@ -570,12 +570,18 @@ enum IdentityCorrectionSource: String {
     case alternative
 }
 
+/// Where a daily reminder was switched on: the free scan's, except for
+/// `dailyGuess`, which is the Daily guess's own.
 enum ReminderOptInSource: String {
     /// "Remind me" beside the next free scan's time, on the Scan tab once
     /// the allowance is spent.
     case scanSpent = "scan_spent"
     /// The toggle in Settings → Notifications.
     case settings
+    /// The alert as a free user's result closes (1.12.1).
+    case priming
+    /// "Remind me" under the Daily guess's answer (1.12.1).
+    case dailyGuess = "daily_guess"
 }
 
 /// Where iOS was asked for notification permission.
@@ -589,11 +595,18 @@ enum NotificationAskSource: String {
     /// Quiet delivery, asked for after "Not now" (see
     /// `NotificationManager.requestQuietDeliveryIfDeclined`).
     case quiet
+    /// Right after a free trial starts, when the paywall has just said a
+    /// reminder comes before the charge (1.12.1).
+    case trial
+    /// "Remind me" under the Daily guess's answer (1.12.1).
+    case dailyGuess = "daily_guess"
 
     init(_ source: ReminderOptInSource) {
         switch source {
         case .scanSpent: self = .scanSpent
         case .settings:  self = .settings
+        case .priming:   self = .priming
+        case .dailyGuess: self = .dailyGuess
         }
     }
 }

@@ -207,10 +207,13 @@ struct DailyGuessView: View {
 
         PrimaryButton(title: "Share") { share(round, verdict: verdict) }
 
-        Text("A new item tomorrow.")
-            .font(.snapCaption)
-            .foregroundStyle(Color.snapWarmGray)
-            .frame(maxWidth: .infinity)
+        VStack(spacing: 4) {
+            Text("A new item tomorrow.")
+                .font(.snapCaption)
+                .foregroundStyle(Color.snapWarmGray)
+            DailyGuessReminderControl()
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private func stat(value: Int, label: String) -> some View {
@@ -233,6 +236,9 @@ struct DailyGuessView: View {
         let next = record.playing(day: day, guess: guess)
         next.save()
         WidgetDataStore.writeGuess(next)
+        // Today's reminder has nothing left to say, and tomorrow's can name
+        // the streak.
+        Task { await NotificationManager.shared.syncDailyGuessReminder() }
         Haptics.selection()
         let verdict = DailyGuess.verdict(guess: guess, low: round.low, high: round.high)
         Analytics.shared.track(.dailyGuessPlayed(
@@ -261,6 +267,84 @@ struct DailyGuessView: View {
 
     static func range(_ round: DailyGuess.Round) -> String {
         "$\(round.low)–$\(round.high)"
+    }
+}
+
+/// "Remind me" under the answer: the moment someone who liked the game would
+/// want tomorrow's. Off until tapped, like the free scan's.
+private struct DailyGuessReminderControl: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var state: ControlState = .unknown
+
+    private enum ControlState {
+        /// Not read yet: nothing is drawn rather than a guess.
+        case unknown
+        case offer
+        case asking
+        case on
+        /// On, and iOS refuses notifications: only Settings can change that.
+        case blocked
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            switch state {
+            case .unknown:
+                EmptyView()
+            case .offer, .asking:
+                Button {
+                    Haptics.selection()
+                    Task { await remindMe() }
+                } label: {
+                    Label("Remind me", systemImage: "bell")
+                        .font(.snapBodyMedium)
+                        .foregroundStyle(Color.snapTerracottaText)
+                }
+                .disabled(state == .asking)
+                .snapHitTarget()
+                .accessibilityHint("Turns on a daily reminder for the Daily guess")
+            case .on:
+                Label("Reminder on", systemImage: "bell.fill")
+                    .font(.snapBodyMedium)
+                    .foregroundStyle(Color.snapSageText)
+                    .padding(.vertical, 8)
+            case .blocked:
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                } label: {
+                    Label("Allow notifications in Settings", systemImage: "bell.slash")
+                        .font(.snapBodyMedium)
+                        .foregroundStyle(Color.snapTerracottaText)
+                }
+                .snapHitTarget()
+                .accessibilityHint("Opens iOS Settings, where notifications are allowed")
+            }
+        }
+        .frame(maxWidth: .infinity)
+        // Re-read on every return: permission changes in Settings. Not
+        // mid-tap, where the system alert itself moves the scene phase.
+        .task(id: scenePhase) {
+            guard scenePhase == .active, state != .asking else { return }
+            state = await Self.currentState()
+        }
+    }
+
+    private static func currentState() async -> ControlState {
+        let manager = NotificationManager.shared
+        guard manager.isEnabled(.dailyGuess) else { return .offer }
+        switch await manager.authorizationStatus() {
+        case .authorized, .provisional, .ephemeral: return .on
+        case .denied:                               return .blocked
+        case .notDetermined:                        return .offer
+        @unknown default:                           return .offer
+        }
+    }
+
+    private func remindMe() async {
+        state = .asking
+        state = await NotificationManager.shared.optInToDailyGuessReminder() ? .on : .blocked
     }
 }
 

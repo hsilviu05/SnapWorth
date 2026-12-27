@@ -12,6 +12,11 @@ import SwiftUI
 /// tag is the biggest single lever on it — which is why "Sharpen this
 /// estimate" above so often says "photograph the tag" and, until now, gave
 /// the user nowhere to put it.
+///
+/// Since 1.12 a row of "Improve the estimate" rather than a card with a
+/// full-width button: it is one of four ways to correct the estimate, and
+/// for a free user it was one of six paywall buttons in a row. A free
+/// user's tap still opens the paywall (`.addTag`); the lock says so first.
 struct AddTagCard: View {
     let vm: ResultViewModel
     let isPro: Bool
@@ -20,17 +25,42 @@ struct AddTagCard: View {
     let onPaywall: (PaywallTrigger) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Sharpen this estimate")
-                    .snapSectionHeader()
-                Spacer()
-                if !isPro { ProBadge() }
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                guard !vm.isRescanning else { return }
+                if isPro {
+                    vm.tagError = nil
+                    onAddTag()
+                } else {
+                    onPaywall(.addTag)
+                }
+            } label: {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: "tag")
+                        .snapSymbol(16, weight: .medium)
+                        .foregroundStyle(Color.snapTerracottaText)
+                        .frame(width: 24)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Sharpen this estimate")
+                            .font(.dmSans(15, weight: .semibold))
+                            .foregroundStyle(Color.snapEspresso)
+                        Text("Photograph the care tag, size label or sole stamp and we'll re-read the item with both photos.")
+                            .font(.snapCaption)
+                            .foregroundStyle(Color.snapWarmGray)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    trailing
+                }
+                .contentShape(Rectangle())
             }
-            Text("Photograph the care tag, size label or sole stamp and we'll re-read the item with both photos.")
-                .font(.snapBody)
-                .foregroundStyle(Color.snapWarmGray)
-                .fixedSize(horizontal: false, vertical: true)
+            .buttonStyle(.plain)
+            .disabled(vm.isRescanning)
+            .snapHitTarget()
+            .accessibilityHint(isPro ? Text("Add the tag")
+                                     : Text("A Pro feature. Opens subscription options."))
 
             if let tagError = vm.tagError {
                 Text(tagError)
@@ -45,49 +75,45 @@ struct AddTagCard: View {
                     .foregroundStyle(Color.snapSageText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-
-            PrimaryButton(title: vm.isRescanning ? "Re-reading…" : "Add the tag") {
-                guard !vm.isRescanning else { return }
-                if isPro {
-                    vm.tagError = nil
-                    onAddTag()
-                } else {
-                    onPaywall(.addTag)
-                }
-            }
-            .disabled(vm.isRescanning)
         }
-        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.snapCard)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .shadow(color: Color.snapCardShadow.opacity(0.08), radius: 24, x: 0, y: 8)
+    }
+
+    @ViewBuilder
+    private var trailing: some View {
+        if vm.isRescanning {
+            Text("Re-reading…")
+                .font(.snapCaption)
+                .foregroundStyle(Color.snapWarmGray)
+        } else {
+            Image(systemName: isPro ? "camera" : "lock.fill")
+                .snapSymbol(14, weight: .semibold)
+                .foregroundStyle(isPro ? Color.snapTerracottaText : Color.snapWarmGray)
+                .accessibilityHidden(true)
+        }
     }
 }
 
-/// The panel the backend has been paying for since July. Pro sees it all;
-/// free sees the header, a blurred first line, and the way in.
+/// The panel the backend has been paying for since July: a subscriber's,
+/// folded to its title (1.12) so the result stays short; it is the detail
+/// behind the number, for whoever wants it. A free user is offered it as the
+/// first row of the Pro card (`ProOfferCard`), which replaced the blurred
+/// teaser this card used to show them.
 struct WhyThisPriceCard: View {
     let result: ScanResult
     /// `result.valuationDetail`, unwrapped by the sheet.
     let detail: ValuationDetail
-    let isPro: Bool
     /// The sheet's `fullDetailOffer`.
     let offer: FullDetailOffer
     let vm: ResultViewModel
     /// The sheet's `rereadForFullDetail`.
     let onReread: () -> Void
-    let onPaywall: (PaywallTrigger) -> Void
+
+    @State private var expanded = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("Why this price")
-                    .snapSectionHeader()
-                Spacer()
-                if !isPro { ProBadge() }
-            }
-            if isPro {
+        DisclosureGroup(isExpanded: $expanded) {
+            VStack(alignment: .leading, spacing: 14) {
                 ValuationDetailView(detail: detail,
                                     priceFactor: result.conditionPriceFactor,
                                     gradeWasOverridden: result.conditionWasOverridden)
@@ -98,16 +124,19 @@ struct WhyThisPriceCard: View {
                 case .none, .teaserNewScansOnly:
                     EmptyView()
                 }
-            } else {
-                lockedDetailTeaser(detail,
-                                   newScansOnly: offer == .teaserNewScansOnly)
             }
+            .padding(.top, 16)
+        } label: {
+            Text("Why this price")
+                .font(.fraunces(20, weight: .bold, relativeTo: .title3))
+                .foregroundStyle(Color.snapEspresso)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
         }
+        .tint(Color.snapTerracottaText)
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.snapCard)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .shadow(color: Color.snapCardShadow.opacity(0.08), radius: 24, x: 0, y: 8)
+        .snapCard()
     }
 
     /// For a subscriber looking at a fresh result that was saved with only
@@ -157,54 +186,6 @@ struct WhyThisPriceCard: View {
         }
         .accessibilityElement(children: .combine)
     }
-
-    /// What a free user sees in place of the panel: a blurred first line, and
-    /// the way in.
-    ///
-    /// `newScansOnly` is a thin find reopened from My Finds or My Flips
-    /// (`FullDetailOffer.teaserNewScansOnly`). Buying does not bring that
-    /// find's breakdown: it is not re-read, and the panel then says "Scanned
-    /// before Pro". This teaser used to offer to "Unlock why this price" there
-    /// too, above four price points and what drives the value, and a purchase
-    /// from it delivered the label instead. So the button there sells Pro
-    /// rather than this find's panel, and the caption says the breakdown comes
-    /// with new scans and this find keeps its summary, as the label will say
-    /// once they have bought. The paywall it opens keeps to that too
-    /// (`paywallPitch(for:)`).
-    private func lockedDetailTeaser(_ detail: ValuationDetail, newScansOnly: Bool) -> some View {
-        ZStack {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(detail.confidenceSummary
-                     ?? String(localized: "Confidence \(detail.confidenceScore ?? 0) out of 100"))
-                    .font(.dmSans(15, weight: .semibold))
-                    .foregroundStyle(Color.snapEspresso)
-                    .lineLimit(1)
-                Text(detail.valueDrivers.first
-                     ?? detail.improveEstimate.first
-                     ?? String(localized: "Quick-sale, expected and best-case prices, and what moves them…"))
-                    .font(.snapBody)
-                    .foregroundStyle(Color.snapWarmGray)
-                    .lineLimit(2)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .blur(radius: 5)
-            .accessibilityHidden(true)
-
-            VStack(spacing: 10) {
-                Image(systemName: "lock.fill")
-                    .snapSymbol(18)
-                    .foregroundStyle(Color.snapTerracottaText)
-                PrimaryButton(title: newScansOnly ? "Upgrade to Pro" : "Unlock why this price") {
-                    onPaywall(.valuationDetail)
-                }
-                Text(FullDetailOffer.teaserCaption(newScansOnly: newScansOnly))
-                .font(.snapCaption)
-                .foregroundStyle(Color.snapWarmGray)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
 }
 
 /// "Not this item?" (1.11): the user types what the item actually is, and
@@ -248,7 +229,7 @@ struct FixItemCard: View {
                     Text("Not this item?")
                         .snapSectionHeader()
                     Spacer()
-                    if !isPro { ProBadge() }
+                    if !isPro { proLock }
                 }
                 Text("Type the brand and model, and we'll re-value it from the same photo.")
                     .font(.snapBody)
@@ -312,14 +293,18 @@ struct FixItemCard: View {
                 .snapHitTarget()
             }
         }
-        .padding(boxed ? 20 : 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(boxed ? Color.snapCard : Color.clear)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
-    /// A card once it has more than the one-line way in.
-    private var boxed: Bool { expanded || !choices.isEmpty }
+    /// Since 1.12 these rows sit inside "Improve the estimate", whose one Pro
+    /// offer is the Pro card further down; a lock, not a second PRO badge,
+    /// says a free user's tap opens the paywall (`.fixItem`).
+    private var proLock: some View {
+        Image(systemName: "lock.fill")
+            .snapSymbol(13, weight: .semibold)
+            .foregroundStyle(Color.snapWarmGray)
+            .accessibilityLabel("Pro feature")
+    }
 
     private var couldAlsoBe: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -327,7 +312,7 @@ struct FixItemCard: View {
                 Text("Could also be")
                     .snapSectionHeader()
                 Spacer()
-                if !isPro { ProBadge() }
+                if !isPro { proLock }
             }
             Text("Tap the right one and we'll re-value it from the same photo.")
                 .font(.snapCaption)

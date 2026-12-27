@@ -3810,7 +3810,11 @@ final class QuotaResetTests: XCTestCase {
     func test_bothWaysInReportTheOptIn() throws {
         let scan = try source("SnapWorth/Views/Scan/ScanView.swift")
         XCTAssertTrue(scan.contains("optInToFreeScanReminder(source: .scanSpent"))
-        XCTAssertTrue(scan.contains("vm.freeScansRemaining == 0"),
+        // 1.12 moved the row into the status sheet, which is handed
+        // `vm.freeScansRemaining` and shows the control only at zero.
+        XCTAssertTrue(scan.contains("ScanStatusSheet(remaining: vm.freeScansRemaining"))
+        XCTAssertTrue(scan.components(separatedBy: "if remaining == 0 {").dropFirst()
+                        .contains { $0.prefix(80).contains("FreeScanReminderControl(") },
                       "the row is for the spent state")
         let settings = try source("SnapWorth/Views/Settings/NotificationSettingsView.swift")
         XCTAssertTrue(settings.contains(".reminderOptIn(source: .settings)"))
@@ -3938,7 +3942,9 @@ final class FreeScanReminderTests: XCTestCase {
 
     func test_categoryIsOptInAndSitsBelowTheWeeklyDigest() {
         XCTAssertFalse(NotificationManager.Category.freeScan.defaultEnabled)
-        for other in NotificationManager.Category.allCases where other != .freeScan {
+        XCTAssertFalse(NotificationManager.Category.dailyGuess.defaultEnabled)
+        for other in NotificationManager.Category.allCases
+        where other != .freeScan && other != .dailyGuess {
             XCTAssertTrue(other.defaultEnabled, "\(other) must stay on by default")
         }
         XCTAssertLessThan(NotificationManager.Category.freeScan.priority,
@@ -8297,6 +8303,31 @@ final class FlipsSummaryCountTests: XCTestCase {
         let both = viewModel().summary([sold(paid: 10, price: 40), noSale,
                                         sold(paid: nil, price: 25)], scope: .allTime)
         XCTAssertEqual(both.soldLabel, "3 items sold · 1 needs a sale price · 1 needs a paid price")
+    }
+
+    func test_theHeaderLineKeepsToTheHeadlinesMonth() {
+        // A free user's header said "Profit this month" while the invested
+        // figure beside it was all-time.
+        let lastMonth = sold(paid: 100, price: 150)
+        lastMonth.soldDate = Date().addingTimeInterval(-70 * 86_400)
+        let open = sold(paid: 7, price: 0)
+        open.soldPrice = nil
+        open.soldDate = nil
+        open.status = .owned
+        let s = viewModel().summary([sold(paid: 10, price: 40, daysAgo: 0), lastMonth, open],
+                                    scope: .month)
+
+        XCTAssertEqual(s.soldInvested, LedgerMath.Amounts(["USD": 10]))
+        XCTAssertEqual(s.totalInvested, LedgerMath.Amounts(["USD": 117]),
+                       "the Insights tile stays all-time, and says so")
+        let ten = SaleCurrency.format(LedgerMath.Amounts(["USD": 10]))
+        XCTAssertEqual(s.headerLine, "1 item sold · \(ten) invested · 1 not sold yet")
+    }
+
+    func test_theHeaderLineLeavesOutWhatIsNotThere() {
+        let uncosted = viewModel().summary([sold(paid: nil, price: 40)], scope: .allTime)
+        XCTAssertEqual(uncosted.headerLine, "1 item sold · 1 needs a paid price")
+        XCTAssertEqual(viewModel().summary([], scope: .allTime).headerLine, "0 items sold")
     }
 
     func test_theMonthIsOfferedForSharingOnlyWhenTheCardHasSomethingToShow() {
@@ -12694,6 +12725,41 @@ final class ConditionIssueTests: XCTestCase {
 
     func test_anOlderRecordHasNoTicks() {
         XCTAssertTrue(find(grade: "good").conditionIssues.isEmpty)
+    }
+
+    func test_onAFindReadAsUsed_everyTickStillLowersThePrice() {
+        let item = find(grade: "used")
+        let before = item.currentPriceRange
+        item.setConditionIssue(.damaged, present: true)
+        XCTAssertEqual(item.condition, .used)
+        XCTAssertEqual(item.currentPriceRange.high, before.high * ScanResult.issueOverflowMultiplier)
+        XCTAssertEqual(item.currentPriceRange.likely, before.likely * ScanResult.issueOverflowMultiplier)
+        item.setConditionIssue(.missingParts, present: true)
+        XCTAssertLessThan(item.currentPriceRange.high, before.high * ScanResult.issueOverflowMultiplier)
+        item.setConditionIssue(.damaged, present: false)
+        item.setConditionIssue(.missingParts, present: false)
+        XCTAssertEqual(item.currentPriceRange.high, before.high)
+    }
+
+    func test_onAFindReadAsGood_theSecondTickMovesThePriceToo() {
+        let item = find(grade: "good")
+        item.setConditionIssue(.stainsOrSmell, present: true)
+        let oneTick = item.currentPriceRange.high
+        item.setConditionIssue(.damaged, present: true)
+        XCTAssertLessThan(item.currentPriceRange.high, oneTick)
+        XCTAssertEqual(item.conditionPriceFactor,
+                       Condition.used.priceMultiplier / Condition.good.priceMultiplier
+                           * ScanResult.issueOverflowMultiplier)
+    }
+
+    func test_aHandPickedGradeIsPricedWithoutTheTicks() {
+        // The Result screen clears the ticks when a chip is tapped; a grade set
+        // with ticks cleared is priced by the grade alone.
+        let item = find(grade: "used")
+        item.setConditionIssue(.damaged, present: true)
+        item.conditionIssues = []
+        item.condition = .used
+        XCTAssertEqual(item.conditionPriceFactor, 1)
     }
 }
 

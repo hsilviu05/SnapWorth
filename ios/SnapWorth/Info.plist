@@ -23,7 +23,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>SnapWorth uses your camera to photograph items so we can identify them and estimate their resale value.</string>
+	<string>SnapWorth uses your camera to photograph items or read their barcode, so we can identify them and estimate their resale value.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>SnapWorth lets you pick photos from your library to scan for resale value.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

@@ -28,12 +28,45 @@ struct ReferralStatus: Decodable, Equatable {
             case redeemURL = "redeem_url"
             case earnedAt = "earned_at"
         }
+
+        init(code: String, redeemURL: URL, earnedAt: Int) {
+            self.code = code
+            self.redeemURL = redeemURL
+            self.earnedAt = earnedAt
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            code = try c.decode(String.self, forKey: .code)
+            redeemURL = try ReferralLinks.redeem(c.decode(URL.self, forKey: .redeemURL),
+                                                 codingPath: c.codingPath + [CodingKeys.redeemURL])
+            earnedAt = try c.decode(Int.self, forKey: .earnedAt)
+        }
     }
 
     enum CodingKeys: String, CodingKey {
         case enabled, code, rewards
         case shareURL = "share_url"
         case rewardsLeftThisYear = "rewards_left_this_year"
+    }
+
+    init(enabled: Bool, code: String?, shareURL: URL?, rewards: [Reward], rewardsLeftThisYear: Int?) {
+        self.enabled = enabled
+        self.code = code
+        self.shareURL = shareURL
+        self.rewards = rewards
+        self.rewardsLeftThisYear = rewardsLeftThisYear
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        enabled = try c.decode(Bool.self, forKey: .enabled)
+        code = try c.decodeIfPresent(String.self, forKey: .code)
+        // Put into a message the user sends to friends, so only our own site.
+        shareURL = try c.decodeIfPresent(URL.self, forKey: .shareURL)
+            .flatMap { ReferralLinks.isShare($0) ? $0 : nil }
+        rewards = try c.decode([Reward].self, forKey: .rewards)
+        rewardsLeftThisYear = try c.decodeIfPresent(Int.self, forKey: .rewardsLeftThisYear)
     }
 
     static let disabled = ReferralStatus(enabled: false, code: nil, shareURL: nil,
@@ -54,6 +87,41 @@ struct ReferralClaim: Decodable, Equatable {
     enum CodingKeys: String, CodingKey {
         case friendCode = "friend_code"
         case redeemURL = "redeem_url"
+    }
+
+    init(friendCode: String, redeemURL: URL) {
+        self.friendCode = friendCode
+        self.redeemURL = redeemURL
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        friendCode = try c.decode(String.self, forKey: .friendCode)
+        redeemURL = try ReferralLinks.redeem(c.decode(URL.self, forKey: .redeemURL),
+                                             codingPath: c.codingPath + [CodingKeys.redeemURL])
+    }
+}
+
+/// The server's links are opened (`openURL`) or shared as they come, so a
+/// response that named another host, by a bug or a compromised server, would
+/// send the user there. Redemption is only ever Apple's offer-code page; the
+/// share link only ever our own site.
+enum ReferralLinks {
+    static func isRedeem(_ url: URL) -> Bool {
+        url.scheme == "https" && url.host?.lowercased() == "apps.apple.com"
+    }
+
+    static func isShare(_ url: URL) -> Bool {
+        guard url.scheme == "https", let host = url.host?.lowercased() else { return false }
+        return host == "www.snapworth.eu" || host == "snapworth.eu"
+    }
+
+    static func redeem(_ url: URL, codingPath: [CodingKey]) throws -> URL {
+        guard isRedeem(url) else {
+            throw DecodingError.dataCorrupted(.init(
+                codingPath: codingPath, debugDescription: "redeem_url is not Apple's offer-code page"))
+        }
+        return url
     }
 }
 

@@ -87,6 +87,38 @@ enum WhatsNew {
     /// patch releases) shows nothing, and is recorded as seen.
     static var releases: [Release] {
         [
+            Release(version: "1.12.1", items: [
+                Item(icon: "square.grid.2x2",
+                     title: String(localized: "Your finds come first"),
+                     detail: String(localized: "My Finds opens on your items, with their total value at the top."),
+                     isPro: false),
+                Item(icon: "chart.bar.xaxis",
+                     title: String(localized: "Profit at a glance"),
+                     detail: String(localized: "My Flips shows your profit and your items. The stats and the six-month chart are in Insights."),
+                     isPro: false),
+                Item(icon: "gearshape",
+                     title: String(localized: "A tidier Settings"),
+                     detail: String(localized: "The switches you change most are at the top, grouped the way you'd look for them."),
+                     isPro: false),
+                Item(icon: "bell",
+                     title: String(localized: "A reminder to guess"),
+                     detail: String(localized: "Like the Daily guess? Tap Remind me under today's answer and we'll tell you when the next one is ready."),
+                     isPro: false),
+            ]),
+            Release(version: "1.12.0", items: [
+                Item(icon: "rectangle.stack",
+                     title: String(localized: "A calmer result"),
+                     detail: String(localized: "Your price first, then your next step, with everything that sharpens the estimate in one place."),
+                     isPro: false),
+                Item(icon: "camera",
+                     title: String(localized: "A simpler camera"),
+                     detail: String(localized: "Photo, Haul, Rack and Flip sit under the viewfinder. Everything else is behind the ••• button."),
+                     isPro: false),
+                Item(icon: "checklist",
+                     title: String(localized: "Every box counts"),
+                     detail: String(localized: "Ticking stains, damage or missing parts now always lowers the estimate."),
+                     isPro: false),
+            ]),
             Release(version: "1.11.0", items: [
                 Item(icon: "tag",
                      title: String(localized: "Pay up to"),
