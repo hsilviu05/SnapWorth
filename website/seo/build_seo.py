@@ -14,6 +14,7 @@ from campaigns import MissingProviderToken, app_store, smart_banner
 import build_fees
 import build_worth_i18n
 import guide_hub
+import guide_sections
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]          # website/
 OUT = ROOT / "worth"
@@ -35,6 +36,12 @@ SITE = "https://www.snapworth.eu"
 ANALYTICS = ('<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>\n'
              '<script defer src="/_vercel/insights/script.js"></script>\n')
 TODAY = datetime.date.today().isoformat()
+# When the English guides' content last changed: the "Updated" line under each
+# h1 and the `dateModified` in its JSON-LD. A constant, not today's date or a
+# git date, so a clean checkout regenerates the pages byte for byte and CI's
+# freshness check passes; and a page is not "updated" by a rebuild that
+# changed nothing in it. Move it when the guides' figures or words change.
+GUIDES_UPDATED = datetime.date(2026, 12, 27)
 YEAR = datetime.date.today().year
 
 # ── Item dataset ─────────────────────────────────────────────────────────────
@@ -838,6 +845,17 @@ TEXT = {
                        "estimates."),
 }
 
+# English-only words for the "How these prices were set" section, which only
+# the English guides with a `guide_sections.PRICE_NOTES` entry carry. Not in
+# TEXT, whose keys the translated pages' CHROME mirrors.
+PRICES_H2 = "How these prices were set"
+# For a guide not in PRICE_BASIS: what its ranges are, without claiming a
+# source nobody checked them against.
+BASIS_UNCHECKED = ("These are SnapWorth's estimates of typical secondhand prices for each condition, not an "
+                   "average of counted sales, so check them against recent sold listings for your exact item.")
+PRICES_TAIL = ("Whatever it sells for, platform fees and shipping come out of the price, so check what the "
+               "marketplace takes before you set yours.")
+
 def header(ct):
     return (f'<header class="site"><div class="wrap">'
             f'<a class="logo" href="/"><img src="/logo-84.webp" width="28" height="28" alt="">SnapWorth</a>'
@@ -934,7 +952,7 @@ def sections_html(item):
     """
     e = html.escape
     out = []
-    for sec in item.get("sections", []):
+    for sec in item.get("sections") or guide_sections.SECTIONS.get(item["slug"], []):
         part = [f"<h2>{e(sec['h2'])}</h2>"]
         part += [f"<p>{e(para)}</p>" for para in sec.get("paras", [])]
         if sec.get("bullets"):
@@ -946,6 +964,26 @@ def sections_html(item):
                         + "</tbody></table>")
         out.append("\n".join(part))
     return "\n\n".join(out) + ("\n" if out else "")
+
+def prices_html(item):
+    """What a deepened guide's ranges describe and what they rest on, as its own section.
+
+    The disclaimer under the table says the same in one line; a guide with
+    long-form sections says it where a reader of those sections will see it.
+    The basis is PRICE_BASIS's sentence, the one the disclaimer and the
+    translations use, or BASIS_UNCHECKED for a guide no source was checked for.
+    """
+    note = guide_sections.PRICE_NOTES.get(item["slug"])
+    if not note:
+        return ""
+    kind = PRICE_BASIS.get(item["slug"])
+    basis = f'{TEXT["checked"]} {TEXT["basis_" + kind]}' if kind else BASIS_UNCHECKED
+    e = html.escape
+    return (f"<h2>{e(PRICES_H2)}</h2>\n<p>{e(note)}</p>\n<p>{e(basis)}</p>\n<p>{e(PRICES_TAIL)}</p>\n")
+
+def updated_html():
+    return (f'<p class="updated" style="font-size:14px;color:var(--warm-gray);margin:-4px 0 0">Updated '
+            f'<time datetime="{GUIDES_UPDATED.isoformat()}">{GUIDES_UPDATED:%B %Y}</time></p>')
 
 def page_html(item, related):
     RANGE_LOW, RANGE_HIGH = condition_bounds(item)
@@ -1013,7 +1051,7 @@ def page_html(item, related):
     # — in the intro line and in the by-condition table. FAQPage also earns no
     # rich result for a site like this (see the note below), so there is
     # nothing to weigh against the noise.
-    all_faqs = list(item["faqs"])
+    all_faqs = list(item["faqs"]) + guide_sections.FAQS.get(item["slug"], [])
     faqs_html = "".join(
         f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in all_faqs)
     related_html = "".join(
@@ -1032,6 +1070,20 @@ def page_html(item, related):
     ld = {
         "@context": "https://schema.org",
         "@graph": [
+            # The page itself, so its structured data says when it last
+            # changed: GUIDES_UPDATED, the same date as the visible line.
+            {
+                "@type": "Article",
+                "headline": question(item),
+                "description": desc,
+                "url": url,
+                "mainEntityOfPage": url,
+                "inLanguage": "en",
+                "image": f"{SITE}/og-image.png",
+                "dateModified": GUIDES_UPDATED.isoformat(),
+                "author": {"@type": "Organization", "name": "SnapWorth", "url": f"{SITE}/"},
+                "publisher": {"@type": "Organization", "name": "SnapWorth", "url": f"{SITE}/"},
+            },
             {
                 "@type": "FAQPage",
                 "mainEntity": [
@@ -1074,7 +1126,7 @@ def page_html(item, related):
 {header(ct)}
 <main><div class="wrap">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/worth">Resale Values</a> › {e(name)}</nav>
-{build_worth_i18n.hero(f"<h1>{e(question(item))}</h1><p class='lede'>{e(item['intro'])}</p>" + build_worth_i18n.price_card("Resale value by condition", rng, ct, "Check yours free with a photo", TEXT), photo_html(item))}
+{build_worth_i18n.hero(f"<h1>{e(question(item))}</h1><p class='lede'>{e(item['intro'])}</p>" + updated_html() + build_worth_i18n.price_card("Resale value by condition", rng, ct, "Check yours free with a photo", TEXT), photo_html(item))}
 
 <h2>{e(name)} resale value by condition</h2>
 <table><thead><tr><th>Condition</th><th style="text-align:right">Typical resale</th></tr></thead>
@@ -1086,7 +1138,7 @@ def page_html(item, related):
 
 <h2>Best places to sell {e(obj(item))}</h2>
 <ul>{plats}</ul>
-{sections_html(item)}
+{sections_html(item)}{prices_html(item)}
 {cta(base(name), ct)}
 
 <h2>Frequently asked questions</h2>
@@ -1204,7 +1256,7 @@ def llms_full():
                 *([f"- How the prices were set: {TEXT['checked']} {TEXT['basis_' + PRICE_BASIS[it['slug']]]}"]
                   if it["slug"] in PRICE_BASIS else []),
                 "", it["intro"], ""]
-        for q, a in it["faqs"]:
+        for q, a in it["faqs"] + guide_sections.FAQS.get(it["slug"], []):
             out += [f"Q: {q}", f"A: {a}", ""]
     return "\n".join(out).rstrip() + "\n"
 
