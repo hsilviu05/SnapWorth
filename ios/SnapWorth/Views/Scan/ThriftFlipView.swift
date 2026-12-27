@@ -205,7 +205,7 @@ struct ThriftFlipView: View {
                 .snapSectionHeader()
             ScrollView(.horizontal, showsIndicators: false) {
               HStack(spacing: 8) {
-                ForEach(Marketplace.allCases) { marketplace in
+                ForEach(Marketplace.ordered()) { marketplace in
                     let selected = vm.selectedMarketplace == marketplace
                     Button {
                         Haptics.selection()

@@ -790,6 +790,57 @@ enum Condition: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The grade in French, for a leboncoin listing — the same reasoning as
+    /// `kleinanzeigenPhrase`. The four below it are the same case for
+    /// Wallapop, Subito, Marktplaats and メルカリ. Each loosely follows the
+    /// condition wording the platform's own form uses ("comme neuf",
+    /// "como nuevo", "come nuovo", "zo goed als nieuw"); メルカリ's are its
+    /// 商品の状態 options verbatim.
+    var leboncoinPhrase: String {
+        switch self {
+        case .new:     return "neuf, jamais utilisé"
+        case .likeNew: return "comme neuf, très peu utilisé"
+        case .good:    return "d'occasion, en bon état"
+        case .used:    return "d'occasion, avec des traces d'usure visibles"
+        }
+    }
+
+    var wallapopPhrase: String {
+        switch self {
+        case .new:     return "nuevo, sin usar"
+        case .likeNew: return "como nuevo, apenas usado"
+        case .good:    return "de segunda mano, en buen estado"
+        case .used:    return "de segunda mano, con señales de uso visibles"
+        }
+    }
+
+    var subitoPhrase: String {
+        switch self {
+        case .new:     return "nuovo, mai usato"
+        case .likeNew: return "come nuovo, usato pochissimo"
+        case .good:    return "usato, in buone condizioni"
+        case .used:    return "usato, con segni di usura visibili"
+        }
+    }
+
+    var marktplaatsPhrase: String {
+        switch self {
+        case .new:     return "nieuw, ongebruikt"
+        case .likeNew: return "zo goed als nieuw, nauwelijks gebruikt"
+        case .good:    return "gebruikt, in goede staat"
+        case .used:    return "gebruikt, met zichtbare gebruikssporen"
+        }
+    }
+
+    var mercariJPPhrase: String {
+        switch self {
+        case .new:     return "新品、未使用"
+        case .likeNew: return "未使用に近い"
+        case .good:    return "目立った傷や汚れなし"
+        case .used:    return "やや傷や汚れあり"
+        }
+    }
+
     /// The grade in Chinese, for a Xianyu listing.
     ///
     /// Its own member rather than a translation of `listingPhrase`: that one is

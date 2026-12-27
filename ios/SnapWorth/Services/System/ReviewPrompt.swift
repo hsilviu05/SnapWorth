@@ -87,6 +87,22 @@ enum ReviewPrompt {
         case haul
         /// A flip saved as sold at a profit (#413).
         case soldAtProfit = "sold_at_profit"
+        /// Pro started (trial, purchase or restore) from the result on screen,
+        /// once the paywall has closed over it (1.12.1).
+        case subscribed
+    }
+
+    /// Whether a request made now would get past the app's own limits: the
+    /// scan count, the gap and the pop-up pacing. iOS can still decline.
+    /// Read-only, so a card that would share the screen with the rating sheet
+    /// can step aside for it (`ResultView`'s "Where did you hear…").
+    static func wouldRequest(defaults: UserDefaults = .standard, now: Date = Date()) -> Bool {
+        let lastRequest = effectiveLastRequest(
+            stored: defaults.object(forKey: lastRequestKey) as? Date,
+            promptedVersion: defaults.string(forKey: promptedVersionKey), now: now)
+        return isDue(scanCount: defaults.integer(forKey: scanCountKey),
+                     lastRequest: lastRequest, now: now)
+            && AskPacing.allows(.review)
     }
 
     /// Request a review if one is due. Call at a moment of value, with the

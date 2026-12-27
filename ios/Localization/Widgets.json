@@ -702,6 +702,25 @@
       "sv": "Kom tillbaka i morgon, eller skaffa Pro",
       "da": "Kom tilbage i morgen, eller få Pro"
     },
+    "Next free scan at %@": {
+      "comment": "Scans left widget, once the day's free scans are spent. %@ is a time of day on the phone's clock, e.g. 8:00 PM — the allowance resets at UTC midnight, which is a different hour in every zone. Same text as the app's Scan tab.",
+      "en": "Next free scan at %@",
+      "ro": "Următoarea scanare gratuită la %@",
+      "es": "Próximo escaneo gratis: %@",
+      "de": "Nächster Gratis-Scan um %@",
+      "zh-Hans": "下次免费扫描：%@",
+      "fr": "Prochain scan gratuit à %@",
+      "it": "Prossima scansione gratis alle %@",
+      "pt-BR": "Próximo escaneamento grátis às %@",
+      "pt-PT": "Próxima digitalização grátis às %@",
+      "pl": "Następny darmowy skan o %@",
+      "ja": "次の無料スキャン：%@",
+      "nl": "Volgende gratis scan om %@",
+      "cs": "Další sken zdarma v %@",
+      "sk": "Ďalší sken zadarmo o %@",
+      "sv": "Nästa gratis skanning kl. %@",
+      "da": "Næste gratis scanning kl. %@"
+    },
     "Find out what it's worth": {
       "en": "Find out what it's worth",
       "ro": "Află cât valorează",

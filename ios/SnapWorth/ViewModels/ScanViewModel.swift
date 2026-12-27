@@ -900,11 +900,10 @@ enum FreeScanCounter {
     /// A time with no date is enough: the reset is never more than a day away,
     /// so "3:00 AM" can only mean the next one. Takes its zone and locale for
     /// the tests.
+    /// The widget's "Scans left" prints the same time, so the formatting
+    /// lives in the model both targets compile.
     static func resetClockTime(_ reset: Date, timeZone: TimeZone = .current,
                                locale: Locale = .current) -> String {
-        var style = Date.FormatStyle(date: .omitted, time: .shortened)
-        style.timeZone = timeZone
-        style.locale = locale
-        return reset.formatted(style)
+        WidgetHaulData.clockTime(reset, timeZone: timeZone, locale: locale)
     }
 }

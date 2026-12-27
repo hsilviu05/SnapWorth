@@ -599,6 +599,37 @@ extension WidgetHaulData.ScansLeft {
     /// True only when the count is known and spent — the view paints terracotta
     /// here, which reads as "you are out" and must not fire on `.unknown`.
     var isSpent: Bool { self == .remaining(0) }
+
+    /// `subtitle`, except that a spent allowance says when it comes back —
+    /// the same "Next free scan at 8:00 PM" the Scan tab's capsule shows.
+    ///
+    /// "Back tomorrow" was wrong for most of the world: the allowance resets
+    /// at UTC midnight, which is this evening in the Americas and the small
+    /// hours of *today* in Bucharest until 03:00. The widget knows the instant
+    /// without asking the app — `.remaining(0)` is only reached while the
+    /// count is the current UTC day's (`scansLeft(at:)`), so the reset is the
+    /// next UTC midnight after the entry, which `refreshBoundaries` already
+    /// schedules an entry for. The server's `X-Quota-Resets-At` is that same
+    /// midnight, and the app only ever rounds it back to it.
+    func subtitle(nextFreeScan: Date, timeZone: TimeZone = .current,
+                  locale: Locale = .current) -> String {
+        guard isSpent else { return subtitle }
+        return Self.nextFreeScanLine(nextFreeScan, timeZone: timeZone, locale: locale)
+    }
+
+    /// `spoken`, with the same return time after "No free scans left today".
+    func spoken(nextFreeScan: Date, timeZone: TimeZone = .current,
+                locale: Locale = .current) -> String {
+        guard isSpent else { return spoken }
+        return [spoken, Self.nextFreeScanLine(nextFreeScan, timeZone: timeZone, locale: locale)]
+            .joined(separator: ". ")
+    }
+
+    private static func nextFreeScanLine(_ reset: Date, timeZone: TimeZone,
+                                         locale: Locale) -> String {
+        let time = WidgetHaulData.clockTime(reset, timeZone: timeZone, locale: locale)
+        return String(localized: "Next free scan at \(time)")
+    }
 }
 
 // ── Freshness ────────────────────────────────────────────────────────────────
@@ -618,6 +649,26 @@ extension WidgetHaulData {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
         return utc
+    }
+
+    /// The next UTC midnight after `now`: when the free allowance comes back.
+    /// The app's `FreeScanCounter.nextReset` falls back to this, and
+    /// `refreshBoundaries` schedules a widget entry at it.
+    static func nextServerDay(after now: Date) -> Date {
+        let utc = serverCalendar
+        return utc.date(byAdding: .day, value: 1, to: utc.startOfDay(for: now))
+            ?? now.addingTimeInterval(86_400)
+    }
+
+    /// A reset as a time of day on the phone's clock — the same UTC midnight
+    /// is "8:00 PM" in New York and "3:00 AM" in Bucharest. No date: the reset
+    /// is never more than a day away, so "3:00 AM" can only mean the next one.
+    static func clockTime(_ date: Date, timeZone: TimeZone = .current,
+                          locale: Locale = .current) -> String {
+        var style = Date.FormatStyle(date: .omitted, time: .shortened)
+        style.timeZone = timeZone
+        style.locale = locale
+        return date.formatted(style)
     }
 
     /// Whether `freeScansRemaining` still describes the day `now` falls in.
@@ -718,11 +769,7 @@ extension WidgetHaulData {
     static func refreshBoundaries(after now: Date) -> [Date] {
         var dates: [Date] = []
 
-        let utc = serverCalendar
-        if let nextServerDay = utc.date(byAdding: .day, value: 1,
-                                        to: utc.startOfDay(for: now)) {
-            dates.append(nextServerDay)
-        }
+        dates.append(nextServerDay(after: now))
 
         let local = Calendar.current
         if let nextLocalDay = local.date(byAdding: .day, value: 1,

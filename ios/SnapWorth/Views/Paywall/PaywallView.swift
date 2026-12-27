@@ -14,6 +14,18 @@ struct PaywallView: View {
     @State private var canRemindOfTrialEnd = false
     /// "See everything in Pro": the Free vs Pro table over the paywall.
     @State private var showComparison = false
+    /// "You're in", over the paywall once a purchase made here completes
+    /// (`ProWelcomeView`). It only delays the dismiss: its button and a
+    /// swipe both close the sheet, so whatever the presenter does on
+    /// dismiss — a scan held at the scan limit resuming, Haul opening — runs
+    /// exactly as when the purchase closed the sheet itself.
+    @State private var showsWelcome = false
+    /// The trial's end as the welcome states it; nil for a paid start.
+    @State private var welcomeTrialEnd: Date?
+    /// True only once iOS has said notifications are allowed and the warning
+    /// is still ahead, so the welcome never promises a reminder that cannot
+    /// arrive. Read after `allowTrialReminder`, which may ask.
+    @State private var welcomePromisesReminder = false
     /// At the accessibility sizes the purchase bar scrolls with the page
     /// rather than sitting over it.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -260,6 +272,17 @@ struct PaywallView: View {
             }
         }
         .snapAnimation(.spring(duration: 0.3), value: vm.showCloseButton)
+        // Before the overlay, so only the paywall under it leaves VoiceOver's
+        // order and the welcome is what it reads.
+        .accessibilityHidden(showsWelcome)
+        .overlay {
+            if showsWelcome {
+                ProWelcomeView(trialEnd: welcomeTrialEnd,
+                               promisesReminder: welcomePromisesReminder) { dismiss() }
+                    .transition(.opacity)
+            }
+        }
+        .snapAnimation(.easeInOut(duration: 0.25), value: showsWelcome)
         .task {
             // Self-heal a failed initial product fetch: the paywall is the only
             // place pricing matters, so retry on presentation rather than
@@ -283,7 +306,17 @@ struct PaywallView: View {
         }
         .onDisappear { vm.didDisappear(trigger: trigger) }
         .onChange(of: vm.isPurchaseComplete) { _, complete in
-            if complete { dismiss() }
+            guard complete else { return }
+            // A restore closes at once, as it always has: that user already
+            // knows what Pro does. A purchase stays on the welcome until it
+            // is closed.
+            guard vm.completedByPurchase else {
+                dismiss()
+                return
+            }
+            welcomeTrialEnd = purchaseService.trialEndDate
+            showsWelcome = true
+            Analytics.shared.track(.proWelcomeShown(isTrial: welcomeTrialEnd != nil))
         }
         .sheet(isPresented: $showPrivacy) {
             NavigationStack { PrivacyPolicyView() }
@@ -395,7 +428,13 @@ struct PaywallView: View {
                     // A trial just started, and this screen said a reminder
                     // comes before the charge: ask iOS, if it still can be.
                     if vm.isPurchaseComplete, let trialEnd = purchaseService.trialEndDate {
-                        await NotificationManager.shared.allowTrialReminder(endDate: trialEnd)
+                        let manager = NotificationManager.shared
+                        await manager.allowTrialReminder(endDate: trialEnd)
+                        let status = await manager.authorizationStatus()
+                        welcomePromisesReminder = ProWelcomeCopy.promisesReminder(
+                            trialRemindersOn: manager.isEnabled(.trial),
+                            authorized: status == .authorized,
+                            endDate: trialEnd, now: Date())
                     }
                 }
             }
@@ -808,8 +847,9 @@ enum PaywallCopy {
         // So does a store link to Pro: the product page or event that sent
         // the user here has already made the pitch.
         // The Free vs Pro table has just listed every row, so the offer
-        // leads, as it does from Settings.
-        case .onboarding, .settings, .storeLink, .comparePlans:
+        // leads, as it does from Settings. The paywall after the first
+        // result (1.12.1) is back for its trial timeline, so that leads too.
+        case .onboarding, .settings, .storeLink, .comparePlans, .afterFirstResult:
             return nil
         // The first result's card has just named the find and its range;
         // the paywall it opens keeps talking about that find, and leads with
@@ -1136,5 +1176,138 @@ private struct TrialTimeline: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .snapCard()
+    }
+}
+
+// MARK: - Pro welcome
+
+/// The "You're in" screen's copy, out of the view for the tests.
+///
+/// A trial is said with its end date and how to leave it before the charge,
+/// which is what a trial cancelled on its first day is most likely afraid
+/// of. The three ideas are features a new subscriber has no reason to find
+/// on their own: none of them is on the screen a scan lands on.
+enum ProWelcomeCopy {
+    struct Idea: Equatable {
+        let icon: String
+        let title: String
+        let detail: String
+    }
+
+    /// The line under the headline. Dated by the system's own format, in
+    /// the user's locale and time zone; the time is there because the
+    /// 24 hours are counted from it.
+    static func summary(trialEnd: Date?, promisesReminder: Bool,
+                        format: Date.FormatStyle = .init(date: .abbreviated, time: .shortened)) -> String {
+        guard let trialEnd else {
+            return String(localized: "Everything in Pro is unlocked. Here's where to start.")
+        }
+        var lines = [
+            String(localized: "Your free trial ends \(trialEnd.formatted(format))."),
+            // Apple's own rule, as the renewal terms on the paywall state it:
+            // a cancellation inside the last 24 hours can still be charged.
+            String(localized: "Cancel in Settings at least 24 hours before and you won't be charged."),
+        ]
+        if promisesReminder {
+            lines.append(String(localized: "We'll send you a reminder before then."))
+        }
+        return lines.joined(separator: " ")
+    }
+
+    /// Whether the welcome may say a reminder is coming: the trial toggle
+    /// is on, iOS has allowed notifications outright (a provisional grant
+    /// delivers silently, so it promises nothing), and the warning's moment
+    /// is still ahead — the same test `syncTrialReminder` schedules by.
+    static func promisesReminder(trialRemindersOn: Bool, authorized: Bool,
+                                 endDate: Date, now: Date) -> Bool {
+        trialRemindersOn && authorized
+            && NotificationManager.trialReminderFireDate(endDate: endDate, now: now) != nil
+    }
+
+    /// Informational, in the order the trial tip names them (`TrialTip`),
+    /// with Ask Tag in Rack's place: it is on the same result the listing is.
+    static var ideas: [Idea] {
+        [
+            Idea(icon: "cart.fill",
+                 title: String(localized: "Snap → Sell"),
+                 detail: String(localized: "On any find, tap Tailor for a marketplace for a listing written for where you sell.")),
+            Idea(icon: "bubble.left.and.bubble.right.fill",
+                 title: String(localized: "Ask Tag"),
+                 detail: String(localized: "Ask about any find: what to ask for it, how to photograph it, where it would sell best.")),
+            Idea(icon: "square.stack.3d.up.fill",
+                 title: String(localized: "Haul"),
+                 detail: String(localized: "Under the viewfinder: snap item after item and watch the total add up.")),
+        ]
+    }
+}
+
+/// What a purchase on the paywall lands on, inside the same sheet. One
+/// button, which closes the sheet the way a swipe does.
+private struct ProWelcomeView: View {
+    let trialEnd: Date?
+    let promisesReminder: Bool
+    let onContinue: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("You're in")
+                        .font(.fraunces(32, weight: .bold, relativeTo: .largeTitle))
+                        .foregroundStyle(Color.snapEspresso)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(verbatim: ProWelcomeCopy.summary(trialEnd: trialEnd,
+                                                          promisesReminder: promisesReminder))
+                        .font(.snapBody)
+                        .foregroundStyle(Color.snapWarmGray)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Three things to try")
+                        .font(.dmSans(16, weight: .semibold))
+                        .foregroundStyle(Color.snapEspresso)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(ProWelcomeCopy.ideas, id: \.icon) { idea in
+                        HStack(alignment: .top, spacing: 12) {
+                            Image(systemName: idea.icon)
+                                .snapSymbol(16, weight: .medium)
+                                .foregroundStyle(Color.snapSageText)
+                                .frame(minWidth: 24)
+                                .padding(.top, 2)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: idea.title)
+                                    .font(.snapBodyMedium)
+                                    .foregroundStyle(Color.snapEspresso)
+                                Text(verbatim: idea.detail)
+                                    .font(.snapCaption)
+                                    .foregroundStyle(Color.snapWarmGray)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .snapCard()
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 48)
+            .padding(.bottom, 16)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            PrimaryButton(title: "Continue", action: onContinue)
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, 4)
+                .background(Color.snapBackground)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.snapBackground)
     }
 }

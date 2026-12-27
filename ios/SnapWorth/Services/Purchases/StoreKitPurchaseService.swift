@@ -82,7 +82,7 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
             // Analytics only, so not awaited: a slow network must not hold the
             // paywall open. It posts the signed result passed in, so `finish()`
             // overtaking it does not lose the purchase.
-            Task { await RevenueCatObserver.record(result) }
+            Task { await RevenueCatObserver.record(result, trigger: trigger) }
             await transaction.finish()
             // The one sync that says which paywall sold it (#218).
             await refreshSubscriptionStatus(serverSync: .afterPurchase(trigger))
@@ -483,6 +483,7 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
         }
         setSubscribed(active)
         trialEndDate = trialEnd
+        TrialActivation.noteTrial(endDate: trialEnd)
 
         // Push proof of purchase to the backend so it can lift the free-scan
         // quota. Purchase, restore and the transaction listener always send.

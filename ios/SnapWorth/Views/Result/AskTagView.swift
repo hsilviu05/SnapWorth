@@ -241,7 +241,11 @@ struct AskTagView: View {
                 }
                 Haptics.light()
                 append(AskTagTurn(role: .tag, text: answer))
-                if isPreview { AskTagPreview.markUsed() }
+                if isPreview {
+                    AskTagPreview.markUsed()
+                } else {
+                    TrialActivation.reportUse(.askTag)
+                }
             } catch {
                 if isPreview, (error as? ScanAPIError)?.statusCode == 402 {
                     // This week's free question went on another find.
