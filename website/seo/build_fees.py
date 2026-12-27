@@ -28,7 +28,7 @@ import json
 import pathlib
 from decimal import Decimal
 
-from campaigns import app_store
+from campaigns import app_store, smart_banner
 from check_fees import Fee, app_fees, dollars, percent
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]          # website/
@@ -114,8 +114,7 @@ def links(here: str) -> str:
     return others
 
 
-def page(key: str, fee: Fee, style: str, header, footer, analytics: str,
-         banner: str) -> str:
+def page(key: str, fee: Fee, style: str, header, footer, analytics: str) -> str:
     meta = PUBLISHED[key]
     name, e = meta["name"], html.escape
     ct = f"fees_{key}"
@@ -141,7 +140,7 @@ def page(key: str, fee: Fee, style: str, header, footer, analytics: str,
                           "item": url}]}, ensure_ascii=False)
     return f"""<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-{banner}<title>{e(title)}</title>
+{smart_banner('banner_fees', url)}<title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="article"><meta property="og:title" content="{e(title)}">
@@ -222,7 +221,7 @@ def page(key: str, fee: Fee, style: str, header, footer, analytics: str,
 {analytics}</body></html>"""
 
 
-def build(style: str, header, footer, analytics: str, banner: str) -> list[tuple[str, pathlib.Path]]:
+def build(style: str, header, footer, analytics: str) -> list[tuple[str, pathlib.Path]]:
     """Write the published pages; return (url, file) for the sitemap."""
     fees = app_fees()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -234,7 +233,7 @@ def build(style: str, header, footer, analytics: str, banner: str) -> list[tuple
         if not fee.pct and not fee.fixed and not fee.flat:
             raise SystemExit(f"build_fees: {key} charges nothing; it gets no page")
         path = OUT / f"{key}.html"
-        path.write_text(page(key, fee, style, header, footer, analytics, banner),
+        path.write_text(page(key, fee, style, header, footer, analytics),
                         encoding="utf-8")
         written.append((f"{SITE}/fees/{key}", path))
     # A page from a marketplace no longer published must not linger.

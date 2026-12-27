@@ -24,6 +24,7 @@ pages and regenerates the generated ones.
 """
 from __future__ import annotations
 
+import html
 import pathlib
 import re
 import urllib.parse
@@ -80,6 +81,45 @@ def provider_token() -> str:
         raise ValueError(f"PT {PT!r} is not a provider token: it should be the "
                          "letters and digits after `pt=` in an ASC campaign link")
     return PT
+
+
+# The Smart App Banner's campaigns, one per kind of page (`smart_banner`).
+BANNER_CAMPAIGNS = {
+    "banner_home": "the homepage",
+    "banner_support": "/support",
+    "banner_worth": "the English /worth hub and guides",
+    "banner_worth_de": "/de/worth",
+    "banner_worth_es": "/es/worth",
+    "banner_worth_ro": "/ro/worth",
+    "banner_fees": "the /fees calculators",
+    "banner_guess": "/guess",
+}
+
+SITE = "https://www.snapworth.eu"
+
+
+def page_url(page: str) -> str:
+    """The address Vercel serves `page` (a path under website/) at, with cleanUrls."""
+    path = page.removesuffix(".html").removesuffix("index").rstrip("/")
+    return f"{SITE}/{path}" if path else f"{SITE}/"
+
+
+def smart_banner(ct: str, url: str) -> str:
+    """The Smart App Banner meta for a page at `url`, credited to campaign `ct`.
+
+    Apple's campaign-links help says to add the provider and campaign tokens
+    to the banner, without giving the syntax; `affiliate-data=pt=…&ct=…` is
+    the form reported to work (developer.apple.com/forums/thread/803466).
+    Check ASC → Campaigns for the `banner_*` rows a week after it ships.
+    `app-argument` is the page itself, so the app can open the matching
+    screen once it handles universal links. Banner campaigns are one per kind
+    of page, not per page: ASC hides a campaign below five downloads.
+    """
+    if ct not in BANNER_CAMPAIGNS:
+        raise ValueError(f"{ct!r} is not in BANNER_CAMPAIGNS")
+    content = (f"app-id={APP_ID}, affiliate-data=pt={provider_token()}&ct={ct}&mt=8, "
+               f"app-argument={url}")
+    return f'<meta name="apple-itunes-app" content="{html.escape(content)}">\n'
 
 
 def app_store(ct: str) -> str:

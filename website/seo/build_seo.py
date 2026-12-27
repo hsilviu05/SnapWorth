@@ -10,7 +10,7 @@ Run:  python3 website/seo/build_seo.py
 """
 import html, pathlib, datetime, re, subprocess, sys
 
-from campaigns import APP_ID, MissingProviderToken, app_store
+from campaigns import MissingProviderToken, app_store, smart_banner
 import build_fees
 import build_worth_i18n
 import guide_hub
@@ -27,7 +27,6 @@ SITE = "https://www.snapworth.eu"
 # Smart App Banner. The product is iPhone-only and every CTA on every page is
 # "download it from the App Store", so on iOS Safari this is the shortest path
 # from a search result to an install — and it was on none of the 19 pages.
-SMART_BANNER = f'<meta name="apple-itunes-app" content="app-id={APP_ID}">\n'
 # Vercel Web Analytics: the same two tags index.html and support.html carry,
 # cookieless, so no consent banner. 940d471 added them by hand to the two
 # pages that existed then, and every page built since was generated without
@@ -1058,7 +1057,7 @@ def page_html(item, related):
 
     return f"""<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-{SMART_BANNER}<title>{e(title)}</title>
+{smart_banner('banner_worth', url)}<title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
 {build_worth_i18n.alternates(f"/worth/{item['slug']}")}<meta property="og:type" content="article"><meta property="og:title" content="{e(title)}">
@@ -1144,7 +1143,7 @@ def hub_html():
 
     return f"""<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-{SMART_BANNER}<title>{e(title)}</title><meta name="description" content="{e(desc)}">
+{smart_banner('banner_worth', f'{SITE}/worth')}<title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/worth">
 {build_worth_i18n.alternates("/worth")}<meta property="og:type" content="website"><meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{SITE}/worth">
@@ -1285,9 +1284,9 @@ def build():
              (f"{SITE}/support", ROOT / "support.html")]
     pages += [(f"{SITE}/worth/{it['slug']}", OUT / f"{it['slug']}.html") for it in ITEMS]
     # The fee pages (#228), written before the sitemap so each has a lastmod.
-    pages += build_fees.build(STYLE, header, footer, ANALYTICS, SMART_BANNER)
+    pages += build_fees.build(STYLE, header, footer, ANALYTICS)
     # The guides in German, Spanish and Romanian: same figures, translated words.
-    pages += build_worth_i18n.build(ITEMS, condition_bounds, STYLE, ANALYTICS, SMART_BANNER, YEAR,
+    pages += build_worth_i18n.build(ITEMS, condition_bounds, STYLE, ANALYTICS, YEAR,
                                     photo_credits(), PRICE_BASIS)
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

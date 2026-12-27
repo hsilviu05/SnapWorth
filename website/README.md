@@ -283,6 +283,27 @@ python3 website/seo/build_seo.py             # the guides
 python3 website/seo/build_qr.py --check
 ```
 
+### The Smart App Banner
+
+Every page that shows Safari's Smart App Banner builds its meta with
+`campaigns.smart_banner(ct, url)`:
+
+```html
+<meta name="apple-itunes-app" content="app-id=6788521307, affiliate-data=pt=<PT>&amp;ct=banner_worth&amp;mt=8, app-argument=https://www.snapworth.eu/worth/levis-501-vintage">
+```
+
+An iPhone visitor sees the banner before any button, so until 2026-12-27
+those installs were credited to nothing. Apple's campaign-links help says to
+add the provider and campaign tokens to the banner but gives no syntax; the
+`affiliate-data` form is the one reported to work on Apple's developer
+forums, so confirm the `banner_*` rows appear in ASC → Campaigns a week after
+it deploys. The campaigns are per kind of page (`BANNER_CAMPAIGNS` in
+`campaigns.py`), not per page, because ASC hides a campaign until it has five
+first-time downloads. `app-argument` is the page's own address, for when the
+app handles universal links. `check_store_links.py` holds every banner to
+what `smart_banner` builds for that page; `index.html` and `support.html`
+are hand-written copies of it.
+
 ### Adding or changing a campaign
 
 A new /worth guide needs its `worth_<slug>` row in the table; the check names

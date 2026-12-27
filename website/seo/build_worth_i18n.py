@@ -30,7 +30,7 @@ import re
 
 import build_qr
 import guide_hub
-from campaigns import app_store
+from campaigns import app_store, smart_banner
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]          # website/
 SITE = "https://www.snapworth.eu"
@@ -191,11 +191,11 @@ def mobile_bar(ct, label, sub):
             f'<a href="{e(app_store(ct))}">{e(label)}</a></div>')
 
 
-def head(loc, title, desc, url, path, og_type, ld, style, smart_banner):
+def head(loc, title, desc, url, path, og_type, ld, style):
     e = html.escape
     return f"""<!doctype html><html lang="{loc.LANG}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-{smart_banner}<title>{e(title)}</title>
+{smart_banner(f'banner_worth_{loc.LANG}', url)}<title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
 {alternates(path)}<meta property="og:type" content="{og_type}"><meta property="og:title" content="{e(title)}">
@@ -212,7 +212,7 @@ def head(loc, title, desc, url, path, og_type, ld, style, smart_banner):
 </head><body>"""
 
 
-def page_html(loc, item, related, bounds, style, analytics, smart_banner, year, price_basis):
+def page_html(loc, item, related, bounds, style, analytics, year, price_basis):
     e = html.escape
     c = loc.CHROME
     t = loc.ITEMS[item["slug"]]
@@ -246,7 +246,7 @@ def page_html(loc, item, related, bounds, style, analytics, smart_banner, year, 
             {"@type": "ListItem", "position": 3, "name": t["name"], "item": url}]},
     ]}
 
-    return head(loc, t["title"], desc, url, path, "article", ld, style + GUIDE_STYLE, smart_banner) + f"""
+    return head(loc, t["title"], desc, url, path, "article", ld, style + GUIDE_STYLE) + f"""
 {header(loc, ct)}
 <main><div class="wrap">
 <nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/">{e(c['home'])}</a> › <a href="/{loc.LANG}/worth">{e(c['hub'])}</a> › {e(t['name'])}</nav>
@@ -277,7 +277,7 @@ def page_html(loc, item, related, bounds, style, analytics, smart_banner, year, 
 {analytics}</body></html>"""
 
 
-def hub_html(loc, items, bounds, style, analytics, smart_banner, year, photos):
+def hub_html(loc, items, bounds, style, analytics, year, photos):
     e = html.escape
     c = loc.CHROME
     url = f"{SITE}/{loc.LANG}/worth"
@@ -293,7 +293,7 @@ def hub_html(loc, items, bounds, style, analytics, smart_banner, year, photos):
             {"@type": "ListItem", "position": n, "name": loc.ITEMS[it["slug"]]["name"],
              "url": f"{url}/{it['slug']}"} for n, it in enumerate(items, start=1)]},
     ]}
-    return head(loc, c["hub_title"], c["hub_desc"], url, "/worth", "website", ld, style + guide_hub.STYLE, smart_banner).replace("</head>", guide_hub.NOSCRIPT + "</head>") + f"""
+    return head(loc, c["hub_title"], c["hub_desc"], url, "/worth", "website", ld, style + guide_hub.STYLE).replace("</head>", guide_hub.NOSCRIPT + "</head>") + f"""
 {header(loc, ct)}
 <main><div class="wrap">
 <nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/">{e(c['home'])}</a> › {e(c['hub'])}</nav>
@@ -312,7 +312,7 @@ def hub_html(loc, items, bounds, style, analytics, smart_banner, year, photos):
 {analytics}</body></html>"""
 
 
-def build(items, bounds, style, analytics, smart_banner, year, photos, price_basis):
+def build(items, bounds, style, analytics, year, photos, price_basis):
     """Write every locale's guides and hub; return (url, path) pairs for the sitemap."""
     pages = []
     for lang in LANGS:
@@ -323,13 +323,13 @@ def build(items, bounds, style, analytics, smart_banner, year, photos, price_bas
         out = ROOT / lang / "worth"
         out.mkdir(parents=True, exist_ok=True)
         hub = out / "index.html"
-        hub.write_text(hub_html(loc, items, bounds, style, analytics, smart_banner, year, photos),
+        hub.write_text(hub_html(loc, items, bounds, style, analytics, year, photos),
                        encoding="utf-8")
         pages.append((f"{SITE}/{lang}/worth", hub))
         for i, item in enumerate(items):
             related = [items[(i + k) % len(items)] for k in (1, 2, 3, 4)]
             path = out / f"{item['slug']}.html"
             path.write_text(page_html(loc, item, related, bounds, style, analytics,
-                                      smart_banner, year, price_basis), encoding="utf-8")
+                                      year, price_basis), encoding="utf-8")
             pages.append((f"{SITE}/{lang}/worth/{item['slug']}", path))
     return pages
