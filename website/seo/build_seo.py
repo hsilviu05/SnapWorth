@@ -1148,6 +1148,8 @@ def page_html(item, related):
 <div class="related"><h2>Check other items</h2>{related_html}
 <a href="/guess">Guess the price: test your eye on ten real items</a>
 <p style="margin:10px 0 0;font-size:15px">What marketplaces take: {fee_links}</p>
+<a href="/thrift-flip-calculator">Thrift flip calculator: profit after fees and shipping</a>
+<a href="/resale-value">How resale value works, and what moves it</a>
 <a href="/worth" style="color:var(--terra-text);font-weight:700;margin-top:8px">See all resale values →</a></div>
 {build_worth_i18n.switcher(f"/worth/{item['slug']}", "en")}
 </div></main>

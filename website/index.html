@@ -901,6 +901,15 @@
     }
     .footer-links a:hover { color: rgba(255,255,255,0.7); }
     .footer-copy { font-size: 13px; color: rgba(255,255,255,0.5); }
+    .footer-explore { max-width: 1080px; margin: 0 auto 28px; padding-bottom: 28px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    .footer-explore h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 10px; }
+    .footer-explore a { display: block; font-size: 14px; line-height: 1.4; padding: 5px 0;
+      color: rgba(255,255,255,0.7); text-decoration: none; }
+    .footer-explore a:hover { color: #fff; }
+    @media (max-width: 720px) { .footer-explore { grid-template-columns: 1fr 1fr; } }
 
     /* ── Responsive ───────────────────────────────────────────────── */
     @media (max-width: 920px) {
@@ -2513,6 +2522,38 @@ details[open] .faq-x::after { transform: rotate(90deg); }
 
   <!-- Footer -->
   <footer>
+    <!-- Every guide, calculator and language the site has, one click from the
+         homepage: 16 guides were linked from here and nothing else was. A div
+         with the role, because the page styles every <nav> as the top bar. -->
+    <div class="footer-explore" role="navigation" aria-label="Resale values and fee calculators">
+      <div><h2>Tools</h2>
+        <a href="/thrift-flip-calculator">Thrift flip calculator</a>
+        <a href="/resale-value">How resale value works</a>
+        <a href="/what-is-it-worth">What is it worth?</a>
+        <a href="/guess">Guess the price</a>
+      </div>
+      <div><h2>Fee calculators</h2>
+        <a href="/fees/ebay">eBay fees</a>
+        <a href="/fees/poshmark">Poshmark fees</a>
+        <a href="/fees/mercari">Mercari fees</a>
+        <a href="/fees/depop">Depop fees</a>
+      </div>
+      <div><h2>More resale values</h2>
+        <a href="/worth/air-jordan-1">Air Jordan 1</a>
+        <a href="/worth/nike-dunk-low">Nike Dunk Low</a>
+        <a href="/worth/adidas-samba">Adidas Samba</a>
+        <a href="/worth/louis-vuitton-neverfull">Louis Vuitton Neverfull</a>
+        <a href="/worth/canada-goose-parka">Canada Goose parka</a>
+        <a href="/worth">All 36 guides</a>
+      </div>
+      <div><h2>In your language</h2>
+        <a href="/de/worth" hreflang="de" lang="de">Deutsch</a>
+        <a href="/es/worth" hreflang="es" lang="es">Español</a>
+        <a href="/fr/worth" hreflang="fr" lang="fr">Français</a>
+        <a href="/it/worth" hreflang="it" lang="it">Italiano</a>
+        <a href="/ro/worth" hreflang="ro" lang="ro">Română</a>
+      </div>
+    </div>
     <div class="footer-inner">
       <a href="/" class="footer-logo">SnapWorth</a>
       <div class="footer-links">
