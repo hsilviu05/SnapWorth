@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the /worth guides in German, Spanish and Romanian: /<lang>/worth/<slug>.
+"""Generate the /worth guides in German, Spanish, Romanian, French and Italian: /<lang>/worth/<slug>.
 
 The app and its store listing speak these languages; the site spoke English
 only, so a search in German for what a Le Creuset is worth could not find us.
@@ -14,7 +14,7 @@ a committed page, and would read as a local market price, which it is not.
 Only the words come from the locale files in `worth_locales/`.
 
 **Marketplaces are the reader's.** Each locale names the marketplaces people
-there actually sell on (Kleinanzeigen, Wallapop, OLX, Vinted) ahead of the
+there actually sell on (Kleinanzeigen, Wallapop, OLX, Leboncoin, Subito, Vinted) ahead of the
 item's own list, from which the US-only ones are dropped. The /fees pages are
 not linked: their rates are the US sites'.
 
@@ -34,10 +34,10 @@ from campaigns import app_store, smart_banner
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]          # website/
 SITE = "https://www.snapworth.eu"
-LANGS = ("de", "es", "ro")
+LANGS = ("de", "es", "ro", "fr", "it")
 
-# Marketplaces in an item's English list that a reader in Germany, Spain or
-# Romania cannot sell on.
+# Marketplaces in an item's English list that a reader in Germany, Spain,
+# Romania, France or Italy cannot sell on.
 US_ONLY = {"Poshmark", "Mercari", "Craigslist", "OfferUp"}
 
 
@@ -58,7 +58,8 @@ def alternates(path: str) -> str:
 
 
 def switcher(path: str, current: str) -> str:
-    names = {"en": "English", "de": "Deutsch", "es": "Español", "ro": "Română"}
+    names = {"en": "English", "de": "Deutsch", "es": "Español", "ro": "Română",
+             "fr": "Français", "it": "Italiano"}
     parts = []
     for l in ("en", *LANGS):
         href = path if l == "en" else f"/{l}{path}"
@@ -81,6 +82,31 @@ def platforms(item, loc) -> list[str]:
 
 def money(low: int, high: int) -> str:
     return f"${low:,}–${high:,}"
+
+
+# What a search result shows of a title before cutting it, as build_seo.py's
+# English titles assume.
+TITLE_MAX = 60
+
+
+def guide_title(loc, t, rng):
+    """The guide's question with its range, as the English title carries it.
+
+    Search Console showed the English guides clicked on 0.5% of impressions
+    while the title asked a question and kept the answer behind the click;
+    the range in the link fixed that, and the translations asked the same
+    question without it. Most localized questions already run 45-60
+    characters, so the range rides on the question only where the two fit;
+    otherwise the shorter "<name>: <resale value> <range>" (`title_short`),
+    and the bare "<name>: <range>" (`title_bare`) only for a name too long
+    even for that.
+    The figure is `money(*bounds(item))`, the page's own headline range.
+    """
+    for title in (f"{t['title']} {rng}",
+                  loc.CHROME["title_short"].format(name=t["name"], range=rng)):
+        if len(title) <= TITLE_MAX:
+            return title
+    return loc.CHROME["title_bare"].format(name=t["name"], range=rng)
 
 
 def header(loc, ct):
@@ -221,6 +247,7 @@ def page_html(loc, item, related, bounds, style, analytics, year, price_basis):
     url = f"{SITE}/{loc.LANG}{path}"
     ct = f"worth_{loc.LANG}_{item['slug']}"
     desc = c["desc"].format(name=t["name"], range=money(low, high))
+    title = guide_title(loc, t, money(low, high))
 
     # The labels are translated; the figures beside them are the English
     # table's, row for row.
@@ -246,7 +273,7 @@ def page_html(loc, item, related, bounds, style, analytics, year, price_basis):
             {"@type": "ListItem", "position": 3, "name": t["name"], "item": url}]},
     ]}
 
-    return head(loc, t["title"], desc, url, path, "article", ld, style + GUIDE_STYLE) + f"""
+    return head(loc, title, desc, url, path, "article", ld, style + GUIDE_STYLE) + f"""
 {header(loc, ct)}
 <main><div class="wrap">
 <nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/">{e(c['home'])}</a> › <a href="/{loc.LANG}/worth">{e(c['hub'])}</a> › {e(t['name'])}</nav>

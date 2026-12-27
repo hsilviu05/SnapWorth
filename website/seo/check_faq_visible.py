@@ -26,7 +26,7 @@ import sys
 WEBSITE = pathlib.Path(__file__).resolve().parent.parent
 ROOT = WEBSITE / "worth"
 # The translated guides (build_worth_i18n.py) carry the same FAQPage markup.
-DIRS = [ROOT, *(WEBSITE / lang / "worth" for lang in ("de", "es", "ro"))]
+DIRS = [ROOT, *(WEBSITE / lang / "worth" for lang in ("de", "es", "ro", "fr", "it"))]
 LD_JSON = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
 SCRIPTS = re.compile(r"<script.*?</script>", re.S)
 TAGS = re.compile(r"<[^>]+>")

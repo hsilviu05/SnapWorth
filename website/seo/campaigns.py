@@ -91,6 +91,8 @@ BANNER_CAMPAIGNS = {
     "banner_worth_de": "/de/worth",
     "banner_worth_es": "/es/worth",
     "banner_worth_ro": "/ro/worth",
+    "banner_worth_fr": "/fr/worth",
+    "banner_worth_it": "/it/worth",
     "banner_fees": "the /fees calculators",
     "banner_guess": "/guess",
 }
