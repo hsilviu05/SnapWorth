@@ -34,8 +34,15 @@ SITE = "https://www.snapworth.eu"
 # pages that existed then, and every page built since was generated without
 # them, so the /worth guides and /guess could not be measured against each
 # other or against the homepage. build_guess.py imports this.
+#
+# The third tag counts taps on App Store buttons (index.html carries the same
+# one): it sends the button's campaign, as plain text and nothing else, to the
+# API's /events/web-click, which counts it per kind of page for the bot's
+# /web. Vercel's own custom events need a paid plan. No cookie, no id.
+WEB_CLICK_BEACON = ('<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(\'a[href*="apps.apple.com"]\');var m=a&&/[?&]ct=([a-z0-9_-]+)/.exec(a.href);if(m&&navigator.sendBeacon)navigator.sendBeacon("https://api.snapworth.eu/events/web-click",m[1]);},true);</script>')
 ANALYTICS = ('<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>\n'
-             '<script defer src="/_vercel/insights/script.js"></script>\n')
+             '<script defer src="/_vercel/insights/script.js"></script>\n'
+             + WEB_CLICK_BEACON + '\n')
 TODAY = datetime.date.today().isoformat()
 # When the English guides' content last changed: the "Updated" line under each
 # h1 and the `dateModified` in its JSON-LD. A constant, not today's date or a

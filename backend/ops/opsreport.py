@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 
 #: In the order a combined report lists them.
 REPORTS = ("status", "subs", "trials", "paywall", "revenue", "lifetime", "users",
-           "costs", "week", "digest", "experiment")
+           "costs", "week", "digest", "experiment", "web")
 
 REPORT_TIMEOUT_SECONDS = 20.0
 

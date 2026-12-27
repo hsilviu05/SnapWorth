@@ -398,6 +398,18 @@ app handles universal links. `check_store_links.py` holds every banner to
 what `smart_banner` builds for that page; `index.html` and `support.html`
 are hand-written copies of it.
 
+### Taps on the buttons
+
+Each page's analytics tags (`ANALYTICS` in `seo/build_seo.py`; a copy in
+`index.html` and `invite.html`) include a one-line listener that, on a tap on
+any App Store link, `sendBeacon`s the link's `ct` as plain text to
+`https://api.snapworth.eu/events/web-click`. The API counts it per kind of
+page (`opsstats.WEB_CLICK_SURFACES`), never per `ct`, and the bot's `/web`
+(also `/ops/report?names=web`) lists 28 days of taps. Put beside ASC's
+campaign downloads, that separates "nobody taps" from "taps but doesn't
+install". Plain text keeps it a CORS-simple request, so the API needs no
+`ALLOWED_ORIGINS`. The privacy policy's "Our Website" section says so.
+
 ### Adding or changing a campaign
 
 A new /worth guide needs its `worth_<slug>` row in the table; the check names
