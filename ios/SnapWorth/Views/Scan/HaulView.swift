@@ -151,7 +151,7 @@ struct HaulView: View {
             case .paywall(let trigger):
                 PaywallView(purchaseService: purchaseService, trigger: trigger)
             case .shareCard(let images, let format):
-                ActivityShareSheet(items: images, onComplete: { _ in
+                ActivityShareSheet(items: ShareCardLink.items(images, kind: .haul), onComplete: { _ in
                     Analytics.shared.track(.haulShared(format: format))
                 })
             case .shareDrafts(let text):

@@ -10830,6 +10830,60 @@ final class ConfidenceReasonCodeTests: XCTestCase {
 // different directories and ship on different schedules, so this reads the
 // site's vercel.json and fails when a card's path would 404 there.
 
+// A shared card carried its link only as pixels — a QR code and a footer —
+// so Messages and WhatsApp got a picture of a URL nobody could tap. The link
+// now rides beside the image, to the destinations that can use one.
+@MainActor
+final class ShareCardLinkTests: XCTestCase {
+
+    private func image() -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { _ in }
+    }
+
+    func test_theLinkIsTheCardsOwnCampaignURL() throws {
+        for kind in ShareCardKind.allCases {
+            let link = try XCTUnwrap(ShareCardLinkItem(kind: kind))
+            XCTAssertEqual(link.url.absoluteString, Config.shareCardURL(for: kind))
+        }
+    }
+
+    func test_theImagesComeFirstInOrderAndTheLinkLast() throws {
+        let first = image(), second = image()
+        let items = ShareCardLink.items([first, second], kind: .haul)
+        XCTAssertEqual(items.count, 3)
+        XCTAssertTrue((items[0] as? UIImage) === first)
+        XCTAssertTrue((items[1] as? UIImage) === second)
+        let link = try XCTUnwrap(items[2] as? ShareCardLinkItem)
+        XCTAssertEqual(link.url.absoluteString, Config.shareCardURL(for: .haul))
+    }
+
+    func test_noImageMeansNothingToShare() {
+        // The guess pair's renders can both fail; a link alone is not a card.
+        XCTAssertTrue(ShareCardLink.items([], kind: .guess).isEmpty)
+    }
+
+    func test_chatsAndMailGetTheLink() {
+        for type in [UIActivity.ActivityType.message.rawValue,
+                     UIActivity.ActivityType.mail.rawValue,
+                     "net.whatsapp.WhatsApp.ShareExtension",
+                     "ph.telegra.Telegraph.Share",
+                     nil] {
+            XCTAssertTrue(ShareCardLink.carriesLink(to: type), type ?? "nil")
+        }
+    }
+
+    func test_photoAndStoryDestinationsStayImageOnly() {
+        for type in [UIActivity.ActivityType.saveToCameraRoll.rawValue,
+                     UIActivity.ActivityType.copyToPasteboard.rawValue,
+                     UIActivity.ActivityType.airDrop.rawValue,
+                     "com.burbn.instagram.shareextension",
+                     "com.zhiliaoapp.musically.ShareExtension",
+                     "com.toyopagroup.picaboo.share"] {
+            XCTAssertFalse(ShareCardLink.carriesLink(to: type), type)
+        }
+    }
+}
+
 final class ShareCardURLTests: XCTestCase {
 
     private struct Redirect: Decodable {
