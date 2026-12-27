@@ -1,5 +1,6 @@
 """The operator's levers: the free-scan welcome, the paywall's default plan,
-and the oldest build still served, with the bot commands that set them.
+the paywall after the first result, and the oldest build still served, with
+the bot commands that set them.
 
 Split out of notify.py (#230). The app reads all three on its request paths —
 `quota.ScanQuota` reads `free_scan_lever` on every free scan, `auth` sends
@@ -11,6 +12,7 @@ notify routes `/lever` and `/minbuild` here and adds its menu to the replies.
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import logging
@@ -207,7 +209,9 @@ _LEVER_UNWIRED = ("🎚 Nothing changed: the bot cannot ask the quota in this pr
 
 async def lever_command(argument: str, rest: str) -> tuple[str, opsformat.Buttons]:
     """`/lever`, `/lever arm [n]`, `/lever disarm`, and their confirmations;
-    `/lever plan …` is the paywall's default plan (`_plan_command`).
+    `/lever plan …` is the paywall's default plan (`_plan_command`), and
+    `/lever after_first_result …` the paywall after the first result
+    (`_after_first_result_command`).
 
     Two taps, never one. The first names what is about to change and what it
     currently is; the second does it. A single-tap lever on a phone, in a chat
@@ -218,6 +222,8 @@ async def lever_command(argument: str, rest: str) -> tuple[str, opsformat.Button
     action = parts[0].lower() if parts else ""
     if action == "plan":
         return await _plan_command(parts)
+    if action == AFTER_FIRST_RESULT:
+        return await _after_first_result_command(parts)
     # Anywhere after the action, not at a fixed index: the arm button carries
     # the value it is confirming ("lever arm 3 yes"), so checking parts[1]
     # silently re-showed the confirmation instead of acting on it.
@@ -437,18 +443,26 @@ async def _plan_command(parts: list[str]) -> tuple[str, opsformat.Buttons]:
             "from each 1.5.2+ device's next token.", buttons)
 
 
-async def _overlap_warning(doc: dict) -> str:
+async def _overlap_warning(doc: dict, starting: str = "plan") -> str:
     """What else is moving who reaches the paywall, said before a split starts.
 
     The roadmap runs one lever at a time (#233, #396): a welcome allowance or
     referrals switched on mid-test change who sees the paywall, in both arms
     at once, and a readout cannot tell which change did what. A warning, not
     a refusal: the operator may mean it, and then the growth log says so.
+
+    `starting` is the lever about to move, `plan` or `after_first_result`,
+    so it is not listed as running beside itself.
     """
     others = []
     first_day = lever_value(doc)
     if first_day:
         others.append(f"the free-scan lever is armed ({lever_label(first_day)})")
+    if starting != "plan" and _lever_plan(doc) == planexperiment.SPLIT:
+        others.append("the paywall plan A/B test is running")
+    if starting != AFTER_FIRST_RESULT and _after_first_result_lever(doc) is not None:
+        others.append("the paywall after the first result is "
+                      + _after_first_result_label(_after_first_result_lever(doc)))
     try:
         from billing import referral
         if await referral.switched_on():
@@ -461,6 +475,156 @@ async def _overlap_warning(doc: dict) -> str:
     return ("\n⚠️ Also running: " + "; ".join(others) + ". One lever at a time "
             "keeps the readout clean: end that first, or log the overlap in the "
             "growth log.")
+
+
+# ── The paywall after the first result (1.12.1) ───────────────────────────
+#
+# Only 2.5–4% of downloads started a trial, and the paywall opened only at the
+# scan limit or on a tap. A full-screen paywall after the first result was
+# removed in 1.8.2 (trigger `onboarding`: 100 views, no trial), but that one
+# had no dated trial timeline and this paywall does. So it comes back as an
+# experiment that ships off: a 1.12.1+ device whose token says so presents
+# the paywall once, as its first result closes, when StoreKit says the
+# account can take the trial — trigger `after_first_result`, its own row.
+#
+# Sent as `after_first_result_paywall`: `on` for everyone, or under `split`
+# a device's arm, `treatment` (shown) or `control` (not), from a hash of the
+# split and the subject, so a device keeps its arm across tokens and a new
+# split reshuffles. Absent while off, and for builds before 1.12.1, which
+# would ignore it. Nothing is counted here: the app reports the arm on its
+# paywall and purchase events and to RevenueCat, where trials are read.
+
+AFTER_FIRST_RESULT = "after_first_result"
+AFTER_FIRST_RESULT_KEY = "after_first_result_paywall"
+
+#: The first build that reads `after_first_result_paywall`: 1.12.1.
+AFTER_FIRST_RESULT_MIN_BUILD = 46
+
+AfterFirstResult = Literal["on", "treatment", "control"]
+#: What the lever document may hold. Absent is off.
+AFTER_FIRST_RESULT_LEVERS: tuple[str, ...] = ("on", planexperiment.SPLIT)
+
+
+def after_first_result_arm(experiment: str, subject: str) -> AfterFirstResult:
+    """A device's half of a split. Stable for one split, reshuffled by the next."""
+    digest = hashlib.sha256(f"afrpw:{experiment}:{subject}".encode()).digest()
+    return "treatment" if digest[0] & 1 else "control"
+
+
+def _after_first_result_lever(doc: dict) -> str | None:
+    """`on`, `split`, or None for off."""
+    value = doc.get(AFTER_FIRST_RESULT_KEY)
+    return value if value in AFTER_FIRST_RESULT_LEVERS else None
+
+
+async def after_first_result_paywall(subject: str | None,
+                                     build: int | None) -> AfterFirstResult | None:
+    """What this device's token says about the paywall after the first
+    result, or None for off.
+
+    Read on every token mint. Raises nothing: an unreadable levers document
+    is None, which is what every build before the lever does."""
+    if subject is None or build is None or build < AFTER_FIRST_RESULT_MIN_BUILD:
+        return None
+    doc = await read()
+    value = _after_first_result_lever(doc)
+    if value == "on":
+        return "on"
+    if value == planexperiment.SPLIT:
+        experiment = doc.get("after_first_result_split_id")
+        if isinstance(experiment, str) and experiment:
+            return after_first_result_arm(experiment, subject)
+    return None
+
+
+def _after_first_result_label(value: str | None) -> str:
+    if value == "on":
+        return "on (every eligible new user)"
+    if value == planexperiment.SPLIT:
+        return "split (A/B: half shown, half not)"
+    return "off"
+
+
+async def _set_after_first_result(value: str | None) -> dict | None:
+    """Set or clear the lever, recording the day, in its own change list.
+    None, with nothing written, when the document could not be read — as
+    `_set_free_scan_lever`. `split` names a new split by today, unless one
+    is already running."""
+    try:
+        doc = await read(required=True)
+    except Exception as exc:
+        log.warning("levers unreadable, not changing the first-result paywall: %s",
+                    type(exc).__name__)
+        return None
+    before = _after_first_result_lever(doc)
+    if value is None:
+        doc.pop(AFTER_FIRST_RESULT_KEY, None)
+    else:
+        if value == planexperiment.SPLIT and before != planexperiment.SPLIT:
+            doc["after_first_result_split_id"] = opsstats.day()
+        doc[AFTER_FIRST_RESULT_KEY] = value
+    changes = [c for c in (doc.get("after_first_result_changes") or [])
+               if isinstance(c, list) and len(c) == 3]
+    changes.append([opsstats.day(), before, value])
+    doc["after_first_result_changes"] = changes[-LEVER_CHANGES_CAP:]
+    cache = _cache
+    if cache is None:       # read(required=True) raised already; for pyright
+        return None
+    await cache.set(LEVERS_KEY, json.dumps(doc))
+    return doc
+
+
+async def _after_first_result_command(parts: list[str]) -> tuple[str, opsformat.Buttons]:
+    """`/lever after_first_result`, `… on|split|off [yes]`. Two taps, like
+    the others. It reaches each 1.12.1+ device at its next token mint."""
+    wanted_raw = parts[1].lower() if len(parts) > 1 else ""
+    confirmed = any(token.lower() == "yes" for token in parts[2:])
+    doc = await read()
+    current = _after_first_result_lever(doc)
+    history = [c for c in (doc.get("after_first_result_changes") or [])
+               if isinstance(c, list) and len(c) == 3]
+    buttons: opsformat.Buttons = [[("✅ On", f"lever {AFTER_FIRST_RESULT} on"),
+                                   ("🧪 A/B split", f"lever {AFTER_FIRST_RESULT} split")],
+                                  [("🔕 Off", f"lever {AFTER_FIRST_RESULT} off")]]
+
+    if wanted_raw not in (*AFTER_FIRST_RESULT_LEVERS, "off"):
+        lines = ["🪧 <b>Paywall after the first result</b>",
+                 f"Now: <b>{_after_first_result_label(current)}</b>",
+                 "Once per install, as a free user's first result closes, "
+                 "when they can take the trial. Builds 1.12.1 and later, "
+                 "from their next token (within an hour)."]
+        if history:
+            day, before, after = history[-1]
+            lines.append(f"Last change: {day[:4]}-{day[4:6]}-{day[6:]}, "
+                         f"{_after_first_result_label(before)} → "
+                         f"{_after_first_result_label(after)}")
+        return "\n".join(lines), buttons
+
+    wanted = None if wanted_raw == "off" else wanted_raw
+    if wanted == current:
+        return ("🪧 Nothing changed: the paywall after the first result is already "
+                f"<b>{_after_first_result_label(current)}</b>.", buttons)
+    if not confirmed:
+        what = {
+            "on": "Every eligible new user on 1.12.1+ sees it, once.",
+            planexperiment.SPLIT: ("Starts a new A/B test: each 1.12.1+ device is "
+                                   "shown it or not, kept across tokens. Read the "
+                                   "arms from <code>after_first_result_arm</code> "
+                                   "in TelemetryDeck and RevenueCat."),
+        }.get(wanted or "", "New users stop seeing it from their next token.")
+        if current == planexperiment.SPLIT:
+            what += " This ends the running A/B test."
+        if wanted is not None:
+            what += await _overlap_warning(doc, starting=AFTER_FIRST_RESULT)
+        return (f"🪧 <b>Change the paywall after the first result?</b>\n"
+                f"<b>{_after_first_result_label(current)}</b> → "
+                f"<b>{_after_first_result_label(wanted)}</b>.\n" + what,
+                [[("✅ Yes, change it", f"lever {AFTER_FIRST_RESULT} {wanted_raw} yes"),
+                  ("Cancel", f"lever {AFTER_FIRST_RESULT}")]])
+    if await _set_after_first_result(wanted) is None:
+        return _LEVER_UNREADABLE, buttons
+    return (f"🪧 Paywall after the first result — <b>{_after_first_result_label(wanted)}</b>, "
+            "from each 1.12.1+ device's next token.", buttons)
 
 
 def lever_buttons(current: int | None) -> opsformat.Buttons:

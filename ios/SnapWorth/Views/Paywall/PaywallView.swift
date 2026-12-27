@@ -847,8 +847,9 @@ enum PaywallCopy {
         // So does a store link to Pro: the product page or event that sent
         // the user here has already made the pitch.
         // The Free vs Pro table has just listed every row, so the offer
-        // leads, as it does from Settings.
-        case .onboarding, .settings, .storeLink, .comparePlans:
+        // leads, as it does from Settings. The paywall after the first
+        // result (1.12.1) is back for its trial timeline, so that leads too.
+        case .onboarding, .settings, .storeLink, .comparePlans, .afterFirstResult:
             return nil
         // The first result's card has just named the find and its range;
         // the paywall it opens keeps talking about that find, and leads with

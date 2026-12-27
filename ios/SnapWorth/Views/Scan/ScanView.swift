@@ -146,11 +146,29 @@ struct ScanView: View {
                 return
             }
 
-            // No paywall follows the first result any more: it offers Pro on
-            // a card inside the result (`FirstResultOfferCard`). The
-            // full-screen one that opened here as the sheet closed had 100
-            // views and no trial or purchase in the 28 days to 17 Nov 2026.
-            //
+            // The first result offers Pro on a card inside it
+            // (`ProOfferCard`). The full-screen paywall that opened here as
+            // the sheet closed had 100 views and no trial or purchase in the
+            // 28 days to 17 Nov 2026, and was removed in 1.8.2. It is back
+            // only as the operator's experiment, off unless a token says
+            // otherwise, and only for an account that can take the trial,
+            // which the paywall now lays out by date (`AfterFirstResultPaywall`).
+            // Paced first, so the notification prompt below waits for the
+            // next result instead of stacking on it.
+            if AfterFirstResultPaywall.isDue(
+                lever: AfterFirstResultPaywall.current,
+                isPro: purchaseService.isSubscribed,
+                completedScans: ScanTally.completedCount(),
+                trialEligible: AfterFirstResultPaywall.trialEligible(purchaseService.pricing),
+                alreadyShown: UserDefaults.standard.bool(forKey: AfterFirstResultPaywall.shownKey),
+                paywallViewed: UserDefaults.standard.bool(forKey: AfterFirstResultPaywall.paywallViewedKey)),
+               AskPacing.claim(.paywall) {
+                UserDefaults.standard.set(true, forKey: AfterFirstResultPaywall.shownKey)
+                vm.paywallTrigger = .afterFirstResult
+                vm.showPaywall = true
+                return
+            }
+
             // A moment of demonstrated value — prime for notifications once,
             // only if never decided.
             Task {
