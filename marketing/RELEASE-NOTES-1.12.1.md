@@ -2,9 +2,12 @@
 
 ## Scope
 
-**Submit 1.12.1 (45)** after 1.12.0 (42) is live. This is the second half of
+**Submit 1.12.1 (46)** after 1.12.0 (42) is live. This is the second half of
 the 2026-12-24 screen simplification (My Finds, My Flips and Settings), plus a
-shorter first run, two reasons to come back and a clearer free trial (45).
+shorter first run, two reasons to come back and a clearer free trial (45), and
+the app fixes from the 2026-12-27 growth report: a rating request that reaches
+free users, a welcome for new subscribers, five more resale sites and a
+tappable link on shared cards (46).
 
 `chore` caveat as always: the bump is a lower bound for 43, not the build.
 Record the archive commit and Organizer's date below.
@@ -26,8 +29,18 @@ Record the archive commit and Organizer's date below.
 | Pop-ups kept apart: a launch pop-up is the only one of the visit, and the reminder alert and the rating request never come around the same result (45) | — |
 | What's New sheet for 1.12.1 (4 rows) | Once, after updating |
 | **Experiment, off:** the paywall opens once as the first result closes, for an account that can take the trial, when `/lever after_first_result` says so (trigger `after_first_result`). It claims the result's ask, so the reminder alert waits for the second result. Skipped if a paywall was already opened (46) | Free, eligible for the trial |
+| **Rating request** reaches free users: asked on the second result (the first carries the Pro card), with "Where did you hear about SnapWorth?" stepping aside for it and asked on results 1–4 instead of 1–3; also asked once the paywall closes after subscribing from a result (moment `subscribed`) (46) | Free / Pro |
+| **"You're in"** after a purchase on the paywall: the trial's end date, three things to try (Snap → Sell, Ask Tag, Haul), Continue. A restore still closes at once. A held scan resumes after it as before (46) | New subscribers |
+| The in-trial tip now starts with listings ("ready-to-post listings… tap Tailor"), then Haul, then Rack, and opens My Finds (46) | Trial |
+| **leboncoin, Wallapop, Subito, Marktplaats, メルカリ (Mercari Japan)** for listings and Thrift Flip fees. France, Spain, Italy, the Netherlands and Japan now start on their own site instead of Vinted / eBay unless one was picked (46) | Free / Pro |
+| Shared cards (result, guess, daily guess, Wrapped, month, Haul) carry the `/get/` link as a second item, so Messages and WhatsApp show it tappable. Instagram, TikTok, Snapchat, Save Image, Copy and AirDrop still get the image only (46) | Free / Pro |
+| "Scans left" widget at 0: "Next free scan at <time>" instead of "Back tomorrow, or go Pro", which was wrong outside Europe (46) | Free |
 
 ### Ships with the server
+
+The five new marketplaces: an older server answers "400 Unsupported
+marketplace" for them, and records no sale on them (46). JPY is not a sale
+currency yet, so a Mercari Japan sale is recorded in the user's other currency.
 
 `/lever after_first_result` (`on`, `split`, `off`; off until set), sent on the
 token as `after_first_result_paywall` to builds 46 and later only, and
@@ -41,7 +54,9 @@ December 27, 2026).
 Nothing new leaves the device. No new permission. The privacy disclosures in
 Settings are moved, not shortened. App Privacy label unchanged. The AI consent
 is the same screen with the same text, now onboarding's last page; nothing is
-sent before it is agreed to (guideline 5.1.2(i)). New analytics values only:
+sent before it is agreed to (guideline 5.1.2(i)). New analytics values only: `pro_welcome_shown` (`is_trial`),
+`trial_activation_step` (`listing`, `ask_tag`, `haul`) and the
+`review_prompt_requested` moment `subscribed` (46);
 `reminder_opt_in` and `notification_permission_answered` gain `priming`,
 `daily_guess` and `trial` as sources; `after_first_result_arm_assigned`
 (`arm`, `is_first`) and `after_first_result_arm` on the paywall and purchase
@@ -61,6 +76,9 @@ Please test on this build:
 • Daily guess: after guessing, tap Remind me.
 • Pro page: the free trial shows its three dates.
 • Scans, purchases, restore and Redeem a code work as before.
+• Start a sandbox trial: a "You're in" screen with your trial's end date, then your scan continues.
+• Snap → Sell and Thrift Flip: leboncoin, Wallapop, Subito, Marktplaats and Mercari Japan.
+• Share a result card to Messages: the link under it can be tapped.
 ```
 
 ### Device checks (once, before submitting)
@@ -80,7 +98,12 @@ Please test on this build:
 - [ ] Fresh install, swiping instead of tapping Next: page 2 still needs a button.
 - [ ] Update from 1.12.0: neither onboarding nor the consent comes back.
 - [ ] Close the first result: "Want a reminder when your free scan is back?" → Remind me → iOS alert → Settings → Notifications shows Daily free scan on.
-- [ ] Second and third result the same day: where-did-you-hear on the second, no rating request beside it.
+- [ ] Fresh install, free (46): first result has the Pro card and no rating request; second result with a High/Medium estimate, revealed → Apple's rating sheet after ~2 s and no where-did-you-hear; third result → where-did-you-hear. In sandbox the rating sheet always shows; on TestFlight it never does, so check `review_prompt_requested` in TelemetryDeck instead.
+- [ ] From a result's Pro card, start a sandbox trial (46): "You're in" with the right end date, Continue → back on the result, rating sheet after ~1.5 s if one is due. Swipe the welcome down instead: same result.
+- [ ] Scan limit → paywall → sandbox trial (46): "You're in", then Continue → the held scan runs. Restore instead: the sheet closes at once, no welcome.
+- [ ] Region France (then Spain, Japan) (46): Snap → Sell and Thrift Flip start on leboncoin (Wallapop, メルカリ) and it is first in the row; a leboncoin listing comes back in French. Needs the server deployed first.
+- [ ] Share a result card (46): Messages shows the image and a tappable snapworth.eu link; Instagram and Save Image get the image only.
+- [ ] "Scans left" widget at 0 (46), after removing and re-adding it: "Next free scan at <local time>".
 - [ ] Daily guess: Remind me → "Reminder on"; Settings shows it on; turning it off there brings Remind me back.
 - [ ] Paywall, yearly selected, account that can take the trial: three steps with the right dates; monthly selected, or trial already used: no steps.
 - [ ] Sandbox trial with notifications never asked: iOS asks as the paywall closes.
@@ -94,20 +117,21 @@ Please test on this build:
 
 ### 1. Before archiving
 - [ ] 1.12.0 (42) approved; this PR merged; `main` includes the bump:
-      `grep -m1 "CURRENT_PROJECT_VERSION = 45" ios/SnapWorth.xcodeproj/project.pbxproj`.
+      `grep -m1 "CURRENT_PROJECT_VERSION = 46" ios/SnapWorth.xcodeproj/project.pbxproj`.
 - [ ] CI green on that commit.
 
 ### 2. Archive
 - [ ] Xcode 27 (`.xcode-version`), scheme **SnapWorth**, Release. Organizer
-      shows **1.12.1 (45)** for the app and all three extensions.
-- [ ] Upload once. A re-archive needs 46.
+      shows **1.12.1 (46)** for the app and all three extensions.
+- [ ] Backend deployed first (the new marketplaces and the lever need it).
+- [ ] Upload once. A re-archive needs 47.
 
 ### 3. TestFlight
-- [ ] 45 has no *Missing Compliance* badge.
+- [ ] 46 has no *Missing Compliance* badge.
 - [ ] Paste *What to Test*, then run the device checks above.
 
 ### 4. Version page
-- [ ] Create version `1.12.1`, select build **45**.
+- [ ] Version `1.12.1` (draft exists), select build **46** in place of 45.
 - [ ] What's New in every language: see `APP-STORE-PASTE-1.12.1.md` (project files).
 - [ ] Screenshots: retake My Finds and My Flips (and Result and Scan, if not
       done for 1.12.0). Guideline 2.3.3.
@@ -116,7 +140,12 @@ Please test on this build:
 - [ ] Phased Release for Automatic Updates: on.
 - [ ] Submit for review (owner only).
 
-### Build 45 — the archive
+### Build 46 — the archive
+
+- **Archive commit:** _fill in_
+- **Organizer creation date:** _fill in_
+
+### Build 45 — TestFlight only, superseded by 46
 
 - **Archive commit:** _fill in_
 - **Organizer creation date:** _fill in_
