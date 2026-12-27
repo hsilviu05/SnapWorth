@@ -13,10 +13,11 @@ credited where it appears on the page; a new photo needs that credit too.
 Two photos are the exception: `maison-margiela-replica-sneakers` and
 `stone-island-hoodie` are photos the owner chose on 2026-12-27 for the homepage
 (as in the 1.12.1 App Store screenshots), with `"source": "owner"` in
-`seo/guide_photos.json`. They are not openly licensed, so they are captioned
-"Photo: SnapWorth" with no licence, and were saved with their metadata
-(location included) stripped and cropped below the model's face. If a rights
-holder asks, swap them for openly licensed photos and the captions follow.
+`seo/guide_photos.json`. They look like store product shots, their author and
+licence are unknown, and so they carry no credit line at all rather than a
+guessed one. They were saved with their metadata (location included) stripped,
+the hoodie cropped below the model's face. If a rights holder asks, swap them
+for openly licensed photos, which get the usual credit.
 The /worth hubs show each guide's `<slug>-thumb.webp`, a 160 px centre crop of
 its photo, with one credits line for all of them; a new entry in `GUIDE_PHOTOS`
 needs both files.
