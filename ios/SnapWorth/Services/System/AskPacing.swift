@@ -39,16 +39,21 @@ struct AskPacing: Equatable {
     /// Whether `ask` may be shown now, and if so records that it was. Call it
     /// last, once everything else about the ask is settled: a yes is spent.
     mutating func claim(_ ask: Ask, scans: Int) -> Bool {
-        guard !launchShown else { return false }
+        guard allows(ask, scans: scans) else { return false }
         switch ask {
-        case .launch:
-            guard lastAskAtScan == nil else { return false }
-            launchShown = true
-        case .notifications, .review:
-            guard lastAskAtScan != scans else { return false }
-            lastAskAtScan = scans
+        case .launch:                 launchShown = true
+        case .notifications, .review: lastAskAtScan = scans
         }
         return true
+    }
+
+    /// Whether `claim` would say yes, without spending it.
+    func allows(_ ask: Ask, scans: Int) -> Bool {
+        guard !launchShown else { return false }
+        switch ask {
+        case .launch:                 return lastAskAtScan == nil
+        case .notifications, .review: return lastAskAtScan != scans
+        }
     }
 
     mutating func appLeft(now: Date = Date()) { leftAt = now }
@@ -66,5 +71,9 @@ struct AskPacing: Equatable {
 
     @MainActor static func claim(_ ask: Ask) -> Bool {
         current.claim(ask, scans: ScanTally.completedCount())
+    }
+
+    @MainActor static func allows(_ ask: Ask) -> Bool {
+        current.allows(ask, scans: ScanTally.completedCount())
     }
 }

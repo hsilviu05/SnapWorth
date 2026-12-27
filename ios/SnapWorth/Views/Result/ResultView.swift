@@ -98,6 +98,11 @@ struct ResultView: View {
     @State private var soldAtProfitOnOpen: Bool
     /// The sale's rating request has been made from this sheet.
     @State private var askedForSaleReview = false
+    /// Pro when this sheet opened, so a subscription started from it can be
+    /// told apart from one the user already had.
+    @State private var wasProOnOpen: Bool?
+    /// The rating request for a subscription started here has been made.
+    @State private var askedForSubscribedReview = false
     @State private var quickGuessText = ""
     /// The range the guess was scored against, captured at the reveal — see
     /// `ResultValueCard.revealedRange`.
@@ -352,6 +357,9 @@ struct ResultView: View {
     /// reveals and closes.
     private var withLifecycle: some View {
         navigation
+        .onAppear {
+            if wasProOnOpen == nil { wasProOnOpen = isPro }
+        }
         // Shared sale outcomes (#224): once, as the sheet closes. Off, `sync`
         // sends nothing, except the delete of a record whose sale was
         // un-marked.
@@ -397,14 +405,21 @@ struct ResultView: View {
         .onChange(of: priceCovered, initial: true) { _, covered in
             improveExpanded = covered
         }
-        // The attribution question, on one of the first three results once
+        // The attribution question, on one of the first four results once
         // the number is showing. Not beside the first result's Pro offer,
         // for the reason the review prompt below is not: one ask per screen.
+        // And not where the rating request is due: a rating moves the store
+        // page and search rank, this question only informs, so the rating
+        // goes first and the question takes a later result (1.12.1).
         // Only ever raised here; the card's skip takes it down.
         .onChange(of: priceCovered, initial: true) { _, covered in
             guard !asksHeardAbout, isFreshScan, !covered,
                   !(offersFirstResultCard && !isPro),
                   HeardAboutQuestion.isDue() else { return }
+            guard !(Self.asksForReview(isFreshScan: isFreshScan, priceCovered: covered,
+                                       confidence: result.confidence,
+                                       isCovered: isCoveredByAnotherScreen)
+                    && ReviewPrompt.wouldRequest()) else { return }
             asksHeardAbout = true
         }
         // The rating request waits for the number. Keyed on the cover, so it
@@ -424,13 +439,21 @@ struct ResultView: View {
                                      isCovered: isCoveredByAnotherScreen) else { return }
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled, !isCoveredByAnotherScreen else { return }
-            // Nor on the one asking where they heard of the app, which is up
-            // by now if it is going to be. Except on the last result that
-            // asks: someone who leaves the card alone would otherwise reach
-            // the end of a first day's free scans and never be asked to rate.
-            guard !asksHeardAbout
-                    || ScanTally.completedCount() >= HeardAboutQuestion.lastScanAsked else { return }
+            // "Where did you hear…" stays down on a result where this is due
+            // (see above), so it no longer holds the request back.
             ReviewPrompt.requestIfDue(.estimate)
+        }
+        // Pro started from this result (1.12.1): once the paywall has closed
+        // and the result is what is on screen again, the new subscriber has
+        // just chosen to pay for what they see. The free first result never
+        // asks (its Pro card), so for someone who subscribes from it this is
+        // the first moment that can.
+        .task(id: asksForSubscribedReview) {
+            guard asksForSubscribedReview else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled, asksForSubscribedReview else { return }
+            askedForSubscribedReview = true
+            ReviewPrompt.requestIfDue(.subscribed)
         }
         // A flip saved as sold at a profit (#413): the profit row is the
         // payoff on screen. Asked once the typing is over, so the prompt never
@@ -1110,6 +1133,11 @@ struct ResultView: View {
             soldAtProfitOnOpen: soldAtProfitOnOpen, isSaleAtProfit: Self.isSaleAtProfit(result),
             isEditing: focusedField != nil, isCovered: isCoveredByAnotherScreen,
             alreadyAsked: askedForSaleReview)
+    }
+
+    /// Subscribed from this sheet, and nothing covers the result any more.
+    private var asksForSubscribedReview: Bool {
+        isPro && wasProOnOpen == false && !askedForSubscribedReview && !isCoveredByAnotherScreen
     }
 
     /// Every screen, sheet or dialog this view presents over the result.

@@ -9622,11 +9622,38 @@ final class ReviewPromptTimingTests: XCTestCase {
         XCTAssertTrue(view.contains("guard !Task.isCancelled, !isCoveredByAnotherScreen else { return }"))
     }
 
+    /// 1.12.1: "Where did you hear…" used to hold the request back on the
+    /// first three results, so a free user (whose first result never asks)
+    /// was asked on scan 2 only after answering it. Now the card steps aside
+    /// where a request is due, and the request no longer checks for it.
+    func test_theAttributionCardNoLongerHoldsTheRequestBack() throws {
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("SnapWorth/Views/Result/ResultView.swift"), encoding: .utf8)
+        XCTAssertFalse(view.contains("guard !asksHeardAbout\n"), "the old gate is back")
+        XCTAssertFalse(view.contains("HeardAboutQuestion.lastScanAsked else { return }"),
+                       "the request waits on the attribution card again")
+        XCTAssertTrue(view.contains("&& ReviewPrompt.wouldRequest()) else { return }"),
+                      "the attribution card no longer steps aside for a due request")
+    }
+
+    func test_wouldRequestFollowsTheCountAndTheGapWithoutSpendingAnything() {
+        AskPacing.current = AskPacing()
+        XCTAssertFalse(ReviewPrompt.wouldRequest(defaults: defaults, now: now), "no scan yet")
+        ReviewPrompt.recordSuccessfulScan(defaults: defaults)
+        XCTAssertTrue(ReviewPrompt.wouldRequest(defaults: defaults, now: now))
+        XCTAssertTrue(ReviewPrompt.wouldRequest(defaults: defaults, now: now), "asking spent it")
+        XCTAssertNil(defaults.object(forKey: "snapworth_review_last_requested"))
+        defaults.set(now.addingTimeInterval(-86_400), forKey: "snapworth_review_last_requested")
+        XCTAssertFalse(ReviewPrompt.wouldRequest(defaults: defaults, now: now), "inside the gap")
+    }
+
     /// Each moment is named, so the sold-flip moment (#413) can be read
     /// apart from the estimate one it shipped after.
     func test_theRequestIsCountedWithItsMoment() {
         let cases: [(ReviewPrompt.Moment, String)] = [
             (.estimate, "estimate"), (.haul, "haul"), (.soldAtProfit, "sold_at_profit"),
+            (.subscribed, "subscribed"),
         ]
         for (moment, raw) in cases {
             let event = AnalyticsEvent.reviewPromptRequested(moment: moment)
@@ -12822,8 +12849,8 @@ final class HeardAboutQuestionTests: XCTestCase {
         super.tearDown()
     }
 
-    func test_dueOnTheFirstThreeResultsOnly() {
-        for (count, due) in [(0, false), (1, true), (3, true), (4, false)] {
+    func test_dueOnTheFirstFourResultsOnly() {
+        for (count, due) in [(0, false), (1, true), (3, true), (4, true), (5, false)] {
             defaults.set(count, forKey: ScanTally.countKey)
             XCTAssertEqual(HeardAboutQuestion.isDue(defaults: defaults), due, "after \(count) scans")
         }

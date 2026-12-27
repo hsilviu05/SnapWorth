@@ -35,10 +35,17 @@ enum HeardAboutSource: String, CaseIterable, Identifiable {
 enum HeardAboutQuestion {
     static let doneKey = "snapworth_heard_about_done"
 
-    /// Asked on the first three results, so a first result closed straight
-    /// away is not the only chance. Past three the person has their own
+    /// Asked on the first four results, so a first result closed straight
+    /// away is not the only chance. Past that the person has their own
     /// reasons for being here, and the question is noise.
-    static let lastScanAsked = 3
+    ///
+    /// Four, from three (1.12.1): it now steps aside on a result where the
+    /// rating request is due (`ResultView`), which for a free user is the
+    /// second, so it keeps two chances after that. It used to be the other
+    /// way round, and with the first result's Pro card also holding the
+    /// rating back, a free user was asked to rate on scan 2 only if they had
+    /// answered this, or on scan 3: the store page sat on six ratings.
+    static let lastScanAsked = 4
 
     static func isDue(defaults: UserDefaults = .standard) -> Bool {
         !defaults.bool(forKey: doneKey)
