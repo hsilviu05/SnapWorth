@@ -339,13 +339,14 @@ struct ResultView: View {
         .confirmationDialog("Share", isPresented: $showShareChoice, titleVisibility: .hidden) {
             Button("Result card") {
                 if let card = vm.shareCard {
-                    shareItems = [card]
+                    shareItems = ShareCardLink.items([card], kind: .result)
                     showShareSheet = true
                 }
             }
             Button("Guess-the-price story (question, then reveal)") {
                 let cards = vm.renderGuessCards(result: result, photo: photo)
-                shareItems = [cards.guess, cards.reveal].compactMap { $0 }
+                shareItems = ShareCardLink.items([cards.guess, cards.reveal].compactMap { $0 },
+                                                 kind: .guess)
                 guard !shareItems.isEmpty else { return }
                 Analytics.shared.track(.guessCardShared(style: "pair"))
                 showShareSheet = true

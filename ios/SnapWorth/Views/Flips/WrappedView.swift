@@ -77,7 +77,7 @@ struct WrappedView: View {
                                     set: { if !$0 { shareImage = nil } })) {
             if let shareImage {
                 let withProfit = showsProfit
-                ActivityShareSheet(items: [shareImage]) { _ in
+                ActivityShareSheet(items: ShareCardLink.items([shareImage], kind: .wrapped)) { _ in
                     Analytics.shared.track(.wrappedShared(withProfit: withProfit))
                 }
             }
