@@ -280,7 +280,7 @@ ITEMS = {
         intro="Reverse Weave è la linea di felpe pesanti di Champion. Le felpe recenti si rivendono a poco, ma i capi vintage con etichette vecchie o grafiche universitarie possono valere molte volte di più.",
         conditions=['Vintage / made in USA', 'Felpa recente in buono stato', 'Usata / scolorita'],
         factors=["Epoca dell'etichetta (le etichette più vecchie si pagano di più)", 'Made in USA o importazione successiva', 'Grafiche di college o istituzioni', 'Inserti laterali e tessuto pesante', 'Scolorimento, macchie e usura dei polsini'],
-        faqs=[('Come dato una Champion Reverse Weave vintage?', "L'etichetta è l'indizio. Le etichette con la barra blu indicano gli anni '60–'70, quelle bianche con il logo C rosso e blu la fine degli anni '70 e gli anni '80, e quelle con la barra rossa dai primi anni '90 alla metà degli anni 2000. Un'etichetta «Made in USA» aggiunge valore."), ('Come capisco se è vero Reverse Weave?', "Cerca un inserto separato, o soffietto, su ogni cucitura laterale. È un segno della vera confezione Reverse Weave.")]),
+        faqs=[('Come capisco l’epoca di una Champion Reverse Weave vintage?', "L'etichetta è l'indizio. Le etichette con la barra blu indicano gli anni '60–'70, quelle bianche con il logo C rosso e blu la fine degli anni '70 e gli anni '80, e quelle con la barra rossa dai primi anni '90 alla metà degli anni 2000. Un'etichetta «Made in USA» aggiunge valore."), ('Come capisco se è una vera Reverse Weave?', "Cerca un inserto separato, o soffietto, su ogni cucitura laterale. È un segno della vera confezione Reverse Weave.")]),
     'louis-vuitton-neverfull': dict(
         name='Borsa Louis Vuitton Neverfull',
         title='Quanto vale una borsa Louis Vuitton Neverfull usata?',
