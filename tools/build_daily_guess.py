@@ -41,7 +41,7 @@ SPACING = 8
 
 sys.path.insert(0, str(ROOT / "website/seo"))
 from build_guess import rounds  # noqa: E402
-from build_seo import WEB_ONLY  # noqa: E402
+from build_seo import ITEMS, WEB_ONLY, in_game  # noqa: E402
 
 # The site's categories, as the app's `ScanCategory` cases.
 CATEGORY = {
@@ -118,8 +118,11 @@ def photos() -> dict[str, dict]:
 
 def render() -> str:
     pictures = photos()
-    # A guide in WEB_ONLY has no app strings yet; see build_seo.py.
-    order = ordered([r for r in rounds() if r["slug"] not in WEB_ONLY], random.Random(SEED))
+    # A guide in WEB_ONLY has no app strings yet; one with `in_game=False` is
+    # in neither game (rounds() already drops it; this says so here too, so
+    # the app cannot pick it up if rounds() changes). See build_seo.py.
+    skip = WEB_ONLY | {it["slug"] for it in ITEMS if not in_game(it)}
+    order = ordered([r for r in rounds() if r["slug"] not in skip], random.Random(SEED))
     unknown = set(pictures) - {r["slug"] for r in order}
     if unknown:
         raise SystemExit(f"build_daily_guess: photos for unknown items: {sorted(unknown)}")

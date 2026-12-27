@@ -195,6 +195,8 @@ has no link on its page. Change a row and the page together.
 | `worth_corningware-blue-cornflower` | `worth/corningware-blue-cornflower.html` | /worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_fiestaware-dishes` | `worth/fiestaware-dishes.html` | /worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_all-clad-skillet` | `worth/all-clad-skillet.html` | /worth guide: top bar, button under the range, phone bar and closing CTA |
+| `worth_maison-margiela-replica-sneakers` | `worth/maison-margiela-replica-sneakers.html` | /worth guide: top bar, button under the range, phone bar and closing CTA |
+| `worth_stone-island-hoodie` | `worth/stone-island-hoodie.html` | /worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_de_nike-dunk-low` | `de/worth/nike-dunk-low.html` | /de/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_de_air-jordan-1` | `de/worth/air-jordan-1.html` | /de/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_de_new-balance-550` | `de/worth/new-balance-550.html` | /de/worth guide: top bar, button under the range, phone bar and closing CTA |
@@ -215,6 +217,8 @@ has no link on its page. Change a row and the page together.
 | `worth_de_corningware-blue-cornflower` | `de/worth/corningware-blue-cornflower.html` | /de/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_de_fiestaware-dishes` | `de/worth/fiestaware-dishes.html` | /de/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_de_all-clad-skillet` | `de/worth/all-clad-skillet.html` | /de/worth guide: top bar, button under the range, phone bar and closing CTA |
+| `worth_de_maison-margiela-replica-sneakers` | `de/worth/maison-margiela-replica-sneakers.html` | /de/worth guide: top bar, button under the range, phone bar and closing CTA |
+| `worth_de_stone-island-hoodie` | `de/worth/stone-island-hoodie.html` | /de/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_es_nike-dunk-low` | `es/worth/nike-dunk-low.html` | /es/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_es_air-jordan-1` | `es/worth/air-jordan-1.html` | /es/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_es_new-balance-550` | `es/worth/new-balance-550.html` | /es/worth guide: top bar, button under the range, phone bar and closing CTA |
@@ -235,6 +239,8 @@ has no link on its page. Change a row and the page together.
 | `worth_es_corningware-blue-cornflower` | `es/worth/corningware-blue-cornflower.html` | /es/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_es_fiestaware-dishes` | `es/worth/fiestaware-dishes.html` | /es/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_es_all-clad-skillet` | `es/worth/all-clad-skillet.html` | /es/worth guide: top bar, button under the range, phone bar and closing CTA |
+| `worth_es_maison-margiela-replica-sneakers` | `es/worth/maison-margiela-replica-sneakers.html` | /es/worth guide: top bar, button under the range, phone bar and closing CTA |
+| `worth_es_stone-island-hoodie` | `es/worth/stone-island-hoodie.html` | /es/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_ro_nike-dunk-low` | `ro/worth/nike-dunk-low.html` | /ro/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_ro_air-jordan-1` | `ro/worth/air-jordan-1.html` | /ro/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_ro_new-balance-550` | `ro/worth/new-balance-550.html` | /ro/worth guide: top bar, button under the range, phone bar and closing CTA |
@@ -255,6 +261,8 @@ has no link on its page. Change a row and the page together.
 | `worth_ro_corningware-blue-cornflower` | `ro/worth/corningware-blue-cornflower.html` | /ro/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_ro_fiestaware-dishes` | `ro/worth/fiestaware-dishes.html` | /ro/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_ro_all-clad-skillet` | `ro/worth/all-clad-skillet.html` | /ro/worth guide: top bar, button under the range, phone bar and closing CTA |
+| `worth_ro_maison-margiela-replica-sneakers` | `ro/worth/maison-margiela-replica-sneakers.html` | /ro/worth guide: top bar, button under the range, phone bar and closing CTA |
+| `worth_ro_stone-island-hoodie` | `ro/worth/stone-island-hoodie.html` | /ro/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_fr_hub` | `fr/worth/index.html` | /fr/worth hub: top bar, phone bar and closing CTA |
 | `worth_fr_patagonia-better-sweater` | `fr/worth/patagonia-better-sweater.html` | /fr/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_fr_north-face-nuptse-700` | `fr/worth/north-face-nuptse-700.html` | /fr/worth guide: top bar, button under the range, phone bar and closing CTA |
@@ -292,6 +300,8 @@ has no link on its page. Change a row and the page together.
 | `worth_fr_corningware-blue-cornflower` | `fr/worth/corningware-blue-cornflower.html` | /fr/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_fr_fiestaware-dishes` | `fr/worth/fiestaware-dishes.html` | /fr/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_fr_all-clad-skillet` | `fr/worth/all-clad-skillet.html` | /fr/worth guide: top bar, button under the range, phone bar and closing CTA |
+| `worth_fr_maison-margiela-replica-sneakers` | `fr/worth/maison-margiela-replica-sneakers.html` | /fr/worth guide: top bar, button under the range, phone bar and closing CTA |
+| `worth_fr_stone-island-hoodie` | `fr/worth/stone-island-hoodie.html` | /fr/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_it_hub` | `it/worth/index.html` | /it/worth hub: top bar, phone bar and closing CTA |
 | `worth_it_patagonia-better-sweater` | `it/worth/patagonia-better-sweater.html` | /it/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_it_north-face-nuptse-700` | `it/worth/north-face-nuptse-700.html` | /it/worth guide: top bar, button under the range, phone bar and closing CTA |
@@ -329,6 +339,8 @@ has no link on its page. Change a row and the page together.
 | `worth_it_corningware-blue-cornflower` | `it/worth/corningware-blue-cornflower.html` | /it/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_it_fiestaware-dishes` | `it/worth/fiestaware-dishes.html` | /it/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_it_all-clad-skillet` | `it/worth/all-clad-skillet.html` | /it/worth guide: top bar, button under the range, phone bar and closing CTA |
+| `worth_it_maison-margiela-replica-sneakers` | `it/worth/maison-margiela-replica-sneakers.html` | /it/worth guide: top bar, button under the range, phone bar and closing CTA |
+| `worth_it_stone-island-hoodie` | `it/worth/stone-island-hoodie.html` | /it/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `topic_resale_value` | `resale-value.html` | /resale-value: top bar "Get the app", the download button after "How SnapWorth estimates" and the phone bar |
 | `topic_what_is_it_worth` | `what-is-it-worth.html` | /what-is-it-worth: top bar "Get the app", the download button in step 5 and the phone bar |
 | `topic_flip_calculator` | `thrift-flip-calculator.html` | /thrift-flip-calculator: top bar "Get the app", the button under the result and the phone bar |

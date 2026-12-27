@@ -34,7 +34,7 @@ import pathlib
 import re
 import sys
 
-from build_seo import ANALYTICS, ITEMS, SITE, STYLE
+from build_seo import ANALYTICS, ITEMS, SITE, STYLE, in_game
 from campaigns import MissingProviderToken, app_store, smart_banner
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -49,6 +49,10 @@ def rounds() -> list[dict]:
     """
     out = []
     for item in ITEMS:
+        # `in_game=False` keeps a guide out of /guess and, through this
+        # function, out of the app's Daily Guess (build_seo.py, in_game).
+        if not in_game(item):
+            continue
         for label, span in item["conditions"]:
             # Thousands commas kept with their digits, as in condition_bounds.
             figures = [int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*\d|\d", span)]

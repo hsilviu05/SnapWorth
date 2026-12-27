@@ -361,4 +361,22 @@ ITEMS = {
         conditions=['Excellent / 12 pouces ou D5', 'Bon état, 10 pouces', 'Décolorée / très rayée'],
         factors=['Gamme (D3 trois couches, D5 et Copper Core)', 'Taille (8, 10 ou 12 pouces)', 'Fond plat, non déformé', 'Taches et rayures sur la surface de cuisson', 'Couvercle inclus'],
         faqs=[('Une poêle All-Clad tachée se vend-elle encore ?', "Oui. Selon All-Clad, les reflets arc-en-ciel dus à la chaleur sont courants et partent avec un peu de vinaigre, et la marque recommande une pâte de bicarbonate pour les traces de brûlé. Nettoie la poêle avant de la prendre en photo."), ('Comment savoir quelle gamme All-Clad j\'ai ?', "Cherche un poinçon sous la poêle. All-Clad range les D3 et D5 en inox parmi les gammes fabriquées dans son usine de Canonsburg, en Pennsylvanie, tandis que sa gamme en aluminium anodisé dur est indiquée comme fabriquée en Chine.")]),
+    'maison-margiela-replica-sneakers': dict(
+        name='Baskets Maison Margiela Replica',
+        title="Combien valent des Maison Margiela Replica d'occasion ?",
+        h1="Combien valent des baskets Maison Margiela Replica d'occasion ?",
+        intro="La Replica de Maison Margiela est une copie de la German Army Trainer, la chaussure d'entraînement de l'armée allemande : une basket sobre en cuir et daim avec une semelle en gomme. « Replica » est le vrai nom du modèle, pas l'aveu d'une contrefaçon, et les paires d'occasion se vendent bien plus cher que les autres baskets de style GAT.",
+        conditions=['Comme neuves / avec boîte et pochon', 'Bon état', 'Portées / éraflées ou semelle foncée'],
+        factors=['Tige basse ou montante, et cuir, daim ou toile', 'Plis et éraflures sur le cuir blanc', 'Usure et assombrissement de la semelle en gomme', 'Boîte, pochon et lacets de rechange fournis', 'Pointure (Margiela utilise les pointures européennes)'],
+        faqs=[('Les Maison Margiela Replica sont-elles des contrefaçons ?', "Non. Replica est le nom de la chaussure. La ligne Replica de Margiela copie des pièces qui existaient déjà, et celle-ci copie la German Army Trainer : une paire authentique porte donc le mot « Replica ». Il existe quand même des Replica contrefaites, mais c'est une autre question."),
+              ('Comment reconnaître de vraies Margiela Replica ?', "Vérifie les quatre points blancs à l'arrière du talon, l'étiquette numérotée de Margiela avec le 22 entouré, la mention « Made in Italy » et la qualité du daim et de la semelle en gomme. Compare le tout avec les photos d'une paire dont tu es sûr qu'elle est authentique, et montre chaque détail clairement dans ton annonce.")]),
+    'stone-island-hoodie': dict(
+        name='Sweat à capuche Stone Island',
+        title="Combien vaut un sweat Stone Island d'occasion ?",
+        h1="Combien vaut un sweat à capuche Stone Island d'occasion ?",
+        intro="Un sweat à capuche Stone Island se revend grâce à son badge boussole, l'écusson boutonné sur la manche gauche. Avec le badge et une couleur qui n'a pas passé, il garde une bonne part de son prix neuf ; sans le badge, il se vend beaucoup moins cher.",
+        conditions=['Comme neuf / avec badge et étiquettes', 'Bon état', 'Porté / délavé'],
+        factors=['Le badge boussole sur la manche gauche et ses deux boutons', 'Décoloration de la teinture en pièce', 'Bouloches, taches et usure des poignets et du bas', "Étiquettes intérieures et code d'authenticité présents", 'Taille et couleur'],
+        faqs=[('Un sweat Stone Island sans badge vaut-il encore quelque chose ?', "Oui, mais beaucoup moins. Le badge est la première chose que regardent les acheteurs, et sans lui un sweat inspire moins confiance et se vend plus difficilement. Si tu as encore le badge, reboutonne-le avant de prendre les photos."),
+              ('Comment prouver que mon sweat Stone Island est authentique ?', "Photographie le badge recto et verso, ses deux boutons, l'étiquette du col et les étiquettes intérieures, y compris le code d'authenticité sur les pièces récentes. C'est ce que les acheteurs demandent en premier.")]),
 }

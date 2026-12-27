@@ -1,4 +1,4 @@
-"""Long-form sections for ten English /worth guides, in the shape of ITEMS' `sections`.
+"""Long-form sections for twelve English /worth guides, in the shape of ITEMS' `sections`.
 
 Coach, Dr. Martens, KitchenAid and Le Creuset carry theirs inline in ITEMS.
 These ten were the next in line (December 2026): the guides with their own
@@ -6,7 +6,9 @@ SEARCH_TITLES, the ones the homepage's demo and Real finds link to, and the
 sneakers. Each was a ~350-word page from the one template, which is what
 Google's scaled-content policy describes, and the searches that reach them ask
 how to tell what you have and what lowers the price, which a range cannot
-answer.
+answer. The Maison Margiela Replica and Stone Island hoodie guides (also
+December 2026) were written with theirs from the start; their prices are
+SnapWorth's estimates, with no PRICE_BASIS entry.
 
 `FAQS[slug]` are questions added after the item's own `faqs`, on the page and
 in its FAQPage schema alike (check_faq_visible.py holds the two together).
@@ -428,6 +430,98 @@ SECTIONS = {
                      "Photograph the front and back prints, the tag, the hem stitching and any damage.",
                      "Or snap a photo with SnapWorth for an estimated range with a confidence level."],
          "table": []}],
+
+    "maison-margiela-replica-sneakers": [
+        {"h2": "Replica is the name, not a warning",
+         "paras": ["Maison Margiela calls this shoe the Replica. The house has a Replica line of pieces copied from "
+                   "existing ones, and the sneaker copies the German Army Trainer, the training shoe of the German "
+                   "army. So a genuine pair says Replica on it, and a listing that calls it a Replica is not "
+                   "admitting to a fake.",
+                   "Buyers still get confused, and some search for it as the Margiela GAT. Put Maison Margiela, Replica "
+                   "and GAT in your title, and say in the description that the pair is genuine. Many other brands sell "
+                   "GAT-style trainers too, and those sell for a fraction of what the Margiela pair does."],
+         "bullets": [],
+         "table": []},
+        {"h2": "How to identify your Replicas",
+         "paras": ["The low top in white leather with suede panels and a gum sole is the version most people know. It "
+                   "also comes as a high top, in other colors and in canvas, and buyers search for each by name."],
+         "bullets": ["Four stitches: four short white stitches on the back of the heel, the house's signature, which "
+                     "also appear on its clothes.",
+                     "Numbered label: Margiela's label lists the numbers 0 to 23 with one circled. For shoes it is 22.",
+                     "Made in Italy: genuine pairs say so inside the shoe. Check it against the size and the label.",
+                     "Upper: smooth leather with suede panels on the classic pair. Name the materials and the color in "
+                     "your listing.",
+                     "Sole: a gum rubber sole, which darkens with age like any gum sole.",
+                     "Size: Margiela uses European sizes. Give the size from the shoe and the US size you think it fits "
+                     "like, and say whether it is men's or women's."],
+         "table": []},
+        {"h2": "What lowers the price",
+         "paras": ["White leather and gum rubber show every mile, and buyers paying a few hundred dollars look closely. "
+                   "Grade the pair in daylight, from every side."],
+         "bullets": ["Creasing across the toe and scuffs on the white leather.",
+                     "Dirty, matted or stained suede, which is hard to clean without changing its color.",
+                     "A darkened or worn-down gum sole, especially at the heel.",
+                     "A worn heel lining or insole, where the label and the Made in Italy marking can rub away.",
+                     "No box and no dust bag: the pair still sells, but buyers trust it less.",
+                     "Photos that hide the heel stitches or the label: buyers assume the worst and offer less."],
+         "table": []},
+        {"h2": "How to work out what your Replicas are worth",
+         "paras": ["Asking prices on eBay run well above what pairs sell for, so start from sold listings."],
+         "bullets": ["Search sold listings on Grailed and eBay for the same version: low or high top, the same "
+                     "materials and the same color.",
+                     "Compare pairs in the same condition as yours, not the cleanest pair you can find.",
+                     "Clean the leather and the sole, and brush the suede, before you photograph them.",
+                     "Photograph both sides, the toe, the heel stitches, the soles, the label, the size and the box.",
+                     "Or snap a photo with SnapWorth for an estimated range with a confidence level."],
+         "table": []},
+        {"h2": "Where to sell Margiela Replicas",
+         "paras": ["Designer sneakers sell best where buyers already shop for designer clothes."],
+         "bullets": ["Grailed: the main resale site for menswear designers, and the natural home for this pair.",
+                     "eBay: the most buyers, and the easiest place to check what pairs have sold for.",
+                     "Vinted: in Europe and the UK, with many buyers who know the shoe.",
+                     "Depop: worth trying for clean pairs in smaller sizes and in colors."],
+         "table": []}],
+
+    "stone-island-hoodie": [
+        {"h2": "How to identify your Stone Island hoodie",
+         "paras": ["Stone Island is an Italian label, founded in 1982, and its compass badge is the reason its "
+                   "sweatshirts resell well. The badge is buttoned onto the left sleeve, so it can be taken off, lost "
+                   "or swapped, and buyers look at it before anything else."],
+         "bullets": ["Badge: the compass patch on the left sleeve, fixed with two buttons. On most pieces it is green "
+                     "and yellow; some lines, such as Ghost pieces, use a badge in the same color as the garment.",
+                     "Back of the badge: buyers want to see it as well as the front, so photograph both.",
+                     "Neck label and inner labels: the inner labels carry the article number, the size and the care "
+                     "instructions. Search the article number to find the piece and its color.",
+                     "Authenticity code: recent pieces carry a Certilogo code on a label inside, which a buyer can check "
+                     "on Certilogo's website. Show it in a photo.",
+                     "Size: give the tag size and the measurements laid flat, pit to pit and top to hem.",
+                     "Junior: Stone Island Junior is the children's line, and it sells for less than adult sizes."],
+         "table": []},
+        {"h2": "What lowers the price",
+         "paras": ["Many Stone Island sweatshirts are garment dyed, which gives the color its depth and is also why it "
+                   "fades with washing. Check the color against the inside of a seam, where it fades least."],
+         "bullets": ["A missing badge, or a badge missing a button: the biggest single drop in price.",
+                     "Fading, especially across the shoulders and on the cuffs.",
+                     "Pilling, bobbling and worn cuffs and hems.",
+                     "Stains, and holes in the hood or pocket.",
+                     "Cut or faded inner labels, which make the piece harder to trust."],
+         "table": []},
+        {"h2": "How to work out what your hoodie is worth",
+         "paras": ["Retail for a Stone Island hoodie runs roughly $300 to $450, and a used one in good condition sells "
+                   "for well under that. Start from sold listings, not asking prices."],
+         "bullets": ["Search sold listings on Grailed, eBay and Vinted for the same style and color.",
+                     "Compare hoodies with the badge only against others with the badge.",
+                     "Wash it as the care label says before you photograph it, and button the badge on straight.",
+                     "Photograph the front, the back, the badge from both sides, the labels and the authenticity code.",
+                     "Or snap a photo with SnapWorth for an estimated range with a confidence level."],
+         "table": []},
+        {"h2": "Where to sell a Stone Island hoodie",
+         "paras": ["Stone Island has a big following in Europe and the UK, so sites with European buyers do well for it."],
+         "bullets": ["Grailed: designer menswear buyers, and a good place to check sold prices.",
+                     "eBay: the most buyers, in the US and the UK.",
+                     "Vinted: in Europe and the UK, with plenty of Stone Island buyers.",
+                     "Depop: worth trying for clean pieces in popular colors."],
+         "table": []}],
 }
 
 # The guide-specific half of each "How these prices were set" section.
@@ -454,6 +548,13 @@ PRICE_NOTES = {
     "vintage-band-t-shirt": ("The table describes original shirts from the 1980s and 1990s, in the US. Shirts from the "
                              "most sought-after bands and tours can sell for many times the top figure, and the band "
                              "matters more than any other detail."),
+    "maison-margiela-replica-sneakers": ("The table describes genuine low-top Replicas in adult sizes, in the US. High "
+                                         "tops and collaborations can sell differently. As a check, asking prices for "
+                                         "used pairs on eBay in the US on 27 December 2026 ran from about $160 to $600, "
+                                         "with a middle of about $325; those are asking prices, not sales, and sold "
+                                         "pairs go for less."),
+    "stone-island-hoodie": ("The table describes genuine adult hoodies with the badge, in the US. A hoodie without its "
+                            "badge, and Stone Island Junior pieces, usually sell below it."),
 }
 
 # Asked after each guide's own `faqs`, in the accordion and the FAQPage schema.
@@ -538,5 +639,21 @@ FAQS = {
         ("How should I measure a vintage band tee?",
          "Lay it flat and measure pit to pit across the chest, then from the top of the collar to the bottom hem. "
          "Vintage sizes run small, so buyers go by these numbers rather than the tag."),
+    ],
+    "maison-margiela-replica-sneakers": [
+        ("What do the four stitches on Margiela Replicas mean?",
+         "They are the house's signature. Maison Margiela's labels are attached with four white stitches, and on the "
+         "Replica sneaker the four stitches show on the back of the heel."),
+        ("What does the number 22 on Margiela shoes mean?",
+         "Margiela's label lists the numbers 0 to 23, and the circled one says which line a piece belongs to. 22 is "
+         "shoes."),
+    ],
+    "stone-island-hoodie": [
+        ("Can I check a Stone Island authenticity code?",
+         "On recent pieces, yes. They carry a Certilogo code on a label inside, which can be checked on Certilogo's "
+         "website. Older pieces may not have one, so buyers look at the badge and labels instead."),
+        ("Why does my Stone Island hoodie look faded?",
+         "Many Stone Island sweatshirts are garment dyed, and the color fades with washing and sunlight. Light fading "
+         "puts a hoodie in the good row of the table; heavy fading, in the worn row."),
     ],
 }

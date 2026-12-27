@@ -583,6 +583,28 @@ ITEMS = [
          factors=['Line (D3 tri-ply, D5 and Copper Core)', 'Size (8, 10 or 12 inches)', 'Flat base with no warping', 'Discoloration and scratches on the cooking surface', 'Lid included'],
          platforms=['eBay', 'Facebook Marketplace', 'Mercari', 'Poshmark'],
          faqs=[('Does a stained All-Clad pan still sell?', 'Yes. All-Clad says rainbow heat stains are common and wipe off with a little vinegar, and it suggests a baking soda paste for burnt spots. Clean the pan before you photograph it.'), ('How do I know which All-Clad line I have?', 'Check the bottom of the pan for a stamp. All-Clad lists D3 and D5 stainless among the lines made at its Canonsburg, Pennsylvania factory, while its hard anodized line is listed as made in China.')]),
+    # Not in either game: the per-item `in_game` flag. build_guess.rounds()
+    # skips an item with `in_game=False`, so /guess does not play it, and
+    # tools/build_daily_guess.py skips it as well, so the app's Daily Guess
+    # (DailyGuessRounds.swift, checked in CI) is unchanged. WEB_ONLY below is
+    # narrower: those play on /guess but not in the app. Leave the flag out,
+    # or set it True, to put an item in the games.
+    dict(slug='maison-margiela-replica-sneakers', name='Maison Margiela Replica Sneakers', cat='Shoes', in_game=False,
+         intro="Maison Margiela's Replica is a copy of the German Army Trainer, a plain leather and suede trainer with a gum sole. "
+               "Replica is the model's real name, not a sign of a fake, and used pairs sell for far more than other GAT-style shoes.",
+         conditions=[('Like new / box and dust bag', '$280–$400'), ('Good', '$180–$270'), ('Worn / scuffed or yellowed sole', '$120–$170')],
+         factors=['Low top or high top, and leather, suede or canvas', 'Creasing and scuffs on the white leather', 'Gum sole wear and darkening', 'Box, dust bag and spare laces included', 'Size (Margiela sizes are European; give the US size too)'],
+         platforms=['Grailed', 'eBay', 'Vinted', 'Depop'],
+         faqs=[('Are Maison Margiela Replica sneakers fake?', "No. Replica is the name of the shoe. Margiela's Replica line copies existing pieces, and this one copies the German Army Trainer, so a genuine pair says Replica on it. Counterfeit Replicas do exist, which is a separate question."),
+               ('How do I tell real Margiela Replicas from a fake?', "Check the four white stitches on the back of the heel, Margiela's numbered label with 22 circled, the Made in Italy marking and the quality of the suede and gum sole. Compare them with photos of a pair you know is genuine, and show each one clearly in your listing.")]),
+    dict(slug='stone-island-hoodie', name='Stone Island Hoodie', cat='Clothing', in_game=False,
+         intro="A Stone Island hoodie resells on its compass badge, the patch buttoned to the left sleeve. "
+               "With the badge and a clean, unfaded body, used ones keep a good part of their retail price; without the badge they sell for much less.",
+         conditions=[('Like new / badge and tags', '$160–$220'), ('Good', '$110–$150'), ('Worn / faded', '$70–$100')],
+         factors=['The compass badge on the left sleeve, and both of its buttons', 'Fading of the garment-dyed color', 'Pilling, stains and cuff or hem wear', 'Inner labels and authenticity code present', 'Size and color'],
+         platforms=['Grailed', 'eBay', 'Vinted', 'Depop'],
+         faqs=[('Is a Stone Island hoodie without the badge worth anything?', 'Yes, but much less. The badge is what buyers look for, and without it a hoodie is harder to trust and harder to sell. If you still have the badge, button it back on before you photograph the hoodie.'),
+               ('How do I show my Stone Island hoodie is genuine?', 'Photograph the front and back of the badge, its two buttons, the neck label and the labels inside, including the authenticity code on recent pieces. Buyers ask for these first.')]),
 ]
 
 # Guides on the site but not in the app's Daily Guess. tools/build_daily_guess.py
@@ -650,7 +672,7 @@ PRICE_BASIS = {
 # ── Grammar helpers (avoid "a The North Face" / "a ... Jeans") ───────────────
 PLURAL = {"levis-501-vintage", "dr-martens-1460-boots", "lululemon-align-leggings",
           "birkenstock-arizona-sandals", "ray-ban-wayfarer-sunglasses", "vintage-pyrex-bowls",
-          "fiestaware-dishes", "ugg-classic-boots"}
+          "fiestaware-dishes", "ugg-classic-boots", "maison-margiela-replica-sneakers"}
 
 def condition_bounds(it):
     """Lowest and highest figure in the item's own condition table.
@@ -675,6 +697,11 @@ def condition_bounds(it):
         # quietly publish a figure nothing else agrees with.
         raise ValueError(f"{it['slug']} has no condition table to derive a range from")
     return (min(figures), max(figures))
+
+
+def in_game(it):
+    """Whether /guess and the app's Daily Guess play this item; see the note above the two December 2026 items."""
+    return it.get("in_game", True)
 
 
 def usd(n): return f"${n:,}"                                                 # $1,550, as the tables write it
@@ -826,6 +853,9 @@ SEARCH_TITLES = {
     "lululemon-align-leggings": "Used Lululemon Align Leggings: Resale Value {range}",
     "ray-ban-wayfarer-sunglasses": "Ray-Ban Wayfarer Resale Value: {range} Used",
     "dr-martens-1460-boots": "Doc Martens 1460 Resale Value: {range} Used",
+    # Not from Search Console (the guide is new): the default "How Much Are
+    # Used ..." title runs to 67 characters and would be cut.
+    "maison-margiela-replica-sneakers": "Maison Margiela Replica Sneakers: Resale Value {range}",
 }
 
 # The same line as the homepage's sticky bar (index.html, `.mcta-txt`).

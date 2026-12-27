@@ -361,4 +361,22 @@ ITEMS = {
         conditions=['Ausgezeichnet / 12 Zoll oder D5', 'Gut, 10 Zoll', 'Verfärbt / stark verkratzt'],
         factors=['Serie (D3 dreilagig, D5 und Copper Core)', 'Größe (8, 10 oder 12 Zoll)', 'Ebener Boden ohne Verzug', 'Verfärbungen und Kratzer auf der Bratfläche', 'Deckel dabei'],
         faqs=[('Verkauft sich eine fleckige All-Clad-Pfanne noch?', 'Ja. Laut All-Clad sind regenbogenfarbene Anlaufspuren normal und lassen sich mit etwas Essig abwischen, für eingebrannte Stellen empfiehlt der Hersteller eine Paste aus Natron. Reinige die Pfanne, bevor du sie fotografierst.'), ('Wie erkenne ich, welche All-Clad-Serie ich habe?', 'Such auf dem Pfannenboden nach einem Stempel. All-Clad führt D3 und D5 aus Edelstahl unter den Serien auf, die im Werk in Canonsburg, Pennsylvania, gefertigt werden; die hartanodisierte Serie ist dagegen als in China hergestellt angegeben.')]),
+    'maison-margiela-replica-sneakers': dict(
+        name='Maison Margiela Replica Sneaker',
+        title='Wie viel sind Maison Margiela Replica Sneaker gebraucht wert?',
+        h1='Wie viel sind Maison Margiela Replica Sneaker gebraucht wert?',
+        intro='Der Replica von Maison Margiela ist eine Kopie des German Army Trainer, des Trainingsschuhs der Bundeswehr: ein schlichter Sneaker aus Leder und Wildleder mit Gummisohle. „Replica“ ist der echte Name des Modells und kein Hinweis auf eine Fälschung, und gebrauchte Paare bringen weit mehr als andere Schuhe im GAT-Stil.',
+        conditions=['Wie neu / mit Karton und Staubbeutel', 'Gut', 'Getragen / mit Schrammen oder nachgedunkelter Sohle'],
+        factors=['Low oder High Top, und Leder, Wildleder oder Canvas', 'Knicke und Schrammen am weißen Leder', 'Abnutzung und Nachdunkeln der Gummisohle', 'Karton, Staubbeutel und Ersatzschnürsenkel dabei', 'Größe (Margiela nutzt EU-Größen)'],
+        faqs=[('Sind Maison Margiela Replica Sneaker gefälscht?', 'Nein. Replica ist der Name des Schuhs. Margielas Replica-Linie kopiert bestehende Stücke, und dieser Schuh kopiert den German Army Trainer, deshalb steht auf einem echten Paar „Replica“. Gefälschte Replicas gibt es trotzdem, aber das ist eine andere Frage.'),
+              ('Wie erkenne ich echte Margiela Replicas an einer Fälschung?', 'Prüf die vier weißen Stiche hinten an der Ferse, Margielas Nummernetikett mit eingekreister 22, den Hinweis „Made in Italy“ und die Qualität von Wildleder und Gummisohle. Vergleiche alles mit Fotos eines Paars, von dem du sicher weißt, dass es echt ist, und zeig jedes Detail klar in deinem Inserat.')]),
+    'stone-island-hoodie': dict(
+        name='Stone Island Hoodie',
+        title='Wie viel ist ein Stone Island Hoodie gebraucht wert?',
+        h1='Wie viel ist ein Stone Island Hoodie gebraucht wert?',
+        intro='Ein Stone Island Hoodie verkauft sich über sein Kompass-Badge, den Aufnäher, der am linken Ärmel angeknöpft ist. Mit Badge und ohne verblasste Farbe behalten gebrauchte Hoodies einen guten Teil ihres Neupreises; ohne Badge bringen sie deutlich weniger.',
+        conditions=['Wie neu / mit Badge und Etiketten', 'Gut', 'Getragen / verblasst'],
+        factors=['Das Kompass-Badge am linken Ärmel und seine beiden Knöpfe', 'Verblassen der stückgefärbten Farbe', 'Knötchen, Flecken und Abnutzung an Bündchen und Saum', 'Innenetiketten und Echtheitscode vorhanden', 'Größe und Farbe'],
+        faqs=[('Ist ein Stone Island Hoodie ohne Badge noch etwas wert?', 'Ja, aber deutlich weniger. Käufer achten zuerst auf das Badge, und ohne es ist ein Hoodie schwerer als echt zu erkennen und schwerer zu verkaufen. Wenn du das Badge noch hast, knöpf es vor den Fotos wieder an.'),
+              ('Wie zeige ich, dass mein Stone Island Hoodie echt ist?', 'Fotografiere Vorder- und Rückseite des Badges, seine beiden Knöpfe, das Nackenetikett und die Etiketten innen, bei neueren Stücken auch den Echtheitscode. Danach fragen Käufer zuerst.')]),
 }
