@@ -100,6 +100,10 @@ enum WhatsNew {
                      title: String(localized: "A tidier Settings"),
                      detail: String(localized: "The switches you change most are at the top, grouped the way you'd look for them."),
                      isPro: false),
+                Item(icon: "bell",
+                     title: String(localized: "A reminder to guess"),
+                     detail: String(localized: "Like the Daily guess? Tap Remind me under today's answer and we'll tell you when the next one is ready."),
+                     isPro: false),
             ]),
             Release(version: "1.12.0", items: [
                 Item(icon: "rectangle.stack",

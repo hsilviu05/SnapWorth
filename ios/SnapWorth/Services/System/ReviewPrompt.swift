@@ -109,6 +109,9 @@ enum ReviewPrompt {
         guard let scene = UIApplication.shared.connectedScenes
             .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene
         else { return }
+        // Last, because a yes is spent: not around another pop-up. It stays
+        // due, and the next moment of value asks.
+        guard AskPacing.claim(.review) else { return }
 
         AppStore.requestReview(in: scene)
         defaults.set(now, forKey: lastRequestKey)

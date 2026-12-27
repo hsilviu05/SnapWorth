@@ -481,15 +481,23 @@ struct RootView: View {
                 // Value-first: no paywall here. It surfaces once the user has
                 // seen their first scan result (handled in ScanView).
                 OnboardingView(
-                    onFinish: { hasCompletedOnboarding = true },
+                    // Its last page is the AI consent, and both ways out are
+                    // buttons that agree to it. The consent is stored first,
+                    // so the standalone screen below never flashes up between.
+                    onFinish: {
+                        aiConsentGiven = true
+                        hasCompletedOnboarding = true
+                    },
                     onTypeIt: {
                         // Read once by `ScanView` when it first appears.
                         opensTypeItAfterOnboarding = true
+                        aiConsentGiven = true
                         hasCompletedOnboarding = true
                     }
                 )
                 .transition(.opacity)
             } else if !aiConsentGiven {
+                // Someone who finished onboarding before it asked (1.8.0).
                 // Before the app, so no way in reaches the AI first
                 // (`AIConsent`).
                 AIConsentView(onAgree: { aiConsentGiven = true })

@@ -176,8 +176,12 @@ struct MainTabView: View {
         // disappears the moment the user goes Pro. Previously schedules were
         // only rebuilt when notifications were first granted.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { LaunchAnnouncement.routeArrivedThisForeground = false }
+            if phase == .background {
+                LaunchAnnouncement.routeArrivedThisForeground = false
+                AskPacing.current.appLeft()
+            }
             guard phase == .active else { return }
+            AskPacing.current.appReturned()
             // A return on a later day is when the Free vs Pro table is due, and
             // a resident app may never be launched again to get there.
             Task { await presentAnnouncementIfDue() }
@@ -229,11 +233,13 @@ struct MainTabView: View {
         // decision as it answers, so asking would spend it unseen.
         if await presentAnnouncementIfDue(settled: true) { return }
         let hasFinds = ((try? modelContext.fetchCount(FetchDescriptor<ScanResult>())) ?? 0) > 0
-        guard !LaunchAnnouncement.isAnythingPresented,
+        // `shouldShow` records its decision as it answers, so it is asked
+        // last, once nothing else could turn a yes down.
+        guard !LaunchAnnouncement.isAnythingPresented, earnedReward == nil,
               AppIconAnnouncement.shouldShow(
             hasSavedFinds: hasFinds,
             supportsAlternateIcons: UIApplication.shared.supportsAlternateIcons),
-              earnedReward == nil else { return }
+              AskPacing.claim(.launch) else { return }
         showIconAnnouncement = true
     }
 
@@ -262,7 +268,7 @@ struct MainTabView: View {
         // Again after the wait: a route may have landed, or the launch and
         // a return may both have got this far.
         guard let next, !hasAnnouncedThisLaunch, announcement == nil,
-              isClearToAnnounce else { return false }
+              isClearToAnnounce, AskPacing.claim(.launch) else { return false }
         switch next {
         case .whatsNew(let release):
             WhatsNew.markSeen(release)

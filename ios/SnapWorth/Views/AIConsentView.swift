@@ -10,9 +10,11 @@ import SwiftUI
 // question goes to Google's Gemini API through our server, and until 1.8.0
 // only the privacy policy said so.
 //
-// One screen, once, between onboarding and the app (`RootView`), so nothing
-// reaches the AI before it has been agreed to, whichever way in: the camera,
-// Photos, the share extension, visual intelligence or a widget.
+// One screen, once, before the app (`RootView`), so nothing reaches the AI
+// before it has been agreed to, whichever way in: the camera, Photos, the
+// share extension, visual intelligence or a widget. Since 1.12.1 it is
+// onboarding's last page, word for word; on its own it is for someone who
+// finished onboarding on a build that did not ask.
 
 enum AIConsent {
     /// Versioned, so a material change to what is sent can ask again. Not
@@ -23,7 +25,12 @@ enum AIConsent {
 }
 
 struct AIConsentView: View {
+    /// Names what the tap leads to; the first word is always the agreement.
+    var agreeTitle: LocalizedStringKey = "Agree and continue"
     let onAgree: () -> Void
+    /// Onboarding's other way on (#408): agree, then describe an item instead
+    /// of photographing it. Nil hides it.
+    var onTypeIt: (() -> Void)?
 
     @State private var showPolicy = false
 
@@ -73,9 +80,21 @@ struct AIConsentView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
-                    PrimaryButton(title: "Agree and continue") {
+                    PrimaryButton(title: agreeTitle) {
                         Haptics.selection()
                         onAgree()
+                    }
+                    if let onTypeIt {
+                        // Says "agree" itself: a typed description goes to
+                        // the AI too, so this button is a consent as well.
+                        Button(action: onTypeIt) {
+                            Label("Nothing to scan? Agree and type it instead", systemImage: "keyboard")
+                                .font(.dmSans(15, weight: .medium))
+                                .foregroundStyle(Color.snapEspresso)
+                                .multilineTextAlignment(.center)
+                        }
+                        .snapHitTarget()
+                        .accessibilityHint("Values an item from a description instead of a photo")
                     }
                     Text("Scanning needs this. You can read what's sent at any time in Settings → Privacy Policy.")
                         .font(.snapCaption)
