@@ -40,6 +40,10 @@
     { "source": "/get/guess", "destination": "https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&ct=share_guess&mt=8", "permanent": false },
     { "source": "/get/wrapped", "destination": "https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&ct=share_wrapped&mt=8", "permanent": false },
     { "source": "/get/qr", "destination": "https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&ct=site_qr&mt=8", "permanent": false },
+    { "source": "/get/tiktok", "destination": "https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&ct=tiktok_bio&mt=8", "permanent": false },
+    { "source": "/get/instagram", "destination": "https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&ct=instagram_bio&mt=8", "permanent": false },
+    { "source": "/get/x", "destination": "https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&ct=x_profile&mt=8", "permanent": false },
+    { "source": "/get/reddit", "destination": "https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&ct=reddit_profile&mt=8", "permanent": false },
     { "source": "/get/qr-guide", "destination": "https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&ct=worth_qr&mt=8", "permanent": false }
   ],
   "rewrites": [

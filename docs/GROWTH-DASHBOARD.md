@@ -205,7 +205,7 @@ For each channel: the leading indicator (interest), the install signal
 | /guess | Visitors to `/guess` | Campaign `guess_web`, pending `pt` | Vercel; ASC view *Campaign* |
 | Share cards | `share_card_opened` → `share_card_shared`; `guess_card_shared`; `haul_shared` (1.5.1); `ledger_month_shared` | **None yet.** Every card's QR encodes the bare `Config.appStoreURL`, so an install from a card looks like any other. Campaign values per card are #221 (1.5.2) | TelemetryDeck; ASC view *Campaign* after #221 |
 | Referrals | `referral_share_opened` (1.5.1; `referral_shared` on 1.5.0); visitors to `/i/[code]`; `referral_code_accepted` (1.5.1) | Server counters: claimed, redeemed at Apple, then paid after the free week. Campaign `invite_page`, pending `pt` | TelemetryDeck; Vercel; the daily digest; ASC view *Campaign*. All silent until the referral launch (RUNBOOK §18) |
-| Social bios | Profile visits, in each network's own insights | Campaigns `ig_bio`, `tiktok_bio`, `x_bio`: links the owner generates in ASC with the same `pt` | ASC view *Campaign* |
+| Social bios | Profile visits, in each network's own insights | Campaigns `tiktok_bio`, `instagram_bio`, `x_profile`, `reddit_profile`, through `snapworth.eu/get/<network>` or the same `ct` as a direct ASC link (campaign table in `website/README.md`) | ASC view *Campaign* |
 
 ## Campaigns
 

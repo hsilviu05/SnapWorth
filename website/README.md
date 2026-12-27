@@ -149,6 +149,10 @@ has no link on its page. Change a row and the page together.
 | `share_wrapped` | `vercel.json` | QR on the Year in Finds year card, through `/get/wrapped` |
 | `site_qr` | `vercel.json` | QR code in the homepage hero, desktop only, through `/get/qr` |
 | `worth_qr` | `vercel.json` | QR code in the /worth guides' price card, every language, desktop only, through `/get/qr-guide` |
+| `tiktok_bio` | `vercel.json` | TikTok profile link and video captions, through `/get/tiktok` |
+| `instagram_bio` | `vercel.json` | Instagram profile link, link stickers and captions, through `/get/instagram` |
+| `x_profile` | `vercel.json` | X profile link and posts, through `/get/x` |
+| `reddit_profile` | `vercel.json` | Reddit profile link and posts, through `/get/reddit` |
 | `fees_poshmark` | `fees/poshmark.html` | /fees/poshmark: top bar "Get the app" and the download button |
 | `fees_mercari` | `fees/mercari.html` | /fees/mercari: top bar "Get the app" and the download button |
 | `fees_depop` | `fees/depop.html` | /fees/depop: top bar "Get the app" and the download button |
@@ -286,20 +290,21 @@ the missing one. `worth_<slug>` is built in `build_seo.py`, `guess_web` in
 `build_guess.py`. A new hand-written link needs a row and a `data-ct`
 attribute naming it, which is where `seo/apply_campaigns.py` reads it from.
 
-**Off the site.** Not links on these pages, so the check does not read them,
-but they are campaigns the dashboard will see. The owner generates them in
-ASC's campaign generator with the same provider token:
-
-| ct | Where it appears |
-|---|---|
-| `ig_bio` | Instagram profile link |
-| `tiktok_bio` | TikTok profile link |
-| `x_bio` | X profile link |
+**Social profiles.** The four `/get/<network>` redirects above carry the same
+`ct` values as the direct App Store links handed out for the bios on
+2026-12-27 (`tiktok_bio`, `instagram_bio`, `x_profile`, `reddit_profile`), so
+a bio holding either form counts in one row in ASC. Prefer the
+`snapworth.eu/get/...` form in bios and captions: it is short enough to type
+from a video, and the campaign can be changed here without editing a bio. A
+post that takes off can get its own redirect and row (`/get/tt-<video>` →
+`ct=tiktok_<video>`); Apple shows a campaign only once it has five first-time
+downloads, so give one only to a post that is already doing numbers.
 
 The share-card QR codes get their own values in #221 (1.5.2).
 
 Excluded from all of this: the offer-code redeem URL `backend/billing/referral.py`
 builds (`apps.apple.com/redeem?...`), which opens Apple's redeem sheet and
 cannot carry a campaign; any other store URL that is not a product page,
-such as Manage Subscriptions (`apps.apple.com/account/subscriptions`); and the
-Smart App Banner (`apple-itunes-app`), which has no campaign field.
+such as Manage Subscriptions (`apps.apple.com/account/subscriptions`). The Smart App
+Banner (`apple-itunes-app`) is not a link, but carries its own campaign; see
+below.
