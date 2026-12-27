@@ -192,7 +192,7 @@ struct ScansLeftView: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(state.spoken)
+            .accessibilityLabel(state.spoken(nextFreeScan: nextFreeScan))
 
         default:
             VStack(alignment: .leading, spacing: 0) {
@@ -214,20 +214,24 @@ struct ScansLeftView: View {
                     // Screen it takes the accent and the rest stays neutral.
                     .widgetAccentable()
                     .lineLimit(1)
-                Text(state.subtitle)
+                Text(state.subtitle(nextFreeScan: nextFreeScan))
                     .wFont(11, weight: .medium)
                     .foregroundStyle(Color.wWarmGray)
                     .lineLimit(2)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(state.spoken)
+            .accessibilityLabel(state.spoken(nextFreeScan: nextFreeScan))
         }
     }
 
     /// Every string comes from the shared model — see `WidgetHaulData.ScansLeft`
     /// for why nil is a third state rather than zero.
     private var state: WidgetHaulData.ScansLeft { haul.scansLeft(at: now) }
+
+    /// Read only once the count is spent, which `scansLeft(at:)` reports only
+    /// for the entry's own UTC day — so this is that day's reset.
+    private var nextFreeScan: Date { WidgetHaulData.nextServerDay(after: now) }
 
     private var accentForRemaining: Color {
         // Neutral unless the count is known and spent: terracotta here reads

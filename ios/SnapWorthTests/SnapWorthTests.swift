@@ -1829,6 +1829,44 @@ final class WidgetScansLeftTests: XCTestCase {
         XCTAssertTrue(state.isSpent)
     }
 
+    func test_aSpentAllowanceSaysWhenTheNextFreeScanIsBack() {
+        // "Back tomorrow" was wrong almost everywhere: the reset is UTC
+        // midnight, this evening in New York and before 03:00 today in
+        // Bucharest. The widget says the time, as the Scan tab does.
+        let state = haul(remaining: 0).scansLeft(at: .now)
+        let reset = Date(timeIntervalSince1970: 1_790_726_400) // 2026-09-30 00:00 UTC, summer time in New York
+        let newYork = TimeZone(identifier: "America/New_York")!
+        let english = Locale(identifier: "en_US")
+        let subtitle = state.subtitle(nextFreeScan: reset, timeZone: newYork, locale: english)
+            .replacingOccurrences(of: "\u{202F}", with: " ")
+        XCTAssertEqual(subtitle, "Next free scan at 8:00 PM")
+        let spoken = state.spoken(nextFreeScan: reset, timeZone: newYork, locale: english)
+            .replacingOccurrences(of: "\u{202F}", with: " ")
+        XCTAssertEqual(spoken, "No free scans left today. Next free scan at 8:00 PM")
+    }
+
+    func test_onlyASpentAllowanceCarriesTheReturnTime() {
+        let reset = Date(timeIntervalSince1970: 1_790_726_400)
+        for state in [haul(remaining: 1).scansLeft(at: .now),
+                      haul(remaining: nil).scansLeft(at: .now),
+                      haul(isPro: true).scansLeft(at: .now)] {
+            XCTAssertEqual(state.subtitle(nextFreeScan: reset), state.subtitle)
+            XCTAssertEqual(state.spoken(nextFreeScan: reset), state.spoken)
+        }
+    }
+
+    func test_theNextFreeScanIsTheNextUTCMidnight() {
+        let midnight = Date(timeIntervalSince1970: 1_790_726_400)
+        XCTAssertEqual(WidgetHaulData.nextServerDay(after: midnight.addingTimeInterval(-12 * 3600)),
+                       midnight)
+        XCTAssertEqual(WidgetHaulData.nextServerDay(after: midnight.addingTimeInterval(-60)), midnight)
+        XCTAssertEqual(WidgetHaulData.nextServerDay(after: midnight),
+                       midnight.addingTimeInterval(86_400), "at the reset, the next one")
+        // The instant the widget prints is one it schedules an entry for.
+        XCTAssertTrue(WidgetHaulData.refreshBoundaries(after: midnight.addingTimeInterval(-3600))
+            .contains(midnight))
+    }
+
     func test_oneScanIsSingular() {
         let state = haul(remaining: 1).scansLeft(at: .now)
         XCTAssertEqual(state.subtitle, "free scan left today")
