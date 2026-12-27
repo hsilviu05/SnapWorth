@@ -86,7 +86,7 @@ def money(low: int, high: int) -> str:
 def header(loc, ct):
     c = loc.CHROME
     return (f'<header class="site"><div class="wrap">'
-            f'<a class="logo" href="/"><img src="/favicon-192.png" width="28" height="28" alt="">SnapWorth</a>'
+            f'<a class="logo" href="/"><img src="/logo-84.webp" width="28" height="28" alt="">SnapWorth</a>'
             f'<a class="nav-cta" href="{html.escape(app_store(ct))}">{html.escape(c["get_app"])}</a>'
             f'</div></header>')
 

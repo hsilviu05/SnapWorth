@@ -9,8 +9,9 @@ rather than the PNGs or their Contents.json:
 - `AppIconPreview/<Choice>.imageset` (a namespace): the picker's thumbnails at 60 pt (@2x,
   @3x). An .appiconset cannot be loaded as an image at run time, so the picker needs copies.
 
-It also writes the website's `favicon-32.png`, `favicon-192.png` and `apple-touch-icon.png`
-from the primary icon, so the site and the Home Screen show the same mark.
+It also writes the website's `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png` and
+`logo-84.webp` (the top bar's 28 px logo at 3x) from the primary icon, so the site and the
+Home Screen show the same mark.
 
 Every icon PNG is 1024 × 1024 opaque RGB; App Store Connect rejects an alpha channel.
 
@@ -146,4 +147,5 @@ if __name__ == "__main__":
     site = HERE.parent.parent / "website"
     for fn, px in (("favicon-32.png", 32), ("favicon-192.png", 192), ("apple-touch-icon.png", 180)):
         icons["Tag"].resize((px, px), Image.LANCZOS).save(site / fn, optimize=True)
+    icons["Tag"].resize((84, 84), Image.LANCZOS).save(site / "logo-84.webp", quality=90, method=6)
     print("wrote AppIcon (any, dark, tinted), AppIcon-TagNight, AppIcon-TagWow, 4 previews and the site's icons")

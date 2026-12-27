@@ -841,7 +841,7 @@ TEXT = {
 
 def header(ct):
     return (f'<header class="site"><div class="wrap">'
-            f'<a class="logo" href="/"><img src="/favicon-192.png" width="28" height="28" alt="">SnapWorth</a>'
+            f'<a class="logo" href="/"><img src="/logo-84.webp" width="28" height="28" alt="">SnapWorth</a>'
             f'<a class="nav-cta" href="{html.escape(app_store(ct))}">Get the app</a>'
             f'</div></header>')
 
@@ -919,7 +919,9 @@ def photo_html(item):
     e = html.escape
     lic = (f'<a href="{e(c["license_url"])}" target="_blank" rel="noopener license">{e(c["license"])}</a>'
            if c.get("license_url") else e(c["license"]))
-    return (f'<figure class="find"><img src="/finds/{slug}.webp" width="{w}" height="{h}" loading="lazy" alt="{e(alt)}">'
+    # The photo is in the first screen at every width and is the page's LCP
+    # element, so it loads eagerly and first; lazy held it until layout.
+    return (f'<figure class="find"><img src="/finds/{slug}.webp" width="{w}" height="{h}" fetchpriority="high" alt="{e(alt)}">'
             f'<figcaption>Photo: <a href="{e(c["file_page_url"])}" target="_blank" rel="noopener">{e(c["author"])}</a>, {lic}{", cropped" if c.get("cropped") else ""}</figcaption></figure>\n')
 
 def sections_html(item):

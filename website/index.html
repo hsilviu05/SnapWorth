@@ -50,6 +50,25 @@
       font-display: swap;
       src: url('fonts/dmsans-latin.woff2') format('woff2');
     }
+    /* Stand-in for the hero heading while Fraunces downloads (phones only, below).
+       Times New Roman (Liberation Serif where it is metric-compatible) scaled to
+       Fraunces 900's width at the heading's 40px size, so the heading wraps the
+       same and the hero does not jump when the font swaps in. Never seen once
+       Fraunces has loaded. */
+    @font-face {
+      font-family: 'Fraunces Fallback';
+      font-style: normal;
+      font-weight: 600 900;
+      src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Liberation Serif Bold'), local('LiberationSerif-Bold');
+      size-adjust: 116%; ascent-override: 84.3%; descent-override: 22%; line-gap-override: 0%;
+    }
+    @font-face {
+      font-family: 'Fraunces Fallback';
+      font-style: italic;
+      font-weight: 600 900;
+      src: local('Times New Roman Bold Italic'), local('TimesNewRomanPS-BoldItalicMT'), local('Liberation Serif Bold Italic'), local('LiberationSerif-BoldItalic');
+      size-adjust: 116%; ascent-override: 84.3%; descent-override: 22%; line-gap-override: 0%;
+    }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -1163,6 +1182,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible, label:focus-within
   line-height: .96; letter-spacing: -.04em; color: #fff; margin: 0 0 46px;
   max-width: 1010px; text-wrap: pretty; }
 .hd-h1 em { font-style: italic; color: var(--terracotta); }
+/* At 625px and below the heading is a fixed 40px, the size the fallback is fitted to. */
+@media (max-width: 625px) { .hd-h1 { font-family: 'Fraunces', 'Fraunces Fallback', serif; } }
 
 .hd-grid { display: grid; grid-template-columns: 1fr 330px; gap: 80px; align-items: start; }
 .hd-col { display: flex; flex-direction: column; gap: 32px; padding-top: 4px; }
@@ -1748,7 +1769,7 @@ details[open] .faq-x::after { transform: rotate(90deg); }
   <!-- Nav -->
   <nav>
     <div class="nav-inner">
-      <a href="/" class="nav-logo"><img src="/favicon-192.png" width="28" height="28" alt="">SnapWorth</a>
+      <a href="/" class="nav-logo"><img src="/logo-84.webp" width="28" height="28" alt="">SnapWorth</a>
       <div class="nav-right">
         <a href="#how-it-works" class="nav-link">How it works</a>
         <a href="#pricing" class="nav-link">Pricing</a>
