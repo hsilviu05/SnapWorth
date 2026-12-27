@@ -24,7 +24,7 @@ struct PrivacyPolicyView: View {
 /// Change this and `backend/main.py`'s `/privacy` together.
 /// `PrivacyPolicyDisclosureTests` fails if a processor goes missing.
 enum PrivacyPolicy {
-    static let updated = "December 13, 2026"
+    static let updated = "December 27, 2026"
 
     /// Every third party that receives user data, by the name a reader would
     /// recognise. The test asserts each appears in `sections`.
@@ -95,7 +95,7 @@ enum PrivacyPolicy {
             The operational record described under Telegram, the subscription record and referral records are kept for up to 400 days after they were last updated, as described above. Messages relayed through Telegram stay in the operator's chat until the operator deletes them.
             """),
         (heading: "Our Website", text: """
-            Our website, snapworth.eu, is hosted by Vercel, which processes the IP address of each visit in order to serve the page. Vercel Web Analytics counts page views: the page, the site that linked to it, and the visitor's country, browser, operating system and device type. It uses no cookies and does not identify you or follow you to other sites.
+            Our website, snapworth.eu, is hosted by Vercel, which processes the IP address of each visit in order to serve the page. Vercel Web Analytics counts page views: the page, the site that linked to it, and the visitor's country, browser, operating system and device type. It uses no cookies and does not identify you or follow you to other sites. When you tap a button that opens the App Store, the page tells our server which button it was, so we can count taps per kind of page; nothing else is sent with it.
 
             The website sets no cookies. The home page remembers, in your browser's local storage, whether you have hidden its guide. That stays in your browser, is never sent to us, and is removed when you clear the site's data.
             """),
