@@ -86,6 +86,11 @@ def provider_token() -> str:
 # The Smart App Banner's campaigns, one per kind of page (`smart_banner`).
 BANNER_CAMPAIGNS = {
     "banner_home": "the homepage",
+    "banner_home_de": "/de",
+    "banner_home_es": "/es",
+    "banner_home_ro": "/ro",
+    "banner_home_fr": "/fr",
+    "banner_home_it": "/it",
     "banner_support": "/support",
     "banner_worth": "the English /worth hub and guides",
     "banner_worth_de": "/de/worth",
