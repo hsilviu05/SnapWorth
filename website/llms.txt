@@ -17,7 +17,7 @@ SnapWorth's App Store ID is 6788521307. Other apps with similar names are not Sn
 - Scan history is saved on the device, with a running total of what the collection is worth.
 - Works on clothing, shoes, bags and accessories, electronics, books, furniture, homeware, sports gear, toys and collectibles.
 - Listing drafts and fee math cover eBay, Poshmark, Mercari, Depop, Facebook Marketplace, Vinted, OLX, Kleinanzeigen and Xianyu.
-- The app is in English, Romanian, Spanish, German and Simplified Chinese.
+- The app is in 16 languages: English, French, German, Italian, Spanish, Romanian, Portuguese (Brazil and Portugal), Polish, Dutch, Czech, Slovak, Swedish, Danish, Japanese and Simplified Chinese.
 
 ## What the estimate is, and is not
 
@@ -38,7 +38,8 @@ SnapWorth's App Store ID is 6788521307. Other apps with similar names are not Sn
 
 ## Guides
 
-- [What's it worth? Item guides](https://www.snapworth.eu/worth): typical resale ranges by condition for 36 common thrift and resale finds, from Levi's 501s, Coach bags and Nike Dunks to Le Creuset pots and Vitamix blenders, also in German, Spanish, Romanian, French and Italian.
+- [What's it worth? Item guides](https://www.snapworth.eu/worth): typical resale ranges by condition for 38 common thrift and resale finds, from Levi's 501s, Coach bags and Nike Dunks to Le Creuset pots and Vitamix blenders, also in German, Spanish, Romanian, French and Italian.
+- Homepages in [German](https://www.snapworth.eu/de), [Spanish](https://www.snapworth.eu/es), [Romanian](https://www.snapworth.eu/ro), [French](https://www.snapworth.eu/fr) and [Italian](https://www.snapworth.eu/it).
 - [Full guide data](https://www.snapworth.eu/llms-full.txt): every guide's price ranges, price factors and best marketplaces as plain text.
 - [Seller fee guides](https://www.snapworth.eu/fees/ebay): what eBay, Poshmark, Mercari and Depop take from a sale.
 - [Resale value explained](https://www.snapworth.eu/resale-value): sold versus asking prices, condition tiers, what moves the price, and what marketplace fees take.

@@ -178,6 +178,7 @@ has no link on its page. Change a row and the page together.
 | `instagram_bio` | `vercel.json` | Instagram profile link, link stickers and captions, through `/get/instagram` |
 | `x_profile` | `vercel.json` | X profile link and posts, through `/get/x` |
 | `reddit_profile` | `vercel.json` | Reddit profile link and posts, through `/get/reddit` |
+| `youtube_profile` | `vercel.json` | YouTube channel link and Shorts descriptions, through `/get/youtube` |
 | `fees_poshmark` | `fees/poshmark.html` | /fees/poshmark: top bar "Get the app" and the download button |
 | `fees_mercari` | `fees/mercari.html` | /fees/mercari: top bar "Get the app" and the download button |
 | `fees_depop` | `fees/depop.html` | /fees/depop: top bar "Get the app" and the download button |
@@ -442,7 +443,7 @@ the missing one. `worth_<slug>` is built in `build_seo.py`, `guess_web` in
 `build_guess.py`. A new hand-written link needs a row and a `data-ct`
 attribute naming it, which is where `seo/apply_campaigns.py` reads it from.
 
-**Social profiles.** The four `/get/<network>` redirects above carry the same
+**Social profiles.** The `/get/<network>` redirects above carry the same
 `ct` values as the direct App Store links handed out for the bios on
 2026-12-27 (`tiktok_bio`, `instagram_bio`, `x_profile`, `reddit_profile`), so
 a bio holding either form counts in one row in ASC. Prefer the
