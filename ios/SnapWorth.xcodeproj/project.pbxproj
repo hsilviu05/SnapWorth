@@ -23,6 +23,7 @@
 		411D6E00000000000000000D /* DailyGuessRounds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411D6E00000000000000000C /* DailyGuessRounds.swift */; };
 		411D6E00000000000000000B /* DailyGuess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411D6E00000000000000000A /* DailyGuess.swift */; };
 		89A0C0DE0000000000000003 /* RackScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89A0C0DE0000000000000004 /* RackScanView.swift */; };
+		7A1C4EC00000000000000001 /* TrialChecklist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C4EC00000000000000002 /* TrialChecklist.swift */; };
 		411D6E00000000000000000F /* DailyGuessView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411D6E00000000000000000E /* DailyGuessView.swift */; };
 		89A0C0DE0000000000000005 /* RackScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89A0C0DE0000000000000006 /* RackScanTests.swift */; };
 		A1C0F1C000000000000000B4 /* AppIconTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0F1C000000000000000B3 /* AppIconTests.swift */; };
@@ -194,6 +195,7 @@
 		411D6E00000000000000000C /* DailyGuessRounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyGuessRounds.swift; sourceTree = "<group>"; };
 		411D6E00000000000000000A /* DailyGuess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyGuess.swift; sourceTree = "<group>"; };
 		89A0C0DE0000000000000004 /* RackScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RackScanView.swift; sourceTree = "<group>"; };
+		7A1C4EC00000000000000002 /* TrialChecklist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrialChecklist.swift; sourceTree = "<group>"; };
 		411D6E00000000000000000E /* DailyGuessView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyGuessView.swift; sourceTree = "<group>"; };
 		89A0C0DE0000000000000006 /* RackScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RackScanTests.swift; sourceTree = "<group>"; };
 		A1C0F1C000000000000000B3 /* AppIconTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconTests.swift; sourceTree = "<group>"; };
@@ -402,6 +404,7 @@
 				FEED000000000000000093A2 /* HaulView.swift */,
 				FEED000000000000000000A5 /* ThriftFlipView.swift */,
 				EA57E0000000000000000A02 /* RareFindViews.swift */,
+				7A1C4EC00000000000000002 /* TrialChecklist.swift */,
 			);
 			path = Scan;
 			sourceTree = "<group>";
@@ -1033,6 +1036,7 @@
 				AA0000000000000000229A05 /* TagCameraSheet.swift in Sources */,
 				AA0000000000000000192A03 /* ExtraPhotosSheet.swift in Sources */,
 				89A0C0DE0000000000000003 /* RackScanView.swift in Sources */,
+				7A1C4EC00000000000000001 /* TrialChecklist.swift in Sources */,
 				411D6E00000000000000000F /* DailyGuessView.swift in Sources */,
 				90A0C0DE0000000000000003 /* LegitCheckView.swift in Sources */,
 				AA0000000000000000229A03 /* ValuationDetailView.swift in Sources */,

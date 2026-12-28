@@ -70,6 +70,17 @@ struct ScanView: View {
     /// capsule's details, both 1.12.0.
     @State private var showMore = false
     @State private var showStatus = false
+    /// The trial checklist (1.13), nil while it is not to be shown. Re-read
+    /// whenever the camera comes back into view, which is when a step just
+    /// tried elsewhere should show its tick.
+    @State private var trialChecklist: TrialChecklist?
+    /// Whether there is a find for the checklist's listing and Ask Tag rows
+    /// to open. Read with the checklist, and only while there is one.
+    @State private var hasFinds = false
+    /// The checklist the status sheet was opened on, or nil for the free
+    /// user's details. Kept apart from `trialChecklist` so that hiding the
+    /// list does not swap the sheet's content while it is going away.
+    @State private var openTrialChecklist: TrialChecklist?
     /// What one of those two sheets was closed to open. Presented from the
     /// sheet's `onDismiss`, never while it is still going away: a second
     /// presentation raised from this view during the dismissal is dropped.
@@ -549,6 +560,7 @@ struct ScanView: View {
             // is the one haptic a user would notice missing, and it fires when
             // the main thread is busiest.
             Haptics.prepare()
+            refreshTrialChecklist()
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
@@ -558,6 +570,9 @@ struct ScanView: View {
             // nothing else would re-read them.
             isRunOn = ThriftRunController.isRunning
             isRunAvailable = ThriftRunController.isAvailable
+            // The trial can end, or be renewed into a subscription, while the
+            // app is in the background.
+            refreshTrialChecklist()
             // The eight-hour cap, which this comment used to claim happened by
             // itself. It did not: the cap lived only inside
             // `ThriftRunController.update`, reachable only when a scan is
@@ -604,6 +619,9 @@ struct ScanView: View {
             // Haul, Rack or Flip has covered the camera, or closed: either way
             // the switcher is back on Photo, which is what this screen does.
             scanMode = .photo
+            // Back from Haul, or from a result where a listing was written or
+            // Tag asked: the step just tried gets its tick.
+            if !obscured { refreshTrialChecklist() }
             if obscured {
                 cameraManager.stopSession()
             } else if cameraSetupDeferred {
@@ -703,6 +721,10 @@ struct ScanView: View {
         cameraScreen
             .sheet(isPresented: $showStatus, onDismiss: runPendingAction) { statusSheet }
             .sheet(isPresented: $showMore, onDismiss: runPendingAction) { moreSheet }
+            // An entitlement refresh that starts or ends a trial while the
+            // camera is already showing: the same refresh stores the end date
+            // the checklist reads.
+            .onChange(of: purchaseService.trialEndDate) { _, _ in refreshTrialChecklist() }
     }
 
     /// The wordmark, the run indicator while a run is on, and the status
@@ -745,8 +767,13 @@ struct ScanView: View {
             // today" against a server enforcing 1.
             ScanStatusCapsule(remaining: vm.freeScansRemaining,
                               resetsAt: FreeScanCounter.nextReset()) {
+                openTrialChecklist = nil
                 showStatus = true
             }
+        } else if let trialChecklist {
+            // In the streak's place for the trial's days; the sheet carries
+            // the streak while the two overlap.
+            TrialChecklistCapsule(checklist: trialChecklist, action: openTrialChecklistSheet)
         } else if vm.streak >= 2 {
             Text("🔥 \(vm.streak)-day streak")
                 .font(.snapCaption.bold())
@@ -767,13 +794,46 @@ struct ScanView: View {
                          onSelect: selectMode)
     }
 
+    @ViewBuilder
     private var statusSheet: some View {
-        ScanStatusSheet(remaining: vm.freeScansRemaining,
-                        resetsAt: FreeScanCounter.nextReset(),
-                        streak: vm.streak,
-                        purchaseService: purchaseService) {
-            pendingAction = .upgrade
-            showStatus = false
+        if let openTrialChecklist {
+            TrialChecklistSheet(checklist: openTrialChecklist, hasFinds: hasFinds,
+                                streak: vm.streak) { destination in
+                switch destination {
+                case .haul: pendingAction = .haul
+                case .myFinds: pendingAction = .myFinds
+                }
+                showStatus = false
+            } onHide: {
+                TrialChecklist.dismiss(openTrialChecklist)
+                trialChecklist = nil
+                showStatus = false
+            }
+        } else {
+            ScanStatusSheet(remaining: vm.freeScansRemaining,
+                            resetsAt: FreeScanCounter.nextReset(),
+                            streak: vm.streak,
+                            purchaseService: purchaseService) {
+                pendingAction = .upgrade
+                showStatus = false
+            }
+        }
+    }
+
+    /// Read again on the tap, so a sheet never opens on a trial that has
+    /// just ended or a tick that is out of date.
+    private func openTrialChecklistSheet() {
+        refreshTrialChecklist()
+        guard let trialChecklist else { return }
+        openTrialChecklist = trialChecklist
+        showStatus = true
+        Analytics.shared.track(.trialChecklistOpened(tried: trialChecklist.triedCount))
+    }
+
+    private func refreshTrialChecklist() {
+        trialChecklist = purchaseService.isSubscribed ? TrialChecklist.current() : nil
+        if trialChecklist != nil {
+            hasFinds = ((try? modelContext.fetchCount(FetchDescriptor<ScanResult>())) ?? 0) > 0
         }
     }
 
@@ -840,6 +900,11 @@ struct ScanView: View {
             openHaul()
         case .rack:
             openRack()
+        case .myFinds:
+            // Posted directly rather than through `SnapWorthApp.open`: the
+            // sheet over this tab has already closed, and nothing here is a
+            // deep link arriving from outside the app.
+            NotificationCenter.default.post(name: .snapWidgetOpenHistory, object: nil)
         case .storeLinkPaywall:
             // Not over a Haul: the paywall hangs off this view, which is
             // already presenting the Haul cover, so SwiftUI would drop it.
@@ -1481,7 +1546,7 @@ private struct CornerAccents: View {
 /// What a sheet over the camera was closed to open, presented from its
 /// `onDismiss`. See `ScanView.pendingAction`.
 private enum ScanPendingAction: Equatable {
-    case typeIt, extraPhotosPaywall, dailyGuess, upgrade, haul, rack, storeLinkPaywall
+    case typeIt, extraPhotosPaywall, dailyGuess, upgrade, haul, rack, myFinds, storeLinkPaywall
 }
 
 /// The switcher's modes, in the order the system Camera would show them.

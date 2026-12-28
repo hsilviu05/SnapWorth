@@ -614,7 +614,7 @@
       }
     },
     "%@ %@." : {
-      "comment" : "The weekly reminder's sentence: %1$@ is \"Your 7 finds are worth\" (already translated), %2$@ the amount. Japanese ends with です。 and Chinese with 。, so the punctuation is part of the translation, not added in code.",
+      "comment" : "The weekly reminder's and the trial recap's sentence: %1$@ is \"Your 7 finds are worth\" or \"Your trial so far: 4 finds worth about\" (already translated), %2$@ the amount. Japanese ends with です。 and Chinese with 。, so the punctuation is part of the translation, not added in code.",
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
@@ -51774,6 +51774,108 @@
         }
       }
     },
+    "Hide this list" : {
+      "comment" : "Trial checklist (1.13, TrialChecklist.swift): the three features the \"You're in\" screen suggests, kept on the Scan tab during a free trial. Button at the bottom of the checklist sheet; removes the checklist from the camera for the rest of the trial.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrýt tento seznam"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skjul listen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide this list"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar esta lista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer cette liste"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nascondi questo elenco"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このリストを非表示"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verberg deze lijst"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukryj tę listę"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar esta lista"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar esta lista"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascunde lista"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skryť tento zoznam"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dölj listan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏此列表"
+          }
+        }
+      }
+    },
     "Hides this offer" : {
       "comment" : "VoiceOver hint on 'Not now' on the Pro card on a free user's first result.",
       "extractionState" : "manual",
@@ -66146,6 +66248,108 @@
         }
       }
     },
+    "Not tried yet" : {
+      "comment" : "Trial checklist (1.13, TrialChecklist.swift): the three features the \"You're in\" screen suggests, kept on the Scan tab during a free trial. VoiceOver value on a checklist row whose feature the user has not used yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím nevyzkoušeno"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke prøvet endnu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht ausprobiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not tried yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún sin probar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore essayé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora provato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未試用"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog niet geprobeerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nie wypróbowano"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não experimentado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não experimentado"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neîncercat încă"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatiaľ nevyskúšané"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte testat än"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没试过"
+          }
+        }
+      }
+    },
     "Notable finds" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -66959,104 +67163,104 @@
         }
       }
     },
-    "Occasional, functional reminders only — a monthly recap, a nudge to update your ledger, and during a free trial one tip on what it includes and a heads-up before it ends. We never send promotional notifications." : {
-      "comment" : "Settings → Notifications footer. The trial tip is one notification during a free trial naming a Pro feature the trial includes (TrialTip).",
+    "Occasional, functional reminders only — a monthly recap, a nudge to update your ledger, and during a free trial a few tips on what it includes, a recap of your finds and a heads-up before it ends. We never send promotional notifications." : {
+      "comment" : "Settings → Notifications footer. During a free trial: up to three tips each naming a Pro feature the trial includes (TrialTip), a recap of the user's own finds during the trial (TrialRecap), and the end-of-trial reminder. Must not mention a price or upgrading.",
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jen občasná praktická připomenutí: měsíční shrnutí, upozornění na aktualizaci přehledu a během zkušební verze jeden tip na to, co obsahuje, a upozornění před jejím koncem. Propagační oznámení nikdy neposíláme."
+            "value" : "Jen občasná praktická připomenutí: měsíční shrnutí, upozornění na aktualizaci přehledu a během zkušební verze pár tipů na to, co obsahuje, shrnutí tvých nálezů a upozornění před jejím koncem. Propagační oznámení nikdy neposíláme."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kun lejlighedsvise, praktiske påmindelser: en månedlig opsummering, en påmindelse om at opdatere dit regnskab og under en gratis prøveperiode ét tip om, hvad den indeholder, og en besked, før den slutter. Vi sender aldrig reklamenotifikationer."
+            "value" : "Kun lejlighedsvise, praktiske påmindelser: en månedlig opsummering, en påmindelse om at opdatere dit regnskab og under en gratis prøveperiode et par tips om, hvad den indeholder, en opsummering af dine fund og en besked, før den slutter. Vi sender aldrig reklamenotifikationer."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur gelegentliche, nützliche Erinnerungen: der Monatsrückblick, ein Anstoß, dein Buch zu aktualisieren, und während einer Testphase ein Tipp, was sie enthält, und ein Hinweis, bevor sie endet. Werbemitteilungen schicken wir nie."
+            "value" : "Nur gelegentliche, nützliche Erinnerungen: der Monatsrückblick, ein Anstoß, dein Buch zu aktualisieren, und während einer Testphase ein paar Tipps, was sie enthält, ein Rückblick auf deine Funde und ein Hinweis, bevor sie endet. Werbemitteilungen schicken wir nie."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Occasional, functional reminders only — a monthly recap, a nudge to update your ledger, and during a free trial one tip on what it includes and a heads-up before it ends. We never send promotional notifications."
+            "value" : "Occasional, functional reminders only — a monthly recap, a nudge to update your ledger, and during a free trial a few tips on what it includes, a recap of your finds and a heads-up before it ends. We never send promotional notifications."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo avisos puntuales y útiles: el resumen del mes, un recordatorio para actualizar tu registro y, durante una prueba gratuita, un consejo sobre lo que incluye y un aviso antes de que acabe. Nunca enviamos notificaciones promocionales."
+            "value" : "Solo avisos puntuales y útiles: el resumen del mes, un recordatorio para actualizar tu registro y, durante una prueba gratuita, algunos consejos sobre lo que incluye, un resumen de tus hallazgos y un aviso antes de que acabe. Nunca enviamos notificaciones promocionales."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uniquement des rappels utiles et ponctuels : un bilan mensuel, un petit rappel pour mettre à jour ton registre et, pendant un essai gratuit, une astuce sur ce qu'il inclut et une alerte avant qu'il se termine. Nous n'envoyons jamais de notifications promotionnelles."
+            "value" : "Uniquement des rappels utiles et ponctuels : un bilan mensuel, un petit rappel pour mettre à jour ton registre et, pendant un essai gratuit, quelques astuces sur ce qu'il inclut, un bilan de tes trouvailles et une alerte avant qu'il se termine. Nous n'envoyons jamais de notifications promotionnelles."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo promemoria utili e occasionali: un riepilogo mensile, un promemoria per aggiornare il registro e, durante una prova gratuita, un consiglio su cosa include e un avviso prima che finisca. Non inviamo mai notifiche promozionali."
+            "value" : "Solo promemoria utili e occasionali: un riepilogo mensile, un promemoria per aggiornare il registro e, durante una prova gratuita, qualche consiglio su cosa include, un riepilogo delle tue scoperte e un avviso prima che finisca. Non inviamo mai notifiche promozionali."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "役立つ通知をたまに送るだけです。月間まとめ、記録の更新リマインダー、無料トライアル中は内容を紹介するヒントを1回と終了前のお知らせ。宣伝の通知は送りません。"
+            "value" : "役立つ通知をたまに送るだけです。月間まとめ、記録の更新リマインダー、無料トライアル中は内容を紹介するヒントをいくつか、お宝のまとめ、終了前のお知らせ。宣伝の通知は送りません。"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alleen af en toe een nuttige herinnering: een maandoverzicht, een duwtje om je logboek bij te werken en tijdens een proefperiode één tip over wat erin zit en een seintje voordat hij afloopt. We sturen nooit promotiemeldingen."
+            "value" : "Alleen af en toe een nuttige herinnering: een maandoverzicht, een duwtje om je logboek bij te werken en tijdens een proefperiode een paar tips over wat erin zit, een overzicht van je vondsten en een seintje voordat hij afloopt. We sturen nooit promotiemeldingen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tylko okazjonalne, przydatne przypomnienia: miesięczne podsumowanie, przypomnienie o aktualizacji rejestru, a w darmowym okresie jedna wskazówka, co obejmuje, i uprzedzenie przed jego końcem. Nigdy nie wysyłamy powiadomień promocyjnych."
+            "value" : "Tylko okazjonalne, przydatne przypomnienia: miesięczne podsumowanie, przypomnienie o aktualizacji rejestru, a w darmowym okresie kilka wskazówek, co obejmuje, podsumowanie twoich znalezisk i uprzedzenie przed jego końcem. Nigdy nie wysyłamy powiadomień promocyjnych."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Só lembretes úteis e de vez em quando: um resumo mensal, um toque para atualizar seu registro e, durante um teste grátis, uma dica do que ele inclui e um aviso antes de ele acabar. Nunca mandamos notificações promocionais."
+            "value" : "Só lembretes úteis e de vez em quando: um resumo mensal, um toque para atualizar seu registro e, durante um teste grátis, algumas dicas do que ele inclui, um resumo dos seus achados e um aviso antes de ele acabar. Nunca mandamos notificações promocionais."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Só lembretes úteis e de vez em quando: um resumo mensal, um toque para atualizares o teu registo e, durante uma experiência grátis, uma dica sobre o que inclui e um aviso antes de terminar. Nunca enviamos notificações promocionais."
+            "value" : "Só lembretes úteis e de vez em quando: um resumo mensal, um toque para atualizares o teu registo e, durante uma experiência grátis, algumas dicas sobre o que inclui, um resumo dos teus achados e um aviso antes de terminar. Nunca enviamos notificações promocionais."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Doar memento-uri rare și utile — recapitularea lunii, un îndemn să îți actualizezi registrul și, în perioada de probă, un sfat despre ce include și un anunț înainte să se termine. Nu trimitem niciodată notificări promoționale."
+            "value" : "Doar memento-uri rare și utile — recapitularea lunii, un îndemn să îți actualizezi registrul și, în perioada de probă, câteva sfaturi despre ce include, o recapitulare a găselnițelor tale și un anunț înainte să se termine. Nu trimitem niciodată notificări promoționale."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Len občasné praktické pripomienky: mesačné zhrnutie, upozornenie na aktualizáciu prehľadu a počas skúšobnej verzie jeden tip na to, čo obsahuje, a upozornenie pred jej koncom. Propagačné upozornenia nikdy neposielame."
+            "value" : "Len občasné praktické pripomienky: mesačné zhrnutie, upozornenie na aktualizáciu prehľadu a počas skúšobnej verzie pár tipov na to, čo obsahuje, zhrnutie tvojich nálezov a upozornenie pred jej koncom. Propagačné upozornenia nikdy neposielame."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bara enstaka praktiska påminnelser: en månadssammanfattning, en påminnelse om att uppdatera din bokföring och under en gratis provperiod ett tips om vad den innehåller samt en varning innan den tar slut. Vi skickar aldrig reklamnotiser."
+            "value" : "Bara enstaka praktiska påminnelser: en månadssammanfattning, en påminnelse om att uppdatera din bokföring och under en gratis provperiod några tips om vad den innehåller, en sammanfattning av dina fynd samt en varning innan den tar slut. Vi skickar aldrig reklamnotiser."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只发有用的提醒，而且不多：月度回顾、提醒你更新账本，以及免费试用期间一条介绍试用内容的小贴士和结束前的提醒。我们从不发推广通知。"
+            "value" : "只发有用的提醒，而且不多：月度回顾、提醒你更新账本，以及免费试用期间几条介绍试用内容的小贴士、一份你的发现回顾和结束前的提醒。我们从不发推广通知。"
           }
         }
       }
@@ -69200,6 +69404,108 @@
         }
       }
     },
+    "Opens Haul" : {
+      "comment" : "Trial checklist (1.13, TrialChecklist.swift): the three features the \"You're in\" screen suggests, kept on the Scan tab during a free trial. VoiceOver hint on the checklist row for Haul (the multi-item scanning mode); tapping opens it. Haul mode is named as in the TrialTip notification.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře režim Úlovek"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbner Fangst-tilstand"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet den Stapel-Modus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Haul"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el modo Lote"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre le mode Lot"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre la modalità Lotto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まとめスキャンを開きます"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent Stapel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera tryb Partia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o modo Lote"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o modo Lote"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deschide modul Lot"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvorí režim Úlovok"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppnar Fångst-läget"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开批量模式"
+          }
+        }
+      }
+    },
     "Opens Insights" : {
       "comment" : "VoiceOver hint on My Flips' monthly recap banner. Insights must match the \"Insights\" key (the screen it opens).",
       "extractionState" : "manual",
@@ -69298,6 +69604,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打开“洞察”"
+          }
+        }
+      }
+    },
+    "Opens My Finds" : {
+      "comment" : "Trial checklist (1.13, TrialChecklist.swift): the three features the \"You're in\" screen suggests, kept on the Scan tab during a free trial. VoiceOver hint on the checklist rows for Snap → Sell and Ask Tag; tapping switches to the My Finds tab, named with its own translation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře Moje nálezy"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbner Mine fund"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet Meine Funde"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens My Finds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Mis hallazgos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Mes trouvailles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre Le mie scoperte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイお宝を開きます"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent Mijn vondsten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera Moje znaleziska"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Meus achados"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Os meus achados"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deschide Găselnițe"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvorí Moje nálezy"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppnar Mina fynd"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“我的好物”"
           }
         }
       }
@@ -74787,6 +75195,210 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pro 结果现在会显示好物有多稀有，以及大概的年代。"
+          }
+        }
+      }
+    },
+    "Pro trial · %lld of %lld tried" : {
+      "comment" : "Trial checklist (1.13, TrialChecklist.swift): the three features the \"You're in\" screen suggests, kept on the Scan tab during a free trial. Small capsule over the camera. First number: how many of the three suggested features the user has tried; second: the total (3). Keep it short; \"·\" is a separator.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkušební verze Pro · vyzkoušeno %lld z %lld"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-prøveperiode · %lld af %lld prøvet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-Testphase · %1$lld von %2$lld ausprobiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro trial · %lld of %lld tried"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba Pro · %1$lld de %2$lld probadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essai Pro · %lld sur %lld testées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova Pro · %lld di %lld provate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proトライアル · %2$lld件中%1$lld件お試し済み"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-proefperiode · %lld van %lld geprobeerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okres próbny Pro · wypróbowano %lld z %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste Pro · %lld de %lld testadas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experiência Pro · %lld de %lld testadas"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probă Pro · %1$lld din %2$lld încercate"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skúšobná verzia Pro · vyskúšané %lld z %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-provperiod · %lld av %lld testade"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 试用 · 已试 %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "Pro trial, %lld of %lld tried" : {
+      "comment" : "Trial checklist (1.13, TrialChecklist.swift): the three features the \"You're in\" screen suggests, kept on the Scan tab during a free trial. VoiceOver label for the trial capsule (same numbers as \"Pro trial · %lld of %lld tried\"). A comma instead of the \"·\" so it is read with a pause; numbers written out in words where a slash would be read badly.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkušební verze Pro, vyzkoušeno %lld z %lld"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-prøveperiode, %lld af %lld prøvet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-Testphase, %1$lld von %2$lld ausprobiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro trial, %lld of %lld tried"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba Pro, %1$lld de %2$lld probadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essai Pro, %lld sur %lld testées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova Pro, %lld di %lld provate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proトライアル、%2$lld件中%1$lld件お試し済み"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-proefperiode, %lld van %lld geprobeerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okres próbny Pro, wypróbowano %lld z %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste Pro, %lld de %lld testadas"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experiência Pro, %lld de %lld testadas"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probă Pro, %1$lld din %2$lld încercate"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skúšobná verzia Pro, vyskúšané %lld z %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-provperiod, %lld av %lld testade"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 试用，已试 %1$lld 项，共 %2$lld 项"
           }
         }
       }
@@ -80585,6 +81197,108 @@
         }
       }
     },
+    "Removes the trial list from the camera" : {
+      "comment" : "Trial checklist (1.13, TrialChecklist.swift): the three features the \"You're in\" screen suggests, kept on the Scan tab during a free trial. VoiceOver hint on \"Hide this list\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebere seznam zkušební verze z fotoaparátu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjerner prøveperiodelisten fra kameraet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernt die Testphasen-Liste von der Kamera"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removes the trial list from the camera"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quita de la cámara la lista de la prueba"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retire la liste d'essai de l'appareil photo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuove l'elenco della prova dalla fotocamera"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カメラ画面からトライアルのリストを消します"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haalt de proefperiodelijst van de camera"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuwa listę darmowego okresu z aparatu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove a lista do teste da câmera"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove a lista da experiência da câmara"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scoate lista perioadei de probă de pe cameră"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstráni zoznam skúšobnej verzie z fotoaparátu"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tar bort provperiodslistan från kameran"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从相机界面移除试用清单"
+          }
+        }
+      }
+    },
     "Report a bug" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -83419,6 +84133,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "扫描物品"
+          }
+        }
+      }
+    },
+    "Scan something first: this works on any find in My Finds." : {
+      "comment" : "Trial checklist (1.13, TrialChecklist.swift): the three features the \"You're in\" screen suggests, kept on the Scan tab during a free trial. Line under Snap → Sell and Ask Tag when the user has no saved finds yet (the row is not tappable then). \"My Finds\" is the tab, named with its own translation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejdřív něco naskenuj: funguje to s každým nálezem v Moje nálezy."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan noget først: det virker på alle fund i Mine fund."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanne zuerst etwas: Das klappt mit jedem Fund in Meine Funde."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan something first: this works on any find in My Finds."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero escanea algo: funciona con cualquier hallazgo de Mis hallazgos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanne d'abord quelque chose : ça marche avec n'importe quelle trouvaille de Mes trouvailles."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima scansiona qualcosa: funziona con qualsiasi scoperta in Le mie scoperte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まず何かをスキャンしてください。マイお宝のどのお宝でも使えます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan eerst iets: dit werkt met elke vondst in Mijn vondsten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw coś zeskanuj: działa to z każdym znaleziskiem w Moich znaleziskach."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escaneie algo primeiro: funciona com qualquer achado em Meus achados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digitaliza algo primeiro: funciona com qualquer achado em Os meus achados."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanează mai întâi ceva: funcționează cu orice găselniță din Găselnițe."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najprv niečo naskenuj: funguje to s každým nálezom v Moje nálezy."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanna något först: det här funkar på alla fynd i Mina fynd."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先扫描一件物品：“我的好物”里的任何一件好物都能用。"
           }
         }
       }
@@ -90229,6 +91045,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在下方显示此物品"
+          }
+        }
+      }
+    },
+    "Shows three things to try during your trial" : {
+      "comment" : "Trial checklist (1.13, TrialChecklist.swift): the three features the \"You're in\" screen suggests, kept on the Scan tab during a free trial. VoiceOver hint on the trial capsule: tapping it opens the checklist sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukáže tři věci na vyzkoušení během zkušební verze"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser tre ting at prøve i din prøveperiode"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt drei Dinge zum Ausprobieren während deiner Testphase"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows three things to try during your trial"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra tres cosas para probar durante tu prueba"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche trois choses à essayer pendant ton essai"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra tre cose da provare durante la prova"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トライアル中に試したい3つのことを表示します"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont drie dingen om te proberen tijdens je proefperiode"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje trzy rzeczy do wypróbowania w darmowym okresie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra três coisas para experimentar durante o teste"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra três coisas para experimentar durante a tua experiência"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arată trei lucruri de încercat în perioada de probă"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukáže tri veci na vyskúšanie počas skúšobnej verzie"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visar tre saker att testa under din provperiod"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示试用期间可以试试的三件事"
           }
         }
       }
@@ -106222,6 +107140,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "试用期提醒"
+          }
+        }
+      }
+    },
+    "Tried" : {
+      "comment" : "Trial checklist (1.13, TrialChecklist.swift): the three features the \"You're in\" screen suggests, kept on the Scan tab during a free trial. VoiceOver value on a checklist row whose feature the user has already used during the trial.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyzkoušeno"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prøvet"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausprobiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tried"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試用済み"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geprobeerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wypróbowano"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentado"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Încercat"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyskúšané"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已试过"
           }
         }
       }
@@ -123377,6 +124397,342 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的试用包含可直接发布的商品文案：在“我的好物”中打开一件好物，点按“按平台定制”。"
+          }
+        }
+      }
+    },
+    "Your trial so far: %lld finds worth about" : {
+      "comment" : "Trial recap notification (1.13, TrialRecap.body), the evening before the end-of-trial reminder, summarising the user's own scans during the free trial. %lld is how many finds (scanned and still held) since the trial began. The amount (always US dollars, e.g. \"$230.00\") is appended after this, so every translation must end where an amount can follow, like 'Your %lld finds are worth' (German cannot end on 'wert'). \"about\" because it is an estimate. Must not mention a price, the subscription or upgrading (App Store guideline 4.5.4).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tvoje zkušební verze zatím: %lld nálezy v hodnotě asi"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tvoje zkušební verze zatím: %lld nálezů v hodnotě asi"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tvoje zkušební verze zatím: %lld nález v hodnotě asi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tvoje zkušební verze zatím: %lld nálezů v hodnotě asi"
+                }
+              }
+            }
+          }
+        },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Din prøveperiode indtil nu: %lld fund til en værdi af cirka"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Din prøveperiode indtil nu: %lld fund til en værdi af cirka"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine Testphase bisher: %lld Fund im Wert von etwa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine Testphase bisher: %lld Funde im Wert von etwa"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your trial so far: %lld find worth about"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your trial so far: %lld finds worth about"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu prueba hasta ahora: %lld hallazgo que vale unos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu prueba hasta ahora: %lld hallazgos que valen unos"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ton essai jusqu'ici : %lld trouvailles d'une valeur d'environ"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ton essai jusqu'ici : %lld trouvaille d'une valeur d'environ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ton essai jusqu'ici : %lld trouvailles d'une valeur d'environ"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La tua prova finora: %lld scoperte dal valore di circa"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La tua prova finora: %lld scoperta dal valore di circa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La tua prova finora: %lld scoperte dal valore di circa"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これまでのトライアル：お宝%lld件、価値は約"
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Je proefperiode tot nu toe: %lld vondst ter waarde van ongeveer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Je proefperiode tot nu toe: %lld vondsten ter waarde van ongeveer"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Twój darmowy okres do tej pory: %lld znaleziska warte około"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Twój darmowy okres do tej pory: %lld znalezisk wartych około"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Twój darmowy okres do tej pory: %lld znalezisko warte około"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Twój darmowy okres do tej pory: %lld znalezisk wartych około"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Seu teste até agora: %lld achados que valem cerca de"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Seu teste até agora: %lld achado que vale cerca de"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Seu teste até agora: %lld achados que valem cerca de"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A tua experiência até agora: %lld achados que valem cerca de"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A tua experiência até agora: %lld achado que vale cerca de"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A tua experiência até agora: %lld achados que valem cerca de"
+                }
+              }
+            }
+          }
+        },
+        "ro" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Până acum, în perioada de probă: %lld găselnițe care valorează cam"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Până acum, în perioada de probă: o găselniță care valorează cam"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Până acum, în perioada de probă: %lld de găselnițe care valorează cam"
+                }
+              }
+            }
+          }
+        },
+        "sk" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tvoja skúšobná verzia zatiaľ: %lld nálezy v hodnote asi"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tvoja skúšobná verzia zatiaľ: %lld nálezov v hodnote asi"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tvoja skúšobná verzia zatiaľ: %lld nález v hodnote asi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tvoja skúšobná verzia zatiaľ: %lld nálezov v hodnote asi"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Din provperiod hittills: %lld fynd värt ungefär"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Din provperiod hittills: %lld fynd värda ungefär"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试用至今：%lld 件好物，价值约"
           }
         }
       }

@@ -269,6 +269,10 @@ enum AnalyticsEvent {
     /// `purchase_completed`, it says whether a trial reached what it unlocks
     /// before it was cancelled.
     case trialActivationStep(step: TrialActivation.Step)
+    /// The trial checklist's sheet opened from the Scan tab's capsule
+    /// (1.13, `TrialChecklist`). `tried` is how many of the three steps were
+    /// already done, so opens can be read against what they led to.
+    case trialChecklistOpened(tried: Int)
 
     // ── Experiments ──────────────────────────────────────────────────
     /// A token put this device in an arm of the paywall-after-the-first-
@@ -398,6 +402,7 @@ enum AnalyticsEvent {
         case .reviewPromptRequested: return "review_prompt_requested"
         case .proWelcomeShown:      return "pro_welcome_shown"
         case .trialActivationStep:  return "trial_activation_step"
+        case .trialChecklistOpened: return "trial_checklist_opened"
         case .afterFirstResultArmAssigned: return "after_first_result_arm_assigned"
         case .persistentStoreFallback: return "persistent_store_fallback"
         case .certificatePinMismatch: return "certificate_pin_mismatch"
@@ -438,6 +443,8 @@ enum AnalyticsEvent {
             return ["is_trial": String(isTrial)]
         case let .trialActivationStep(step):
             return ["step": step.rawValue]
+        case let .trialChecklistOpened(tried):
+            return ["tried": String(tried)]
         case let .dailyGuessPlayed(verdict, streak):
             return ["verdict": verdict, "streak": streak]
         // `default_plan` (#220): which plan the paywall preselected, so each
@@ -737,17 +744,37 @@ enum TrialActivation {
     }
 
     static let trialEndKey = "trial_activation_trial_end"
+    /// When the trial began, for the tips anchored to it
+    /// (`NotificationManager.trialTipLadder`) and the recap's "so far".
+    /// StoreKit is only asked on an entitlement refresh, and the tips are
+    /// re-synced on every foreground, so the start has to be kept beside the
+    /// end rather than derived: a "this evening" computed from `now` would
+    /// re-arm on every day the app is opened before it.
+    static let trialStartKey = "trial_activation_trial_start"
 
     static func usedKey(_ step: Step) -> String { "trial_activation_\(step.rawValue)" }
 
-    /// The active free trial's end, or nil when there is none — from every
-    /// entitlement refresh.
-    static func noteTrial(endDate: Date?, defaults: UserDefaults = .standard) {
+    /// The active free trial's end and start, or nil when there is none —
+    /// from every entitlement refresh. A start is only kept with an end it
+    /// precedes, so a stale one never outlives its trial.
+    static func noteTrial(endDate: Date?, startDate: Date? = nil,
+                          defaults: UserDefaults = .standard) {
         if let endDate {
             defaults.set(endDate, forKey: trialEndKey)
         } else {
             defaults.removeObject(forKey: trialEndKey)
         }
+        if let endDate, let startDate, startDate < endDate {
+            defaults.set(startDate, forKey: trialStartKey)
+        } else {
+            defaults.removeObject(forKey: trialStartKey)
+        }
+    }
+
+    /// The start `noteTrial` last stored, or nil — including for a trial
+    /// first seen by a build that did not store one.
+    static func trialStart(defaults: UserDefaults = .standard) -> Date? {
+        defaults.object(forKey: trialStartKey) as? Date
     }
 
     /// The event a use of `step` now should send, or nil: outside a trial,

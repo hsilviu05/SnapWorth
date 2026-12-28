@@ -450,6 +450,7 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
     private func refreshSubscriptionStatus(serverSync: ServerSync = .always) async -> String? {
         var active = false
         var trialEnd: Date?
+        var trialStart: Date?
         var activeJWS: String?
         for await result in Transaction.currentEntitlements {
             guard let transaction = try? checkVerified(result) else { continue }
@@ -478,12 +479,17 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
                                      isIntroductory: transaction.offerType == .introductory,
                                      productIntroIsFree: productIntroIsFree) {
                     trialEnd = exp
+                    // `currentEntitlements` yields the latest transaction for
+                    // the subscription, and during the free period that is the
+                    // one that started it — a renewal would be a new
+                    // transaction, and the first renewal ends the trial.
+                    trialStart = transaction.purchaseDate
                 }
             }
         }
         setSubscribed(active)
         trialEndDate = trialEnd
-        TrialActivation.noteTrial(endDate: trialEnd)
+        TrialActivation.noteTrial(endDate: trialEnd, startDate: trialStart)
 
         // Push proof of purchase to the backend so it can lift the free-scan
         // quota. Purchase, restore and the transaction listener always send.
