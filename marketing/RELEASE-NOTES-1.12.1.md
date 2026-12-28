@@ -142,8 +142,11 @@ Please test on this build:
 
 ### Build 46 — the archive
 
-- **Archive commit:** _fill in_
-- **Organizer creation date:** _fill in_
+- **Archive commit:** `10bb07d` (PR 530's squash merge on `main`)
+- **Organizer creation date:** 2026-12-27, 18:01 UTC, Xcode 27.3
+- **Uploaded:** 2026-12-27, 18:05 UTC; processed and valid by 18:07. TestFlight
+  expiry 2027-03-27. All 1462 tests passed on that tree (Xcode 27.3). 46 is
+  used: a code change to 1.12.1 now needs build 47.
 
 ### Build 45 — TestFlight only, superseded by 46
 
