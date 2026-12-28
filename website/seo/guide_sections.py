@@ -1,4 +1,4 @@
-"""Long-form sections for twelve English /worth guides, in the shape of ITEMS' `sections`.
+"""Long-form sections for the English /worth guides, in the shape of ITEMS' `sections`.
 
 Coach, Dr. Martens, KitchenAid and Le Creuset carry theirs inline in ITEMS.
 These ten were the next in line (December 2026): the guides with their own
@@ -8,7 +8,10 @@ Google's scaled-content policy describes, and the searches that reach them ask
 how to tell what you have and what lowers the price, which a range cannot
 answer. The Maison Margiela Replica and Stone Island hoodie guides (also
 December 2026) were written with theirs from the start; their prices are
-SnapWorth's estimates, with no PRICE_BASIS entry.
+SnapWorth's estimates, with no PRICE_BASIS entry. The other 22 followed on
+2026-12-28, one file per kind of item (guide_sections_bags, _outer, _wear and
+_home), merged in at the bottom of this one; after them every English guide
+has long-form sections.
 
 `FAQS[slug]` are questions added after the item's own `faqs`, on the page and
 in its FAQPage schema alike (check_faq_visible.py holds the two together).
@@ -657,3 +660,12 @@ FAQS = {
          "puts a hoodie in the good row of the table; heavy fading, in the worn row."),
     ],
 }
+
+
+# The 2026-12-28 batch, kept in one file per kind of item.
+import guide_sections_bags, guide_sections_home, guide_sections_outer, guide_sections_wear  # noqa: E402
+
+for _batch in (guide_sections_bags, guide_sections_outer, guide_sections_wear, guide_sections_home):
+    for _mine, _theirs in ((SECTIONS, _batch.SECTIONS), (PRICE_NOTES, _batch.PRICE_NOTES), (FAQS, _batch.FAQS)):
+        assert not set(_mine) & set(_theirs), set(_mine) & set(_theirs)
+        _mine.update(_theirs)

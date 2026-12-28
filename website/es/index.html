@@ -1,0 +1,230 @@
+<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6788521307, affiliate-data=pt=129137132&amp;ct=banner_home_es&amp;mt=8, app-argument=https://www.snapworth.eu/es">
+<title>SnapWorth: ¿cuánto vale tu hallazgo de segunda mano?</title>
+<meta name="description" content="Haz una foto a un artículo de segunda mano: SnapWorth estima con IA su valor de reventa y Thrift Flip calcula lo que te queda tras las comisiones. Un escaneo gratis al día, en iPhone.">
+<link rel="canonical" href="https://www.snapworth.eu/es">
+<link rel="alternate" hreflang="en" href="https://www.snapworth.eu/">
+<link rel="alternate" hreflang="de" href="https://www.snapworth.eu/de">
+<link rel="alternate" hreflang="es" href="https://www.snapworth.eu/es">
+<link rel="alternate" hreflang="ro" href="https://www.snapworth.eu/ro">
+<link rel="alternate" hreflang="fr" href="https://www.snapworth.eu/fr">
+<link rel="alternate" hreflang="it" href="https://www.snapworth.eu/it">
+<link rel="alternate" hreflang="x-default" href="https://www.snapworth.eu/">
+<meta property="og:type" content="website"><meta property="og:title" content="SnapWorth: ¿cuánto vale tu hallazgo de segunda mano?">
+<meta property="og:description" content="Haz una foto a un artículo de segunda mano: SnapWorth estima con IA su valor de reventa y Thrift Flip calcula lo que te queda tras las comisiones. Un escaneo gratis al día, en iPhone."><meta property="og:url" content="https://www.snapworth.eu/es">
+<meta property="og:locale" content="es_ES">
+<meta property="og:image" content="https://www.snapworth.eu/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SnapWorth: ¿cuánto vale tu hallazgo de segunda mano?"><meta name="twitter:description" content="Haz una foto a un artículo de segunda mano: SnapWorth estima con IA su valor de reventa y Thrift Flip calcula lo que te queda tras las comisiones. Un escaneo gratis al día, en iPhone.">
+<meta name="twitter:image" content="https://www.snapworth.eu/og-image.png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/fraunces-latin.woff2') format('woff2');}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:100 900;font-display:swap;src:url('/fonts/fraunces-italic-latin.woff2') format('woff2');}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/dmsans-latin.woff2') format('woff2');}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{color-scheme:light;accent-color:#A94E29;--bg:#FAF7F4;--card:#F3EDE8;--surface:#fff;/* --surface is read by build_guess.py, which appends to this STYLE */--band:#1C1410;--ink:#1C1410;--warm-gray:#6E625B;--text-muted:#726860;--terra-fill:#A94E29;--terra-text:#A94E29;--sage-text:#4F7355;--sage-dim:rgba(122,158,126,0.12);--border:#E8DDD7;}
+/* Dark theme. Same palette as index.html, and the same split: --ink is text,
+   --band is the deliberately dark CTA card, and the two used to be one token
+   (--dark) which cannot serve both once the page can invert. --on-band and
+   --terra-fill do not change: both describe white text on a surface that is
+   dark in either theme. */
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;accent-color:#EC8A63;--bg:#1A1512;--card:#231D1A;--surface:#2A2320;--band:#0C0A08;--ink:#F6F1ED;--warm-gray:#ABA098;--text-muted:#A2978F;--terra-text:#EC8A63;--sage-text:#A3C9A8;--sage-dim:rgba(143,184,148,0.18);--border:#3A302A;}}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+a{color:var(--terra-text);}
+/* ── Motion ─────────────────────────────────────────────────────────────────
+   CSS-only on these pages, deliberately. They are SEO content: the homepage
+   can justify an IntersectionObserver, but here an entrance animation that
+   depends on JavaScript would risk hiding article text from a reader (or a
+   crawler) if the script never runs. A pure keyframe with `both` fill always
+   resolves to the visible state, so the worst case is that the text simply
+   appears.
+   Everything is disabled under prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference){
+  @keyframes riseIn{from{opacity:.001;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+  h1,.lede,.crumbs,table,h2,p,ul,.cta,.related,.price-card,.hero .find{animation:riseIn .5s cubic-bezier(.22,.61,.36,1) both}
+  .crumbs{animation-delay:.02s} h1{animation-delay:.06s} .lede{animation-delay:.12s}
+  table{animation-delay:.18s}
+  .cta{animation-delay:.24s}
+  a,.cta a{transition:transform .18s cubic-bezier(.22,.61,.36,1),opacity .18s ease}
+  .cta a:hover{transform:translateY(-2px)}
+  .related a:hover{transform:translateX(3px)}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--terra-text);outline-offset:3px;border-radius:4px;}
+/* --terra-fill, not --terracotta: white on the lighter brand tone is 3.39:1,
+   and a selection nobody can read is worse than the default one. */
+::selection{background:var(--terra-fill);color:#fff;}
+/* Ranges and figures sit in aligned columns; proportional digits make the
+   column ragged and shift it as the numbers change. */
+.range,.val{font-variant-numeric:tabular-nums;}
+h1,h2{text-wrap:balance;}
+.lede{text-wrap:pretty;}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px;}
+header.site{border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--bg) 86%,transparent);position:sticky;top:0;z-index:50;-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);}
+header.site .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;}
+.logo{display:inline-flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:var(--ink);text-decoration:none;}
+.logo img{display:block;border-radius:22%;}
+.nav-cta{background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:9px 18px;border-radius:10px;}
+main{padding:48px 0 24px;}
+.crumbs{font-size:14px;color:var(--warm-gray);margin-bottom:20px;}
+.crumbs a{color:var(--warm-gray);display:inline-block;padding:4px 0;}
+h1{font-family:'Fraunces',serif;font-weight:600;font-size:40px;line-height:1.1;letter-spacing:-1px;color:var(--ink);margin-bottom:12px;}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:26px;color:var(--ink);margin:36px 0 12px;}
+p{margin-bottom:16px;}
+.lede{font-size:19px;color:var(--ink);}
+.hub-game{margin-top:10px;font-size:15px;color:var(--warm-gray);}
+.hub-game a{color:var(--terra-text);font-weight:600;}
+.range{display:inline-block;background:var(--sage-dim);color:var(--sage-text);font-weight:700;font-family:'Fraunces',serif;font-size:22px;padding:6px 16px;border-radius:12px;margin:6px 0 8px;}
+/* Guide hero: the question, the answer and the next step, with the item's
+   photo beside them where there is one. */
+.hero{display:grid;gap:28px;align-items:center;margin-bottom:8px;}
+.hero.has-photo{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);}
+.hero:not(.has-photo) .price-card{max-width:480px;}
+.hero .find{margin:0;}
+.hero .find img{width:100%;max-height:none;aspect-ratio:4/5;object-fit:cover;box-shadow:0 18px 40px -18px rgba(28,20,16,.35);}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px 22px;margin-top:20px;box-shadow:0 1px 0 rgba(28,20,16,.03),0 14px 30px -20px rgba(28,20,16,.25);}
+.pc-kicker{font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--warm-gray);}
+.price-card .range{display:block;background:none;padding:0;margin:4px 0 14px;font-size:40px;line-height:1.1;letter-spacing:-.5px;color:var(--sage-text);}
+.price-card .quick-cta{margin:0;}
+.price-card .quick-cta a{display:block;text-align:center;}
+td .bar{display:inline-block;vertical-align:middle;width:72px;height:6px;border-radius:3px;background:var(--sage-dim);margin-right:12px;overflow:hidden;}
+td .bar i{display:block;height:100%;border-radius:3px;background:var(--sage-text);opacity:.75;}
+main ul li::marker{color:var(--terra-text);}
+@media(max-width:700px){.hero.has-photo{grid-template-columns:1fr;}.hero .find img{aspect-ratio:3/2;}.price-card .range{font-size:34px;}td .bar{width:32px;margin-right:8px;}}
+table{width:100%;border-collapse:collapse;margin:8px 0 4px;}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--warm-gray);}
+td.val{font-weight:700;color:var(--sage-text);text-align:right;white-space:nowrap;}
+ul{margin:0 0 16px 20px;}li{margin-bottom:6px;}
+.cta{background:radial-gradient(120% 140% at 0% 0%,#3A2418 0%,var(--band) 55%);border-radius:24px;padding:32px 28px;margin:40px 0;text-align:center;box-shadow:0 24px 48px -28px rgba(28,20,16,.6);}
+.cta h3{font-family:'Fraunces',serif;color:#fff;font-size:24px;font-weight:600;margin-bottom:8px;}
+.cta p{color:#C0B6AB;margin-bottom:18px;}
+.cta a{display:inline-block;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:12px;}
+.related{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px 24px;margin:28px 0;}
+.related h2{font-size:20px;margin:0 0 10px;}
+.related a{display:block;padding:6px 0;}
+details{border-bottom:1px solid var(--border);padding:14px 0;}
+summary{font-weight:600;cursor:pointer;color:var(--ink);}
+details p{margin:10px 0 0;color:var(--text-muted);}
+.quick-cta{margin:4px 0 8px;}
+.quick-cta a{display:inline-block;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:11px 20px;border-radius:12px;}
+.mbar,.mbar-space{display:none;}
+@media(max-width:767px){
+  .mbar-space{display:block;height:84px;}
+  .mbar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:12px;right:12px;bottom:12px;z-index:90;background:var(--band);border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 8px 28px rgba(0,0,0,.28);}
+  .mbar-txt{display:flex;flex-direction:column;min-width:0;}
+  .mbar-txt strong{font-family:'Fraunces',serif;font-size:15px;color:#FAF7F4;}
+  .mbar-txt span{font-size:11.5px;color:rgba(250,247,244,.6);white-space:nowrap;}
+  .mbar a{flex:0 0 auto;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:11px;}
+}
+.find{margin:24px 0 8px;}
+.find img{display:block;width:auto;max-width:100%;height:auto;max-height:420px;border-radius:16px;background:var(--card);}
+.find figcaption{font-size:12px;color:var(--warm-gray);margin-top:6px;}
+.find figcaption a{color:var(--warm-gray);}
+footer.site{border-top:1px solid var(--border);margin-top:40px;padding:28px 0;font-size:14px;color:var(--warm-gray);}
+footer.site .wrap{display:flex;flex-wrap:wrap;column-gap:18px;}
+footer.site a{color:var(--warm-gray);display:inline-block;padding:6px 0;}
+footer.site .wrap>div,footer.site .wrap>p{flex-basis:100%;}
+.disclaimer{font-size:13px;color:var(--warm-gray);margin-top:24px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0;}
+.grid a{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--ink);font-weight:600;}
+.grid a span{display:block;font-size:13px;color:var(--sage-text);font-weight:700;margin-top:4px;}
+@media(max-width:600px){h1{font-size:32px;}.grid{grid-template-columns:1fr;}}
+
+.pc-qr{display:none;}
+@media(min-width:1024px) and (hover:hover) and (pointer:fine){.pc-qr{display:flex;align-items:center;gap:16px;border-top:1px solid var(--border);margin-top:18px;padding-top:18px;}}
+.pc-qr .qr{flex:none;display:block;border-radius:12px;box-shadow:0 0 0 1px var(--border);}
+.pc-qr p{margin:0;font-size:13px;line-height:1.5;color:var(--warm-gray);animation:none;}
+.pc-qr strong{display:block;margin-bottom:3px;font-size:15px;line-height:1.35;color:var(--ink);}
+/* A section's table can hold words beside the figures, which must wrap on a phone. */
+@media(max-width:600px){table.sec td.val{white-space:normal;}}
+
+.hh{padding:28px 0 8px;}
+.hh .kicker{font-size:12.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--terra-text);margin:0 0 10px;}
+.hh h1{font-size:44px;line-height:1.08;margin:0 0 14px;}
+.hh .lede{max-width:640px;}
+.hh-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:20px 0 8px;}
+.hh-cta a.btn{display:inline-block;background:var(--terra-fill);color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:13px 22px;border-radius:14px;}
+.hh-note{font-size:14px;color:var(--warm-gray);margin:0;}
+.hh-honest{font-size:13.5px;color:var(--text-muted);margin:6px 0 0;}
+.hh .pc-qr{max-width:440px;}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 8px;padding:0;list-style:none;counter-reset:s;}
+.steps li{background:var(--card);border-radius:16px;padding:16px 18px;counter-increment:s;}
+.steps li::before{content:"0" counter(s);display:block;font-family:'Fraunces',serif;font-weight:700;font-size:22px;color:var(--terra-text);margin-bottom:4px;}
+.steps h3,.feats h3{font-size:17px;margin:0 0 6px;}
+.steps p,.feats p{margin:0;font-size:15px;}
+.finds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 8px;}
+.find{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;}
+.find-top{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.find-top img{flex:none;width:64px;height:64px;border-radius:10px;object-fit:cover;}
+.find-top h3{font-size:17px;margin:0;line-height:1.3;}
+.find-top .r{display:block;font-family:'Fraunces',serif;font-weight:700;font-size:20px;color:var(--ink);}
+.find table{width:100%;margin:0 0 8px;font-size:15px;}
+.find td{padding:7px 4px;}
+.find td.val{text-align:right;white-space:nowrap;}
+.find .bar{display:none;}
+.find a.more{font-weight:700;font-size:15px;}
+.credits{font-size:13px;color:var(--text-muted);}
+.feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 8px;}
+.feats div{background:var(--card);border-radius:16px;padding:16px 18px;}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 6px;}
+.plans div{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px;}
+.plans h3{font-size:20px;margin:0 0 8px;}
+.plans ul{margin:0 0 0 18px;font-size:15px;}
+.plans .pro{border-color:var(--terra-text);}
+@media(max-width:700px){.hh h1{font-size:34px;}.steps,.finds,.feats,.plans{grid-template-columns:1fr;}.hh-cta a.btn{display:block;text-align:center;width:100%;}}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://www.snapworth.eu/es", "url": "https://www.snapworth.eu/es", "name": "SnapWorth: ¿cuánto vale tu hallazgo de segunda mano?", "description": "Haz una foto a un artículo de segunda mano: SnapWorth estima con IA su valor de reventa y Thrift Flip calcula lo que te queda tras las comisiones. Un escaneo gratis al día, en iPhone.", "inLanguage": "es"}, {"@type": "MobileApplication", "name": "SnapWorth", "operatingSystem": "iOS", "applicationCategory": "ShoppingApplication", "inLanguage": "es", "url": "https://www.snapworth.eu/es"}, {"@type": "FAQPage", "inLanguage": "es", "mainEntity": [{"@type": "Question", "name": "¿Qué es SnapWorth?", "acceptedAnswer": {"@type": "Answer", "text": "Una app para iPhone que estima por cuánto se revende un artículo de segunda mano. Haces una foto y te da un rango de precio con un nivel de confianza, además de un anuncio listo para la plataforma donde vendes."}}, {"@type": "Question", "name": "¿Son precisas las estimaciones?", "acceptedAnswer": {"@type": "Answer", "text": "Cada escaneo da un rango y un nivel de confianza, basados en lo que la IA sabe de los precios de reventa habituales: no son ventas registradas en directo ni una tasación. Una foto nítida de la etiqueta y el logo ayuda mucho. Tómalo como una primera opinión rápida en la tienda."}}, {"@type": "Question", "name": "¿Por qué los precios están en dólares?", "acceptedAnswer": {"@type": "Answer", "text": "La estimación está en dólares estadounidenses, sea cual sea tu región. En la app, una línea bajo el rango lo convierte a la moneda de tu teléfono, indicando que es una conversión."}}, {"@type": "Question", "name": "¿De verdad es gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Sí: un escaneo gratis al día, para siempre, sin cuenta ni tarjeta. Pro quita el límite diario y añade los anuncios redactados por IA."}}, {"@type": "Question", "name": "¿Se guardan mis fotos?", "acceptedAnswer": {"@type": "Answer", "text": "No. Las fotos se procesan en tiempo real y nunca se guardan en nuestros servidores, y no hay ninguna cuenta a la que asociarlas. Tu historial se queda en tu teléfono."}}, {"@type": "Question", "name": "¿Hay versión para Android?", "acceptedAnswer": {"@type": "Answer", "text": "Todavía no: SnapWorth solo está disponible para iPhone."}}]}]}</script>
+</head><body>
+<header class="site"><div class="wrap"><a class="logo" href="/es"><img src="/logo-84.webp" width="28" height="28" alt="">SnapWorth</a><a class="nav-cta" href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=home_es&amp;mt=8">Descargar la app</a></div></header>
+<main><div class="wrap">
+<section class="hh">
+<p class="kicker">Una estimación de reventa con IA para la segunda mano</p>
+<h1>Sabe lo que vale. Sabe cuánto pagar.</h1>
+<p class="lede">Haz una foto a un artículo en una tienda de segunda mano, un rastro o un mercadillo. SnapWorth te da un rango de reventa estimado por IA, con un nivel de confianza, y Thrift Flip te dice lo máximo que deberías pagar y lo que te quedará tras la comisión de la plataforma, antes de pasar por caja.</p>
+<div class="hh-cta"><a class="btn" href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=home_es&amp;mt=8">Descarga SnapWorth gratis</a></div>
+<p class="hh-note">Gratis · 1 escaneo al día · iPhone · sin cuenta ni tarjeta</p>
+<p class="hh-honest">Las estimaciones son de la IA, no de ventas reales registradas.</p>
+<div class="pc-qr"><svg class="qr" role="img" aria-label="Código QR: SnapWorth en el App Store" width="111" height="111" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h37v37H0z"/><path fill="#1C1410" d="M4 4h7v1h-7zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h2v1h-2zM20 4h1v1h-1zM23 4h1v1h-1zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM15 5h2v1h-2zM19 5h1v1h-1zM22 5h3v1h-3zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h2v1h-2zM15 6h1v1h-1zM18 6h3v1h-3zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM17 7h1v1h-1zM19 7h2v1h-2zM23 7h2v1h-2zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h4v1h-4zM20 8h1v1h-1zM22 8h2v1h-2zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM20 9h5v1h-5zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h1v1h-1zM17 11h2v1h-2zM21 11h1v1h-1zM24 11h1v1h-1zM5 12h2v1h-2zM8 12h1v1h-1zM10 12h2v1h-2zM14 12h3v1h-3zM21 12h2v1h-2zM24 12h1v1h-1zM26 12h1v1h-1zM28 12h5v1h-5zM4 13h1v1h-1zM6 13h1v1h-1zM8 13h2v1h-2zM11 13h4v1h-4zM20 13h1v1h-1zM24 13h3v1h-3zM30 13h1v1h-1zM32 13h1v1h-1zM5 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h2v1h-2zM19 14h1v1h-1zM21 14h1v1h-1zM29 14h1v1h-1zM31 14h2v1h-2zM4 15h2v1h-2zM8 15h1v1h-1zM13 15h4v1h-4zM19 15h1v1h-1zM21 15h1v1h-1zM24 15h3v1h-3zM28 15h1v1h-1zM31 15h1v1h-1zM4 16h1v1h-1zM7 16h4v1h-4zM13 16h5v1h-5zM21 16h1v1h-1zM26 16h2v1h-2zM29 16h1v1h-1zM4 17h6v1h-6zM12 17h1v1h-1zM14 17h1v1h-1zM16 17h4v1h-4zM22 17h1v1h-1zM24 17h4v1h-4zM31 17h2v1h-2zM4 18h2v1h-2zM8 18h1v1h-1zM10 18h2v1h-2zM13 18h2v1h-2zM17 18h1v1h-1zM21 18h1v1h-1zM25 18h3v1h-3zM30 18h3v1h-3zM11 19h1v1h-1zM13 19h4v1h-4zM18 19h1v1h-1zM21 19h2v1h-2zM24 19h1v1h-1zM27 19h1v1h-1zM32 19h1v1h-1zM4 20h1v1h-1zM8 20h1v1h-1zM10 20h3v1h-3zM16 20h1v1h-1zM20 20h2v1h-2zM24 20h3v1h-3zM29 20h1v1h-1zM31 20h2v1h-2zM5 21h4v1h-4zM11 21h3v1h-3zM15 21h3v1h-3zM19 21h1v1h-1zM21 21h2v1h-2zM24 21h1v1h-1zM26 21h2v1h-2zM29 21h1v1h-1zM31 21h2v1h-2zM4 22h1v1h-1zM6 22h1v1h-1zM10 22h1v1h-1zM12 22h2v1h-2zM15 22h1v1h-1zM20 22h3v1h-3zM25 22h1v1h-1zM28 22h1v1h-1zM31 22h2v1h-2zM5 23h2v1h-2zM9 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM19 23h1v1h-1zM21 23h2v1h-2zM24 23h1v1h-1zM26 23h3v1h-3zM32 23h1v1h-1zM4 24h1v1h-1zM6 24h2v1h-2zM10 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM17 24h2v1h-2zM21 24h1v1h-1zM23 24h7v1h-7zM31 24h1v1h-1zM12 25h3v1h-3zM16 25h2v1h-2zM20 25h2v1h-2zM24 25h1v1h-1zM28 25h1v1h-1zM32 25h1v1h-1zM4 26h7v1h-7zM12 26h2v1h-2zM16 26h3v1h-3zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h3v1h-3zM4 27h1v1h-1zM10 27h1v1h-1zM14 27h2v1h-2zM18 27h2v1h-2zM21 27h2v1h-2zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h1v1h-1zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h3v1h-3zM16 28h1v1h-1zM20 28h2v1h-2zM24 28h6v1h-6zM32 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM15 29h3v1h-3zM19 29h1v1h-1zM22 29h1v1h-1zM24 29h2v1h-2zM28 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM12 30h4v1h-4zM20 30h2v1h-2zM23 30h1v1h-1zM27 30h2v1h-2zM30 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM18 31h1v1h-1zM21 31h1v1h-1zM23 31h2v1h-2zM27 31h1v1h-1zM31 31h1v1h-1zM4 32h7v1h-7zM15 32h1v1h-1zM18 32h1v1h-1zM20 32h2v1h-2zM24 32h3v1h-3zM28 32h1v1h-1zM31 32h2v1h-2z"/></svg><p><strong>Escanéalo con la cámara de tu iPhone</strong>SnapWorth es una app para iPhone. El código la abre en el App Store.</p></div>
+</section>
+<h2>Del hallazgo al precio en tres pasos</h2>
+<ol class="steps"><li><h3>Haz una foto</h3><p>Apunta la cámara a cualquier artículo de segunda mano. Una foto nítida de la etiqueta o el logo da los mejores resultados.</p></li><li><h3>La IA estima su valor</h3><p>La IA identifica el artículo (marca, modelo, material) y estima por cuánto se suele revender algo así, como un rango, con un nivel de confianza.</p></li><li><h3>Decide cuánto pagar</h3><p>Thrift Flip resta la comisión de la plataforma y el envío de la estimación y te dice claramente si merece la pena.</p></li></ol>
+<h2>El mismo artículo, tres estados, tres precios</h2>
+<p>El estado cambia el valor de reventa más que nada. Esto es lo que suelen valer cuatro hallazgos habituales, de muy usado a como nuevo.</p>
+<div class="finds"><div class="find"><div class="find-top"><img src="/finds/maison-margiela-replica-sneakers-thumb.webp" width="64" height="64" loading="lazy" decoding="async" alt=""><h3>Zapatillas Maison Margiela Replica<span class="r">$120–$400</span></h3></div><table class="tiers" aria-label="Zapatillas Maison Margiela Replica"><tr><td>Como nuevas / con caja y bolsa</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:100%'></i></span>$280–$400</td></tr><tr><td>Bueno</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:68%'></i></span>$180–$270</td></tr><tr><td>Usadas / con rozaduras o suela oscurecida</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:42%'></i></span>$120–$170</td></tr></table><a class="more" href="/es/worth/maison-margiela-replica-sneakers">Ver la guía →</a></div><div class="find"><div class="find-top"><img src="/finds/coach-leather-handbag-thumb.webp" width="64" height="64" loading="lazy" decoding="async" alt=""><h3>Bolso de piel Coach<span class="r">$40–$150</span></h3></div><table class="tiers" aria-label="Bolso de piel Coach"><tr><td>Piel vintage / excelente</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:100%'></i></span>$110–$150</td></tr><tr><td>Bueno</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:63%'></i></span>$60–$95</td></tr><tr><td>Usado</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:37%'></i></span>$40–$55</td></tr></table><a class="more" href="/es/worth/coach-leather-handbag">Ver la guía →</a></div><div class="find"><div class="find-top"><img src="/finds/levis-501-vintage-thumb.webp" width="64" height="64" loading="lazy" decoding="async" alt=""><h3>Vaqueros Levi&#x27;s 501 vintage<span class="r">$20–$90</span></h3></div><table class="tiers" aria-label="Vaqueros Levi&#x27;s 501 vintage"><tr><td>Vintage / hecho en EE. UU.</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:100%'></i></span>$60–$90</td></tr><tr><td>Par actual en buen estado</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:61%'></i></span>$35–$55</td></tr><tr><td>Usado / con defectos</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:33%'></i></span>$20–$30</td></tr></table><a class="more" href="/es/worth/levis-501-vintage">Ver la guía →</a></div><div class="find"><div class="find-top"><img src="/finds/stone-island-hoodie-thumb.webp" width="64" height="64" loading="lazy" decoding="async" alt=""><h3>Sudadera con capucha Stone Island<span class="r">$70–$220</span></h3></div><table class="tiers" aria-label="Sudadera con capucha Stone Island"><tr><td>Como nueva / con insignia y etiquetas</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:100%'></i></span>$160–$220</td></tr><tr><td>Bueno</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:68%'></i></span>$110–$150</td></tr><tr><td>Usada / desteñida</td><td class='val'><span class='bar' aria-hidden='true'><i style='width:45%'></i></span>$70–$100</td></tr></table><a class="more" href="/es/worth/stone-island-hoodie">Ver la guía →</a></div></div>
+<p class="disclaimer">Precios de segunda mano habituales en Estados Unidos, en dólares, como la app muestra sus estimaciones; en la app, una línea bajo el rango lo convierte a la moneda de tu teléfono. Son referencias, no tasaciones.</p>
+<p class="credits">Fotos (recortadas): Bolso de piel Coach: <a href="https://commons.wikimedia.org/wiki/File:Coach_-_The_Borough_Bag_in_Retro_Glove_Tan_Leather.JPG" target="_blank" rel="noopener">Kristiane Cyrus</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener license">CC BY-SA 3.0</a> · Vaqueros Levi&#x27;s 501 vintage: <a href="https://commons.wikimedia.org/wiki/File:Levi%27s_501.jpg" target="_blank" rel="noopener">Köttbulleledaren</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener license">CC BY-SA 4.0</a></p>
+<h2>Las cuentas de las comisiones, en la tienda</h2>
+<p>Escribe lo que pide la tienda. Thrift Flip resta la comisión de la plataforma y tu envío de la estimación de reventa, y te da tu beneficio neto y el precio máximo para alcanzar tu objetivo.</p>
+<p>En Vinted, un particular no paga comisión por vender: la protección al comprador la paga el comprador. Solo quedan por restar lo que pagaste y el envío.</p>
+<p><a href="/thrift-flip-calculator" hreflang="en">Probar la calculadora Thrift Flip (en inglés)</a></p>
+<h2>Todo lo que necesitas para revender</h2>
+<div class="feats"><div><h3>Un rango, no una cifra al azar</h3><p>Cada escaneo da un rango de reventa y un nivel de confianza que muestra cuánto respalda la foto la estimación.</p></div><div><h3>Anuncios listos para publicar</h3><p>Con Pro, un toque basta para tener un título y una descripción en el tono de la plataforma que elijas, como Vinted.</p></div><div><h3>Tus hallazgos</h3><p>Cada escaneo se guarda en tu teléfono: busca, ordena por valor y sigue el valor total de lo que has encontrado.</p></div><div><h3>Todo lo de segunda mano</h3><p>Ropa, calzado, bolsos, menaje, electrónica, muebles, coleccionables: si está en una tienda de segunda mano, puedes escanearlo.</p></div></div>
+<h2>Empieza gratis</h2>
+<div class="plans"><div><h3>Gratis</h3><ul><li>1 escaneo gratis al día, para siempre</li><li>El rango y el nivel de confianza</li><li>El veredicto de Thrift Flip</li><li>Todo tu historial de escaneos</li></ul></div><div class="pro"><h3>Pro</h3><ul><li>Escaneos ilimitados (uso razonable)</li><li>Anuncios redactados por IA</li><li>Modo Lote: escanea artículo tras artículo, con un total</li><li>«Por qué este precio»: cuatro referencias de precio</li><li>Suscripción mensual o anual, con prueba gratis en la anual</li></ul></div></div>
+<p class="disclaimer">El App Store te muestra el precio en tu moneda antes de suscribirte, igual que la duración de la prueba.</p>
+<h2>Preguntas frecuentes</h2>
+<details><summary>¿Qué es SnapWorth?</summary><p>Una app para iPhone que estima por cuánto se revende un artículo de segunda mano. Haces una foto y te da un rango de precio con un nivel de confianza, además de un anuncio listo para la plataforma donde vendes.</p></details><details><summary>¿Son precisas las estimaciones?</summary><p>Cada escaneo da un rango y un nivel de confianza, basados en lo que la IA sabe de los precios de reventa habituales: no son ventas registradas en directo ni una tasación. Una foto nítida de la etiqueta y el logo ayuda mucho. Tómalo como una primera opinión rápida en la tienda.</p></details><details><summary>¿Por qué los precios están en dólares?</summary><p>La estimación está en dólares estadounidenses, sea cual sea tu región. En la app, una línea bajo el rango lo convierte a la moneda de tu teléfono, indicando que es una conversión.</p></details><details><summary>¿De verdad es gratis?</summary><p>Sí: un escaneo gratis al día, para siempre, sin cuenta ni tarjeta. Pro quita el límite diario y añade los anuncios redactados por IA.</p></details><details><summary>¿Se guardan mis fotos?</summary><p>No. Las fotos se procesan en tiempo real y nunca se guardan en nuestros servidores, y no hay ninguna cuenta a la que asociarlas. Tu historial se queda en tu teléfono.</p></details><details><summary>¿Hay versión para Android?</summary><p>Todavía no: SnapWorth solo está disponible para iPhone.</p></details>
+<h2>Valores de reventa de artículos populares</h2>
+<p>Guías gratuitas: precios habituales según el estado, qué influye en el precio y dónde vender.</p>
+<div class="grid"><a href="/es/worth/levis-501-vintage">Vaqueros Levi&#x27;s 501 vintage <span>$20–$90</span></a><a href="/es/worth/north-face-nuptse-700">The North Face Nuptse 700 <span>$80–$200</span></a><a href="/es/worth/coach-leather-handbag">Bolso de piel Coach <span>$40–$150</span></a><a href="/es/worth/air-jordan-1">Air Jordan 1 <span>$40–$160</span></a><a href="/es/worth/adidas-samba">Adidas Samba <span>$25–$80</span></a><a href="/es/worth/le-creuset-dutch-oven">Cocotte Le Creuset <span>$70–$250</span></a><a href="/es/worth/dr-martens-1460-boots">Botas Dr. Martens 1460 <span>$40–$110</span></a><a href="/es/worth/kitchenaid-stand-mixer">Robot de cocina KitchenAid <span>$120–$300</span></a></div>
+<p><a href="/es/worth" style="color:var(--terra-text);font-weight:700">Ver todos los valores de reventa →</a></p>
+<div class="cta"><h3>Escanea tu próximo hallazgo</h3><p>Un escaneo gratis al día, sin cuenta. La app está en español.</p><a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=home_es&amp;mt=8">Descarga SnapWorth gratis</a></div>
+</div></main>
+<footer class="site"><div class="wrap">
+<a href="/es/worth">Valores de reventa</a><a href="/support">Support</a>
+<a href="https://api.snapworth.eu/privacy">Privacidad</a>
+<p class="langs" style="margin-top:10px"><a href="/" lang="en" hreflang="en" style="display:inline;margin-right:0">English</a> · <a href="/de" lang="de" hreflang="de" style="display:inline;margin-right:0">Deutsch</a> · <strong lang="es">Español</strong> · <a href="/ro" lang="ro" hreflang="ro" style="display:inline;margin-right:0">Română</a> · <a href="/fr" lang="fr" hreflang="fr" style="display:inline;margin-right:0">Français</a> · <a href="/it" lang="it" hreflang="it" style="display:inline;margin-right:0">Italiano</a></p>
+<div style="margin-top:12px">© 2026 SnapWorth</div>
+</div></footer>
+<div class="mbar-space"></div><div class="mbar"><span class="mbar-txt"><strong>SnapWorth</strong><span>Gratis · 1 escaneo al día · iPhone</span></span><a href="https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&amp;ct=home_es&amp;mt=8">Descargar la app</a></div>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="apps.apple.com"]');var m=a&&/[?&]ct=([a-z0-9_-]+)/.exec(a.href);if(m&&navigator.sendBeacon)navigator.sendBeacon("https://api.snapworth.eu/events/web-click",m[1]);},true);</script>
+</body></html>

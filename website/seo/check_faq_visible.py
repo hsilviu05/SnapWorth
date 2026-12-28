@@ -27,6 +27,8 @@ WEBSITE = pathlib.Path(__file__).resolve().parent.parent
 ROOT = WEBSITE / "worth"
 # The translated guides (build_worth_i18n.py) carry the same FAQPage markup.
 DIRS = [ROOT, *(WEBSITE / lang / "worth" for lang in ("de", "es", "ro", "fr", "it"))]
+# The marketplace fee pages (build_fees.py) carry FAQPage markup too.
+DIRS.append(WEBSITE / "fees")
 # The topic pages (build_topics.py) sit at the top level, so they are named.
 TOPICS = ["resale-value.html", "what-is-it-worth.html", "thrift-flip-calculator.html"]
 LD_JSON = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)

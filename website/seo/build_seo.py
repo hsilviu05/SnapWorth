@@ -13,6 +13,7 @@ import html, pathlib, datetime, re, subprocess, sys
 from campaigns import MissingProviderToken, app_store, smart_banner
 import build_fees
 import build_topics
+import build_home_i18n
 import build_worth_i18n
 import guide_hub
 import guide_sections
@@ -994,22 +995,9 @@ def sections_html(item):
     rank at 20-48 for "how much is my coach purse worth" and its variants,
     which want models, dating and where to sell. Each section is an h2 with
     paragraphs, then an optional list, then an optional table whose first row
-    is its header. The translations don't carry them.
+    is its header. Translations carry theirs from worth_locales.sections_<lang>.
     """
-    e = html.escape
-    out = []
-    for sec in item.get("sections") or guide_sections.SECTIONS.get(item["slug"], []):
-        part = [f"<h2>{e(sec['h2'])}</h2>"]
-        part += [f"<p>{e(para)}</p>" for para in sec.get("paras", [])]
-        if sec.get("bullets"):
-            part.append("<ul>" + "".join(f"<li>{e(b)}</li>" for b in sec["bullets"]) + "</ul>")
-        if sec.get("table"):
-            head, *body = sec["table"]
-            part.append(f"<table class='sec'><thead><tr><th>{e(head[0])}</th><th style=\"text-align:right\">{e(head[1])}</th></tr></thead><tbody>"
-                        + "".join(f"<tr><td>{e(a)}</td><td class='val'>{e(b)}</td></tr>" for a, b in body)
-                        + "</tbody></table>")
-        out.append("\n".join(part))
-    return "\n\n".join(out) + ("\n" if out else "")
+    return build_worth_i18n.sections_html(item.get("sections") or guide_sections.SECTIONS.get(item["slug"], []))
 
 def prices_html(item):
     """What a deepened guide's ranges describe and what they rest on, as its own section.
@@ -1391,6 +1379,8 @@ def build():
     # The guides in German, Spanish and Romanian: same figures, translated words.
     pages += build_worth_i18n.build(ITEMS, condition_bounds, STYLE, ANALYTICS, YEAR,
                                     photo_credits(), PRICE_BASIS)
+    # The homepage in the same five languages (/de, /es, /ro, /fr, /it).
+    pages += build_home_i18n.build(ITEMS, condition_bounds, STYLE, ANALYTICS, YEAR, photo_credits())
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, path in pages:

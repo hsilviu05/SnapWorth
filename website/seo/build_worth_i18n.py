@@ -45,6 +45,39 @@ def locale(lang: str):
     return importlib.import_module(f"worth_locales.{lang}")
 
 
+def deep(lang: str):
+    """A locale's long-form guide sections and extra FAQs, or None before it has any.
+
+    `worth_locales/sections_<lang>.py` holds SECTIONS[slug] and FAQS[slug] in
+    guide_sections' shapes, translated from the English guide and with "where
+    to sell" written for that country's marketplaces. A guide without them
+    stays the short translated page.
+    """
+    try:
+        return importlib.import_module(f"worth_locales.sections_{lang}")
+    except ModuleNotFoundError:
+        return None
+
+
+def sections_html(sections) -> str:
+    """Long-form sections: each an h2 with paragraphs, an optional list, then an
+    optional two-column table whose first row is its header."""
+    e = html.escape
+    out = []
+    for sec in sections:
+        part = [f"<h2>{e(sec['h2'])}</h2>"]
+        part += [f"<p>{e(para)}</p>" for para in sec.get("paras", [])]
+        if sec.get("bullets"):
+            part.append("<ul>" + "".join(f"<li>{e(b)}</li>" for b in sec["bullets"]) + "</ul>")
+        if sec.get("table"):
+            head, *body = sec["table"]
+            part.append(f"<table class='sec'><thead><tr><th>{e(head[0])}</th><th style=\"text-align:right\">{e(head[1])}</th></tr></thead><tbody>"
+                        + "".join(f"<tr><td>{e(a)}</td><td class='val'>{e(b)}</td></tr>" for a, b in body)
+                        + "</tbody></table>")
+        out.append("\n".join(part))
+    return "\n\n".join(out) + ("\n" if out else "")
+
+
 def alternates(path: str) -> str:
     """hreflang links for a /worth page: English plus every locale, and x-default.
 
@@ -112,7 +145,7 @@ def guide_title(loc, t, rng):
 def header(loc, ct):
     c = loc.CHROME
     return (f'<header class="site"><div class="wrap">'
-            f'<a class="logo" href="/"><img src="/logo-84.webp" width="28" height="28" alt="">SnapWorth</a>'
+            f'<a class="logo" href="/{loc.LANG}"><img src="/logo-84.webp" width="28" height="28" alt="">SnapWorth</a>'
             f'<a class="nav-cta" href="{html.escape(app_store(ct))}">{html.escape(c["get_app"])}</a>'
             f'</div></header>')
 
@@ -120,7 +153,7 @@ def header(loc, ct):
 def footer(loc, path, year):
     c = loc.CHROME
     return ('<footer class="site"><div class="wrap">'
-            f'<a href="/">{html.escape(c["home"])}</a>'
+            f'<a href="/{loc.LANG}">{html.escape(c["home"])}</a>'
             f'<a href="/{loc.LANG}/worth">{html.escape(c["hub"])}</a>'
             f'<a href="/support">Support</a>'
             f'<a href="https://api.snapworth.eu/privacy">{html.escape(c["privacy"])}</a>'
@@ -257,7 +290,9 @@ def page_html(loc, item, related, bounds, style, analytics, year, price_basis):
     rows = tier_rows([(label, v) for label, (_, v) in zip(t["conditions"], item["conditions"])])
     factors = "".join(f"<li>{e(f)}</li>" for f in t["factors"])
     plats = "".join(f"<li>{e(p)}</li>" for p in platforms(item, loc))
-    faqs = t["faqs"]
+    extra = deep(loc.LANG)
+    faqs = list(t["faqs"]) + (extra.FAQS.get(item["slug"], []) if extra else [])
+    long_form = sections_html(extra.SECTIONS.get(item["slug"], [])) if extra else ""
     faqs_html = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faqs)
     related_html = "".join(
         f'<a href="/{loc.LANG}/worth/{r["slug"]}">{e(loc.ITEMS[r["slug"]]["name"])} '
@@ -268,7 +303,7 @@ def page_html(loc, item, related, bounds, style, analytics, year, price_basis):
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
             for q, a in faqs]},
         {"@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": c["home"], "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 1, "name": c["home"], "item": f"{SITE}/{loc.LANG}"},
             {"@type": "ListItem", "position": 2, "name": c["hub"], "item": f"{SITE}/{loc.LANG}/worth"},
             {"@type": "ListItem", "position": 3, "name": t["name"], "item": url}]},
     ]}
@@ -276,7 +311,7 @@ def page_html(loc, item, related, bounds, style, analytics, year, price_basis):
     return head(loc, title, desc, url, path, "article", ld, style + GUIDE_STYLE) + f"""
 {header(loc, ct)}
 <main><div class="wrap">
-<nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/">{e(c['home'])}</a> › <a href="/{loc.LANG}/worth">{e(c['hub'])}</a> › {e(t['name'])}</nav>
+<nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/{loc.LANG}">{e(c['home'])}</a> › <a href="/{loc.LANG}/worth">{e(c['hub'])}</a> › {e(t['name'])}</nav>
 {hero(f"<h1>{e(t['h1'])}</h1><p class='lede'>{e(t['intro'])}</p>" + price_card(c['by_condition'], money(low, high), ct, c['quick_cta'], c))}
 
 <h2>{e(c['by_condition'])}</h2>
@@ -290,6 +325,7 @@ def page_html(loc, item, related, bounds, style, analytics, year, price_basis):
 <h2>{e(c['platforms_h'])}</h2>
 <ul>{plats}</ul>
 
+{long_form}
 {cta(loc, ct)}
 
 <h2>{e(c['faq_h'])}</h2>
@@ -314,7 +350,7 @@ def hub_html(loc, items, bounds, style, analytics, year, photos):
     blocks = guide_hub.cards(items, loc.CATEGORIES, names, prices, f"/{loc.LANG}/worth", photos)
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": c["home"], "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 1, "name": c["home"], "item": f"{SITE}/{loc.LANG}"},
             {"@type": "ListItem", "position": 2, "name": c["hub"], "item": url}]},
         {"@type": "ItemList", "name": c["hub"], "numberOfItems": len(items), "itemListElement": [
             {"@type": "ListItem", "position": n, "name": loc.ITEMS[it["slug"]]["name"],
@@ -323,7 +359,7 @@ def hub_html(loc, items, bounds, style, analytics, year, photos):
     return head(loc, c["hub_title"], c["hub_desc"], url, "/worth", "website", ld, style + guide_hub.STYLE).replace("</head>", guide_hub.NOSCRIPT + "</head>") + f"""
 {header(loc, ct)}
 <main><div class="wrap">
-<nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/">{e(c['home'])}</a> › {e(c['hub'])}</nav>
+<nav class="crumbs" aria-label="{e(c['breadcrumb'])}"><a href="/{loc.LANG}">{e(c['home'])}</a> › {e(c['hub'])}</nav>
 <h1>{e(c['hub_h1'])}</h1>
 <p class="lede">{e(c['hub_lede'])}</p>
 <p class="disclaimer">{e(c['disclaimer'])}</p>

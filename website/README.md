@@ -311,6 +311,11 @@ has no link on its page. Change a row and the page together.
 | `worth_fr_maison-margiela-replica-sneakers` | `fr/worth/maison-margiela-replica-sneakers.html` | /fr/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_fr_stone-island-hoodie` | `fr/worth/stone-island-hoodie.html` | /fr/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_it_hub` | `it/worth/index.html` | /it/worth hub: top bar, phone bar and closing CTA |
+| `home_de` | `de/index.html` | /de homepage: top bar, hero button, closing CTA and phone bar |
+| `home_es` | `es/index.html` | /es homepage: top bar, hero button, closing CTA and phone bar |
+| `home_ro` | `ro/index.html` | /ro homepage: top bar, hero button, closing CTA and phone bar |
+| `home_fr` | `fr/index.html` | /fr homepage: top bar, hero button, closing CTA and phone bar |
+| `home_it` | `it/index.html` | /it homepage: top bar, hero button, closing CTA and phone bar |
 | `worth_it_patagonia-better-sweater` | `it/worth/patagonia-better-sweater.html` | /it/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_it_north-face-nuptse-700` | `it/worth/north-face-nuptse-700.html` | /it/worth guide: top bar, button under the range, phone bar and closing CTA |
 | `worth_it_levis-501-vintage` | `it/worth/levis-501-vintage.html` | /it/worth guide: top bar, button under the range, phone bar and closing CTA |
