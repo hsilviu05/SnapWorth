@@ -273,6 +273,16 @@ enum AnalyticsEvent {
     /// (1.13, `TrialChecklist`). `tried` is how many of the three steps were
     /// already done, so opens can be read against what they led to.
     case trialChecklistOpened(tried: Int)
+    /// StoreKit first reported a free trial with auto-renew off, once per
+    /// trial (`TrialActivation.noteAutoRenew`). `hours_left` is a bucket of
+    /// the time the trial had left then (`TrialActivation.hoursLeftBucket`).
+    case trialAutoRenewOffSeen(hoursLeft: String)
+    /// "Keep Pro" in the trial sheet, which opens Apple's subscription
+    /// settings. `auto` says whether the sheet had opened by itself
+    /// (`TrialEnding.isAutoPresentDue`) rather than from the capsule.
+    case keepProTapped(auto: Bool)
+    /// A re-read found auto-renew back on for a trial that had it off.
+    case trialAutoRenewBackOn
 
     // ── Experiments ──────────────────────────────────────────────────
     /// A token put this device in an arm of the paywall-after-the-first-
@@ -403,6 +413,9 @@ enum AnalyticsEvent {
         case .proWelcomeShown:      return "pro_welcome_shown"
         case .trialActivationStep:  return "trial_activation_step"
         case .trialChecklistOpened: return "trial_checklist_opened"
+        case .trialAutoRenewOffSeen: return "trial_autorenew_off_seen"
+        case .keepProTapped:        return "keep_pro_tapped"
+        case .trialAutoRenewBackOn: return "trial_autorenew_back_on"
         case .afterFirstResultArmAssigned: return "after_first_result_arm_assigned"
         case .persistentStoreFallback: return "persistent_store_fallback"
         case .certificatePinMismatch: return "certificate_pin_mismatch"
@@ -445,6 +458,10 @@ enum AnalyticsEvent {
             return ["step": step.rawValue]
         case let .trialChecklistOpened(tried):
             return ["tried": String(tried)]
+        case let .trialAutoRenewOffSeen(hoursLeft):
+            return ["hours_left": hoursLeft]
+        case let .keepProTapped(auto):
+            return ["auto": String(auto)]
         case let .dailyGuessPlayed(verdict, streak):
             return ["verdict": verdict, "streak": streak]
         // `default_plan` (#220): which plan the paywall preselected, so each
@@ -768,6 +785,70 @@ enum TrialActivation {
             defaults.set(startDate, forKey: trialStartKey)
         } else {
             defaults.removeObject(forKey: trialStartKey)
+        }
+        if endDate == nil {
+            defaults.removeObject(forKey: willAutoRenewKey)
+            defaults.removeObject(forKey: willAutoRenewTrialKey)
+        }
+    }
+
+    /// Whether the trial will renew into a paid subscription, as StoreKit
+    /// last said (`StoreKitPurchaseService.trialWillAutoRenew`), and the end
+    /// date of the trial it was said for. Cleared with the end date, and
+    /// never read for another trial.
+    static let willAutoRenewKey = "trial_activation_will_auto_renew"
+    static let willAutoRenewTrialKey = "trial_activation_will_auto_renew_for"
+    /// The end date of the trial `trial_autorenew_off_seen` was sent for, so
+    /// it is sent once per trial and again for a later one.
+    static let autoRenewOffSeenKey = "trial_activation_autorenew_off_seen_for"
+
+    /// What StoreKit last said about the stored trial's renewal, or nil.
+    static func willAutoRenew(defaults: UserDefaults = .standard) -> Bool? {
+        guard let end = defaults.object(forKey: trialEndKey) as? Date,
+              defaults.object(forKey: willAutoRenewTrialKey) as? Date == end
+        else { return nil }
+        return defaults.object(forKey: willAutoRenewKey) as? Bool
+    }
+
+    /// Stores the trial's renewal setting, after `noteTrial` on the same
+    /// refresh, and returns the event that reading should send, if any:
+    /// `trial_autorenew_off_seen` the first time a trial is seen with it off,
+    /// `trial_autorenew_back_on` when it was off and is on again.
+    ///
+    /// A nil — StoreKit had no verified answer this time, which offline it
+    /// may not — keeps the last answer for the same trial rather than
+    /// dropping the capsule and the sheet until the next good read. With no
+    /// trial there is nothing to keep it for.
+    ///
+    /// Pure apart from `defaults`, for the tests.
+    @discardableResult
+    static func noteAutoRenew(_ willAutoRenew: Bool?, now: Date = Date(),
+                              defaults: UserDefaults = .standard) -> AnalyticsEvent? {
+        guard let end = defaults.object(forKey: trialEndKey) as? Date else {
+            defaults.removeObject(forKey: willAutoRenewKey)
+            defaults.removeObject(forKey: willAutoRenewTrialKey)
+            return nil
+        }
+        guard let willAutoRenew else { return nil }
+        let previous = Self.willAutoRenew(defaults: defaults)
+        defaults.set(willAutoRenew, forKey: willAutoRenewKey)
+        defaults.set(end, forKey: willAutoRenewTrialKey)
+        if willAutoRenew {
+            return previous == false ? .trialAutoRenewBackOn : nil
+        }
+        guard defaults.object(forKey: autoRenewOffSeenKey) as? Date != end else { return nil }
+        defaults.set(end, forKey: autoRenewOffSeenKey)
+        return .trialAutoRenewOffSeen(hoursLeft: hoursLeftBucket(end.timeIntervalSince(now)))
+    }
+
+    /// Coarse, so the event says how early in the trial it was turned off
+    /// and no more: within the first day of a 7-day trial is `4d_plus`.
+    static func hoursLeftBucket(_ remaining: TimeInterval) -> String {
+        switch remaining / 3600 {
+        case ..<24:  return "under_24h"
+        case ..<48:  return "24_48h"
+        case ..<96:  return "2_4d"
+        default:     return "4d_plus"
         }
     }
 

@@ -24217,6 +24217,108 @@
         }
       }
     },
+    "Auto-renew is off, so you won't be charged." : {
+      "comment" : "Trial ending (1.13, TrialEnding in TrialChecklist.swift): shown on the Scan tab during a free trial whose auto-renew the user has turned off in Apple's settings. Pro stays until the trial ends and nothing is charged. Must state facts only: no countdown, urgency, price or discount. Line under the sheet's headline. 'Auto-renew' as Apple's subscription settings call it in each language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatické obnovení je vypnuté, takže se ti nic nestrhne."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisk fornyelse er slået fra, så du bliver ikke opkrævet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die automatische Verlängerung ist aus, dir wird also nichts berechnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-renew is off, so you won't be charged."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La renovación automática está desactivada, así que no se te cobrará nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le renouvellement automatique est désactivé : rien ne te sera facturé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il rinnovo automatico è disattivato, quindi non ti verrà addebitato nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動更新はオフなので、料金は請求されません。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatische verlenging staat uit, dus je betaalt niets."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatyczne odnawianie jest wyłączone, więc nic nie zostanie pobrane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A renovação automática está desativada, então nada será cobrado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A renovação automática está desativada, por isso nada te será cobrado."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reînnoirea automată e dezactivată, așa că nu vei plăti nimic."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatické obnovenie je vypnuté, takže sa ti nič nestrhne."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisk förnyelse är av, så du debiteras inte."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动续期已关闭，因此不会扣费。"
+          }
+        }
+      }
+    },
     "Avg ROI" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -29698,6 +29800,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从照片图库中选择这张照片"
+          }
+        }
+      }
+    },
+    "Choose yearly or monthly in your Apple subscription settings." : {
+      "comment" : "Trial ending (1.13, TrialEnding in TrialChecklist.swift): shown on the Scan tab during a free trial whose auto-renew the user has turned off in Apple's settings. Pro stays until the trial ends and nothing is charged. Must state facts only: no countdown, urgency, price or discount. Small line under the \"Keep Pro\" button: Apple's settings list both plans (yearly, monthly) to pick from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roční nebo měsíční vyber v nastavení předplatného Apple."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg årligt eller månedligt i dine Apple-abonnementsindstillinger."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle jährlich oder monatlich in deinen Apple-Abo-Einstellungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose yearly or monthly in your Apple subscription settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige anual o mensual en los ajustes de suscripciones de Apple."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis annuel ou mensuel dans les réglages d'abonnement Apple."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli annuale o mensile nelle impostazioni degli abbonamenti Apple."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年額か月額かは、Appleのサブスクリプション設定で選べます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies jaarlijks of maandelijks in je Apple-abonnementsinstellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz plan roczny lub miesięczny w ustawieniach subskrypcji Apple."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha anual ou mensal nos ajustes de assinaturas da Apple."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolhe anual ou mensal nas definições de subscrições da Apple."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alege anual sau lunar în setările abonamentelor Apple."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ročné alebo mesačné si vyber v nastaveniach predplatného Apple."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj årsvis eller månadsvis i dina Apple-prenumerationsinställningar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可在 Apple 订阅设置中选择按年或按月。"
           }
         }
       }
@@ -55539,6 +55743,108 @@
         }
       }
     },
+    "Keep Pro" : {
+      "comment" : "Trial ending (1.13, TrialEnding in TrialChecklist.swift): shown on the Scan tab during a free trial whose auto-renew the user has turned off in Apple's settings. Pro stays until the trial ends and nothing is charged. Must state facts only: no countdown, urgency, price or discount. The sheet's main button. It opens Apple's own subscription settings, where the user can turn renewal back on and pick a plan; it does not buy anything by itself.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponechat Pro"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behold Pro"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro behalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Pro"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener Pro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder Pro"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantieni Pro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proを続ける"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro houden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj Pro"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter o Pro"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter o Pro"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Păstrează Pro"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponechať Pro"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behåll Pro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留 Pro"
+          }
+        }
+      }
+    },
     "Keep asking with Pro" : {
       "comment" : "Button under Tag's free preview answer; opens the paywall.",
       "extractionState" : "manual",
@@ -70925,6 +71231,108 @@
         }
       }
     },
+    "Opens your Apple subscription settings" : {
+      "comment" : "Trial ending (1.13, TrialEnding in TrialChecklist.swift): shown on the Scan tab during a free trial whose auto-renew the user has turned off in Apple's settings. Pro stays until the trial ends and nothing is charged. Must state facts only: no countdown, urgency, price or discount. VoiceOver hint on the \"Keep Pro\" button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře nastavení předplatného Apple"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbner dine Apple-abonnementsindstillinger"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet deine Apple-Abo-Einstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens your Apple subscription settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre los ajustes de suscripciones de Apple"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre les réglages d'abonnement Apple"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre le impostazioni degli abbonamenti Apple"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appleのサブスクリプション設定を開きます"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent je Apple-abonnementsinstellingen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera ustawienia subskrypcji Apple"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre os ajustes de assinaturas da Apple"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre as definições de subscrições da Apple"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deschide setările abonamentelor Apple"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvorí nastavenia predplatného Apple"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppnar dina Apple-prenumerationsinställningar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Apple 订阅设置"
+          }
+        }
+      }
+    },
     "Optional. A label photo helps pin down the exact model and size, and a flaw photo helps grade the condition." : {
       "comment" : "Tray explanation",
       "extractionState" : "manual",
@@ -75199,6 +75607,210 @@
         }
       }
     },
+    "Pro stays on until %@" : {
+      "comment" : "Trial ending (1.13, TrialEnding in TrialChecklist.swift): shown on the Scan tab during a free trial whose auto-renew the user has turned off in Apple's settings. Pro stays until the trial ends and nothing is charged. Must state facts only: no countdown, urgency, price or discount. Headline of the sheet. %@ is the trial's end, a date and time formatted by the system (e.g. 'Jan 4, 2027 at 6:40 PM'), as in \"Your free trial ends %@.\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro ti zůstane do %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro er slået til indtil %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro bleibt bis %@ aktiv"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro stays on until %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro sigue activo hasta el %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro reste actif jusqu'au %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro resta attivo fino al %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proは%@まで使えます"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro blijft aan tot %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro działa do %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pro continua ativo até %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pro continua ativo até %@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro rămâne activ până pe %@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro ti zostane do %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro är på till %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 将保持开启至 %@"
+          }
+        }
+      }
+    },
+    "Pro trial ends %@, auto-renew is off" : {
+      "comment" : "Trial ending (1.13, TrialEnding in TrialChecklist.swift): shown on the Scan tab during a free trial whose auto-renew the user has turned off in Apple's settings. Pro stays until the trial ends and nothing is charged. Must state facts only: no countdown, urgency, price or discount. VoiceOver label for that capsule. %@ is the trial's end, a long date and time formatted by the system (e.g. 'January 4, 2027 at 6:40 PM').",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkušební verze Pro končí %@, automatické obnovení je vypnuté"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-prøveperioden slutter %@, automatisk fornyelse er slået fra"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-Testphase endet am %@, automatische Verlängerung ist aus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro trial ends %@, auto-renew is off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prueba Pro termina el %@, la renovación automática está desactivada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'essai Pro se termine le %@, le renouvellement automatique est désactivé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prova Pro termina il %@, il rinnovo automatico è disattivato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proトライアルは%@に終了します。自動更新はオフです"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-proefperiode eindigt op %@, automatische verlenging staat uit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okres próbny Pro kończy się %@, automatyczne odnawianie jest wyłączone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teste Pro termina em %@, a renovação automática está desativada"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A experiência Pro termina a %@, a renovação automática está desativada"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perioada de probă Pro se încheie pe %@, reînnoirea automată e dezactivată"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skúšobná verzia Pro končí %@, automatické obnovenie je vypnuté"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro-provperioden slutar %@, automatisk förnyelse är av"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 试用将于 %@ 结束，自动续期已关闭"
+          }
+        }
+      }
+    },
     "Pro trial · %lld of %lld tried" : {
       "comment" : "Trial checklist (1.13, TrialChecklist.swift): the three features the \"You're in\" screen suggests, kept on the Scan tab during a free trial. Small capsule over the camera. First number: how many of the three suggested features the user has tried; second: the total (3). Keep it short; \"·\" is a separator.",
       "extractionState" : "manual",
@@ -75399,6 +76011,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pro 试用，已试 %1$lld 项，共 %2$lld 项"
+          }
+        }
+      }
+    },
+    "Pro until %@" : {
+      "comment" : "Trial ending (1.13, TrialEnding in TrialChecklist.swift): shown on the Scan tab during a free trial whose auto-renew the user has turned off in Apple's settings. Pro stays until the trial ends and nothing is charged. Must state facts only: no countdown, urgency, price or discount. Small capsule over the camera, in place of \"Pro trial · %lld of %lld tried\". %@ is when the trial ends, formatted by the system: an abbreviated weekday ('Mon') within the week, an abbreviated date ('Jan 5') from a week out, or a time ('6:40 PM') on the last day. Keep it short.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro do %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro til %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro bis %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro until %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro hasta %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro jusqu'à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro fino a %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@までPro"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro tot %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro do %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro até %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro até %@"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro până %@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro do %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro till %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 有效至 %@"
           }
         }
       }
@@ -91249,6 +91963,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示本周大家扫描了什么"
+          }
+        }
+      }
+    },
+    "Shows when your trial ends" : {
+      "comment" : "Trial ending (1.13, TrialEnding in TrialChecklist.swift): shown on the Scan tab during a free trial whose auto-renew the user has turned off in Apple's settings. Pro stays until the trial ends and nothing is charged. Must state facts only: no countdown, urgency, price or discount. VoiceOver hint on that capsule: tapping it opens the sheet below.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukáže, kdy končí zkušební verze"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser, hvornår din prøveperiode slutter"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, wann deine Testphase endet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows when your trial ends"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra cuándo termina tu prueba"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche quand ton essai se termine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra quando termina la prova"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トライアルの終了日を表示します"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont wanneer je proefperiode eindigt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje, kiedy kończy się okres próbny"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra quando seu teste termina"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra quando termina a tua experiência"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arată când se încheie perioada de probă"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukáže, kedy končí skúšobná verzia"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visar när din provperiod slutar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示试用何时结束"
           }
         }
       }

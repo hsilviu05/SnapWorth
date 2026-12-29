@@ -13612,3 +13612,232 @@ final class TrialChecklistTests: XCTestCase {
         XCTAssertEqual(event.parameters, ["tried": "1"])
     }
 }
+
+// MARK: - Trial ending with auto-renew off (1.13)
+
+final class TrialEndingTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)  // Fri 15 Jan 2027, 08:00 UTC
+
+    private var utc: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar
+    }
+
+    private let posix = Locale(identifier: "en_US_POSIX")
+
+    private func withDefaults(_ body: (UserDefaults) throws -> Void) throws {
+        let name = "TrialEndingTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        try body(defaults)
+    }
+
+    /// Only "off" changes the capsule: on is the ordinary trial, and an
+    /// unknown says nothing it cannot stand behind.
+    func test_theCapsuleChangesOnlyWithAutoRenewOff() throws {
+        try withDefaults { defaults in
+            let end = now.addingTimeInterval(3 * 86_400)
+            XCTAssertNil(TrialEnding.current(now: now, defaults: defaults), "no trial")
+
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            XCTAssertNil(TrialEnding.current(now: now, defaults: defaults), "unknown")
+            TrialActivation.noteAutoRenew(true, now: now, defaults: defaults)
+            XCTAssertNil(TrialEnding.current(now: now, defaults: defaults), "on")
+            XCTAssertNotNil(TrialChecklist.current(now: now, defaults: defaults),
+                            "with it on, the checklist's capsule as before")
+
+            TrialActivation.noteAutoRenew(false, now: now, defaults: defaults)
+            XCTAssertEqual(TrialEnding.current(now: now, defaults: defaults),
+                           TrialEnding(trialEnd: end))
+            XCTAssertNil(TrialEnding.current(now: end, defaults: defaults), "over")
+
+            TrialActivation.noteAutoRenew(nil, now: now, defaults: defaults)
+            XCTAssertNotNil(TrialEnding.current(now: now, defaults: defaults),
+                            "an unknown read keeps the last answer for this trial")
+
+            let later = end.addingTimeInterval(400 * 86_400)
+            TrialActivation.noteTrial(endDate: later, defaults: defaults)
+            XCTAssertNil(TrialEnding.current(now: later.addingTimeInterval(-86_400), defaults: defaults),
+                         "never another trial's")
+        }
+    }
+
+    /// Hiding the list or trying all three hides the checklist part only.
+    func test_offShowsWhetherTheListWasHiddenOrFinished() throws {
+        try withDefaults { defaults in
+            let end = now.addingTimeInterval(3 * 86_400)
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            TrialActivation.noteAutoRenew(false, now: now, defaults: defaults)
+            let list = try XCTUnwrap(TrialChecklist.current(now: now, defaults: defaults))
+            TrialChecklist.dismiss(list, defaults: defaults)
+            XCTAssertNil(TrialChecklist.current(now: now, defaults: defaults))
+            XCTAssertNotNil(TrialEnding.current(now: now, defaults: defaults), "hidden")
+
+            defaults.removeObject(forKey: TrialChecklist.dismissedKey)
+            for step in TrialActivation.Step.allCases {
+                _ = TrialActivation.record(step, now: now, defaults: defaults)
+            }
+            XCTAssertNil(TrialChecklist.current(now: now, defaults: defaults))
+            XCTAssertNotNil(TrialEnding.current(now: now, defaults: defaults), "all tried")
+        }
+    }
+
+    /// The time on the day, the weekday within the week, the date from seven
+    /// calendar days out — which day 0 of a 7-day trial is, and where a
+    /// weekday would read as today's.
+    func test_theCapsuleNamesTheEndByTimeWeekdayOrDate() {
+        func kind(_ hours: Double) -> TrialEnding.CapsuleDate {
+            TrialEnding(trialEnd: now.addingTimeInterval(hours * 3600)).capsuleDate(now: now, calendar: utc)
+        }
+        XCTAssertEqual(kind(10), .time)
+        XCTAssertEqual(kind(16), .weekday, "past midnight is tomorrow")
+        XCTAssertEqual(kind(48), .weekday)
+        XCTAssertEqual(kind(6 * 24), .weekday)
+        XCTAssertEqual(kind(7 * 24), .date, "same weekday as today")
+        XCTAssertEqual(kind(7 * 24 - 7), .date, "seven calendar days, under 7×24 hours")
+
+        // The date parts are compared with the same FormatStyle's output, not
+        // with literals: ICU's spacing and punctuation change between OS
+        // releases, and the assertion is about which part is shown.
+        let base = Date.FormatStyle(locale: posix, calendar: utc, timeZone: utc.timeZone)
+        let sunday = TrialEnding(trialEnd: now.addingTimeInterval(48 * 3600))
+        let title = sunday.capsuleTitle(now: now, calendar: utc, locale: posix)
+        XCTAssertTrue(title.hasPrefix("Pro until"), title)
+        XCTAssertTrue(title.hasSuffix(sunday.trialEnd.formatted(base.weekday(.abbreviated))), title)
+        let week = TrialEnding(trialEnd: now.addingTimeInterval(7 * 86_400))
+        let weekTitle = week.capsuleTitle(now: now, calendar: utc, locale: posix)
+        XCTAssertTrue(weekTitle.hasSuffix(week.trialEnd.formatted(base.month(.abbreviated).day())),
+                      weekTitle)
+        let today = TrialEnding(trialEnd: now.addingTimeInterval(10 * 3600))
+        let todayTitle = today.capsuleTitle(now: now, calendar: utc, locale: posix)
+        XCTAssertTrue(todayTitle.hasSuffix(today.trialEnd.formatted(base.hour().minute())), todayTitle)
+    }
+
+    func test_theSpokenLabelSaysAutoRenewIsOff() {
+        let ending = TrialEnding(trialEnd: now.addingTimeInterval(48 * 3600))
+        let long = Date.FormatStyle(date: .long, time: .shortened, locale: posix,
+                                    calendar: utc, timeZone: utc.timeZone)
+        let label = ending.spokenLabel(calendar: utc, locale: posix)
+        XCTAssertTrue(label.hasPrefix("Pro trial ends"), label)
+        XCTAssertTrue(label.contains(ending.trialEnd.formatted(long)), label)
+        XCTAssertTrue(label.hasSuffix(", auto-renew is off"), label)
+        let abbreviated = Date.FormatStyle(date: .abbreviated, time: .shortened, locale: posix,
+                                           calendar: utc, timeZone: utc.timeZone)
+        let headline = ending.headline(calendar: utc, locale: posix)
+        XCTAssertTrue(headline.hasPrefix("Pro stays on until"), headline)
+        XCTAssertTrue(headline.contains(ending.trialEnd.formatted(abbreviated)), headline)
+    }
+
+    /// Once per trial, within 48 hours of the end, only with it off.
+    func test_theSheetOpensByItselfOncePerTrialInTheLastTwoDays() throws {
+        try withDefaults { defaults in
+            let end = now.addingTimeInterval(72 * 3600)
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            TrialActivation.noteAutoRenew(false, now: now, defaults: defaults)
+            XCTAssertFalse(TrialEnding.isAutoPresentDue(now: now, defaults: defaults), "72h left")
+
+            let inWindow = end.addingTimeInterval(-48 * 3600)
+            XCTAssertTrue(TrialEnding.isAutoPresentDue(now: inWindow, defaults: defaults), "48h left")
+            XCTAssertTrue(TrialEnding.isAutoPresentDue(now: end.addingTimeInterval(-60), defaults: defaults))
+            XCTAssertFalse(TrialEnding.isAutoPresentDue(now: end, defaults: defaults), "over")
+
+            TrialActivation.noteAutoRenew(true, now: inWindow, defaults: defaults)
+            XCTAssertFalse(TrialEnding.isAutoPresentDue(now: inWindow, defaults: defaults), "on")
+            TrialActivation.noteAutoRenew(false, now: inWindow, defaults: defaults)
+
+            let ending = try XCTUnwrap(TrialEnding.current(now: inWindow, defaults: defaults))
+            TrialEnding.markAutoPresented(ending, defaults: defaults)
+            XCTAssertFalse(TrialEnding.isAutoPresentDue(now: inWindow, defaults: defaults), "shown")
+
+            let later = end.addingTimeInterval(400 * 86_400)
+            TrialActivation.noteTrial(endDate: later, defaults: defaults)
+            TrialActivation.noteAutoRenew(false, now: later, defaults: defaults)
+            XCTAssertTrue(TrialEnding.isAutoPresentDue(now: later.addingTimeInterval(-3600),
+                                                       defaults: defaults), "a later trial")
+        }
+    }
+
+    func test_theRenewalSettingIsStoredBesideTheTrialAndClearedWithIt() throws {
+        try withDefaults { defaults in
+            let end = now.addingTimeInterval(3 * 86_400)
+            TrialActivation.noteAutoRenew(false, now: now, defaults: defaults)
+            XCTAssertNil(defaults.object(forKey: TrialActivation.willAutoRenewKey), "no trial")
+
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            TrialActivation.noteAutoRenew(false, now: now, defaults: defaults)
+            XCTAssertEqual(TrialActivation.willAutoRenew(defaults: defaults), false)
+            TrialActivation.noteTrial(endDate: end, startDate: now, defaults: defaults)
+            XCTAssertEqual(TrialActivation.willAutoRenew(defaults: defaults), false,
+                           "the same trial re-noted keeps it")
+
+            TrialActivation.noteTrial(endDate: nil, defaults: defaults)
+            XCTAssertNil(defaults.object(forKey: TrialActivation.willAutoRenewKey))
+            XCTAssertNil(defaults.object(forKey: TrialActivation.willAutoRenewTrialKey))
+            XCTAssertNil(TrialActivation.willAutoRenew(defaults: defaults))
+        }
+    }
+
+    /// Off is reported once per trial; back on only after an off.
+    func test_theRenewalEvents() throws {
+        try withDefaults { defaults in
+            let end = now.addingTimeInterval(6.9 * 86_400)
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            XCTAssertNil(TrialActivation.noteAutoRenew(true, now: now, defaults: defaults),
+                         "on from the start is no change")
+
+            let off = try XCTUnwrap(TrialActivation.noteAutoRenew(false, now: now, defaults: defaults))
+            XCTAssertEqual(off.name, "trial_autorenew_off_seen")
+            XCTAssertEqual(off.parameters, ["hours_left": "4d_plus"])
+            XCTAssertNil(TrialActivation.noteAutoRenew(false, now: now, defaults: defaults), "once")
+            XCTAssertNil(TrialActivation.noteAutoRenew(nil, now: now, defaults: defaults))
+
+            // An unknown in between keeps the off, so this is still a flip.
+            let back = try XCTUnwrap(TrialActivation.noteAutoRenew(true, now: now, defaults: defaults))
+            XCTAssertEqual(back.name, "trial_autorenew_back_on")
+            XCTAssertEqual(back.parameters, [:])
+            XCTAssertNil(TrialActivation.noteAutoRenew(true, now: now, defaults: defaults))
+            XCTAssertNil(TrialActivation.noteAutoRenew(false, now: now, defaults: defaults),
+                         "off again in the same trial is not reported twice")
+        }
+    }
+
+    func test_theHoursLeftBuckets() {
+        XCTAssertEqual(TrialActivation.hoursLeftBucket(3600), "under_24h")
+        XCTAssertEqual(TrialActivation.hoursLeftBucket(24 * 3600), "24_48h")
+        XCTAssertEqual(TrialActivation.hoursLeftBucket(47 * 3600), "24_48h")
+        XCTAssertEqual(TrialActivation.hoursLeftBucket(48 * 3600), "2_4d")
+        XCTAssertEqual(TrialActivation.hoursLeftBucket(96 * 3600), "4d_plus")
+    }
+
+    func test_keepProCarriesWhetherTheSheetOpenedByItself() {
+        XCTAssertEqual(AnalyticsEvent.keepProTapped(auto: true).name, "keep_pro_tapped")
+        XCTAssertEqual(AnalyticsEvent.keepProTapped(auto: true).parameters, ["auto": "true"])
+        XCTAssertEqual(AnalyticsEvent.keepProTapped(auto: false).parameters, ["auto": "false"])
+    }
+
+    /// Source-inspected: where StoreKit's answer is read and stored, and how
+    /// the Scan tab keeps the sheet from landing on anything else.
+    func test_theWiring() throws {
+        let store = try source("SnapWorth/Services/Purchases/StoreKitPurchaseService.swift")
+        XCTAssertTrue(store.contains("TrialActivation.noteAutoRenew(willAutoRenew)"))
+        XCTAssertTrue(store.contains("Product.SubscriptionInfo.Status.updates"),
+                      "an auto-renew toggle makes no transaction")
+        XCTAssertTrue(store.contains("statusTransaction.originalID == transaction.originalID"))
+        let scan = try source("SnapWorth/Views/Scan/ScanView.swift")
+        XCTAssertTrue(scan.contains("AskPacing.claim(.launch)"))
+        XCTAssertTrue(scan.contains("!LaunchAnnouncement.isAnythingPresented"))
+        XCTAssertTrue(scan.contains("TrialEnding.markAutoPresented(ending)"))
+        XCTAssertTrue(scan.contains("await purchaseService.refreshEntitlements()"),
+                      "Apple's sheet closing re-reads the setting")
+        let sheet = try source("SnapWorth/Views/Scan/TrialChecklist.swift")
+        XCTAssertTrue(sheet.contains(".manageSubscriptionsSheet(isPresented: $showManageSubscriptions)"))
+    }
+
+    private func source(_ path: String) throws -> String {
+        try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent(path), encoding: .utf8)
+    }
+}

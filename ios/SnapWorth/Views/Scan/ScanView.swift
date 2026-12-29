@@ -81,6 +81,17 @@ struct ScanView: View {
     /// user's details. Kept apart from `trialChecklist` so that hiding the
     /// list does not swap the sheet's content while it is going away.
     @State private var openTrialChecklist: TrialChecklist?
+    /// A trial with auto-renew off (`TrialEnding`), nil otherwise. The
+    /// capsule shows for it whether or not the checklist was hidden.
+    @State private var trialEnding: TrialEnding?
+    /// The same for the open sheet, as `openTrialChecklist` is, and the
+    /// recap line and how it was opened, read when it opened.
+    @State private var openTrialEnding: TrialEnding?
+    @State private var openTrialRecap: String?
+    @State private var trialSheetOpenedByItself = false
+    /// Between this tab's `onAppear` and `onDisappear`: another tab hides it
+    /// without covering it, so `isCameraObscured` cannot say.
+    @State private var isOnScreen = false
     /// What one of those two sheets was closed to open. Presented from the
     /// sheet's `onDismiss`, never while it is still going away: a second
     /// presentation raised from this view during the dismissal is dropped.
@@ -560,7 +571,9 @@ struct ScanView: View {
             // is the one haptic a user would notice missing, and it fires when
             // the main thread is busiest.
             Haptics.prepare()
+            isOnScreen = true
             refreshTrialChecklist()
+            presentTrialEndingIfDue()
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
@@ -573,6 +586,7 @@ struct ScanView: View {
             // The trial can end, or be renewed into a subscription, while the
             // app is in the background.
             refreshTrialChecklist()
+            presentTrialEndingIfDue()
             // The eight-hour cap, which this comment used to claim happened by
             // itself. It did not: the cap lived only inside
             // `ThriftRunController.update`, reachable only when a scan is
@@ -609,7 +623,10 @@ struct ScanView: View {
                 break
             }
         }
-        .onDisappear { cameraManager.stopSession() }
+        .onDisappear {
+            isOnScreen = false
+            cameraManager.stopSession()
+        }
         // A sheet or cover presented *over* this view does not fire its
         // `onDisappear`, so the full photo-preset capture pipeline — sensor,
         // ISP and a 30fps preview — kept running behind the result sheet, the
@@ -621,7 +638,10 @@ struct ScanView: View {
             scanMode = .photo
             // Back from Haul, or from a result where a listing was written or
             // Tag asked: the step just tried gets its tick.
-            if !obscured { refreshTrialChecklist() }
+            if !obscured {
+                refreshTrialChecklist()
+                presentTrialEndingIfDue()
+            }
             if obscured {
                 cameraManager.stopSession()
             } else if cameraSetupDeferred {
@@ -768,12 +788,15 @@ struct ScanView: View {
             ScanStatusCapsule(remaining: vm.freeScansRemaining,
                               resetsAt: FreeScanCounter.nextReset()) {
                 openTrialChecklist = nil
+                openTrialEnding = nil
                 showStatus = true
             }
-        } else if let trialChecklist {
+        } else if trialChecklist != nil || trialEnding != nil {
             // In the streak's place for the trial's days; the sheet carries
             // the streak while the two overlap.
-            TrialChecklistCapsule(checklist: trialChecklist, action: openTrialChecklistSheet)
+            TrialChecklistCapsule(checklist: trialChecklist, ending: trialEnding) {
+                openTrialChecklistSheet()
+            }
         } else if vm.streak >= 2 {
             Text("🔥 \(vm.streak)-day streak")
                 .font(.snapCaption.bold())
@@ -796,8 +819,9 @@ struct ScanView: View {
 
     @ViewBuilder
     private var statusSheet: some View {
-        if let openTrialChecklist {
-            TrialChecklistSheet(checklist: openTrialChecklist, hasFinds: hasFinds,
+        if openTrialChecklist != nil || openTrialEnding != nil {
+            TrialChecklistSheet(checklist: openTrialChecklist, ending: openTrialEnding,
+                                recap: openTrialRecap, hasFinds: hasFinds,
                                 streak: vm.streak) { destination in
                 switch destination {
                 case .haul: pendingAction = .haul
@@ -805,9 +829,13 @@ struct ScanView: View {
                 }
                 showStatus = false
             } onHide: {
-                TrialChecklist.dismiss(openTrialChecklist)
+                if let openTrialChecklist { TrialChecklist.dismiss(openTrialChecklist) }
                 trialChecklist = nil
                 showStatus = false
+            } onKeepPro: {
+                Analytics.shared.track(.keepProTapped(auto: trialSheetOpenedByItself))
+            } onManageClosed: {
+                rereadAfterManagingSubscription()
             }
         } else {
             ScanStatusSheet(remaining: vm.freeScansRemaining,
@@ -822,19 +850,89 @@ struct ScanView: View {
 
     /// Read again on the tap, so a sheet never opens on a trial that has
     /// just ended or a tick that is out of date.
-    private func openTrialChecklistSheet() {
+    private func openTrialChecklistSheet(byItself: Bool = false) {
         refreshTrialChecklist()
-        guard let trialChecklist else { return }
+        guard trialChecklist != nil || trialEnding != nil else { return }
         openTrialChecklist = trialChecklist
+        openTrialEnding = trialEnding
+        openTrialRecap = trialEnding != nil ? trialRecapLine() : nil
+        trialSheetOpenedByItself = byItself
         showStatus = true
-        Analytics.shared.track(.trialChecklistOpened(tried: trialChecklist.triedCount))
+        // A tap on the capsule; the sheet opening by itself is not one.
+        if let trialChecklist, !byItself {
+            Analytics.shared.track(.trialChecklistOpened(tried: trialChecklist.triedCount))
+        }
     }
 
     private func refreshTrialChecklist() {
-        trialChecklist = purchaseService.isSubscribed ? TrialChecklist.current() : nil
+        let isSubscribed = purchaseService.isSubscribed
+        trialChecklist = isSubscribed ? TrialChecklist.current() : nil
+        trialEnding = isSubscribed ? TrialEnding.current() : nil
         if trialChecklist != nil {
             hasFinds = ((try? modelContext.fetchCount(FetchDescriptor<ScanResult>())) ?? 0) > 0
         }
+    }
+
+    /// The trial's finds so far, in the recap notification's words, or nil:
+    /// none yet, or a trial begun on a build that did not store its start.
+    private func trialRecapLine() -> String? {
+        guard let start = TrialActivation.trialStart() else { return nil }
+        let results = (try? modelContext.fetch(FetchDescriptor<ScanResult>())) ?? []
+        return NotificationManager.trialRecap(for: results, since: start).body
+    }
+
+    /// Apple's subscription sheet has closed over the trial sheet. Whatever
+    /// was changed there produces no transaction, so StoreKit is asked again
+    /// here rather than waiting for the next foreground; with auto-renew
+    /// back on the ending section goes, and with nothing left the sheet.
+    private func rereadAfterManagingSubscription() {
+        Task {
+            await purchaseService.refreshEntitlements()
+            refreshTrialChecklist()
+            guard showStatus, openTrialChecklist != nil || openTrialEnding != nil else { return }
+            openTrialEnding = trialEnding
+            if openTrialEnding == nil, openTrialChecklist == nil { showStatus = false }
+        }
+    }
+
+    /// Opens the trial sheet by itself, once per trial, when auto-renew is
+    /// off and the end is within two days (`TrialEnding.isAutoPresentDue`).
+    ///
+    /// Never over anything: only with this tab on screen and the camera
+    /// uncovered, nothing valuing, none of the camera's sheets up and nothing
+    /// presented anywhere, and not when a route brought the user in. It
+    /// claims the visit's launch pop-up (`AskPacing`), so it and What's New
+    /// or the Free vs Pro table never meet: whichever asks second waits for
+    /// a later visit, and this one stays due until it is actually shown.
+    /// After the same wait as those, so a route posted on the way in lands
+    /// first.
+    private func presentTrialEndingIfDue() {
+        guard isClearForTrialSheet, TrialEnding.isAutoPresentDue() else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            // The stored setting can be a visit old: someone who turned
+            // auto-renew back on in Settings must never be told they won't be
+            // charged. Read StoreKit again before the copy is chosen.
+            await purchaseService.refreshEntitlements()
+            refreshTrialChecklist()
+            // Asked of UIKit, not `scenePhase`, which this task holds as it
+            // was when it started: the app may have left in the meantime.
+            guard isClearForTrialSheet, UIApplication.shared.applicationState == .active,
+                  purchaseService.isSubscribed,
+                  !LaunchAnnouncement.routeArrivedThisForeground,
+                  !LaunchAnnouncement.isScanInFlight,
+                  !LaunchAnnouncement.isAnythingPresented,
+                  let ending = TrialEnding.current(),
+                  TrialEnding.isAutoPresentDue(),
+                  AskPacing.claim(.launch) else { return }
+            TrialEnding.markAutoPresented(ending)
+            openTrialChecklistSheet(byItself: true)
+        }
+    }
+
+    private var isClearForTrialSheet: Bool {
+        isOnScreen && !isCameraObscured && !showStatus && !showMore
+            && !captureInFlight && !vm.isAnalyzing && !closingSheetForRoute
     }
 
     private var moreSheet: some View {
