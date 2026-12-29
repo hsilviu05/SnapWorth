@@ -149,7 +149,11 @@ def page_html(loc, items, bounds, style, analytics, year, photos) -> str:
          "description": h["desc"], "inLanguage": loc.LANG},
         {"@type": "MobileApplication", "name": "SnapWorth", "operatingSystem": "iOS",
          "applicationCategory": "ShoppingApplication", "inLanguage": loc.LANG,
-         "url": url},
+         "url": url,
+         # The download is free, as on index.html's node. Google's app markup
+         # names `offers` as required, so a node without it is reported as an
+         # invalid item in Search Console.
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}},
         {"@type": "FAQPage", "inLanguage": loc.LANG, "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
             for q, a in h["faqs"]]},

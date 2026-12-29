@@ -1183,6 +1183,7 @@ def page_html(item, related):
 <p style="margin:10px 0 0;font-size:15px">What marketplaces take: {fee_links}</p>
 <a href="/thrift-flip-calculator">Thrift flip calculator: profit after fees and shipping</a>
 <a href="/resale-value">How resale value works, and what moves it</a>
+<a href="/what-is-it-worth">What is it worth? How to value anything secondhand</a>
 <a href="/worth" style="color:var(--terra-text);font-weight:700;margin-top:8px">See all resale values →</a></div>
 {build_worth_i18n.switcher(f"/worth/{item['slug']}", "en")}
 </div></main>
@@ -1197,6 +1198,10 @@ def hub_html():
     photos = photo_credits()
     blocks = guide_hub.cards(ITEMS, {it["cat"]: it["cat"] for it in ITEMS}, names, prices,
                              "/worth", photos)
+    # The general pages, for a visitor whose item has no guide: the hub
+    # linked none of them, and /what-is-it-worth had four links site-wide.
+    fee_links = " · ".join(f'<a href="/fees/{k}" style="display:inline">{e(v["name"])} fees</a>'
+                           for k, v in build_fees.PUBLISHED.items())
     title = f"What Is It Worth? {len(ITEMS)} Free Resale Value Guides"
     desc = ("Typical secondhand prices for Levi's, Nike, Coach, Le Creuset, Pyrex and more, "
             "by condition, with what affects value and where to sell. Free, no sign-up.")
@@ -1253,6 +1258,11 @@ def hub_html():
 {guide_hub.empty(TEXT, 'worth_hub')}
 {blocks}
 {guide_hub.credits(TEXT, names, photos)}
+<div class="related"><h2>Not on the list?</h2>
+<a href="/what-is-it-worth">What is it worth? How to value anything secondhand</a>
+<a href="/resale-value">How resale value works, and what moves it</a>
+<a href="/thrift-flip-calculator">Thrift flip calculator: profit after fees and shipping</a>
+<p style="margin:10px 0 0;font-size:15px">What marketplaces take: {fee_links}</p></div>
 {cta('thrift find', 'worth_hub')}
 {build_worth_i18n.switcher("/worth", "en")}
 </div></main>

@@ -44,6 +44,7 @@
     { "source": "/get/instagram", "destination": "https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&ct=instagram_bio&mt=8", "permanent": false },
     { "source": "/get/x", "destination": "https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&ct=x_profile&mt=8", "permanent": false },
     { "source": "/get/reddit", "destination": "https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&ct=reddit_profile&mt=8", "permanent": false },
+    { "source": "/get/youtube", "destination": "https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&ct=youtube_profile&mt=8", "permanent": false },
     { "source": "/get/qr-guide", "destination": "https://apps.apple.com/app/apple-store/id6788521307?pt=129137132&ct=worth_qr&mt=8", "permanent": false }
   ],
   "rewrites": [
