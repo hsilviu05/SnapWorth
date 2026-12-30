@@ -76,6 +76,15 @@ unanalysable photos. One alert comes from outside the backend, because the bot
 cannot report its own container being gone: the Uptime workflow probes
 `/health/ready` every 10 minutes (§3).
 
+**Errors go to Sentry as well, when `SENTRY_DSN` is set on Railway.** The bot
+tells you *that* scans are failing; Sentry tells you *which line* and groups
+the same failure across every request into one issue, at
+snapworth.sentry.io (EU region). It receives every unhandled exception and
+every ERROR log line, scrubbed as `backend/ops/errortracking.py` describes:
+never the photo, a request body, the token, the device id, the IP or frame
+variables. Errors only, on the free plan's 5,000 a month. Unsetting the
+variable and redeploying turns it off; nothing else depends on it.
+
 **The decision on `/metrics` (previously tracked as A-7, open and unrecorded
 for five days): accept it as designed-but-unscraped.** One replica and a
 single operator do not justify running Prometheus, and the bot already answers
