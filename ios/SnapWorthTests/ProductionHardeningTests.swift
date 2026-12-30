@@ -13726,11 +13726,13 @@ final class TrialEndingTests: XCTestCase {
         XCTAssertTrue(label.hasPrefix("Pro trial ends"), label)
         XCTAssertTrue(label.contains(ending.trialEnd.formatted(long)), label)
         XCTAssertTrue(label.hasSuffix(", auto-renew is off"), label)
-        let abbreviated = Date.FormatStyle(date: .abbreviated, time: .shortened, locale: posix,
-                                           calendar: utc, timeZone: utc.timeZone)
+        let headlineStyle = TrialEnding.headlineStyle(calendar: utc, locale: posix)
         let headline = ending.headline(calendar: utc, locale: posix)
         XCTAssertTrue(headline.hasPrefix("Pro stays on until"), headline)
-        XCTAssertTrue(headline.contains(ending.trialEnd.formatted(abbreviated)), headline)
+        XCTAssertTrue(headline.contains(ending.trialEnd.formatted(headlineStyle)), headline)
+        // No year: a week-long trial never needs it.
+        let year = String(utc.component(.year, from: ending.trialEnd))
+        XCTAssertFalse(headline.contains(year), headline)
     }
 
     /// Once per trial, within 48 hours of the end, only with it off.

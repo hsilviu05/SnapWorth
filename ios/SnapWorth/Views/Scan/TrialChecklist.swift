@@ -159,11 +159,17 @@ struct TrialEnding: Equatable {
         return String(localized: "Pro trial ends \(trialEnd.formatted(style)), auto-renew is off")
     }
 
-    /// The sheet's headline, in the welcome's and the checklist's format.
+    /// The sheet's headline: weekday, day and time, without the year, which
+    /// a trial a week long never needs and which pushed the time onto a
+    /// line of its own on a standard-width phone.
     func headline(calendar: Calendar = .current, locale: Locale = .autoupdatingCurrent) -> String {
-        let style = Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale,
-                                     calendar: calendar, timeZone: calendar.timeZone)
+        let style = Self.headlineStyle(calendar: calendar, locale: locale)
         return String(localized: "Pro stays on until \(trialEnd.formatted(style))")
+    }
+
+    static func headlineStyle(calendar: Calendar, locale: Locale) -> Date.FormatStyle {
+        Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+            .weekday(.abbreviated).month(.abbreviated).day().hour().minute()
     }
 }
 
