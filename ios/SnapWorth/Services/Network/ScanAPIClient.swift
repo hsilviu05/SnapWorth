@@ -118,6 +118,14 @@ struct ScanAPIResponse: Decodable {
     /// typed scan, and from a server older than the field.
     let alternativeIdentities: [String]
 
+    /// The free first-week fix this scan can have (1.13): the server's
+    /// `X-Fix-Ref`, sent only to a free user in their first week who asked
+    /// (`FreeFixRequest.offer`). A header, not a key, so it is not decoded.
+    var fixRef: String?
+    /// The server took this re-read as the free fix it named
+    /// (`X-Free-Fix: applied`), without spending a scan.
+    var freeFixApplied = false
+
     /// `CaseIterable` so the lenient-decoding tests (#222) cover every key,
     /// including one added after them.
     enum CodingKeys: String, CodingKey, CaseIterable {
@@ -1156,12 +1164,19 @@ actor ScanAPIClient {
         request.httpMethod = "POST"
         try await request.requireBearerToken()
         request.setQuotaTimeZone()
+        // A free user's first-week fixes (1.13). Each is set only inside
+        // `FreeFixRequest`'s scope, so every other scan — a subscriber's
+        // included — is the request it was.
+        let fixOf = FreeFixRequest.fixOf
+        if fixOf == nil && FreeFixRequest.offer {
+            request.setValue("1", forHTTPHeaderField: "X-Fix-Offer")
+        }
 
         let boundary = "Boundary-\(UUID().uuidString)"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         request.httpBody = Self.buildMultipart(data: jpegData, tagData: tagData, flawData: flawData,
                                                reread: reread, identity: identity,
-                                               boundary: boundary)
+                                               fixOf: fixOf, boundary: boundary)
 
         let (data, http) = try await request.sendRetryingAuth(
             on: session, delegate: ScanUploadProgress.report.map(UploadProgressDelegate.init))
@@ -1174,8 +1189,11 @@ actor ScanAPIClient {
         }
 
         let decoder = JSONDecoder()
-        let decoded = try decoder.decode(ScanAPIResponse.self, from: data)
+        var decoded = try decoder.decode(ScanAPIResponse.self, from: data)
         FreeScanCounter.noteQuotaResponse(http, isFreeAnswer: decoded.freeScansRemaining != nil)
+        decoded.fixRef = http.value(forHTTPHeaderField: "X-Fix-Ref")
+        decoded.freeFixApplied = fixOf != nil
+            && http.value(forHTTPHeaderField: "X-Free-Fix") == "applied"
         return decoded
     }
 
@@ -1403,6 +1421,7 @@ actor ScanAPIClient {
     /// `/scan`'s body. Internal and static so a test can read what is sent.
     static func buildMultipart(data: Data, tagData: Data? = nil, flawData: Data? = nil,
                                reread: Bool? = nil, identity: String? = nil,
+                               fixOf: String? = nil,
                                boundary: String) -> Data {
         var body = Data()
         let crlf = "\r\n"
@@ -1433,6 +1452,9 @@ actor ScanAPIClient {
             field(name: "identity", value: identity.components(separatedBy: .newlines)
                 .joined(separator: " "))
         }
+        // The scan a free first-week fix is of (1.13). Absent from every
+        // other request, which stays byte-identical to 1.12.1's.
+        if let fixOf { field(name: "fix_of", value: fixOf) }
         body.append(Data("--\(boundary)--\(crlf)".utf8))
         return body
     }
@@ -1582,6 +1604,18 @@ enum ScanAPIError: LocalizedError {
 /// through `confirmingSubscription` without changing its signature.
 enum ScanUploadProgress {
     @TaskLocal static var report: (@Sendable (Double) -> Void)?
+}
+
+/// A free user's first-week fixes (1.13), for the scans made in its scope.
+/// Task-locals for the reason `ScanUploadProgress` is one: the scan closures
+/// the view models hold, and the tests replace, keep their signatures.
+enum FreeFixRequest {
+    /// Ask for a reference to this scan's free fix (`X-Fix-Offer`). Set by
+    /// `ScanViewModel` for a free user's photo scan in the first week.
+    @TaskLocal static var offer = false
+    /// The reference of the scan this re-read is the free fix of (`fix_of`).
+    /// Set by `ResultViewModel` only for a fix shown as free.
+    @TaskLocal static var fixOf: String?
 }
 
 /// Reports a request body's progress as a fraction, for the analysing

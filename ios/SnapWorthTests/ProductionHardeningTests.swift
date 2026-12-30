@@ -14382,3 +14382,122 @@ final class QuotaClockTests: XCTestCase {
         XCTAssertEqual(request.value(forHTTPHeaderField: "X-Time-Zone"), "Europe/Bucharest")
     }
 }
+
+// MARK: - Free fixes in the first week (1.13)
+//
+// "Not this item?", "Could also be" and the label photo are open to a free
+// user, once per result, on scans made in the week after install, while that
+// week runs, and only where the server handed the scan a fix reference.
+// Everything else is Pro gating as before (`FreeFixWeek`, `FreeFixLedger`).
+
+final class FreeFixWeekTests: XCTestCase {
+    private let installed = Date(timeIntervalSince1970: 1_798_000_000)
+    private let day: TimeInterval = 24 * 60 * 60
+    private let entry = FreeFixLedger.Entry(ref: "AAAAAAAAAAAAAAAAAAAAAA",
+                                            recordedAt: Date(timeIntervalSince1970: 1_798_000_000))
+    private var defaults: UserDefaults!
+
+    override func setUp() {
+        super.setUp()
+        defaults = UserDefaults(suiteName: "FreeFixWeekTests")
+        defaults.removePersistentDomain(forName: "FreeFixWeekTests")
+    }
+
+    private func offered(isPro: Bool = false, installedAt: Date?, scannedAfter: TimeInterval,
+                         nowAfter: TimeInterval,
+                         entry: FreeFixLedger.Entry?) -> Bool {
+        FreeFixWeek.isOffered(isPro: isPro, installedAt: installedAt,
+                              scannedAt: (installedAt ?? installed).addingTimeInterval(scannedAfter),
+                              now: (installedAt ?? installed).addingTimeInterval(nowAfter),
+                              entry: entry)
+    }
+
+    func test_theWeekIsSevenDaysFromInstall() {
+        XCTAssertTrue(FreeFixWeek.isRunning(installedAt: installed, now: installed))
+        XCTAssertTrue(FreeFixWeek.isRunning(installedAt: installed,
+                                            now: installed.addingTimeInterval(7 * day - 1)))
+        XCTAssertFalse(FreeFixWeek.isRunning(installedAt: installed,
+                                             now: installed.addingTimeInterval(7 * day)))
+        XCTAssertFalse(FreeFixWeek.isRunning(installedAt: installed,
+                                             now: installed.addingTimeInterval(-1)),
+                       "a clock set back is not in the week")
+        XCTAssertFalse(FreeFixWeek.isRunning(installedAt: nil, now: installed),
+                       "an install from before 1.9.2 has no date and no week")
+    }
+
+    func test_aFreeUsersScanInTheWeekIsOffered() {
+        XCTAssertTrue(offered(installedAt: installed, scannedAfter: 2 * day, nowAfter: 2 * day,
+                              entry: entry))
+    }
+
+    func test_proIsGatedAsBefore() {
+        XCTAssertFalse(offered(isPro: true, installedAt: installed, scannedAfter: 0, nowAfter: 0,
+                               entry: entry), "Pro has the fixes anyway; no free path")
+    }
+
+    func test_onlyOncePerResult() {
+        var spent = entry
+        spent.used = true
+        XCTAssertFalse(offered(installedAt: installed, scannedAfter: 0, nowAfter: 0, entry: spent))
+    }
+
+    func test_onlyWhereTheServerGaveAReference() {
+        XCTAssertFalse(offered(installedAt: installed, scannedAfter: 0, nowAfter: 0, entry: nil))
+    }
+
+    func test_onlyScansMadeInTheWeekAndOnlyWhileItRuns() {
+        XCTAssertFalse(offered(installedAt: installed, scannedAfter: 8 * day, nowAfter: 8 * day,
+                               entry: entry), "a scan after the week")
+        XCTAssertFalse(offered(installedAt: installed, scannedAfter: 6 * day, nowAfter: 7 * day + 1,
+                               entry: entry), "a scan in the week, opened after it")
+        XCTAssertFalse(offered(installedAt: nil, scannedAfter: 0, nowAfter: 0, entry: entry))
+    }
+
+    func test_theLedgerRecordsAndSpends() {
+        let id = UUID()
+        XCTAssertNil(FreeFixLedger.entry(for: id, defaults: defaults))
+        FreeFixLedger.record(ref: "r1", for: id, now: installed, defaults: defaults)
+        XCTAssertEqual(FreeFixLedger.entry(for: id, defaults: defaults)?.ref, "r1")
+        XCTAssertEqual(FreeFixLedger.entry(for: id, defaults: defaults)?.used, false)
+        FreeFixLedger.markUsed(id, defaults: defaults)
+        XCTAssertEqual(FreeFixLedger.entry(for: id, defaults: defaults)?.used, true)
+        FreeFixLedger.markUsed(UUID(), defaults: defaults)       // unknown: nothing written
+        XCTAssertEqual(FreeFixLedger.entry(for: id, defaults: defaults)?.used, true)
+    }
+
+    func test_theLedgerForgetsPastTheWeek() {
+        let old = UUID(), new = UUID()
+        FreeFixLedger.record(ref: "old", for: old, now: installed, defaults: defaults)
+        FreeFixLedger.record(ref: "new", for: new, now: installed.addingTimeInterval(9 * day),
+                             defaults: defaults)
+        XCTAssertNil(FreeFixLedger.entry(for: old, defaults: defaults))
+        XCTAssertEqual(FreeFixLedger.entry(for: new, defaults: defaults)?.ref, "new")
+    }
+
+    func test_theLabelIsTheNotSureStepDuringTheWeek() {
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: true, offersTagReread: true, isPro: false,
+                                              freeFix: true), .addLabelPhoto)
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: true, offersTagReread: false, isPro: false,
+                                              freeFix: true), .clearerPhoto)
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: false, offersTagReread: false, isPro: false,
+                                              freeFix: true), .takePhoto)
+    }
+
+    func test_onlyAFreeFixCarriesItsReference() {
+        let plain = ScanAPIClient.buildMultipart(data: Data([1]), reread: true, identity: "Levi's",
+                                                 boundary: "B")
+        XCTAssertFalse(String(decoding: plain, as: UTF8.self).contains("fix_of"),
+                       "every other request is what 1.12.1 sent")
+        let fix = ScanAPIClient.buildMultipart(data: Data([1]), reread: true, identity: "Levi's",
+                                               fixOf: "r1", boundary: "B")
+        XCTAssertTrue(String(decoding: fix, as: UTF8.self)
+            .contains("name=\"fix_of\"\r\n\r\nr1\r\n"))
+    }
+
+    func test_theEvent() {
+        XCTAssertEqual(AnalyticsEvent.freeFixUsed(kind: .name).name, "free_fix_used")
+        XCTAssertEqual(AnalyticsEvent.freeFixUsed(kind: .tag).parameters, ["kind": "tag"])
+        XCTAssertEqual(AnalyticsEvent.freeFixUsed(kind: .alternative).parameters,
+                       ["kind": "alternative"])
+    }
+}

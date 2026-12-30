@@ -110,6 +110,20 @@ struct ResultView: View {
 
     private var isPro: Bool { purchaseService.isSubscribed }
 
+    /// The free first-week fix of this result, while it is open (1.13): a
+    /// free user, a scan made in their first week, the server's reference,
+    /// and not yet spent. Nil is Pro gating exactly as before.
+    /// `vm.freeFixSpent` is read so the cards lock again the moment the fix
+    /// is gone; the ledger keeps that for the next opening.
+    private var freeFixRef: String? {
+        guard !vm.freeFixSpent, isFreshScan, hasPhoto else { return nil }
+        let entry = FreeFixLedger.entry(for: result.id)
+        guard FreeFixWeek.isOffered(isPro: isPro, installedAt: FreeFixWeek.installedAt(),
+                                    scannedAt: result.timestamp, now: Date(),
+                                    entry: entry) else { return nil }
+        return entry?.ref
+    }
+
     /// Only a *fresh* scan starts with its value covered. Reopening the same
     /// find from My Finds or My Flips shows the number straight away — the
     /// guess is a once-per-find moment, not a toll on every visit.
@@ -278,7 +292,8 @@ struct ResultView: View {
                             hasPhoto: hasPhoto,
                             nextStep: NotSureNextStep.choose(hasPhoto: hasPhoto,
                                                              offersTagReread: offersTagReread,
-                                                             isPro: isPro),
+                                                             isPro: isPro,
+                                                             freeFix: freeFixRef != nil),
                             isRereading: vm.isRescanning,
                             onAddLabelPhoto: {
                                 // As "Sharpen this estimate" does for a subscriber.
@@ -526,6 +541,13 @@ struct ResultView: View {
             vm.scheduleShareCardUpdate(result: result, photo: photo)
             ledgerDidChange()
         }
+        // A free fix the server would not take, with no scan left to pay
+        // for it: the scan-limit paywall, as a scan with none left gets.
+        .onChange(of: vm.freeFixReachedLimit) { _, reached in
+            guard reached else { return }
+            vm.freeFixReachedLimit = false
+            openPaywall(.scanLimit)
+        }
     }
 
     /// Everything this sheet presents over the result.
@@ -718,6 +740,7 @@ struct ResultView: View {
             // seen, as they did as cards of their own.
             if !priceCovered && (offersTagReread || offersIdentityFix) {
                 Divider()
+                if freeFixRef != nil { FreeFixNote() }
                 addTagRow
                 fixItemRow
             }
@@ -949,7 +972,7 @@ struct ResultView: View {
     @ViewBuilder
     private var addTagRow: some View {
         if offersTagReread {
-            AddTagCard(vm: vm, isPro: isPro,
+            AddTagCard(vm: vm, isPro: isPro, freeFix: freeFixRef != nil,
                        onAddTag: { showTagCamera = true },
                        onPaywall: openPaywall)
         }
@@ -964,7 +987,7 @@ struct ResultView: View {
     @ViewBuilder
     private var fixItemRow: some View {
         if offersIdentityFix {
-            FixItemCard(vm: vm, isPro: isPro,
+            FixItemCard(vm: vm, isPro: isPro, freeFix: freeFixRef != nil,
                         alternatives: result.valuationDetail?.alternativeIdentities ?? [],
                         onCorrect: { correctIdentity($0) },
                         onChooseAlternative: { correctIdentity($0, via: .alternative) },
@@ -977,7 +1000,8 @@ struct ResultView: View {
     private func correctIdentity(_ identity: String, via: IdentityCorrectionSource = .typed) {
         Task {
             await vm.correctIdentity(identity, photo: photo, result: result,
-                                     purchaseService: purchaseService, via: via) {
+                                     purchaseService: purchaseService, via: via,
+                                     freeFixRef: freeFixRef) {
                 valuationDidChange()
                 priceRevealed = true
             }
@@ -1047,7 +1071,8 @@ struct ResultView: View {
     private func rescan(withTag tagImage: UIImage) {
         Task {
             await vm.rescanWithTag(tagImage, photo: photo, result: result,
-                                   purchaseService: purchaseService) {
+                                   purchaseService: purchaseService,
+                                   freeFixRef: freeFixRef) {
                 valuationDidChange()
                 priceRevealed = true          // the user has seen the first number already
             }

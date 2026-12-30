@@ -764,9 +764,13 @@ enum NotSureNextStep: Equatable {
     case clearerPhoto
     case takePhoto
 
-    static func choose(hasPhoto: Bool, offersTagReread: Bool, isPro: Bool) -> NotSureNextStep {
+    /// `freeFix`: a free user's first-week fix of this result is open
+    /// (1.13), and the label photo is one of its three, so it is offered as
+    /// it is to a subscriber.
+    static func choose(hasPhoto: Bool, offersTagReread: Bool, isPro: Bool,
+                       freeFix: Bool = false) -> NotSureNextStep {
         guard hasPhoto else { return .takePhoto }
-        return offersTagReread && isPro ? .addLabelPhoto : .clearerPhoto
+        return offersTagReread && (isPro || freeFix) ? .addLabelPhoto : .clearerPhoto
     }
 
     /// Why there is no number, in one sentence.

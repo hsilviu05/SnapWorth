@@ -246,15 +246,21 @@ final class ScanViewModel {
             }
         }
 
+        // A free user's photo scan in their first week asks the server for
+        // its free fix (1.13). Nobody else's request changes.
+        let asksForFreeFix = image != nil && input.extras.isEmpty
+            && !purchaseService.isSubscribed && FreeFixWeek.isRunning()
         do {
             let response = try await purchaseService.confirmingSubscription {
                 () async throws -> ScanAPIResponse in
-                try await ScanUploadProgress.$report.withValue(uploadReporter) {
-                    switch input {
-                    case .photo(let image, let extras) where !extras.isEmpty:
-                        return try await extrasScanner(image, extras)
-                    case .photo(let image, _):      return try await scanner(image)
-                    case .description(let text):    return try await textScanner(text)
+                try await FreeFixRequest.$offer.withValue(asksForFreeFix) {
+                    try await ScanUploadProgress.$report.withValue(uploadReporter) {
+                        switch input {
+                        case .photo(let image, let extras) where !extras.isEmpty:
+                            return try await extrasScanner(image, extras)
+                        case .photo(let image, _):      return try await scanner(image)
+                        case .description(let text):    return try await textScanner(text)
+                        }
                     }
                 }
             }
@@ -280,6 +286,9 @@ final class ScanViewModel {
             )
             let keptExtras = await storedExtras
             result.extraPhotosData = keptExtras?.encoded()
+            if asksForFreeFix, let ref = response.fixRef {
+                FreeFixLedger.record(ref: ref, for: result.id)
+            }
             if !input.extras.isEmpty {
                 Analytics.shared.track(.extraPhotosScanned(tag: input.extras.tag != nil,
                                                           flaws: input.extras.flaws != nil))
@@ -766,6 +775,90 @@ extension ScanViewModel {
 ///
 /// Legacy installs have a count but no date stamp → they read 0 and are
 /// immediately unstuck, which is the intended behavior.
+/// Free fixes in a free user's first week (1.13): "Not this item?", "Could
+/// also be" and the label photo, once per result, without using a scan.
+///
+/// The week runs from the install date `PlanComparison.recordInstall` writes
+/// on a fresh install (1.9.2 on). An install without one is older than any
+/// first week, and gets none. The server keeps its own week, from when it
+/// first saw this install, and its own record of which scans can be fixed;
+/// a result is shown as free only when the server handed it a reference
+/// (`ScanAPIResponse.fixRef`), so the two cannot disagree in the user's
+/// favour, only in the server's.
+enum FreeFixWeek {
+    static let length: TimeInterval = 7 * 24 * 60 * 60
+
+    static func installedAt(defaults: UserDefaults = .standard) -> Date? {
+        defaults.object(forKey: PlanComparison.installDateKey) as? Date
+    }
+
+    /// Whether `now` is inside the first week.
+    static func isRunning(installedAt: Date?, now: Date = Date()) -> Bool {
+        guard let installedAt else { return false }
+        return now >= installedAt && now < installedAt.addingTimeInterval(length)
+    }
+
+    static func isRunning(now: Date = Date(), defaults: UserDefaults = .standard) -> Bool {
+        isRunning(installedAt: installedAt(defaults: defaults), now: now)
+    }
+
+    /// Whether a result's fixes are shown free: a free user, a scan made in
+    /// the week, the week still running, a reference from the server, and
+    /// the one fix not yet spent. Anything else is Pro as before.
+    static func isOffered(isPro: Bool, installedAt: Date?, scannedAt: Date, now: Date,
+                          entry: FreeFixLedger.Entry?) -> Bool {
+        guard !isPro, let entry, !entry.used else { return false }
+        return isRunning(installedAt: installedAt, now: scannedAt)
+            && isRunning(installedAt: installedAt, now: now)
+    }
+}
+
+/// Each result's free-fix reference and whether it is spent, by result id.
+/// UserDefaults rather than the find's model: it is a week's worth of short
+/// ids, and a SwiftData attribute would be a migration for that.
+enum FreeFixLedger {
+    static let key = "snapworth_free_fixes"
+
+    struct Entry: Codable, Equatable {
+        var ref: String
+        var recordedAt: Date
+        var used = false
+    }
+
+    private static func load(_ defaults: UserDefaults) -> [String: Entry] {
+        guard let data = defaults.data(forKey: key),
+              let entries = try? JSONDecoder().decode([String: Entry].self, from: data)
+        else { return [:] }
+        return entries
+    }
+
+    private static func save(_ entries: [String: Entry], _ defaults: UserDefaults) {
+        defaults.set(try? JSONEncoder().encode(entries), forKey: key)
+    }
+
+    static func entry(for id: UUID, defaults: UserDefaults = .standard) -> Entry? {
+        load(defaults)[id.uuidString]
+    }
+
+    /// Kept a little past the week, after which the server has forgotten
+    /// the reference too.
+    static func record(ref: String, for id: UUID, now: Date = Date(),
+                       defaults: UserDefaults = .standard) {
+        var entries = load(defaults).filter {
+            now.timeIntervalSince($0.value.recordedAt) < FreeFixWeek.length + 24 * 60 * 60
+        }
+        entries[id.uuidString] = Entry(ref: ref, recordedAt: now)
+        save(entries, defaults)
+    }
+
+    static func markUsed(_ id: UUID, defaults: UserDefaults = .standard) {
+        var entries = load(defaults)
+        guard entries[id.uuidString] != nil else { return }
+        entries[id.uuidString]?.used = true
+        save(entries, defaults)
+    }
+}
+
 enum FreeScanCounter {
     private static let usedKey = "snapworth_free_scans_used"
     private static let dateKey = "snapworth_free_scans_date"

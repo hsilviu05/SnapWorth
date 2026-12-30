@@ -96,6 +96,9 @@ _SEEN_TTL = _WELCOME_TTL
 # `_limit_for` compares against today's day — but a named constant says so.
 _DENIED = "denied"
 
+# 2026-01-01T00:00:00Z. A `quota:seen` value below it is the old "1" marker.
+_FIRST_SEEN_FLOOR = 1_767_225_600
+
 # ── Local days ────────────────────────────────────────────────────────────────
 #
 # A subject that sends `X-Time-Zone` is counted on that zone's calendar days,
@@ -428,6 +431,26 @@ class ScanQuota:
     @staticmethod
     def _seen_key(subject: str) -> str:
         return f"quota:seen:{subject}"
+
+    async def first_seen(self, subject: str) -> datetime | None:
+        """When this subject was first seen, or None when that is not known.
+
+        Known only for subjects first seen from 1.13's backend on: earlier
+        ones carry "1", which is no time. Raises `QuotaUnavailable` when the
+        store cannot be read, so a caller granting something on it fails
+        closed."""
+        try:
+            raw = await self._cache.get(self._seen_key(subject), required=True)
+        except CacheUnavailable as exc:
+            raise QuotaUnavailable(str(exc)) from exc
+        try:
+            seconds = int(raw or "")
+        except ValueError:
+            return None
+        # Anything before this backend existed is a marker, not a time.
+        if seconds < _FIRST_SEEN_FLOOR:
+            return None
+        return datetime.fromtimestamp(seconds, timezone.utc)
 
     @staticmethod
     def _welcome_key(subject: str) -> str:
@@ -809,8 +832,15 @@ class ScanQuota:
             # A reinstall is unaffected either way: App Attest mints a new key
             # id, so a reinstall is a *different* subject with its own seen
             # marker. The short TTL only ever made the same subject look new.
+            #
+            # The value is the first-seen time, Unix seconds (1.13), which the
+            # free first-week fixes are measured from (`billing.freefix`).
+            # Written only here, by `add`, so it is the *first* time and never
+            # refreshed. A subject seen before 1.13 holds "1", which
+            # `first_seen` reads as no time at all.
             first_time = await self._cache.add(
-                self._seen_key(subject), "1", _SEEN_TTL, required=True)
+                self._seen_key(subject), str(int(_now().timestamp())), _SEEN_TTL,
+                required=True)
         except CacheUnavailable as exc:
             raise QuotaUnavailable(str(exc)) from exc
 
