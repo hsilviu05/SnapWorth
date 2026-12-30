@@ -1368,8 +1368,7 @@ struct PlanCard: View {
     /// Guideline 3.1.2(c): the billed amount is the card's most prominent
     /// figure. The detail line under the name — the yearly plan's monthly
     /// equivalent among it — is smaller and grey, so it never reads as the
-    /// charge. The badge never wraps: stacked, it has the row to itself and
-    /// shrinks a little at the largest sizes instead.
+    /// charge.
     @ViewBuilder
     private func content(stacked: Bool) -> some View {
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
@@ -1408,10 +1407,13 @@ struct PlanCard: View {
                     .lineLimit(oneLine)
                     .fixedSize(horizontal: false, vertical: true)
                 if let badge {
+                    // One line side by side; stacked, at the largest sizes,
+                    // between words — "1 WOCHE GRATIS TEST…" cut the offer off.
                     Text(badge)
                         .font(.dmSans(10, weight: .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .lineLimit(oneLine)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                         // Not `snapEspresso`: it inverts to a light cream
                         // in dark mode while amber stays light, which put
                         // the "SAVE 33%" badge at 1.46:1 — the saving is
