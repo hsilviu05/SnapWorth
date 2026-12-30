@@ -1844,7 +1844,7 @@ def privacy():
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy Policy — SnapWorth</title><style>{_STYLE}</style></head><body>
 <h1>Privacy Policy</h1>
-<p>Last updated: December 27, 2026</p>
+<p>Last updated: December 30, 2026</p>
 <p>SnapWorth ("we", "our", or "us") operates the SnapWorth mobile application.
 This page informs you of our policies regarding the collection, use, and
 disclosure of personal data when you use our Service.</p>
@@ -1947,6 +1947,9 @@ Settings at any time, and object to the rest by contacting us.</p>
 <p>Shared sale prices: your consent, given when you turn sharing on (Article
 6(1)(a)). Turning it off stops new records, and Delete my shared sales in
 Settings removes the ones already sent.</p>
+<p>Google Analytics on our website: your consent, given when you press Accept
+on the website's cookie notice (Article 6(1)(a) GDPR, and the ePrivacy rules
+on cookies).</p>
 
 <h2>Service Providers</h2>
 <p><strong>Railway.</strong> Hosts our server at api.snapworth.eu, so it
@@ -2034,7 +2037,7 @@ described above. Messages
 relayed through Telegram stay in the operator's chat until the operator
 deletes them.</p>
 
-<h2>Our Website</h2>
+<h2 id="website">Our Website</h2>
 <p>Our website, snapworth.eu, is hosted by <strong>Vercel</strong>, which
 processes the IP address of each visit in order to serve the page. Vercel Web
 Analytics counts page views: the page, the site that linked to it, and the
@@ -2042,9 +2045,23 @@ visitor's country, browser, operating system and device type. It uses no cookies
 and does not identify you or follow you to other sites. When you tap a button
 that opens the App Store, the page tells our server which button it was, so we
 can count taps per kind of page; nothing else is sent with it.</p>
-<p>The website sets no cookies. The home page remembers, in your browser's local
-storage, whether you have hidden its guide. That stays in your browser, is never
-sent to us, and is removed when you clear the site's data.</p>
+<p>If you press Accept on the website's cookie notice, and only then, the
+website also loads <strong>Google Analytics</strong>, which sets cookies (_ga
+and _ga_ followed by an ID, kept for up to two years) so that Google can tell
+one visit from the next. It receives the pages you view, the site that linked
+to you, the App Store buttons you tap, an approximate location derived from
+your IP address (Google does not store the address itself), and your browser,
+operating system, device type and screen size. We have turned off Google
+signals and ad personalisation, so it is not used for advertising or linked
+to your Google account. An invite code in a page address is replaced with
+[code] before it is sent. Google Analytics data is kept for 14 months. If you
+press Reject, nothing is sent to Google. You can change your choice at any time
+with Cookie settings at the foot of any page; withdrawing it deletes the
+cookies.</p>
+<p>Without that consent the website sets no cookies. It remembers your answer to
+the cookie notice, and the home page whether you have hidden its guide, in your
+browser's local storage. That stays in your browser, is never sent to us, and
+is removed when you clear the site's data.</p>
 
 <h2>International Transfers</h2>
 <p>Some of the service providers above, including Google, Railway, Vercel,
