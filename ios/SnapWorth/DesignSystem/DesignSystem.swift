@@ -1363,6 +1363,9 @@ struct ScanHistoryCard: View {
             }
             .frame(width: max(0, width - 24), height: 120)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(alignment: .topLeading) {
+                if isSold { soldBadge.padding(6) }
+            }
             .task(id: result.id) {
                 guard let data = result.imageData else {
                     imageLoadAttempted = true
@@ -1381,9 +1384,9 @@ struct ScanHistoryCard: View {
                 .lineLimit(2)
                 .frame(width: max(0, width - 24), alignment: .leading)
 
-            Text(result.formattedRange)
+            Text(soldFor ?? result.formattedRange)
                 .font(.fraunces(16, weight: .bold))
-                .foregroundStyle(Color.snapSageText)
+                .foregroundStyle(soldFor == nil ? Color.snapSageText : Color.snapTerracottaText)
                 // The card is a fixed width computed for the default type
                 // size. "$120 - $180" at 16pt bold already fills most of it.
                 .lineLimit(1)
@@ -1393,9 +1396,51 @@ struct ScanHistoryCard: View {
         .frame(width: max(0, width))
         .snapCard()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(String(localized:
-            "\(result.itemName), estimated \(result.formattedRange)"))
+        .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(.isButton)
+    }
+
+    // My Finds shows sold finds beside held ones, and the card used to look
+    // the same either way: the estimate, with nothing saying it had sold. So a
+    // library of sold finds read as estimates the total above left out.
+
+    private var isSold: Bool { result.status == .sold }
+
+    /// The sale price in the currency it was typed in, in place of the
+    /// estimate — it is what the find made. Nil when not sold or no price was
+    /// entered (or one that cannot be money), and the estimate stays.
+    private var soldFor: String? {
+        guard isSold, let price = result.soldPrice, price.isFinite, price >= 0 else { return nil }
+        return SaleCurrency.format(Decimal(price), code: SaleCurrency.of(result))
+    }
+
+    private var accessibilityLabel: String {
+        if let soldFor {
+            return String(localized: "\(result.itemName), sold for \(soldFor)",
+                          comment: "VoiceOver label for a sold history card: item name, then its sale price.")
+        }
+        if isSold {
+            return String(localized: "\(result.itemName), sold, estimated \(result.formattedRange)",
+                          comment: "VoiceOver label for a sold history card with no sale price: item name, then its value range.")
+        }
+        return String(localized: "\(result.itemName), estimated \(result.formattedRange)")
+    }
+
+    /// My Flips' status badge, on an opaque ground: here it sits on a photo.
+    private var soldBadge: some View {
+        HStack(spacing: 4) {
+            Image(systemName: FlipStatus.sold.systemImage)
+                .snapSymbol(11, weight: .semibold, relativeTo: .caption)
+            Text(FlipStatus.sold.label)
+                .font(.dmSans(12, weight: .semibold, relativeTo: .caption))
+        }
+        .foregroundStyle(Color.snapEspresso)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(Color.snapCard)
+        .clipShape(Capsule())
+        // In the card's combined label already.
+        .accessibilityHidden(true)
     }
 }
 
