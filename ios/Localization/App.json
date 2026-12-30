@@ -556,6 +556,44 @@
       "sv": "%@, uppskattat %@",
       "da": "%@, anslået %@"
     },
+    "%@, sold for %@": {
+      "comment": "VoiceOver label for a sold history card: item name, then its sale price.",
+      "en": "%@, sold for %@",
+      "ro": "%@, vândut cu %@",
+      "es": "%@, vendido por %@",
+      "de": "%@, verkauft für %@",
+      "zh-Hans": "%@，售出价 %@",
+      "fr": "%@, vendu %@",
+      "it": "%@, venduto a %@",
+      "pt-BR": "%@, vendido por %@",
+      "pt-PT": "%@, vendido por %@",
+      "pl": "%@, sprzedane za %@",
+      "ja": "%@、売却額 %@",
+      "nl": "%@, verkocht voor %@",
+      "cs": "%@, prodáno za %@",
+      "sk": "%@, predané za %@",
+      "sv": "%@, sålt för %@",
+      "da": "%@, solgt for %@"
+    },
+    "%@, sold, estimated %@": {
+      "comment": "VoiceOver label for a sold history card with no sale price: item name, then its value range.",
+      "en": "%@, sold, estimated %@",
+      "ro": "%@, vândut, estimat la %@",
+      "es": "%@, vendido, estimado en %@",
+      "de": "%@, verkauft, geschätzt auf %@",
+      "zh-Hans": "%@，已售出，估价 %@",
+      "fr": "%@, vendu, estimé à %@",
+      "it": "%@, venduto, stimato %@",
+      "pt-BR": "%@, vendido, estimado em %@",
+      "pt-PT": "%@, vendido, estimado em %@",
+      "pl": "%@, sprzedane, wycena %@",
+      "ja": "%@、売却済み、査定額 %@",
+      "nl": "%@, verkocht, geschat op %@",
+      "cs": "%@, prodáno, odhad %@",
+      "sk": "%@, predané, odhad %@",
+      "sv": "%@, sålt, uppskattat %@",
+      "da": "%@, solgt, anslået %@"
+    },
     "%@, from %@": {
       "comment": "VoiceOver value: the total, then the already-inflected item count.",
       "en": "%@, from %@",
@@ -1065,6 +1103,150 @@
       "da": {
         "one": "%lld fund",
         "other": "%lld fund"
+      }
+    },
+    "%lld held": {
+      "comment": "Beside the My Finds total: how many finds are not sold. The total is their value.",
+      "en": {
+        "one": "%lld held",
+        "other": "%lld held"
+      },
+      "ro": {
+        "one": "%lld pe stoc",
+        "few": "%lld pe stoc",
+        "other": "%lld pe stoc"
+      },
+      "es": {
+        "one": "%lld sin vender",
+        "other": "%lld sin vender"
+      },
+      "de": {
+        "one": "%lld im Bestand",
+        "other": "%lld im Bestand"
+      },
+      "zh-Hans": "持有 %lld 件",
+      "fr": {
+        "one": "%lld en stock",
+        "many": "%lld en stock",
+        "other": "%lld en stock"
+      },
+      "it": {
+        "one": "%lld in magazzino",
+        "many": "%lld in magazzino",
+        "other": "%lld in magazzino"
+      },
+      "pt-BR": {
+        "one": "%lld em estoque",
+        "many": "%lld em estoque",
+        "other": "%lld em estoque"
+      },
+      "pt-PT": {
+        "one": "%lld em stock",
+        "many": "%lld em stock",
+        "other": "%lld em stock"
+      },
+      "pl": {
+        "one": "%lld w zapasie",
+        "few": "%lld w zapasie",
+        "many": "%lld w zapasie",
+        "other": "%lld w zapasie"
+      },
+      "ja": "在庫 %lld 件",
+      "nl": {
+        "one": "%lld in bezit",
+        "other": "%lld in bezit"
+      },
+      "cs": {
+        "one": "%lld v držení",
+        "few": "%lld v držení",
+        "many": "%lld v držení",
+        "other": "%lld v držení"
+      },
+      "sk": {
+        "one": "%lld v držbe",
+        "few": "%lld v držbe",
+        "many": "%lld v držbe",
+        "other": "%lld v držbe"
+      },
+      "sv": {
+        "one": "%lld kvar",
+        "other": "%lld kvar"
+      },
+      "da": {
+        "one": "%lld på lager",
+        "other": "%lld på lager"
+      }
+    },
+    "%lld sold": {
+      "comment": "Beside the My Finds total, after the held count: how many finds are marked sold.",
+      "en": {
+        "one": "%lld sold",
+        "other": "%lld sold"
+      },
+      "ro": {
+        "one": "%lld vândută",
+        "few": "%lld vândute",
+        "other": "%lld vândute"
+      },
+      "es": {
+        "one": "%lld vendido",
+        "other": "%lld vendidos"
+      },
+      "de": {
+        "one": "%lld verkauft",
+        "other": "%lld verkauft"
+      },
+      "zh-Hans": "已售 %lld 件",
+      "fr": {
+        "one": "%lld vendue",
+        "many": "%lld vendues",
+        "other": "%lld vendues"
+      },
+      "it": {
+        "one": "%lld venduta",
+        "many": "%lld vendute",
+        "other": "%lld vendute"
+      },
+      "pt-BR": {
+        "one": "%lld vendido",
+        "many": "%lld vendidos",
+        "other": "%lld vendidos"
+      },
+      "pt-PT": {
+        "one": "%lld vendido",
+        "many": "%lld vendidos",
+        "other": "%lld vendidos"
+      },
+      "pl": {
+        "one": "%lld sprzedane",
+        "few": "%lld sprzedane",
+        "many": "%lld sprzedanych",
+        "other": "%lld sprzedanych"
+      },
+      "ja": "売却済み %lld 件",
+      "nl": {
+        "one": "%lld verkocht",
+        "other": "%lld verkocht"
+      },
+      "cs": {
+        "one": "%lld prodaný",
+        "few": "%lld prodané",
+        "many": "%lld prodaných",
+        "other": "%lld prodaných"
+      },
+      "sk": {
+        "one": "%lld predaný",
+        "few": "%lld predané",
+        "many": "%lld predaných",
+        "other": "%lld predaných"
+      },
+      "sv": {
+        "one": "%lld såld",
+        "other": "%lld sålda"
+      },
+      "da": {
+        "one": "%lld solgt",
+        "other": "%lld solgt"
       }
     },
     "%lld finds you haven't listed yet": {

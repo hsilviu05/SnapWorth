@@ -1577,6 +1577,7 @@ section.tag-spot { outline-offset: -6px; border-radius: 0; }
 .shots-strip figure:nth-child(2) img { transform: rotate(1.4deg); }
 .shots-strip figure:nth-child(3) img { transform: rotate(-1.2deg); }
 .shots-strip figure:nth-child(4) img { transform: rotate(1.9deg); }
+.shots-strip figure:nth-child(5) img { transform: rotate(-1.5deg); }
 .shots-strip figure img:hover { transform: rotate(0) translateY(-6px);
   box-shadow: 0 26px 54px -20px rgba(28,20,16,.45); }
 .shots-note { margin: 2px 8px 0; font-family: 'Fraunces', serif; font-style: italic;
@@ -2299,7 +2300,8 @@ details[open] .faq-x::after { transform: rotate(90deg); }
 
   <!-- The app itself. Real App Store screenshots, not mockups — the captions
        are baked into the artwork, so the alt text carries them for everyone
-       who can't see the images. Lazy-loaded; ~174 KB for all four. -->
+       who can't see the images. Lazy-loaded; ~255 KB for all five. Filenames
+       carry the version because shots/ is served stale for up to a week. -->
   <section class="shots" id="app-shots" data-tag-tour="3"
            data-tag-tip="These are real screens from SnapWorth on the App&nbsp;Store.">
     <div class="shots-wrap">
@@ -2308,10 +2310,11 @@ details[open] .faq-x::after { transform: rotate(90deg); }
         <span class="r">Real screens &middot; drag to browse</span>
       </div>
       <div class="shots-strip" tabindex="0" role="region" aria-label="SnapWorth app screenshots — scroll horizontally">
-        <figure><img src="shots/scan.webp" width="660" height="1434" loading="lazy" alt="SnapWorth analyzing a photo of sneakers in the aisle. Caption: Four seconds, in the aisle. Point, snap, decide. No account, no typing."></figure>
-        <figure><img src="shots/result.webp" width="660" height="1434" loading="lazy" alt="A scan result: Off-White Out of Office low-top sneakers, estimated resale value $220 to $420, medium confidence, with condition choices. Caption: Know before you buy — an AI resale estimate from one photo."></figure>
-        <figure><img src="shots/flips.webp" width="660" height="1434" loading="lazy" alt="The My Flips dashboard: profit this month +$400 on one sale, $20 invested, best flip highlighted, six-month profit chart. Caption: Every flip, tracked — paid, listed, sold, see what you actually made."></figure>
-        <figure><img src="shots/finds.webp" width="660" height="1434" loading="lazy" alt="The My Finds screen: your finds are worth $320, one item scanned, one find not listed yet, with search. Caption: Nothing slips through — every scan saved, with a nudge for what you haven't listed."></figure>
+        <figure><img src="shots/result-1.12.1.webp" width="660" height="1434" loading="lazy" alt="A scan result: Maison Margiela Replica sneakers in burgundy leather, estimated resale value $120 to $300, high confidence, with a Next step card and a Copy listing button. Caption: Know before you buy. An AI resale estimate from one photo."></figure>
+        <figure><img src="shots/scan-1.12.1.webp" width="660" height="1434" loading="lazy" alt="The SnapWorth camera framing the compass badge on a Stone Island sleeve, with Photo, Haul, Rack and Flip modes under the viewfinder. Caption: Point, snap, decide. No account. No typing. One photo is enough."></figure>
+        <figure><img src="shots/thrift-flip-1.12.1.webp" width="660" height="1434" loading="lazy" alt="Thrift Flip for the Margiela sneakers: shop price $45, expected resale $250 on eBay, verdict Worth flipping, $170.60 profit after fees, 379% ROI. Caption: Profit, after fees. Shop price in, fees out: a verdict before you buy."></figure>
+        <figure><img src="shots/my-finds-1.12.1.webp" width="660" height="1434" loading="lazy" alt="The My Finds screen: your finds are worth $498 across six finds, three not listed yet, a Year in Finds banner and a grid of saved items. Caption: Every find, in one place. Your scans, saved with what they&rsquo;re worth."></figure>
+        <figure><img src="shots/my-flips-1.12.1.webp" width="660" height="1434" loading="lazy" alt="The My Flips screen: profit this month +$121, two items sold, $48 invested, one not sold yet, an Insights row and a list of sold items. Caption: Every flip, tracked. What you paid, what it sold for, what you made."></figure>
       </div>
       <p class="shots-note">Actual screens from SnapWorth on the App&nbsp;Store.</p>
     </div>
@@ -2605,6 +2608,8 @@ details[open] .faq-x::after { transform: rotate(90deg); }
 <!-- Vercel Web Analytics — cookieless, no consent banner required -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<!-- Google Analytics, only after the visitor accepts (consent.js). -->
+<script defer src="/consent.js"></script>
 <!-- Counts App Store taps per kind of page (seo/build_seo.py, WEB_CLICK_BEACON). -->
 <script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="apps.apple.com"]');var m=a&&/[?&]ct=([a-z0-9_-]+)/.exec(a.href);if(m&&navigator.sendBeacon)navigator.sendBeacon("https://api.snapworth.eu/events/web-click",m[1]);},true);</script>
 <script>

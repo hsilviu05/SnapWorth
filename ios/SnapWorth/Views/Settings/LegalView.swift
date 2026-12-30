@@ -24,7 +24,7 @@ struct PrivacyPolicyView: View {
 /// Change this and `backend/main.py`'s `/privacy` together.
 /// `PrivacyPolicyDisclosureTests` fails if a processor goes missing.
 enum PrivacyPolicy {
-    static let updated = "December 27, 2026"
+    static let updated = "December 30, 2026"
 
     /// Every third party that receives user data, by the name a reader would
     /// recognise. The test asserts each appears in `sections`.
@@ -67,6 +67,8 @@ enum PrivacyPolicy {
             Anonymous app analytics, subscription analytics through RevenueCat, website analytics, scan tallies, trends and the week's highest-value finds: our legitimate interest in understanding how SnapWorth is used and improving it (Article 6(1)(f)). You can turn app analytics off in Settings at any time, and object to the rest by contacting us.
 
             Shared sale prices: your consent, given when you turn sharing on (Article 6(1)(a)). Turning it off stops new records, and Delete my shared sales in Settings removes the ones already sent.
+
+            Google Analytics on our website: your consent, given when you press Accept on the website's cookie notice (Article 6(1)(a) GDPR, and the ePrivacy rules on cookies).
             """),
         (heading: "Service Providers", text: """
             Railway. Hosts our server at api.snapworth.eu, so it processes everything the app sends our server, as described above.
@@ -97,7 +99,9 @@ enum PrivacyPolicy {
         (heading: "Our Website", text: """
             Our website, snapworth.eu, is hosted by Vercel, which processes the IP address of each visit in order to serve the page. Vercel Web Analytics counts page views: the page, the site that linked to it, and the visitor's country, browser, operating system and device type. It uses no cookies and does not identify you or follow you to other sites. When you tap a button that opens the App Store, the page tells our server which button it was, so we can count taps per kind of page; nothing else is sent with it.
 
-            The website sets no cookies. The home page remembers, in your browser's local storage, whether you have hidden its guide. That stays in your browser, is never sent to us, and is removed when you clear the site's data.
+            If you press Accept on the website's cookie notice, and only then, the website also loads Google Analytics, which sets cookies (_ga and _ga_ followed by an ID, kept for up to two years) so that Google can tell one visit from the next. It receives the pages you view, the site that linked to you, the App Store buttons you tap, an approximate location derived from your IP address (Google does not store the address itself), and your browser, operating system, device type and screen size. We have turned off Google signals and ad personalisation, so it is not used for advertising or linked to your Google account. An invite code in a page address is replaced with [code] before it is sent. Google Analytics data is kept for 14 months. If you press Reject, nothing is sent to Google. You can change your choice at any time with Cookie settings at the foot of any page; withdrawing it deletes the cookies.
+
+            Without that consent the website sets no cookies. It remembers your answer to the cookie notice, and the home page whether you have hidden its guide, in your browser's local storage. That stays in your browser, is never sent to us, and is removed when you clear the site's data.
             """),
         (heading: "International Transfers", text: """
             Some of the service providers above, including Google, Railway, Vercel, RevenueCat and Telegram, may process data outside the European Economic Area, including in the United States. Where they do, the transfer relies on the safeguards the GDPR provides for it, such as the European Commission's Standard Contractual Clauses or the provider's certification under the EU-U.S. Data Privacy Framework.
