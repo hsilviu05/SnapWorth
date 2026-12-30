@@ -1884,6 +1884,20 @@ cannot be reset by deleting and reinstalling &mdash; we send Apple's DeviceCheck
 token when your device first verifies itself. Apple stores two bits against the
 hardware on our behalf; we store the token to read them. It contains no personal
 information and cannot identify you.</p>
+<p>Your free scans come back at midnight where you are. To count them that way,
+the app sends our server your iPhone's time zone (such as Europe/Bucharest)
+with each free scan and, when the time zone changes, the time of your last
+scan. We keep the time zone for up to 400 days, so your free scans are counted
+on the same days, and let it change once a week at most. The time of your last
+scan is used to carry the day's count across the change and is not kept. The
+day's free-scan count is kept for about two days.</p>
+<p>In your first week, fixing a wrong answer does not use a free scan. To offer
+that, our server keeps a fingerprint of the photo you scanned: 128 bits
+describing its overall pattern of light and dark, from which the photo cannot
+be rebuilt. We keep it with a keyed tag for your device, so that a fix is given
+once, for the same photo, from the same device. These are kept until your first
+week ends. To know when it ends, we keep the time your device was first seen,
+for up to 400 days.</p>
 <p>If you subscribe, the app sends our server Apple's signed record of your
 subscription purchase, and sends it again each time it checks your
 subscription. We verify Apple's signature and keep the record, together with
@@ -1947,7 +1961,8 @@ provide a subscription you buy, including checking it with Apple and limiting
 how many devices use it: to perform our agreement with you (Article 6(1)(b)
 GDPR).</p>
 <p>Rate limits, the DeviceCheck check that stops a free allowance being reset, the
-operational record relayed through Telegram, error reports sent to Sentry, the
+time zone free scans are counted in, the photo fingerprint and first-seen time
+behind a free fix, the operational record relayed through Telegram, error reports sent to Sentry, the
 device tags beside each scan tally, and referral records: our legitimate
 interest in keeping the service secure, working and free of abuse, and in
 rewarding each invite once (Article 6(1)(f)).</p>
@@ -2099,7 +2114,8 @@ what was done before.</p>
 its operational record, its last purchase check, the record of a subscription
 that is no longer active, and any sale prices you shared. We keep what stops a
 free allowance or an invite reward from being claimed twice (the free-scan
-counts, the DeviceCheck token, referral records and refund records), the record
+counts and the time zone they are counted in, the first-seen time, free-fix
+records, the DeviceCheck token, referral records and refund records), the record
 of an active subscription so that Pro keeps working, the device's place on a
 subscription, which lapses after a month without use, the key your device signs
 in with, the 35-day scan tallies, and messages already sent to the operator. If
