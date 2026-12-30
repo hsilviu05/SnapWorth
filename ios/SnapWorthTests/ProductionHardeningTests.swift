@@ -1188,9 +1188,10 @@ final class PaywallCopyTests: XCTestCase {
                 PaywallCopy.headline(isYearly: true, offer: offer),
                 PaywallCopy.subheadline(isYearly: true, price: "$39.99", offer: offer),
                 PaywallCopy.offerPhrase(offer),
-                PaywallCopy.planDetail(weekly: "$0.77", offer: offer),
+                PaywallCopy.planDetail(monthly: "$3.34", offer: offer),
                 PaywallCopy.yearlyBadge(offer: offer, savingsPercent: 33),
-                PaywallCopy.yearlyDetail(weekly: "$0.77", offer: offer),
+                PaywallCopy.yearlyDetail(monthly: "$3.34", offer: offer),
+                PaywallCopy.yearlySpokenValue(price: "$39.99", perMonth: "$3.34", offer: offer) ?? "",
                 PaywallCopy.ctaTitle(isYearly: true, offer: offer),
             ]
             for text in strings {
@@ -1246,13 +1247,15 @@ final class PaywallCopyTests: XCTestCase {
 
     // ── The free trial still reads exactly as it ships today ──────────────
 
+    /// The headline, the badge and the button as they ship; the line under
+    /// the headline is the terms line since 1.13 (`trialTerms`).
     func test_freeTrial_isUnchangedFromWhatShips() {
         let offer = freeTrial()
         XCTAssertEqual(PaywallCopy.headline(isYearly: true, offer: offer),
                        "Try SnapWorth\nfree for 3 days")
         XCTAssertEqual(
             PaywallCopy.subheadline(isYearly: true, price: "$39.99", offer: offer),
-            "Then $39.99/year. Cancel anytime.")
+            "3 days free, then $39.99/year")
         XCTAssertEqual(PaywallCopy.offerPhrase(offer), "3-day free trial")
         XCTAssertEqual(PaywallCopy.ctaTitle(isYearly: true, offer: offer),
                        "Start Free Trial")
@@ -1319,11 +1322,11 @@ final class PaywallCopyTests: XCTestCase {
     }
 
     func test_planDetail_survivesEveryMissingPiece() {
-        XCTAssertEqual(PaywallCopy.planDetail(weekly: nil, offer: nil), "Best value")
-        XCTAssertEqual(PaywallCopy.planDetail(weekly: "$0.77", offer: nil),
-                       "$0.77 per week")
-        XCTAssertEqual(PaywallCopy.planDetail(weekly: "$0.77", offer: freeTrial()),
-                       "$0.77 per week · 3-day free trial")
+        XCTAssertEqual(PaywallCopy.planDetail(monthly: nil, offer: nil), "Best value")
+        XCTAssertEqual(PaywallCopy.planDetail(monthly: "$3.34", offer: nil),
+                       "$3.34/month")
+        XCTAssertEqual(PaywallCopy.planDetail(monthly: "$3.34", offer: freeTrial()),
+                       "$3.34/month · 3-day free trial")
     }
 
     // ── The yearly badge ──────────────────────────────────────────────────
@@ -1348,11 +1351,11 @@ final class PaywallCopyTests: XCTestCase {
     /// The card does not say the trial twice; a paid offer, which the badge
     /// does not carry, stays in the detail line.
     func test_yearlyDetail_leavesTheTrialToTheBadge() {
-        XCTAssertEqual(PaywallCopy.yearlyDetail(weekly: "$0.77", offer: freeTrial()),
-                       "$0.77 per week")
-        XCTAssertEqual(PaywallCopy.yearlyDetail(weekly: "$0.77", offer: payUpFront()),
-                       PaywallCopy.planDetail(weekly: "$0.77", offer: payUpFront()))
-        XCTAssertEqual(PaywallCopy.yearlyDetail(weekly: "$0.77", offer: nil), "$0.77 per week")
+        XCTAssertEqual(PaywallCopy.yearlyDetail(monthly: "$3.34", offer: freeTrial()),
+                       "$3.34/month")
+        XCTAssertEqual(PaywallCopy.yearlyDetail(monthly: "$3.34", offer: payUpFront()),
+                       PaywallCopy.planDetail(monthly: "$3.34", offer: payUpFront()))
+        XCTAssertEqual(PaywallCopy.yearlyDetail(monthly: "$3.34", offer: nil), "$3.34/month")
     }
 
     // ── Partial fetch copy ────────────────────────────────────────────────
@@ -1364,6 +1367,202 @@ final class PaywallCopyTests: XCTestCase {
                        "Couldn't load plans. Check your connection and try again.")
         XCTAssertTrue(PaywallCopy.pricingProblem(hasSomePricing: true)
             .contains("continue with the one shown"))
+    }
+
+    // ── The terms line under the headline (1.13) ──────────────────────────
+    //
+    // "1 week free, then $39.99/year": how long it is free and what is billed
+    // after, from the offer's own period and the product's displayPrice.
+
+    func test_trialTerms_namesThePeriodAndTheBilledAmount() {
+        XCTAssertEqual(PaywallCopy.trialTerms(price: "$39.99", offer: freeTrial(1, "week")),
+                       "1 week free, then $39.99/year")
+        XCTAssertEqual(PaywallCopy.trialTerms(price: "$39.99", offer: freeTrial(3, "day")),
+                       "3 days free, then $39.99/year")
+        XCTAssertEqual(PaywallCopy.trialTerms(price: "$39.99", offer: freeTrial(1, "month")),
+                       "1 month free, then $39.99/year")
+        // Pluralised once, even from a caller that hands over a plural unit.
+        XCTAssertEqual(PaywallCopy.trialTerms(price: "$39.99", offer: freeTrial(2, "weeks")),
+                       "2 weeks free, then $39.99/year")
+        // Another storefront's price is carried as StoreKit formatted it.
+        XCTAssertEqual(PaywallCopy.trialTerms(price: "44,99 €", offer: freeTrial(1, "week")),
+                       "1 week free, then 44,99 €/year")
+    }
+
+    /// It is the line under every headline while the trial is selected, a
+    /// pitch's included, and the headline itself is unchanged.
+    func test_trialTerms_isTheLineUnderTheHeadline() {
+        let week = freeTrial(1, "week")
+        XCTAssertEqual(PaywallCopy.subheadline(isYearly: true, price: "$39.99", offer: week),
+                       "1 week free, then $39.99/year")
+        XCTAssertEqual(PaywallCopy.subheadline(pitch: PaywallCopy.pitch(for: .scanLimit),
+                                               isYearly: true, price: "$39.99", offer: week),
+                       "1 week free, then $39.99/year")
+        XCTAssertEqual(PaywallCopy.headline(isYearly: true, offer: week),
+                       "Try SnapWorth\nfree for 1 week")
+        XCTAssertEqual(PaywallCopy.headline(pitch: PaywallCopy.pitch(for: .scanLimit),
+                                            isYearly: true, offer: week),
+                       "Keep scanning today")
+    }
+
+    /// Monthly selected: the monthly price, as before, whatever yearly offers.
+    func test_trialTerms_monthlySelectedKeepsTheMonthlyLine() {
+        XCTAssertEqual(PaywallCopy.subheadline(isYearly: false, price: "$4.99",
+                                               offer: freeTrial(1, "week")),
+                       "$4.99/month. Cancel anytime.")
+    }
+
+    /// A paid offer has no "free" in it: `subheadline` spells it out with
+    /// its price instead.
+    func test_trialTerms_paidOfferIsNotATrial() {
+        for offer in [payUpFront(), payAsYouGo()] {
+            XCTAssertNil(PaywallCopy.trialTerms(price: "$39.99", offer: offer))
+            XCTAssertFalse(PaywallCopy.subheadline(isYearly: true, price: "$39.99", offer: offer)
+                .localizedCaseInsensitiveContains("free"))
+        }
+    }
+
+    /// No offer and not eligible are the same input — StoreKit's offer is
+    /// nil for an account that cannot take it (`introOffer(for:isEligible:)`)
+    /// — and neither says "free" anywhere on the screen.
+    func test_trialTerms_noOfferOrNotEligibleNeverSaysFree() {
+        XCTAssertNil(PaywallCopy.trialTerms(price: "$39.99", offer: nil))
+        let strings = [
+            PaywallCopy.subheadline(isYearly: true, price: "$39.99", offer: nil),
+            PaywallCopy.headline(isYearly: true, offer: nil),
+            PaywallCopy.ctaTitle(isYearly: true, offer: nil),
+            PaywallCopy.yearlyBadge(offer: nil, savingsPercent: 33),
+            PaywallCopy.yearlyDetail(monthly: "$3.34", offer: nil),
+            PaywallCopy.yearlySpokenValue(price: "$39.99", perMonth: "$3.34", offer: nil) ?? "",
+        ]
+        for text in strings {
+            XCTAssertFalse(text.localizedCaseInsensitiveContains("free"), text)
+        }
+        XCTAssertEqual(strings[0], "$39.99/year. Cancel anytime.")
+    }
+
+    func test_trialTerms_waitsForThePrice() {
+        XCTAssertNil(PaywallCopy.trialTerms(price: "—", offer: freeTrial(1, "week")))
+        XCTAssertEqual(PaywallCopy.subheadline(isYearly: true, price: "—", offer: freeTrial(1, "week")),
+                       "Loading plans…")
+    }
+
+    // ── The plan cards' prices (3.1.2(c)) ─────────────────────────────────
+
+    /// The bold figure carries its period, so the monthly equivalent beside
+    /// it cannot be read as the charge; the placeholder stays a dash.
+    func test_planPrice_isTheBilledAmountWithItsPeriod() {
+        XCTAssertEqual(PaywallCopy.planPrice("$39.99", isYearly: true), "$39.99/year")
+        XCTAssertEqual(PaywallCopy.planPrice("$4.99", isYearly: false), "$4.99/month")
+        XCTAssertEqual(PaywallCopy.planPrice("—", isYearly: true), "—")
+        XCTAssertEqual(PaywallCopy.perMonth("$3.34"), "$3.34/month")
+        // The monthly equivalent is only in the detail line, never the price.
+        XCTAssertFalse(PaywallCopy.planPrice("$39.99", isYearly: true).contains("3.34"))
+    }
+
+    func test_spokenPrice_readsWordsNotSlashes() {
+        XCTAssertEqual(PaywallCopy.spokenPrice("$39.99", isYearly: true, perMonth: "$3.34"),
+                       "$39.99 a year, about $3.34 a month")
+        XCTAssertEqual(PaywallCopy.spokenPrice("$39.99", isYearly: true, perMonth: nil),
+                       "$39.99 a year")
+        XCTAssertEqual(PaywallCopy.spokenPrice("$4.99", isYearly: false, perMonth: nil),
+                       "$4.99 a month")
+        XCTAssertNil(PaywallCopy.spokenPrice("—", isYearly: true, perMonth: nil))
+        XCTAssertEqual(PaywallCopy.yearlySpokenValue(price: "$39.99", perMonth: "$3.34",
+                                                     offer: freeTrial()),
+                       "$39.99 a year, about $3.34 a month")
+        XCTAssertEqual(PaywallCopy.yearlySpokenValue(price: "$39.99", perMonth: "$3.34",
+                                                     offer: payUpFront()),
+                       "$39.99 a year, about $3.34 a month. $9.99 for your first 3 months")
+        XCTAssertEqual(PaywallCopy.monthlySpokenValue(price: "$4.99"),
+                       "$4.99 a month. Flexible, cancel anytime")
+        XCTAssertNil(PaywallCopy.monthlySpokenValue(price: "—"))
+    }
+
+    // ── The monthly equivalent: rounded up, in StoreKit's own currency ────
+
+    private func style(_ code: String, _ locale: String) -> Decimal.FormatStyle.Currency {
+        Decimal.FormatStyle.Currency(code: code, locale: Locale(identifier: locale))
+    }
+
+    private func perMonth(_ price: String, _ code: String, _ locale: String) -> String {
+        StoreKitPurchaseService.monthlyEquivalent(ofYearly: Decimal(string: price)!,
+                                                  format: style(code, locale))
+    }
+
+    /// What the same style prints for an exact amount: the expected string
+    /// without hardcoding the symbol's placement or the locale's spaces.
+    private func shown(_ amount: String, _ code: String, _ locale: String) -> String {
+        style(code, locale).format(Decimal(string: amount)!)
+    }
+
+    func test_perMonth_usd() {
+        // 39.99 / 12 = 3.3325. To nearest is $3.33, and 12 × 3.33 = 39.96,
+        // less than Apple charges; up is $3.34.
+        XCTAssertEqual(perMonth("39.99", "USD", "en_US"), "$3.34")
+        XCTAssertEqual(perMonth("29.99", "USD", "en_US"), "$2.50") // 2.49916…
+        // An exact quotient is not bumped a cent.
+        XCTAssertEqual(perMonth("36", "USD", "en_US"), "$3.00")
+        XCTAssertEqual(perMonth("35.88", "USD", "en_US"), "$2.99")
+    }
+
+    func test_perMonth_eurInGerman() {
+        let value = perMonth("44.99", "EUR", "de_DE")   // 3.749166…
+        XCTAssertEqual(value, shown("3.75", "EUR", "de_DE"))
+        XCTAssertTrue(value.contains("3,75") && value.contains("€"), value)
+        XCTAssertFalse(value.contains("$"), value)
+        XCTAssertEqual(perMonth("39.99", "EUR", "de_DE"), shown("3.34", "EUR", "de_DE"))
+    }
+
+    func test_perMonth_jpyHasNoMinorUnit() {
+        XCTAssertEqual(StoreKitPurchaseService.minorUnitDigits(currencyCode: "JPY",
+                                                              locale: Locale(identifier: "ja_JP")), 0)
+        // 5800 / 12 = 483.33…: whole yen, rounded up — not "483.34", not "483".
+        let value = perMonth("5800", "JPY", "ja_JP")
+        XCTAssertEqual(value, shown("484", "JPY", "ja_JP"))
+        XCTAssertTrue(value.contains("484"), value)
+        XCTAssertFalse(value.contains("483"), value)
+        XCTAssertEqual(perMonth("6000", "JPY", "ja_JP"), shown("500", "JPY", "ja_JP"))
+    }
+
+    func test_minorUnitDigits() {
+        XCTAssertEqual(StoreKitPurchaseService.minorUnitDigits(currencyCode: "USD",
+                                                              locale: Locale(identifier: "en_US")), 2)
+        XCTAssertEqual(StoreKitPurchaseService.minorUnitDigits(currencyCode: "EUR",
+                                                              locale: Locale(identifier: "de_DE")), 2)
+        // The currency's digits, not the locale's: yen in an English locale.
+        XCTAssertEqual(StoreKitPurchaseService.minorUnitDigits(currencyCode: "JPY",
+                                                              locale: Locale(identifier: "en_US")), 0)
+    }
+
+    /// The property the rounding exists for: twelve of what is shown is
+    /// never less than the yearly price, in any of these storefronts.
+    func test_perMonth_neverUnderstatesTheYear() throws {
+        let cases: [(String, String, String)] = [
+            ("39.99", "USD", "en_US"), ("44.99", "EUR", "de_DE"), ("44.99", "EUR", "fr_FR"),
+            ("5800", "JPY", "ja_JP"), ("39.99", "GBP", "en_GB"), ("199.99", "RON", "ro_RO"),
+            ("299", "CNY", "zh_Hans_CN"), ("59000", "KRW", "ko_KR"), ("0.01", "USD", "en_US"),
+        ]
+        for (price, code, locale) in cases {
+            let format = style(code, locale)
+            let text = perMonth(price, code, locale)
+            let back = try format.parseStrategy.parse(text)
+            XCTAssertGreaterThanOrEqual(back * 12, Decimal(string: price)!, "\(code) \(price): \(text)")
+        }
+    }
+
+    /// The savings badge is computed from the exact prices, not the rounded
+    /// monthly figure, and is unchanged by it.
+    func test_savingsBadgeIsUnchangedByTheMonthlyFigure() {
+        XCTAssertEqual(StoreKitPurchaseService.savingsPercent(yearly: Decimal(string: "39.99")!,
+                                                              monthly: Decimal(string: "4.99")!), 33)
+        XCTAssertEqual(PaywallCopy.yearlyBadge(offer: nil, savingsPercent: 33), "SAVE 33%")
+    }
+
+    func test_mockCarriesTheMonthlyEquivalentStoreKitWouldBuild() {
+        XCTAssertEqual(MockPurchaseService.samplePricing[Config.yearlyProductID]?.displayPricePerMonth,
+                       perMonth("39.99", "USD", "en_US"))
+        XCTAssertNil(MockPurchaseService.samplePricing[Config.monthlyProductID]?.displayPricePerMonth)
     }
 }
 
@@ -1412,7 +1611,7 @@ final class PaywallSelectionTests: XCTestCase {
 
     private func pricing(_ id: String) -> [String: PlanPricing] {
         [id: PlanPricing(productID: id, displayPrice: "$4.99",
-                         displayPricePerWeek: nil, introductoryOffer: nil,
+                         displayPricePerMonth: nil, introductoryOffer: nil,
                          savingsPercent: nil)]
     }
 
@@ -1622,7 +1821,7 @@ final class AfterFirstResultPaywallTests: XCTestCase {
     func test_eligibilityIsAFreeTrialStoreKitOffered() {
         XCTAssertTrue(AfterFirstResultPaywall.trialEligible(MockPurchaseService.samplePricing))
         let noOffer = PlanPricing(productID: Config.yearlyProductID, displayPrice: "$39.99",
-                                  displayPricePerWeek: nil, introductoryOffer: nil,
+                                  displayPricePerMonth: nil, introductoryOffer: nil,
                                   savingsPercent: nil)
         XCTAssertFalse(AfterFirstResultPaywall.trialEligible([Config.yearlyProductID: noOffer]))
         XCTAssertFalse(AfterFirstResultPaywall.trialEligible([:]), "unknown is ineligible")
@@ -3056,7 +3255,7 @@ final class PaywallPitchTests: XCTestCase {
             XCTAssertEqual(PaywallCopy.headline(pitch: pitch(trigger), isYearly: true, offer: free3),
                            PaywallCopy.headline(isYearly: true, offer: free3))
             XCTAssertEqual(PaywallCopy.subheadline(pitch: pitch(trigger), isYearly: true, price: "$39.99", offer: free3),
-                           "Then $39.99/year. Cancel anytime.")
+                           "3 days free, then $39.99/year")
             XCTAssertEqual(PaywallCopy.benefits(pitch: pitch(trigger)), PaywallCopy.benefits)
         }
     }
@@ -3076,7 +3275,7 @@ final class PaywallPitchTests: XCTestCase {
         for trigger in PaywallTrigger.allCases where PaywallCopy.pitch(for: trigger) != nil {
             XCTAssertEqual(
                 PaywallCopy.subheadline(pitch: pitch(trigger), isYearly: true, price: "$39.99", offer: free3),
-                "Free for 3 days, then $39.99/year. Cancel anytime.", trigger.rawValue)
+                "3 days free, then $39.99/year", trigger.rawValue)
             // Every other case already spelled its offer out, and is unchanged.
             XCTAssertEqual(
                 PaywallCopy.subheadline(pitch: pitch(trigger), isYearly: true, price: "$39.99", offer: paid),

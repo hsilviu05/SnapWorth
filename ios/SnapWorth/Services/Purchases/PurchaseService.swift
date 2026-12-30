@@ -68,9 +68,15 @@ struct PlanPricing: Equatable, Sendable {
     let productID: String
     /// Localised total price, e.g. "$39.99" / "44,99 €".
     let displayPrice: String
-    /// Localised price per week, for the yearly plan's value framing. Nil when
-    /// StoreKit can't express the period.
-    let displayPricePerWeek: String?
+    /// The yearly price as a monthly equivalent, for the yearly plan's value
+    /// framing: `price ÷ 12`, rounded *up* to the currency's minor unit and
+    /// formatted by the product's own `priceFormatStyle` ("$3.34", "3,34 €",
+    /// "¥484"). Nil for every other plan. See
+    /// `StoreKitPurchaseService.monthlyEquivalent(ofYearly:format:)`.
+    ///
+    /// It replaced a per-week figure. A month is the unit the other plan is
+    /// sold in, so the two cards can be compared without arithmetic.
+    let displayPricePerMonth: String?
     /// Introductory offer, or nil when the product has none — or has one whose
     /// payment mode we have no honest copy for.
     let introductoryOffer: IntroOffer?
@@ -81,7 +87,7 @@ struct PlanPricing: Equatable, Sendable {
     /// currency figure, so it cannot display a wrong price.
     static func loading(_ productID: String) -> PlanPricing {
         PlanPricing(productID: productID, displayPrice: "—",
-                    displayPricePerWeek: nil, introductoryOffer: nil,
+                    displayPricePerMonth: nil, introductoryOffer: nil,
                     savingsPercent: nil)
     }
 }

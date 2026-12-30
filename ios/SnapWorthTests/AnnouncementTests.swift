@@ -196,7 +196,7 @@ final class PlanComparisonTests: XCTestCase {
 
     private func yearly(offer: IntroOffer?) -> PlanPricing {
         PlanPricing(productID: Config.yearlyProductID, displayPrice: "$39.99",
-                    displayPricePerWeek: "$0.77", introductoryOffer: offer, savingsPercent: 33)
+                    displayPricePerMonth: "$3.34", introductoryOffer: offer, savingsPercent: 33)
     }
 
     func test_noPriceLineBeforeStoreKitAnswers() {

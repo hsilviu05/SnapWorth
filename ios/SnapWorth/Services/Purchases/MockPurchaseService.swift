@@ -23,7 +23,7 @@ final class MockPurchaseService: PurchaseService, ObservableObject {
         Config.yearlyProductID: PlanPricing(
             productID: Config.yearlyProductID,
             displayPrice: "$39.99",
-            displayPricePerWeek: "$0.77",
+            displayPricePerMonth: "$3.34",
             introductoryOffer: IntroOffer(kind: .freeTrial, displayPrice: "",
                                           unitCount: 3, unit: "day", periodCount: 1),
             savingsPercent: 33
@@ -31,7 +31,7 @@ final class MockPurchaseService: PurchaseService, ObservableObject {
         Config.monthlyProductID: PlanPricing(
             productID: Config.monthlyProductID,
             displayPrice: "$4.99",
-            displayPricePerWeek: nil,
+            displayPricePerMonth: nil,
             introductoryOffer: nil,
             savingsPercent: nil
         ),

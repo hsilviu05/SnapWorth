@@ -1260,9 +1260,21 @@ struct PlanCard: View {
     /// (see the paywall's plan cards). One input for both, so no caller can
     /// apply one without the other.
     let isLoaded: Bool
+    /// What VoiceOver reads after the title, in place of the price and the
+    /// detail line as drawn — "$39.99 a year, about $3.34 a month" rather
+    /// than "$39.99 slash year, $3.34 slash month". Nil reads them as drawn.
+    var spokenValue: String? = nil
     let action: () -> Void
 
+    /// At the accessibility sizes the price goes under the plan's name
+    /// instead of beside it, where "$39.99/year" and a translated name would
+    /// each be squeezed to a word a line.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                             : AnyLayout(HStackLayout(spacing: 14))
         Button(action: action) {
             HStack(spacing: 14) {
                 // Radio indicator
@@ -1278,36 +1290,48 @@ struct PlanCard: View {
                     }
                 }
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.dmSans(15, weight: .semibold))
-                        .foregroundStyle(Color.snapEspresso)
-                    Text(priceDetail)
-                        .font(.snapCaption)
-                        .foregroundStyle(Color.snapWarmGray)
-                }
+                // Guideline 3.1.2(c): the billed amount is the card's most
+                // prominent figure. The detail line under the name — the
+                // yearly plan's monthly equivalent among it — is smaller and
+                // grey, so it never reads as the charge.
+                layout {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title)
+                            .font(.dmSans(15, weight: .semibold))
+                            .foregroundStyle(Color.snapEspresso)
+                        Text(priceDetail)
+                            .font(.snapCaption)
+                            .foregroundStyle(Color.snapWarmGray)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
 
-                Spacer()
+                    if !stacked { Spacer(minLength: 8) }
 
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(price)
-                        .font(.dmSans(17, weight: .bold))
-                        .foregroundStyle(Color.snapEspresso)
-                    if let badge {
-                        Text(badge)
-                            .font(.dmSans(10, weight: .semibold))
-                            // Not `snapEspresso`: it inverts to a light cream
-                            // in dark mode while amber stays light, which put
-                            // the "SAVE 33%" badge at 1.46:1 — the saving is
-                            // the reason to pick the yearly plan, and it was
-                            // functionally invisible to anyone in dark mode.
-                            .foregroundStyle(Color.snapOnAmber)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(Color.snapAmber)
-                            .clipShape(Capsule())
+                    VStack(alignment: stacked ? .leading : .trailing, spacing: 2) {
+                        Text(price)
+                            .font(.dmSans(17, weight: .bold))
+                            .foregroundStyle(Color.snapEspresso)
+                            .multilineTextAlignment(stacked ? .leading : .trailing)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let badge {
+                            Text(badge)
+                                .font(.dmSans(10, weight: .semibold))
+                                // Not `snapEspresso`: it inverts to a light cream
+                                // in dark mode while amber stays light, which put
+                                // the "SAVE 33%" badge at 1.46:1 — the saving is
+                                // the reason to pick the yearly plan, and it was
+                                // functionally invisible to anyone in dark mode.
+                                .foregroundStyle(Color.snapOnAmber)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(Color.snapAmber)
+                                .clipShape(Capsule())
+                        }
                     }
                 }
+
+                // Stacked, nothing else fills the row; the card still spans it.
+                if stacked { Spacer(minLength: 0) }
             }
             .padding(16)
             .background(Color.snapCard)
@@ -1326,11 +1350,20 @@ struct PlanCard: View {
         // `.isSelected` carrying the state that the border colour shows.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue("\(price). \(priceDetail)\(badge.map { ". \($0)" } ?? "")")
+        .accessibilityValue(accessibilityValueText)
         .accessibilityHint(String(localized: "Selects the \(title.lowercased()) plan"))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .redacted(reason: isLoaded ? [] : .placeholder)
         .disabled(!isLoaded)
+    }
+
+    /// The price and detail as drawn, or `spokenValue`; the badge after either.
+    private var accessibilityValueText: String {
+        guard let spokenValue else {
+            return String(localized: "\(price). \(priceDetail)\(badge.map { ". \($0)" } ?? "")")
+        }
+        guard let badge else { return spokenValue }
+        return String(localized: "\(spokenValue). \(badge)")
     }
 }
 
