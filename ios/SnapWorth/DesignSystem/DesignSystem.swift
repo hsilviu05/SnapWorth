@@ -1423,7 +1423,10 @@ struct PlanCard: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
                         .background(Color.snapAmber)
-                        .clipShape(Capsule())
+                        // A capsule's ends cut into the corners of a wrapped
+                        // badge, so a stacked one has plain rounded corners.
+                        .clipShape(stacked ? AnyShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                           : AnyShape(Capsule()))
                 }
             }
         }
