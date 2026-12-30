@@ -1302,15 +1302,15 @@ struct PlanCard: View {
     var spokenValue: String? = nil
     let action: () -> Void
 
-    /// At the accessibility sizes the price goes under the plan's name
-    /// instead of beside it, where "$39.99/year" and a translated name would
-    /// each be squeezed to a word a line.
+    /// The price goes under the plan's name when the row cannot hold both on
+    /// single lines: always at the accessibility sizes, and otherwise when
+    /// `ViewThatFits` finds the one-line row too wide — German at 320pt,
+    /// where squeezing it broke "Monatlich" mid-word and split "3,34 €/" from
+    /// "Monat". Each line of the side-by-side row is one line, so the
+    /// row's ideal width is the real test of whether it fits.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let stacked = dynamicTypeSize.isAccessibilitySize
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                             : AnyLayout(HStackLayout(spacing: 14))
         Button(action: action) {
             HStack(spacing: 14) {
                 // Radio indicator
@@ -1326,54 +1326,14 @@ struct PlanCard: View {
                     }
                 }
 
-                // Guideline 3.1.2(c): the billed amount is the card's most
-                // prominent figure. The detail line under the name — the
-                // yearly plan's monthly equivalent among it — is smaller and
-                // grey, so it never reads as the charge.
-                layout {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title)
-                            .font(.dmSans(15, weight: .semibold))
-                            .foregroundStyle(Color.snapEspresso)
-                        Text(priceDetail)
-                            .font(.snapCaption)
-                            .foregroundStyle(Color.snapWarmGray)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-
-                    if !stacked { Spacer(minLength: 8) }
-
-                    VStack(alignment: stacked ? .leading : .trailing, spacing: 2) {
-                        // One line beside the name: wrapped, a German card at
-                        // 320pt split "39,99" from "€/Jahr" and "4,99 €/" from
-                        // "Monat" — the billed amount broken apart. The name
-                        // and the detail line wrap instead. Stacked, the price
-                        // has the row to itself and may wrap at the largest sizes.
-                        Text(price)
-                            .font(.dmSans(17, weight: .bold))
-                            .foregroundStyle(Color.snapEspresso)
-                            .multilineTextAlignment(stacked ? .leading : .trailing)
-                            .lineLimit(stacked ? nil : 1)
-                            .fixedSize(horizontal: !stacked, vertical: true)
-                        if let badge {
-                            Text(badge)
-                                .font(.dmSans(10, weight: .semibold))
-                                // Not `snapEspresso`: it inverts to a light cream
-                                // in dark mode while amber stays light, which put
-                                // the "SAVE 33%" badge at 1.46:1 — the saving is
-                                // the reason to pick the yearly plan, and it was
-                                // functionally invisible to anyone in dark mode.
-                                .foregroundStyle(Color.snapOnAmber)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(Color.snapAmber)
-                                .clipShape(Capsule())
-                        }
+                if dynamicTypeSize.isAccessibilitySize {
+                    content(stacked: true)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        content(stacked: false)
+                        content(stacked: true)
                     }
                 }
-
-                // Stacked, nothing else fills the row; the card still spans it.
-                if stacked { Spacer(minLength: 0) }
             }
             .padding(16)
             .background(Color.snapCard)
@@ -1397,6 +1357,67 @@ struct PlanCard: View {
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .redacted(reason: isLoaded ? [] : .placeholder)
         .disabled(!isLoaded)
+    }
+
+    /// Guideline 3.1.2(c): the billed amount is the card's most prominent
+    /// figure. The detail line under the name — the yearly plan's monthly
+    /// equivalent among it — is smaller and grey, so it never reads as the
+    /// charge. The price and the badge never wrap: stacked, they have the row
+    /// to themselves and shrink a little at the largest sizes instead.
+    @ViewBuilder
+    private func content(stacked: Bool) -> some View {
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                             : AnyLayout(HStackLayout(spacing: 14))
+        let oneLine: Int? = stacked ? nil : 1
+        layout {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.dmSans(15, weight: .semibold))
+                    .foregroundStyle(Color.snapEspresso)
+                    .lineLimit(oneLine)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(Self.unbroken(priceDetail))
+                    .font(.snapCaption)
+                    .foregroundStyle(Color.snapWarmGray)
+                    .lineLimit(oneLine)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if !stacked { Spacer(minLength: 8) }
+
+            VStack(alignment: stacked ? .leading : .trailing, spacing: 2) {
+                Text(Self.unbroken(price))
+                    .font(.dmSans(17, weight: .bold))
+                    .foregroundStyle(Color.snapEspresso)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                if let badge {
+                    Text(badge)
+                        .font(.dmSans(10, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        // Not `snapEspresso`: it inverts to a light cream
+                        // in dark mode while amber stays light, which put
+                        // the "SAVE 33%" badge at 1.46:1 — the saving is
+                        // the reason to pick the yearly plan, and it was
+                        // functionally invisible to anyone in dark mode.
+                        .foregroundStyle(Color.snapOnAmber)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.snapAmber)
+                        .clipShape(Capsule())
+                }
+            }
+        }
+        // Stacked, nothing else fills the row; the card still spans it.
+        .frame(maxWidth: stacked ? .infinity : nil, alignment: .leading)
+    }
+
+    /// A word joiner either side of each slash, so "3,34 €/Monat" breaks at
+    /// its space if anywhere, never after the slash. Drawn text only: the
+    /// accessibility value is built from the plain strings.
+    static func unbroken(_ text: String) -> String {
+        text.replacingOccurrences(of: "/", with: "\u{2060}/\u{2060}")
     }
 
     /// The price and detail as drawn, or `spokenValue`; the badge after either.
