@@ -49,6 +49,7 @@ from billing import entitlements
 from scan import imagequality
 from scan import imagevalidation
 from scan import legit as legit_module
+from ops import errortracking
 from ops import levers
 from scan import listingclaims
 from ops import metrics
@@ -205,6 +206,15 @@ GIT_COMMIT = resolve_git_commit(os.environ)
 # replica answers only for its own memory. Railway's log viewer already tags
 # every log line with its instance.
 REPLICA_ID = os.environ.get("RAILWAY_REPLICA_ID", "").strip()
+
+# Off unless SENTRY_DSN is set; before `app` is built, because the Starlette
+# integration patches the framework when the client starts. What it may send
+# is in ops/errortracking.py, and the privacy policy says the same.
+errortracking.init_from_env(
+    os.environ,
+    release=None if GIT_COMMIT == "unknown" else GIT_COMMIT,
+    environment=os.environ.get("ENVIRONMENT", "").strip().lower() or "development",
+)
 
 BUILD_INFO_FILE = Path(__file__).resolve().parent / "BUILD_INFO"
 
@@ -1936,9 +1946,10 @@ provide a subscription you buy, including checking it with Apple and limiting
 how many devices use it: to perform our agreement with you (Article 6(1)(b)
 GDPR).</p>
 <p>Rate limits, the DeviceCheck check that stops a free allowance being reset, the
-operational record relayed through Telegram, the device tags beside each scan
-tally, and referral records: our legitimate interest in keeping the service
-secure and free of abuse, and in rewarding each invite once (Article 6(1)(f)).</p>
+operational record relayed through Telegram, error reports sent to Sentry, the
+device tags beside each scan tally, and referral records: our legitimate
+interest in keeping the service secure, working and free of abuse, and in
+rewarding each invite once (Article 6(1)(f)).</p>
 <p>Anonymous app analytics, subscription analytics through RevenueCat, website
 analytics, scan tallies, trends and the week's highest-value finds: our
 legitimate interest in understanding how SnapWorth is used and improving it
@@ -2008,6 +2019,14 @@ it, and it is not an advertising identifier. This operational record is kept
 for up to 400 days after the device last uses the service or, for a
 subscription, after the app or Apple last tells us about it. Never the photo,
 and never your name, email address or location.</p>
+<p><strong>Sentry.</strong> When our server hits an error, it sends a report to
+Sentry, which stores it in its EU region in Frankfurt, Germany, so that we can
+find and fix the fault: the error and the lines of our code it happened in, the
+address on our server that was called, your app version, and the server's log
+lines leading up to the error, which can include the name of an item the AI
+identified. A report never includes the photo, anything you typed, your device
+identifier, your IP address or your access tokens. Reports are kept for 30
+days.</p>
 
 <h2>Data Retention</h2>
 <p>Photos are not stored after the response is returned. Your scan history is

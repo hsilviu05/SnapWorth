@@ -29,7 +29,7 @@ enum PrivacyPolicy {
     /// Every third party that receives user data, by the name a reader would
     /// recognise. The test asserts each appears in `sections`.
     static let processors = ["Railway", "Google", "Gemini", "Apple", "DeviceCheck",
-                             "TypeSafe", "TelemetryDeck", "RevenueCat", "Telegram", "Vercel",
+                             "TypeSafe", "TelemetryDeck", "RevenueCat", "Telegram", "Sentry", "Vercel",
                              "Open Library", "UPCitemdb"]
 
     static let sections: [(heading: String?, text: String)] = [
@@ -62,7 +62,7 @@ enum PrivacyPolicy {
         (heading: "Legal Bases", text: """
             To give you the valuation, legit check or listing draft you ask for, and to provide a subscription you buy, including checking it with Apple and limiting how many devices use it: to perform our agreement with you (Article 6(1)(b) GDPR).
 
-            Rate limits, the DeviceCheck check that stops a free allowance being reset, the operational record relayed through Telegram, the device tags beside each scan tally, and referral records: our legitimate interest in keeping the service secure and free of abuse, and in rewarding each invite once (Article 6(1)(f)).
+            Rate limits, the DeviceCheck check that stops a free allowance being reset, the operational record relayed through Telegram, error reports sent to Sentry, the device tags beside each scan tally, and referral records: our legitimate interest in keeping the service secure, working and free of abuse, and in rewarding each invite once (Article 6(1)(f)).
 
             Anonymous app analytics, subscription analytics through RevenueCat, website analytics, scan tallies, trends and the week's highest-value finds: our legitimate interest in understanding how SnapWorth is used and improving it (Article 6(1)(f)). You can turn app analytics off in Settings at any time, and object to the rest by contacting us.
 
@@ -86,6 +86,8 @@ enum PrivacyPolicy {
             RevenueCat. Produces our subscription figures, such as revenue, renewals and cancellations. Each time the app contacts it, it receives a random identifier its software creates for your install, your device's identifier for vendor (an identifier Apple gives one developer's apps on a device, not the advertising identifier), your device model, operating system and app version, language settings and App Store country. If you subscribe, it also receives Apple's signed record of your purchase, described above, and which screen in the app you subscribed from. While we test a change to the app, it also receives which of the versions being compared your install is shown. It never receives photos, item names or scan results, or your name, email address or payment details, and it is not used to track you across other apps or websites. Turning analytics off in Settings turns it off too, from the next time the app starts. When we started using RevenueCat, our server also sent it, once, Apple's current signed record of each subscription it had on file, so that its figures include subscriptions bought before then. It also sent, once, a one-way hash of the pseudonymous identifier our server keeps for each other install it had seen, so that those installs are counted too; RevenueCat cannot trace that hash back to your device.
 
             Telegram. To monitor the service, operational information may be relayed to the operator through Telegram: the name of an item the AI identified and its estimated price range; and, so that a support request can be answered, a one-way salted hash of your device's attestation key together with that device's scan count, first and last activity dates, and subscription state. The hash is not the device identifier itself and cannot be reversed to it, and it is not an advertising identifier. This operational record is kept for up to 400 days after the device last uses the service or, for a subscription, after the app or Apple last tells us about it. Never the photo, and never your name, email address or location.
+
+            Sentry. When our server hits an error, it sends a report to Sentry, which stores it in its EU region in Frankfurt, Germany, so that we can find and fix the fault: the error and the lines of our code it happened in, the address on our server that was called, your app version, and the server's log lines leading up to the error, which can include the name of an item the AI identified. A report never includes the photo, anything you typed, your device identifier, your IP address or your access tokens. Reports are kept for 30 days.
             """),
         (heading: "Data Retention", text: """
             Photos are not stored after the response is returned. Your scan history is stored on your device and can be deleted at any time from Settings.
