@@ -16,7 +16,7 @@
  */
 (function () {
   "use strict";
-  var GA_ID = "";
+  var GA_ID = "G-SBDZ4CW2HC";
   var KEY = "sw-consent";
   var VERSION = 1;
   var POLICY = "https://api.snapworth.eu/privacy#website";
