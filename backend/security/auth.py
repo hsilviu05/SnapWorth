@@ -31,7 +31,7 @@ import secrets
 from dataclasses import dataclass
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, Depends, Header, Request, Response
 from pydantic import BaseModel, Field, field_validator
 
 from core import apierrors
@@ -49,7 +49,8 @@ from core.apierrors import APIError
 from security.auditlog import AuditEvent
 from billing.entitlements import Entitlement, EntitlementError, EntitlementService
 from billing.entitlements import EntitlementsUnavailable, is_bounded
-from billing.quota import QuotaExceeded, QuotaStatus, QuotaUnavailable, ScanQuota
+from billing.quota import (UTC_ZONE_NAME, QuotaExceeded, QuotaStatus, QuotaUnavailable,
+                           ScanQuota)
 from security.tokens import TokenError, TokenSigner
 
 log = logging.getLogger("snapworth.auth")
@@ -88,6 +89,14 @@ class Principal:
     tier: str                     # "free" | "pro"
     authenticated: bool           # True only when a verified token was presented
     device_token: str | None = None
+    # `X-Time-Zone` as sent, unvalidated — `quota.parse_time_zone` decides what
+    # it is worth. None when the header was absent, which is every request
+    # from 1.12.1 and earlier, and the one thing that keeps such a request on
+    # the UTC day and off every header 1.13 added.
+    time_zone: str | None = None
+    # `X-Last-Scan` as sent: when the app last scanned, Unix seconds. Read
+    # only when the zone above moves (`ScanQuota._carry`).
+    last_scan: str | None = None
 
     @property
     def is_pro(self) -> bool:
@@ -268,8 +277,44 @@ def _mint(signer: TokenSigner, subject: str, ent: Entitlement) -> tuple[str, dic
     return signer.mint(subject, tier=ent.tier, extra=extra)
 
 
+def _time_zone_header(request: Request) -> str | None:
+    """`X-Time-Zone` as sent, or None when the request had none."""
+    return request.headers.get("x-time-zone")
+
+
+def _last_scan_header(request: Request) -> str | None:
+    """`X-Last-Scan` as sent, or None."""
+    return request.headers.get("x-last-scan")
+
+
+def quota_headers(time_zone: str | None, zone: str | None, resets_at: int) -> dict[str, str]:
+    """What a quota answer tells a build that sent `X-Time-Zone`.
+
+    `X-Quota-Time-Zone` is the zone the subject was actually counted in —
+    which is not the one asked for while a move is refused, or when the
+    server does not know it — and `X-Quota-Resets-At` when its allowance
+    comes back. Nothing for a request without the header: a build that does
+    not send it does not read them, and 1.12.1's responses stay byte-for-byte
+    what they were.
+    """
+    if time_zone is None:
+        return {}
+    return {"X-Quota-Time-Zone": zone or UTC_ZONE_NAME,
+            "X-Quota-Resets-At": str(resets_at)}
+
+
+def quota_status_headers(principal: Principal, status: QuotaStatus | None) -> dict[str, str]:
+    """`quota_headers` for a reservation `reserve_quota` returned. Nothing for
+    Pro, which has no day to report."""
+    if status is None or status.unlimited:
+        return {}
+    return quota_headers(principal.time_zone, status.zone, status.resets_at)
+
+
 async def _issue_token(subject: str, device_token: str | None,
-                       build: int | None = None) -> TokenResponse:
+                       build: int | None = None, time_zone: str | None = None,
+                       reply: Response | None = None,
+                       last_scan: str | None = None) -> TokenResponse:
     # `signer` is legitimately Optional — the callers below guard on it — but
     # reaching here without one means the service is misconfigured rather than
     # the request being bad, so fail loudly rather than 500 on a None attribute.
@@ -292,9 +337,13 @@ async def _issue_token(subject: str, device_token: str | None,
 
     remaining = 0
     try:
-        await deps.quota.starting_balance(subject, device_token)
-        status = await deps.quota.status(subject, ent.tier == "pro")
+        await deps.quota.starting_balance(subject, device_token, time_zone, last_scan)
+        status = await deps.quota.status(subject, ent.tier == "pro", time_zone, last_scan)
         remaining = status.remaining
+        # The mint is the first thing a launch asks, so this is where 1.13
+        # first learns which day it is counted on.
+        if reply is not None and not status.unlimited:
+            reply.headers.update(quota_headers(time_zone, status.zone, status.resets_at))
     except QuotaUnavailable:
         # Surfaced to the client as zero; the scan endpoint fails closed too.
         log.error("quota backend unavailable while issuing token")
@@ -359,7 +408,7 @@ async def _consume_challenge(value: str) -> None:
 
 
 @router.post("/attest", response_model=TokenResponse, response_model_exclude_none=True)
-async def attest(req: AttestRequest, request: Request) -> TokenResponse:
+async def attest(req: AttestRequest, request: Request, reply: Response) -> TokenResponse:
     await _limit_unauthenticated(request)
     cfg = deps.config
     if not cfg.is_configured:
@@ -424,11 +473,13 @@ async def attest(req: AttestRequest, request: Request) -> TokenResponse:
 
     auditlog.record(AuditEvent.ATTEST_SUCCEEDED, subject, environment=result.environment)
     return await _issue_token(subject, req.device_token,
-                              observability.client_build(request.headers)[0])
+                              observability.client_build(request.headers)[0],
+                              _time_zone_header(request), reply,
+                              _last_scan_header(request))
 
 
 @router.post("/refresh", response_model=TokenResponse, response_model_exclude_none=True)
-async def refresh(req: AssertRequest, request: Request) -> TokenResponse:
+async def refresh(req: AssertRequest, request: Request, reply: Response) -> TokenResponse:
     """Re-issue a token by proving possession of the attested key."""
     await _limit_unauthenticated(request)
     cfg = deps.config
@@ -480,7 +531,9 @@ async def refresh(req: AssertRequest, request: Request) -> TokenResponse:
     # single-use challenge consumed above does not already refuse.
     await deps.cache.set(_state_key(subject), json.dumps(state), ATTEST_STATE_TTL)
     return await _issue_token(subject, None,
-                              observability.client_build(request.headers)[0])
+                              observability.client_build(request.headers)[0],
+                              _time_zone_header(request), reply,
+                              _last_scan_header(request))
 
 
 async def require_auth(
@@ -532,7 +585,9 @@ async def require_auth(
             log.warning("entitlement store unavailable, honouring the token's tier: %s",
                         exc, extra={"tier": ent_tier})
         notify.saw_user(subject, tier=ent_tier)
-        return Principal(subject=subject, tier=ent_tier, authenticated=True)
+        return Principal(subject=subject, tier=ent_tier, authenticated=True,
+                         time_zone=_time_zone_header(request),
+                         last_scan=_last_scan_header(request))
 
     if cfg.enforce:
         auditlog.record(AuditEvent.TOKEN_REJECTED, outcome="failure", reason="missing_token")
@@ -544,7 +599,9 @@ async def require_auth(
     # Legacy, pre-enforcement path.
     subject = f"legacy:{x_device_id[:64]}"
     notify.saw_user(subject)
-    return Principal(subject=subject, tier="free", authenticated=False)
+    return Principal(subject=subject, tier="free", authenticated=False,
+                     time_zone=_time_zone_header(request),
+                     last_scan=_last_scan_header(request))
 
 
 @router.post("/entitlement", response_model=EntitlementResponse)
@@ -657,7 +714,8 @@ async def reserve_quota(principal: Principal) -> QuotaStatus | None:
     if principal.is_pro:
         return None
     try:
-        status = await deps.quota.reserve(principal.subject, principal.is_pro)
+        status = await deps.quota.reserve(principal.subject, principal.is_pro,
+                                          principal.time_zone, principal.last_scan)
     except QuotaExceeded as exc:
         # RUNBOOK §5.8 reads this; until now nothing incremented it.
         metrics.quota_exhausted.inc()
@@ -670,9 +728,12 @@ async def reserve_quota(principal: Principal) -> QuotaStatus | None:
         # Re-marked here too: a refusal also means the allowance is spent,
         # and a mark from last month is refreshed to this one.
         await _mark_device_exhausted(principal)
+        # `X-Quota-Resets-At` alone, as always, unless the request named its
+        # zone; then the zone it was counted in as well (`quota_headers`).
         raise APIError(
             402, apierrors.QUOTA_EXHAUSTED, exc.message,
-            headers={"X-Quota-Resets-At": str(exc.resets_at)},
+            headers={"X-Quota-Resets-At": str(exc.resets_at),
+                     **quota_headers(principal.time_zone, exc.zone, exc.resets_at)},
         ) from None
     except QuotaUnavailable:
         # Durable state is the only source of truth for a paid resource.
@@ -708,10 +769,10 @@ async def refund_quota(principal: Principal,
                        status: QuotaStatus | None = None) -> None:
     """Hand back a reservation whose work produced nothing.
 
-    Pass the `QuotaStatus` that `reserve_quota` returned. It carries the UTC
-    day the reservation was counted against, and without it the refund lands
-    on whichever day the failure happened in — which across midnight is the
-    wrong counter. Optional only so a caller with no reservation in hand still
+    Pass the `QuotaStatus` that `reserve_quota` returned. It carries the day
+    the reservation was counted against and the zone it was counted in, and
+    without them the refund lands on whichever day the failure happened in —
+    which across midnight is the wrong counter. Optional only so a caller with no reservation in hand still
     compiles; every real one has it.
 
     Never raises: the request has already failed, and a failed refund is
@@ -720,7 +781,8 @@ async def refund_quota(principal: Principal,
     """
     try:
         await deps.quota.refund(principal.subject, principal.is_pro,
-                                day=status.day if status else None)
+                                day=status.day if status else None,
+                                zone=(status.zone or None) if status else None)
     except Exception as exc:                                # pragma: no cover
         log.error("quota refund failed — user charged for a failed scan: %s", exc,
                   extra={"subject": auditlog.pseudonymise(principal.subject)})

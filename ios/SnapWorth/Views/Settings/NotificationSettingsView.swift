@@ -96,8 +96,9 @@ struct NotificationSettingsView: View {
                     Text("Free scan")
                 } footer: {
                     // Not "on days you haven't scanned": the allowance comes
-                    // back at UTC midnight, so east of UTC it can be back the
-                    // same evening as a morning scan, and the reminder says so.
+                    // back on the server's day, which is not always the
+                    // phone's (UTC days on an old backend, a trip), and the
+                    // reminder follows the server.
                     Text("Off by default. When on, one reminder at the time you pick — only once your free scan is back, and never once you're on Pro.")
                 }
             }

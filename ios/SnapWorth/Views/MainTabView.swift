@@ -170,9 +170,9 @@ struct MainTabView: View {
         routedTabs
         // Every schedule in NotificationManager is idempotent, so rebuilding
         // them on each foreground is the simplest way to keep the daily
-        // free-scan reminder honest: after a scan it moves past the next UTC
-        // reset, when the allowance is actually back — east of UTC that can be
-        // the same evening, west of it the day after tomorrow — and it
+        // free-scan reminder honest: after a scan it moves past the
+        // allowance's reset, when it is actually back — usually the next local
+        // midnight, later while the server's zone is in doubt — and it
         // disappears the moment the user goes Pro. Previously schedules were
         // only rebuilt when notifications were first granted.
         .onChange(of: scenePhase) { _, phase in

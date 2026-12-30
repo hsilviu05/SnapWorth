@@ -376,8 +376,9 @@ final class ScanViewModel {
 
             // A 402 is the paywall, not a failure. It reaches here whenever the
             // pre-flight gate above and the server disagree about which day it
-            // is — the client resets at local midnight, the server counts UTC
-            // days — so a user mid-window sees "Scan Failed / OK" at the exact
+            // is — a client that reset at local midnight against a server
+            // counting UTC days, and since 1.13 a server that has just carried
+            // a UTC day's use into the local day — so a user mid-window sees "Scan Failed / OK" at the exact
             // moment of highest purchase intent, with no way to subscribe.
             //
             // It also filed the event as `scan_failed{reason:no_result}`, which
@@ -635,8 +636,9 @@ enum ScanStreak {
             if calendar.isDate(last, inSameDayAs: now) {
                 // The same streak day, but the latest instant. The free-scan
                 // reminder reads this as *when* the last scan was, to find the
-                // UTC reset after it, and the first scan of a local day can sit
-                // in an earlier UTC day than the last one. Every streak test is
+                // allowance's reset after it, and the first scan of a local day
+                // can sit in an earlier server day than the last one (UTC days,
+                // or a zone the server has not moved off). Every streak test is
                 // by local day, so moving it within the day changes none.
                 defaults.set(now, forKey: lastKey)
                 return max(count, 1)
@@ -738,7 +740,7 @@ final class BackgroundScanActivity {
 
 extension ScanViewModel {
     /// Shared by the camera scan and Thrift Flip: advance the streak, report
-    /// its bucket, and move the free-scan reminder past the next UTC reset —
+    /// its bucket, and move the free-scan reminder past the allowance's reset —
     /// the allowance is spent until then, so an earlier nudge would be a lie.
     static func noteScanForStreakAndReminder(isPro: Bool) {
         let streak = ScanStreak.record()
@@ -753,7 +755,8 @@ extension ScanViewModel {
 // ── Shared daily free-scan counter ────────────────────────────────────────────
 
 /// The daily free-scan allowance, backed by UserDefaults and stamped with the
-/// day it was written — so it resets each local calendar day. Shared by the
+/// instant it was written — so it resets on the server's day, which since 1.13
+/// is normally the phone's own calendar day (see `clock`). Shared by the
 /// camera scan and Thrift Flip so a free user can't bypass the cap through
 /// either entry point.
 ///
@@ -768,29 +771,67 @@ enum FreeScanCounter {
     private static let dateKey = "snapworth_free_scans_date"
     private static let serverRemainingKey = "snapworth_free_scans_server_remaining"
 
-    /// The allowance resets on the server's day, not the phone's.
+    private static let zoneKey = "snapworth_free_scans_zone"
+
+    /// The zone the server last said it counts this install's days in
+    /// (`X-Quota-Time-Zone`), `QuotaClock.legacyServer` for a backend that
+    /// answered without one, or nil before either.
     ///
-    /// This used `Calendar.current.isDateInToday`, while `quota.py` counts UTC
-    /// days. For anyone east of UTC the two disagree for as many hours as their
-    /// offset — Romania (UTC+3) gets a window from local midnight to 03:00 in
-    /// which the client believes the allowance has reset and the server does
-    /// not. The user scans, the client lets it through, and the server answers
-    /// 402: the dead-end alert I-23 fixes, arrived at from the other direction.
+    /// Until 1.13 this type matched UTC days unconditionally, because that is
+    /// what `quota.py` counted: `Calendar.current` had let Romanians scan
+    /// between local midnight and 03:00 into a 402, and matching UTC removed
+    /// the disagreement at the price of a 4-7 pm reset across the US. 1.13
+    /// asks the server to count the phone's day instead (`X-Time-Zone`), and
+    /// this is how the app knows whether it has: the server is still the
+    /// one deciding which day it is, and the app follows what it said.
+    static var countedZone: String? {
+        get { UserDefaults.standard.string(forKey: zoneKey) }
+        set {
+            guard let newValue else {
+                UserDefaults.standard.removeObject(forKey: zoneKey)
+                return
+            }
+            UserDefaults.standard.set(newValue, forKey: zoneKey)
+        }
+    }
+
+    /// The day the allowance is counted on, as the app knows it now. See
+    /// `QuotaClock` for why it can answer later than either zone alone.
+    static var clock: QuotaClock { QuotaClock(stored: countedZone) }
+
+    /// When the count was last written, by `used` or `serverRemaining`.
+    static var stampedAt: Date? {
+        UserDefaults.standard.object(forKey: dateKey) as? Date
+    }
+
+    private static func isCurrent(_ stamped: Date) -> Bool {
+        clock.isCurrent(stamped, at: Date())
+    }
+
+    /// What a quota response says about the day, recorded from every one:
+    /// a scan's 200 or 402, and a free mint.
     ///
-    /// Matching UTC here removes the disagreement rather than handling it. The
-    /// cost is that a user in UTC-8 sees their allowance reset at 16:00 local,
-    /// which is odd but honest — it is when the server actually resets it.
-    private static func isServerToday(_ stamped: Date) -> Bool {
-        var utc = Calendar(identifier: .gregorian)
-        utc.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
-        return utc.isDateInToday(stamped)
+    /// `X-Quota-Time-Zone` is sent only to a request that named its zone, so
+    /// its absence from a free answer means a backend that ignores the zone
+    /// and counts UTC. Not from a Pro answer, which says nothing about days.
+    static func noteQuotaResponse(_ response: HTTPURLResponse, isFreeAnswer: Bool) {
+        let zone = response.value(forHTTPHeaderField: "X-Quota-Time-Zone")?
+            .trimmingCharacters(in: .whitespaces)
+        if let zone, !zone.isEmpty {
+            countedZone = zone
+        } else if isFreeAnswer {
+            countedZone = QuotaClock.legacyServer
+        }
+        if let resetsAt = ScanAPIError.quotaResetsAt(from: response) {
+            serverResetsAt = resetsAt
+        }
     }
 
     static var used: Int {
         get {
             let defaults = UserDefaults.standard
             guard let stamped = defaults.object(forKey: dateKey) as? Date,
-                  isServerToday(stamped) else {
+                  isCurrent(stamped) else {
                 return 0
             }
             return defaults.integer(forKey: usedKey)
@@ -816,7 +857,7 @@ enum FreeScanCounter {
         get {
             let defaults = UserDefaults.standard
             guard let stamped = defaults.object(forKey: dateKey) as? Date,
-                  isServerToday(stamped),
+                  isCurrent(stamped),
                   defaults.object(forKey: serverRemainingKey) != nil else {
                 return nil
             }
@@ -847,14 +888,15 @@ enum FreeScanCounter {
 
     private static let serverResetKey = "snapworth_free_scans_resets_at"
 
-    /// `X-Quota-Resets-At` from the last quota 402, recorded by
-    /// `ScanAPIError.from`. The server sends it on every refusal and nothing
+    /// `X-Quota-Resets-At` from the last quota answer: every 402, recorded by
+    /// `ScanAPIError.from`, and since 1.13 every free scan and mint as well
+    /// (`noteQuotaResponse`). The server sends it on every refusal and nothing
     /// read it, so the spent state could say "Upgrade to Pro" and nothing
     /// about when the free scan returns.
     ///
-    /// Rarely set in practice: the client stops at zero on the server's own
-    /// count, so the request that would be refused is seldom sent. `nextReset`
-    /// works without it.
+    /// Before 1.13 it was rarely set: the client stops at zero on the
+    /// server's own count, so the request that would be refused is seldom
+    /// sent. `nextReset` works without it.
     static var serverResetsAt: Date? {
         get {
             (UserDefaults.standard.object(forKey: serverResetKey) as? Double)
@@ -869,36 +911,45 @@ enum FreeScanCounter {
         }
     }
 
-    /// When the next free scan comes back: the server's word when it has
-    /// given one that is still ahead, otherwise the next UTC midnight — the
-    /// same boundary `isServerToday`, the reminder and the widget use.
+    /// When the next free scan comes back: when the count written at
+    /// `stamped` stops being today's (`QuotaClock.expiry`), or the server's
+    /// word if that is later and still ahead.
+    ///
+    /// The later of the two, not the server's in preference: the gate on the
+    /// Scan tab is `hasRemaining`, which lifts at the clock's expiry, so a
+    /// screen naming an earlier time would promise a scan the button still
+    /// refuses. When both agree — the zone confirmed and the phone in it —
+    /// they are the same midnight.
     ///
     /// The server's figure is rounded to the minute. `quota.py` builds it as
     /// `int(now) + int(seconds to midnight)`, two truncations that land a
     /// second early (the contract fixture reads 23:59:59 UTC), and the screen
-    /// shows minutes: unrounded, New York would read "7:59 PM". A figure more
+    /// shows minutes: unrounded, New York would read "11:59 PM". A figure more
     /// than a day and an hour out is not a daily reset — a clock that has
-    /// jumped, most likely — and falls back to the calendar.
+    /// jumped, most likely — and is ignored. So is a stamp whose day has
+    /// already ended: the count then is not today's, and the next reset is
+    /// the one after now.
     ///
     /// Pure apart from its defaults, for the tests.
     static func nextReset(after now: Date = Date(),
+                          stamped: Date? = stampedAt,
                           serverSaid: Date? = serverResetsAt,
-                          serverCalendar: Calendar = WidgetHaulData.serverCalendar) -> Date {
-        let midnight = serverCalendar.date(byAdding: .day, value: 1,
-                                           to: serverCalendar.startOfDay(for: now))
-            ?? now.addingTimeInterval(86_400)
-        guard let serverSaid else { return midnight }
+                          clock: QuotaClock = FreeScanCounter.clock) -> Date {
+        var reset = clock.expiry(of: stamped ?? now)
+        if reset <= now { reset = clock.expiry(of: now) }
+        guard let serverSaid else { return reset }
         let rounded = Date(timeIntervalSince1970:
             (serverSaid.timeIntervalSince1970 / 60).rounded() * 60)
-        guard rounded > now, rounded.timeIntervalSince(now) <= 25 * 3600 else { return midnight }
-        return rounded
+        guard rounded > now, rounded.timeIntervalSince(now) <= 25 * 3600 else { return reset }
+        return max(reset, rounded)
     }
 
-    /// The reset as a time of day on the phone's clock — the same UTC
-    /// midnight is "8:00 PM" in New York and "3:00 AM" in Bucharest.
+    /// The reset as a time of day on the phone's clock — a UTC midnight is
+    /// "7:00 PM" in New York and "2:00 AM" in Bucharest, and since 1.13 it is
+    /// usually "12:00 AM".
     ///
-    /// A time with no date is enough: the reset is never more than a day away,
-    /// so "3:00 AM" can only mean the next one. Takes its zone and locale for
+    /// A time with no date is enough: the reset is nearly always within a
+    /// day, so "2:00 AM" means the next one. Takes its zone and locale for
     /// the tests.
     /// The widget's "Scans left" prints the same time, so the formatting
     /// lives in the model both targets compile.

@@ -65,9 +65,12 @@ enum AppError: LocalizedError, Equatable {
     /// from the authority that actually counts scans.
     ///
     /// The client's own pre-flight gate misses it whenever the two disagree
-    /// about which day it is: `FreeScanCounter` resets at *local* midnight,
-    /// `quota.py` counts *UTC* days. In the hours between, a user who has
-    /// scanned today reads as fresh to the client and spent to the server.
+    /// about which day it is. That was every day before `FreeScanCounter`
+    /// followed the server's UTC day; since 1.13 the server counts the
+    /// phone's day, and the gap is the switch itself, when the server carries
+    /// a UTC day's use into the local day (`quota._carry`), and a backend
+    /// whose zone the app has not heard yet. In those hours a user who has
+    /// scanned reads as fresh to the client and spent to the server.
     var isPaywall: Bool {
         switch self {
         case .quotaExceeded, .proRequired: return true

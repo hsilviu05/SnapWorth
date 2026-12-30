@@ -3972,8 +3972,8 @@ final class ScanStreakTests: XCTestCase {
 // The spent state said "Upgrade to Pro" and nothing else. The server has sent
 // the reset time on every quota 402 all along (`X-Quota-Resets-At`), and no
 // client code read it. The Scan tab now says "Next free scan at 8:00 PM" —
-// from the server's figure when it has one, else the next UTC midnight — and
-// offers the reminder beside it.
+// when the counter's day ends on `FreeScanCounter.clock`, or the server's
+// figure if that is later — and offers the reminder beside it.
 
 final class QuotaResetTests: XCTestCase {
     private var utc: Calendar {
@@ -3981,6 +3981,10 @@ final class QuotaResetTests: XCTestCase {
         c.timeZone = TimeZone(identifier: "UTC")!
         return c
     }
+
+    /// A backend counting UTC days that will not move: the clock these
+    /// tests were written for, and still a real one.
+    private var utcDays: QuotaClock { QuotaClock(counted: utc.timeZone, asking: nil) }
 
     /// 2026-09-26 12:00 UTC, and the midnight after it.
     private var noon: Date { utc.date(from: DateComponents(year: 2026, month: 9, day: 26, hour: 12))! }
@@ -4005,39 +4009,65 @@ final class QuotaResetTests: XCTestCase {
          .replacingOccurrences(of: "\u{00A0}", with: " ")
     }
 
-    func test_withNoWordFromTheServerTheResetIsTheNextUTCMidnight() {
-        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, serverSaid: nil, serverCalendar: utc),
+    func test_onUTCDaysWithNoWordFromTheServerTheResetIsTheNextUTCMidnight() {
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: nil, clock: utcDays),
                        midnight)
         // A minute before midnight is still that midnight; a minute after is
-        // the next one. Never the local calendar's midnight.
+        // the next one.
         let late = midnight.addingTimeInterval(-60)
-        XCTAssertEqual(FreeScanCounter.nextReset(after: late, serverSaid: nil, serverCalendar: utc),
+        XCTAssertEqual(FreeScanCounter.nextReset(after: late, stamped: nil, serverSaid: nil, clock: utcDays),
                        midnight)
-        XCTAssertEqual(FreeScanCounter.nextReset(after: midnight.addingTimeInterval(60),
-                                                 serverSaid: nil, serverCalendar: utc),
+        XCTAssertEqual(FreeScanCounter.nextReset(after: midnight.addingTimeInterval(60), stamped: nil,
+                                                 serverSaid: nil, clock: utcDays),
                        midnight.addingTimeInterval(86_400))
     }
 
-    func test_theServersFigureWinsAndIsRoundedToTheMinute() {
+    func test_theServersFigureIsRoundedToTheMinute() {
         // What `quota.py` actually sends: a second before midnight, from two
         // truncations. Shown unrounded, New York would read "7:59 PM".
-        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, serverSaid: midnight.addingTimeInterval(-1),
-                                                 serverCalendar: utc),
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: midnight.addingTimeInterval(-1),
+                                                 clock: utcDays),
                        midnight)
-        // A server that resets somewhere else is believed.
-        let elsewhere = noon.addingTimeInterval(5 * 3600)
-        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, serverSaid: elsewhere, serverCalendar: utc),
-                       elsewhere)
+    }
+
+    func test_aLaterServerFigureWinsAndAnEarlierOneDoesNot() {
+        // Later: a day a zone move's carry holds past the clock's midnight.
+        let later = midnight.addingTimeInterval(5 * 3600)
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: later, clock: utcDays),
+                       later)
+        // Earlier: the Scan tab's gate lifts at the clock's midnight, so a
+        // screen naming the server's earlier time would promise a scan the
+        // button still refuses. Before 1.13 the server's figure always won;
+        // the two only differ now when the clock is the more careful one.
+        let earlier = noon.addingTimeInterval(5 * 3600)
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: earlier, clock: utcDays),
+                       midnight)
+    }
+
+    func test_theResetIsWhenTheStampedDayEnds() {
+        // Written at 23:00 on the 26th in New York (03:00 UTC on the 27th),
+        // the server counting New York days: back at midnight there.
+        let ny = TimeZone(identifier: "America/New_York")!
+        let local = QuotaClock(counted: ny, asking: ny)
+        let stamped = midnight.addingTimeInterval(3 * 3600)
+        let nyMidnight = midnight.addingTimeInterval(4 * 3600)   // EDT, UTC-4
+        XCTAssertEqual(FreeScanCounter.nextReset(after: stamped, stamped: stamped, serverSaid: nil,
+                                                 clock: local), nyMidnight)
+        // A stamp from a day that has ended says nothing: the next reset is
+        // the one after now.
+        XCTAssertEqual(FreeScanCounter.nextReset(after: nyMidnight.addingTimeInterval(60),
+                                                 stamped: stamped, serverSaid: nil, clock: local),
+                       nyMidnight.addingTimeInterval(86_400))
     }
 
     func test_aStaleOrImplausibleFigureFallsBackToTheCalendar() {
         // Yesterday's 402: its reset has passed.
-        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, serverSaid: noon.addingTimeInterval(-3600),
-                                                 serverCalendar: utc),
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: noon.addingTimeInterval(-3600),
+                                                 clock: utcDays),
                        midnight)
         // Three days out is not a daily reset.
-        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, serverSaid: noon.addingTimeInterval(3 * 86_400),
-                                                 serverCalendar: utc),
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: noon.addingTimeInterval(3 * 86_400),
+                                                 clock: utcDays),
                        midnight)
     }
 
@@ -4077,8 +4107,8 @@ final class QuotaResetTests: XCTestCase {
                                      "X-Quota-Resets-At is missing or not plain seconds")
         // Whatever day the fixture was generated on, it names a moment a
         // second or so before a UTC midnight, and reads as that midnight.
-        let shown = FreeScanCounter.nextReset(after: resetsAt.addingTimeInterval(-3600),
-                                              serverSaid: resetsAt, serverCalendar: utc)
+        let shown = FreeScanCounter.nextReset(after: resetsAt.addingTimeInterval(-3600), stamped: nil,
+                                              serverSaid: resetsAt, clock: utcDays)
         XCTAssertEqual(shown, utc.startOfDay(for: shown), "not a UTC midnight: \(shown)")
     }
 
@@ -4336,13 +4366,17 @@ final class FreeScanReminderTests: XCTestCase {
     }
 }
 
-// ── The free scan comes back at UTC midnight, not local midnight ─────────────
+// ── The free scan comes back when the server's day ends ──────────────────────
 //
-// `quota.py` counts UTC days, and so do `FreeScanCounter` and the Scans-left
-// widget. The reminder asked the local calendar: in New York an evening scan
-// was followed by "your free scan is back" at 18:00 the next day, two hours
-// before it was, and the tap opened the paywall. East of UTC it ran the other
-// way and skipped evenings on which the scan really was back.
+// Until 1.13 `quota.py` counted UTC days, and so did `FreeScanCounter` and the
+// Scans-left widget. The reminder asked the local calendar: in New York an
+// evening scan was followed by "your free scan is back" at 18:00 the next day,
+// two hours before it was, and the tap opened the paywall. East of UTC it ran
+// the other way and skipped evenings on which the scan really was back.
+//
+// Since 1.13 the server counts the phone's day once it has been told the zone,
+// and the reminder asks `QuotaClock`. The UTC cases below are the clock of a
+// backend that never moved (`QuotaClock.legacyServer`), still a real path.
 
 final class FreeScanReminderUTCTests: XCTestCase {
 
@@ -4352,23 +4386,33 @@ final class FreeScanReminderUTCTests: XCTestCase {
         return c
     }
 
-    private let utc: Calendar = {
-        var c = Calendar(identifier: .gregorian)
-        c.timeZone = TimeZone(secondsFromGMT: 0)!
-        return c
-    }()
+    /// A backend that counts UTC days and will not move.
+    private let utcDays = QuotaClock(stored: QuotaClock.legacyServer)
 
     private func at(_ cal: Calendar, _ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
         cal.date(from: DateComponents(year: 2026, month: 9, day: day, hour: hour, minute: minute))!
     }
 
+    /// `freeScanReturns` as `syncFreeScanReminder` calls it: while spent, with
+    /// `FreeScanCounter.nextReset` for a count stamped at the scan (or now).
+    private func returns(lastScan: Date?, spentNow: Bool, now: Date,
+                         clock: QuotaClock? = nil) -> Date? {
+        let clock = clock ?? utcDays
+        let spentUntil = spentNow
+            ? FreeScanCounter.nextReset(after: now, stamped: lastScan ?? now,
+                                        serverSaid: nil, clock: clock)
+            : nil
+        return NotificationManager.freeScanReturns(lastScan: lastScan, spentUntil: spentUntil,
+                                                   now: now, clock: clock)
+    }
+
     /// The whole path `syncFreeScanReminder` takes to its first rung.
     private func firstRung(lastScan: Date?, spentNow: Bool = false, now: Date,
-                           in cal: Calendar) -> Date? {
-        let returns = NotificationManager.freeScanReturns(
-            lastScan: lastScan, spentNow: spentNow, now: now, serverCalendar: utc)
+                           in cal: Calendar, clock: QuotaClock? = nil) -> Date? {
+        let back = returns(lastScan: lastScan, spentNow: spentNow, now: now,
+                           clock: clock ?? utcDays)
         return NotificationManager.nextFreeScanDate(after: now, hour: 18, minute: 0,
-                                                    notBefore: returns, calendar: cal)
+                                                    notBefore: back, calendar: cal)
     }
 
     func test_newYork_anEveningScanIsNotBackAtSixTheNextDay() {
@@ -4377,8 +4421,7 @@ final class FreeScanReminderUTCTests: XCTestCase {
         // on the 4th. 18:00 on the 4th would be a lie; 18:00 on the 5th is not.
         let ny = calendar("America/New_York")
         let scan = at(ny, 3, 21)
-        XCTAssertEqual(NotificationManager.freeScanReturns(
-            lastScan: scan, spentNow: true, now: scan, serverCalendar: utc), at(ny, 4, 20))
+        XCTAssertEqual(returns(lastScan: scan, spentNow: true, now: scan), at(ny, 4, 20))
         XCTAssertEqual(firstRung(lastScan: scan, spentNow: true, now: scan, in: ny), at(ny, 5, 18))
     }
 
@@ -4416,8 +4459,7 @@ final class FreeScanReminderUTCTests: XCTestCase {
         // the 18:00 reminder the local calendar skipped is true.
         let bne = calendar("Australia/Brisbane")
         let scan = at(bne, 3, 8)
-        XCTAssertEqual(NotificationManager.freeScanReturns(
-            lastScan: scan, spentNow: true, now: scan, serverCalendar: utc), at(bne, 3, 10))
+        XCTAssertEqual(returns(lastScan: scan, spentNow: true, now: scan), at(bne, 3, 10))
         XCTAssertEqual(firstRung(lastScan: scan, spentNow: true, now: scan, in: bne), at(bne, 3, 18))
     }
 
@@ -4432,8 +4474,7 @@ final class FreeScanReminderUTCTests: XCTestCase {
     func test_aResetThatHasPassedIsNoLongerAWait() {
         let ny = calendar("America/New_York")
         let now = at(ny, 5, 9)
-        XCTAssertNil(NotificationManager.freeScanReturns(
-            lastScan: at(ny, 3, 21), spentNow: false, now: now, serverCalendar: utc))
+        XCTAssertNil(returns(lastScan: at(ny, 3, 21), spentNow: false, now: now))
         XCTAssertEqual(firstRung(lastScan: at(ny, 3, 21), now: now, in: ny), at(ny, 5, 18))
     }
 
@@ -4442,10 +4483,8 @@ final class FreeScanReminderUTCTests: XCTestCase {
         // none are left and there is no scan here to date it by.
         let ny = calendar("America/New_York")
         let now = at(ny, 3, 9)
-        XCTAssertEqual(NotificationManager.freeScanReturns(
-            lastScan: nil, spentNow: true, now: now, serverCalendar: utc), at(ny, 3, 20))
-        XCTAssertNil(NotificationManager.freeScanReturns(
-            lastScan: nil, spentNow: false, now: now, serverCalendar: utc))
+        XCTAssertEqual(returns(lastScan: nil, spentNow: true, now: now), at(ny, 3, 20))
+        XCTAssertNil(returns(lastScan: nil, spentNow: false, now: now))
     }
 
     func test_neverBeforeTheReset_atAnyHourInEitherZone() {
@@ -4456,14 +4495,75 @@ final class FreeScanReminderUTCTests: XCTestCase {
             let cal = calendar(zone)
             for scanHour in 0..<24 {
                 let scan = at(cal, 10, scanHour, 30)
-                let returns = NotificationManager.freeScanReturns(
-                    lastScan: scan, spentNow: true, now: scan, serverCalendar: utc)!
+                let back = returns(lastScan: scan, spentNow: true, now: scan)!
                 for hour in 0..<24 {
                     let fire = NotificationManager.nextFreeScanDate(
-                        after: scan, hour: hour, minute: 0, notBefore: returns, calendar: cal)!
-                    XCTAssertGreaterThanOrEqual(fire, returns, "\(zone) scan \(scanHour):30, slot \(hour):00")
-                    XCTAssertLessThan(fire.timeIntervalSince(returns), 86_400,
+                        after: scan, hour: hour, minute: 0, notBefore: back, calendar: cal)!
+                    XCTAssertGreaterThanOrEqual(fire, back, "\(zone) scan \(scanHour):30, slot \(hour):00")
+                    XCTAssertLessThan(fire.timeIntervalSince(back), 86_400,
                                       "\(zone) scan \(scanHour):30, slot \(hour):00 skipped a day")
+                }
+            }
+        }
+    }
+
+    // ── 1.13: the phone's day ────────────────────────────────────────────
+
+    func test_onTheLocalDay_anEveningScanIsBackAtMidnight() {
+        // The server has said it counts New York days.
+        let ny = calendar("America/New_York")
+        let local = QuotaClock(counted: ny.timeZone, asking: ny.timeZone)
+        let scan = at(ny, 3, 21)
+        XCTAssertEqual(returns(lastScan: scan, spentNow: true, now: scan, clock: local), at(ny, 4, 0))
+        XCTAssertEqual(firstRung(lastScan: scan, spentNow: true, now: scan, in: ny, clock: local),
+                       at(ny, 4, 18))
+    }
+
+    func test_beforeTheServerHasSaid_theLaterMidnightWins() {
+        // Updated to 1.13, no quota answer yet: the server counts UTC now and
+        // may move to New York on the next request. The 21:00 scan is in the
+        // UTC 4th, back at 20:00 on the 4th on UTC days, at midnight on New
+        // York days. The later: 20:00, so the 18:00 rung is the 5th's.
+        let ny = calendar("America/New_York")
+        let unsure = QuotaClock(stored: nil, phone: ny.timeZone)
+        let scan = at(ny, 3, 21)
+        XCTAssertEqual(returns(lastScan: scan, spentNow: true, now: scan, clock: unsure), at(ny, 4, 20))
+        XCTAssertEqual(firstRung(lastScan: scan, spentNow: true, now: scan, in: ny, clock: unsure),
+                       at(ny, 5, 18))
+    }
+
+    func test_aServerResetLaterThanTheClockIsHonoured() {
+        // The server's own word, when it is later (a day a move's carry
+        // holds), is what the counter says and so what the reminder waits for.
+        let ny = calendar("America/New_York")
+        let local = QuotaClock(counted: ny.timeZone, asking: ny.timeZone)
+        let scan = at(ny, 3, 21)
+        let later = at(ny, 4, 23)
+        let spent = FreeScanCounter.nextReset(after: scan, stamped: scan, serverSaid: later, clock: local)
+        XCTAssertEqual(spent, later)
+        XCTAssertEqual(NotificationManager.freeScanReturns(lastScan: scan, spentUntil: spent,
+                                                           now: scan, clock: local), later)
+    }
+
+    func test_neverBeforeTheReset_onEveryClock() {
+        // The three clocks 1.13 can be on, against the reset each server
+        // outcome would give: whatever it does next, the scan is back by then.
+        for zone in ["America/New_York", "Australia/Brisbane", "Europe/Bucharest",
+                     "Pacific/Honolulu", "Asia/Kolkata"] {
+            let cal = calendar(zone)
+            let phone = cal.timeZone
+            let clocks = [QuotaClock(stored: nil, phone: phone),
+                          QuotaClock(stored: zone, phone: phone),
+                          QuotaClock(stored: "UTC", phone: phone)]
+            for clock in clocks {
+                for scanHour in 0..<24 {
+                    let scan = at(cal, 10, scanHour, 30)
+                    let back = returns(lastScan: scan, spentNow: true, now: scan, clock: clock)!
+                    let utcBack = QuotaClock.nextMidnight(after: scan, in: QuotaClock.utc)
+                    let localBack = QuotaClock.nextMidnight(after: scan, in: phone)
+                    let floor = clock.counted.identifier == phone.identifier
+                        ? localBack : max(utcBack, localBack)
+                    XCTAssertGreaterThanOrEqual(back, floor, "\(zone) \(scanHour):30 \(clock)")
                 }
             }
         }
@@ -14159,5 +14259,126 @@ final class ResultHeadlineTests: XCTestCase {
         XCTAssertFalse(card.contains("range: result.formattedRange, confidence: confidencePhrase)"),
                        "the reveal or the summary still speaks the bare range")
         XCTAssertTrue(card.contains("String(localized: \"Not sure, \\(range)\""))
+    }
+}
+
+// ── The free-scan day is the server's, and since 1.13 usually the phone's ────
+//
+// `QuotaClock` is what the counter, "Next free scan at …", the reminder and
+// the Scans-left widget all ask, so these are the rules for all four.
+
+final class QuotaClockTests: XCTestCase {
+    private let ny = TimeZone(identifier: "America/New_York")!
+    private let bucharest = TimeZone(identifier: "Europe/Bucharest")!
+
+    private func date(_ zone: TimeZone, _ month: Int, _ day: Int, _ hour: Int,
+                      _ minute: Int = 0) -> Date {
+        Calendar.gregorian(in: zone).date(from: DateComponents(
+            year: 2026, month: month, day: day, hour: hour, minute: minute))!
+    }
+
+    func test_onTheLocalDayTheResetIsLocalMidnight() {
+        let clock = QuotaClock(counted: ny, asking: ny)
+        XCTAssertEqual(clock.expiry(of: date(ny, 12, 30, 21)), date(ny, 12, 31, 0))
+        XCTAssertTrue(clock.isCurrent(date(ny, 12, 30, 1), at: date(ny, 12, 30, 23, 59)))
+        XCTAssertFalse(clock.isCurrent(date(ny, 12, 30, 23), at: date(ny, 12, 31, 0)))
+    }
+
+    func test_aLegacyServerIsUTCExactly() {
+        let clock = QuotaClock(stored: QuotaClock.legacyServer, phone: ny)
+        // 18:00 in New York is 23:00 UTC: back at 19:00 New York time.
+        XCTAssertEqual(clock.expiry(of: date(ny, 12, 30, 18)), date(ny, 12, 30, 19))
+        XCTAssertNil(clock.asking)
+    }
+
+    func test_beforeTheServerHasSpokenTheLaterMidnightWins() {
+        let clock = QuotaClock(stored: nil, phone: bucharest)
+        // 01:00 on the 31st in Bucharest is 23:00 UTC on the 30th. UTC days:
+        // back at 02:00 on the 31st. Bucharest days, the scan being the
+        // 31st's: back at midnight on Jan 1. The later.
+        XCTAssertEqual(clock.expiry(of: date(bucharest, 12, 31, 1)),
+                       Calendar.gregorian(in: bucharest).date(
+                        from: DateComponents(year: 2027, month: 1, day: 1))!)
+        // A Bucharest afternoon scan: back at midnight on Bucharest days,
+        // 02:00 on UTC days. The later, 02:00.
+        XCTAssertEqual(clock.expiry(of: date(bucharest, 12, 30, 15)), date(bucharest, 12, 31, 2))
+    }
+
+    func test_aZoneTheServerHasNotMovedToIsTheLaterOfTheTwo() {
+        // Counted in Bucharest (pinned for the week), phone in New York.
+        let clock = QuotaClock(counted: bucharest, asking: ny)
+        let scan = date(ny, 12, 30, 10)                     // 17:00 Bucharest
+        // Bucharest midnight is 17:00 in New York; New York's is later.
+        XCTAssertEqual(clock.expiry(of: scan), date(ny, 12, 31, 0))
+    }
+
+    func test_anUnknownStoredZoneFallsBackToUTC() {
+        XCTAssertEqual(QuotaClock(stored: "Not/AZone", phone: ny).counted.secondsFromGMT(), 0)
+    }
+
+    func test_dstAtMidnightDoesNotPushTheResetAnHourLate() {
+        // Santiago starts summer time at midnight: 6 September 2026 begins
+        // at 01:00. The day after begins at 00:00, not at 01:00 again.
+        let santiago = TimeZone(identifier: "America/Santiago")!
+        let cal = Calendar.gregorian(in: santiago)
+        var day = cal.date(from: DateComponents(year: 2026, month: 1, day: 1, hour: 12))!
+        for _ in 0..<366 {
+            let next = QuotaClock.nextMidnight(after: day, in: santiago)
+            XCTAssertEqual(cal.startOfDay(for: next), next, "\(day)")
+            XCTAssertEqual(cal.dateComponents([.day], from: cal.startOfDay(for: day),
+                                              to: next).day, 1, "\(day)")
+            day = next.addingTimeInterval(12 * 3600)
+        }
+    }
+
+    // ── What the app records ────────────────────────────────────────────
+
+    private var savedZone: String?
+    private var savedReset: Date?
+
+    override func setUp() {
+        super.setUp()
+        savedZone = FreeScanCounter.countedZone
+        savedReset = FreeScanCounter.serverResetsAt
+    }
+
+    override func tearDown() {
+        FreeScanCounter.countedZone = savedZone
+        FreeScanCounter.serverResetsAt = savedReset
+        super.tearDown()
+    }
+
+    private func response(_ headers: [String: String], status: Int = 200) -> HTTPURLResponse {
+        HTTPURLResponse(url: URL(string: "https://api.snapworth.eu/scan")!, statusCode: status,
+                        httpVersion: nil, headerFields: headers)!
+    }
+
+    func test_theServersZoneAndResetAreRecorded() {
+        FreeScanCounter.countedZone = nil
+        FreeScanCounter.noteQuotaResponse(
+            response(["X-Quota-Time-Zone": "Europe/Bucharest", "X-Quota-Resets-At": "1798754400"]),
+            isFreeAnswer: true)
+        XCTAssertEqual(FreeScanCounter.countedZone, "Europe/Bucharest")
+        XCTAssertEqual(FreeScanCounter.serverResetsAt, Date(timeIntervalSince1970: 1_798_754_400))
+        XCTAssertEqual(FreeScanCounter.clock.counted.identifier, "Europe/Bucharest")
+    }
+
+    func test_aFreeAnswerWithoutAZoneIsAnOldBackend() {
+        FreeScanCounter.countedZone = "Europe/Bucharest"
+        FreeScanCounter.noteQuotaResponse(response([:]), isFreeAnswer: true)
+        XCTAssertEqual(FreeScanCounter.countedZone, QuotaClock.legacyServer)
+        XCTAssertNil(FreeScanCounter.clock.asking)
+    }
+
+    func test_aProAnswerSaysNothingAboutTheDay() {
+        FreeScanCounter.countedZone = "Europe/Bucharest"
+        FreeScanCounter.noteQuotaResponse(response([:]), isFreeAnswer: false)
+        XCTAssertEqual(FreeScanCounter.countedZone, "Europe/Bucharest")
+    }
+
+    func test_quotaRequestsNameThePhonesZone() {
+        var request = URLRequest(url: URL(string: "https://api.snapworth.eu/scan")!)
+        request.setQuotaTimeZone(bucharest)
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Time-Zone"), "Europe/Bucharest")
     }
 }

@@ -169,7 +169,11 @@ enum WidgetDataStore {
             // contradiction.
             monthSold: month.sold,
             totalLikely: likely,
-            monthProfitParts: month.flips > 0 ? month.parts : nil
+            monthProfitParts: month.flips > 0 ? month.parts : nil,
+            // When the count above stops being today's, worked out here
+            // where the server's zone and reset are known. The widget can
+            // only compare against it.
+            freeScansResetAt: pro ? nil : FreeScanCounter.nextReset()
         )
 
         guard

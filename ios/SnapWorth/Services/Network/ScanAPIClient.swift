@@ -861,14 +861,20 @@ actor ScanAPIClient {
         var request = URLRequest(url: Config.baseURL.appendingPathComponent("scan/text"))
         request.httpMethod = "POST"
         try await request.requireBearerToken()
+        request.setQuotaTimeZone()
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(["description": text])
 
         let (data, http) = try await request.sendRetryingAuth(on: session)
         guard (200..<300).contains(http.statusCode) else {
+            if http.statusCode == 402 {
+                FreeScanCounter.noteQuotaResponse(http, isFreeAnswer: true)
+            }
             throw ScanAPIError.from(http, data: data)
         }
-        return try JSONDecoder().decode(ScanAPIResponse.self, from: data)
+        let decoded = try JSONDecoder().decode(ScanAPIResponse.self, from: data)
+        FreeScanCounter.noteQuotaResponse(http, isFreeAnswer: decoded.freeScansRemaining != nil)
+        return decoded
     }
 
     /// What a barcode names, worded for the Type it instead field (`/barcode`).
@@ -1149,6 +1155,7 @@ actor ScanAPIClient {
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
         try await request.requireBearerToken()
+        request.setQuotaTimeZone()
 
         let boundary = "Boundary-\(UUID().uuidString)"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
@@ -1160,11 +1167,16 @@ actor ScanAPIClient {
             on: session, delegate: ScanUploadProgress.report.map(UploadProgressDelegate.init))
 
         guard (200..<300).contains(http.statusCode) else {
+            if http.statusCode == 402 {
+                FreeScanCounter.noteQuotaResponse(http, isFreeAnswer: true)
+            }
             throw ScanAPIError.from(http, data: data)
         }
 
         let decoder = JSONDecoder()
-        return try decoder.decode(ScanAPIResponse.self, from: data)
+        let decoded = try decoder.decode(ScanAPIResponse.self, from: data)
+        FreeScanCounter.noteQuotaResponse(http, isFreeAnswer: decoded.freeScansRemaining != nil)
+        return decoded
     }
 
     /// Longest edge, in pixels, sent to the backend.
@@ -1506,7 +1518,8 @@ enum ScanAPIError: LocalizedError {
 
     /// `X-Quota-Resets-At` as an instant, or nil when absent or not a plain
     /// number. `auth.reserve_quota` sends it on every quota 402, as Unix
-    /// seconds — `contract/errors/scan-402-quota.json` pins the shape.
+    /// seconds — `contract/errors/scan-402-quota.json` pins the shape — and
+    /// since 1.13 on every free scan and mint that sent `X-Time-Zone`.
     static func quotaResetsAt(from response: HTTPURLResponse) -> Date? {
         guard let raw = response.value(forHTTPHeaderField: "X-Quota-Resets-At")?
             .trimmingCharacters(in: .whitespaces),
@@ -1592,5 +1605,28 @@ final class UploadProgressDelegate: NSObject, URLSessionTaskDelegate, Sendable {
     static func fraction(sent: Int64, expected: Int64) -> Double {
         guard expected > 0 else { return 0 }
         return min(1, max(0, Double(sent) / Double(expected)))
+    }
+}
+
+extension URLRequest {
+    /// Names the phone's time zone to the server, so the free allowance is
+    /// counted on the user's own day rather than UTC's (`quota.py`, "Local
+    /// days"). Only on requests that read or reserve the allowance: the two
+    /// scan routes here and the two mints in `AttestationService`.
+    ///
+    /// The server answers with the zone it actually counted in, which is not
+    /// always this one (`FreeScanCounter.noteQuotaResponse`).
+    ///
+    /// `X-Last-Scan` goes with it: when the server moves this install to a
+    /// new zone it holds only the new zone's day that scan fell in, rather
+    /// than every day the old one overlaps — which east of UTC would cost
+    /// the day after a scan (`quota._carry`). `ScanStreak.lastScan`, the
+    /// same instant the reminder dates the allowance by.
+    mutating func setQuotaTimeZone(_ zone: TimeZone = .current,
+                                   lastScan: Date? = ScanStreak.lastScan) {
+        setValue(zone.identifier, forHTTPHeaderField: "X-Time-Zone")
+        if let lastScan {
+            setValue(String(Int(lastScan.timeIntervalSince1970)), forHTTPHeaderField: "X-Last-Scan")
+        }
     }
 }

@@ -73,8 +73,8 @@ from core.apierrors import APIError
 from security.auditlog import AuditEvent
 from comps.engine import build_engine as build_comps_engine
 from comps.shadow import ShadowRunner
-from security.auth import (Principal, record_quota_consumed, refund_quota,
-                  require_auth, reserve_quota)
+from security.auth import (Principal, quota_status_headers, record_quota_consumed,
+                  refund_quota, require_auth, reserve_quota)
 from billing.entitlements import EntitlementError, EntitlementService, Reinstatement
 from fastapi import Depends
 from ops import observability
@@ -2481,6 +2481,7 @@ async def _read_capped(upload: UploadFile, limit: int = MAX_UPLOAD_BYTES) -> byt
           dependencies=[Depends(_refuse_outdated_build)])
 async def scan(
     request: Request,
+    reply: Response,
     file: UploadFile = File(...),
     # Optional close-up of the label (#88). Absent for every client before
     # 1.3.5 and for the free tier, which is why nothing below may require it.
@@ -2548,6 +2549,8 @@ async def scan(
     # phone that has gone. `/scan/text` never needs it: its body cap is 64 KB.
     await request.is_disconnected()
     quota_status = await reserve_quota(principal)
+    # Only for a build that sent `X-Time-Zone`: which day it was counted on.
+    reply.headers.update(quota_status_headers(principal, quota_status))
     auditlog.record(AuditEvent.SCAN_AUTHORISED, principal.subject, tier=principal.tier)
 
     log.info("scan start", extra={"device": device_short, "size_kb": image_kb,
@@ -2561,7 +2564,7 @@ async def scan(
                                            deadline=_client_deadline(request),
                                            tier=principal.tier, identity=corrected)
     except BaseException:
-        # `quota_status` carries the UTC day the reservation was counted
+        # `quota_status` carries the day (and zone) the reservation was counted
         # against. Recomputing the day here refunded the wrong counter for a
         # scan that started just before midnight.
         await refund_quota(principal, quota_status)
@@ -2721,6 +2724,7 @@ def _clean_description(raw: str) -> str:
           dependencies=[Depends(_refuse_outdated_build)])
 async def scan_text(
     request: Request,
+    reply: Response,
     req: TextScanRequest,
     principal: Principal = Depends(require_auth),
 ) -> ScanResponse:
@@ -2739,6 +2743,7 @@ async def scan_text(
     await _refuse_if_paused(principal.subject)
 
     quota_status = await reserve_quota(principal)
+    reply.headers.update(quota_status_headers(principal, quota_status))
     auditlog.record(AuditEvent.SCAN_AUTHORISED, principal.subject, tier=principal.tier)
     # The length only: what someone typed is what they scanned, and see
     # "scan ok" for why that never goes on a line that names the device.

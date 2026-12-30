@@ -69,7 +69,7 @@ struct WidgetHaulData: Codable, Equatable {
     // v3 — added 1.4.0, before release
     //
     // Three things above are scoped to a period and were stored as bare
-    // numbers: the free-scan count (a UTC day), the streak (a local day), and
+    // numbers: the free-scan count (the server's day), the streak (a local day), and
     // the month's profit (a local month). The extension cannot recompute any
     // of them — `FreeScanCounter` and `ScanStreak` live in
     // `UserDefaults.standard`, not the App Group, and the ledger is in
@@ -82,8 +82,8 @@ struct WidgetHaulData: Codable, Equatable {
     /// once that is older than yesterday; without the date the widget has no
     /// way to apply the same test.
     var streakLastScan: Date?
-    /// The full daily allowance, so a count that has aged out of its UTC day
-    /// can render the number actually available rather than nothing.
+    /// The full daily allowance, so a count that has aged out of its day can
+    /// render the number actually available rather than nothing.
     var freeScanAllowance: Int?
     /// Everything sold this month, cost basis or not.
     ///
@@ -130,6 +130,16 @@ struct WidgetHaulData: Codable, Equatable {
     /// first part, and still decides whether there is a figure at all. Nil in
     /// a blob from an older build, which reads as dollars, as it always did.
     var monthProfitParts: [WidgetMoney]?
+
+    // v6 — added 1.13
+    /// When `freeScansRemaining` stops describing the current day: the
+    /// instant the app's own counter rolls over (`FreeScanCounter.nextReset`),
+    /// which already takes in the zone the server counts this install's days
+    /// in and the server's `X-Quota-Resets-At`. The widget cannot ask the
+    /// server, so it is handed the answer rather than a second way to work
+    /// it out. Nil in a blob from an older build, which reads it the old way
+    /// (`freeScansReset`).
+    var freeScansResetAt: Date?
 
     static let empty = WidgetHaulData(
         totalLow: 0, totalHigh: 0, itemCount: 0,
@@ -178,6 +188,7 @@ struct WidgetHaulData: Codable, Equatable {
         case streakLastScan, freeScanAllowance, monthSold
         case totalLikely
         case monthProfitParts
+        case freeScansResetAt
     }
 
     init(totalLow: Double, totalHigh: Double, itemCount: Int,
@@ -186,7 +197,7 @@ struct WidgetHaulData: Codable, Equatable {
          recentFinds: [WidgetFind], monthProfit: Double?, monthFlips: Int,
          streakLastScan: Date? = nil, freeScanAllowance: Int? = nil,
          monthSold: Int = 0, totalLikely: Double? = nil,
-         monthProfitParts: [WidgetMoney]? = nil) {
+         monthProfitParts: [WidgetMoney]? = nil, freeScansResetAt: Date? = nil) {
         self.totalLow = totalLow
         self.totalHigh = totalHigh
         self.itemCount = itemCount
@@ -204,6 +215,7 @@ struct WidgetHaulData: Codable, Equatable {
         self.monthSold = monthSold
         self.totalLikely = totalLikely
         self.monthProfitParts = monthProfitParts
+        self.freeScansResetAt = freeScansResetAt
     }
 
     init(from decoder: Decoder) throws {
@@ -227,6 +239,7 @@ struct WidgetHaulData: Codable, Equatable {
         monthSold = try c.decodeIfPresent(Int.self, forKey: .monthSold) ?? 0
         totalLikely = try c.decodeIfPresent(Double.self, forKey: .totalLikely)
         monthProfitParts = try c.decodeIfPresent([WidgetMoney].self, forKey: .monthProfitParts)
+        freeScansResetAt = try c.decodeIfPresent(Date.self, forKey: .freeScansResetAt)
     }
 }
 
@@ -603,14 +616,13 @@ extension WidgetHaulData.ScansLeft {
     /// `subtitle`, except that a spent allowance says when it comes back —
     /// the same "Next free scan at 8:00 PM" the Scan tab's capsule shows.
     ///
-    /// "Back tomorrow" was wrong for most of the world: the allowance resets
-    /// at UTC midnight, which is this evening in the Americas and the small
-    /// hours of *today* in Bucharest until 03:00. The widget knows the instant
-    /// without asking the app — `.remaining(0)` is only reached while the
-    /// count is the current UTC day's (`scansLeft(at:)`), so the reset is the
-    /// next UTC midnight after the entry, which `refreshBoundaries` already
-    /// schedules an entry for. The server's `X-Quota-Resets-At` is that same
-    /// midnight, and the app only ever rounds it back to it.
+    /// "Back tomorrow" was wrong for most of the world while the allowance
+    /// reset at UTC midnight, which is the evening in the Americas and the
+    /// small hours of *today* in Bucharest. Since 1.13 it is usually the
+    /// local midnight, but not always (a trip, a backend that still counts
+    /// UTC), so the time is printed rather than assumed: `.remaining(0)` is
+    /// only reached before `freeScansReset()`, which is the instant passed
+    /// here and the one `refreshBoundaries` schedules an entry for.
     func subtitle(nextFreeScan: Date, timeZone: TimeZone = .current,
                   locale: Locale = .current) -> String {
         guard isSpent else { return subtitle }
@@ -639,30 +651,112 @@ extension WidgetHaulData.ScansLeft {
 // that date rather than `Date.now` — so the answer is the same whether it is
 // computed for a timeline entry scheduled at a boundary or for a test.
 
+// ── The free-scan day ────────────────────────────────────────────────────────
+
+/// Where the free allowance's day turns over, as the app last learned it.
+///
+/// `quota.py` counted UTC days until 1.13: the reset came at 7 pm in New York
+/// and 2 am in Bucharest. A 1.13 build sends its zone (`X-Time-Zone`) and the
+/// server counts that zone's days — but not always straight away, and not
+/// always the zone asked for. It moves a subject's zone at most once a week,
+/// a backend from before 1.13 never does, and it says which zone it used
+/// (`X-Quota-Time-Zone`). So there are two zones here: the one the server
+/// counted in, and the one the next request will ask it to move to.
+///
+/// While they differ, the server may or may not move on the next request. If
+/// it stays, a use is back at the counted zone's next midnight; if it moves,
+/// it counts the use against the new zone's day the app's last scan fell in
+/// (`X-Last-Scan`, `quota._carry`), so it is back at the asked-for zone's
+/// next midnight. The later of the two is right whichever way it goes. When
+/// the zones agree that is just the next midnight.
+///
+/// The app and the widget both compile this, so the counter, "Next free scan
+/// at …", the reminder and the widget cannot disagree about it.
+struct QuotaClock: Equatable {
+    /// The zone the server last said it counts this install's days in.
+    var counted: TimeZone
+    /// The zone the next request asks for, when the server may still move to
+    /// it; nil when it will not (a backend that ignores `X-Time-Zone`).
+    var asking: TimeZone?
+
+    /// Stored by `FreeScanCounter` when a backend answered a quota request
+    /// without naming a zone: it counts UTC days and will not move.
+    static let legacyServer = "-"
+
+    static var utc: TimeZone { TimeZone(identifier: "UTC") ?? TimeZone(secondsFromGMT: 0) ?? .gmt }
+
+    init(counted: TimeZone, asking: TimeZone?) {
+        self.counted = counted
+        self.asking = asking
+    }
+
+    /// From what `FreeScanCounter` stores: nil before the server has said
+    /// anything (it counts UTC until the first 1.13 request reaches it, and
+    /// may move then), `legacyServer`, or a zone id.
+    init(stored: String?, phone: TimeZone = .current) {
+        guard let stored else {
+            self.init(counted: Self.utc, asking: phone)
+            return
+        }
+        if stored == Self.legacyServer {
+            self.init(counted: Self.utc, asking: nil)
+        } else {
+            self.init(counted: TimeZone(identifier: stored) ?? Self.utc, asking: phone)
+        }
+    }
+
+    /// The instant an allowance counted at `stamped` comes back.
+    func expiry(of stamped: Date) -> Date {
+        let reset = Self.nextMidnight(after: stamped, in: counted)
+        guard let asking else { return reset }
+        return max(reset, Self.nextMidnight(after: stamped, in: asking))
+    }
+
+    /// Whether a count written at `stamped` still describes the day `now`
+    /// falls in. A stamp in the future (the clock went back) still counts:
+    /// reading it as spent for a while is safer than as reset.
+    func isCurrent(_ stamped: Date, at now: Date) -> Bool {
+        now < expiry(of: stamped)
+    }
+
+    /// The first instant of the day after the one `date` falls in, in
+    /// `zone`. From the day's interval rather than "start of day plus one
+    /// day", which lands an hour late after a day that DST started at
+    /// midnight (Santiago, Havana, Beirut): that day begins at 01:00 and
+    /// adding a day keeps the 01:00.
+    static func nextMidnight(after date: Date, in zone: TimeZone) -> Date {
+        let calendar = Calendar.gregorian(in: zone)
+        return calendar.dateInterval(of: .day, for: date)?.end
+            ?? date.addingTimeInterval(86_400)
+    }
+}
+
 extension WidgetHaulData {
-    /// A UTC calendar, matching `FreeScanCounter.isServerToday`.
-    ///
-    /// The allowance resets on the server's day, not the phone's — `quota.py`
-    /// counts UTC days — so the widget has to ask the same question the app
-    /// asks, not a local-midnight approximation of it.
+    /// A UTC calendar: the day every build before 1.13 was counted on, and
+    /// the one a backend from before 1.13 still counts. `QuotaClock` decides
+    /// which day applies; this is kept for what is genuinely about UTC.
     static var serverCalendar: Calendar {
-        var utc = Calendar(identifier: .gregorian)
-        utc.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
-        return utc
+        Calendar.gregorian(in: QuotaClock.utc)
     }
 
-    /// The next UTC midnight after `now`: when the free allowance comes back.
-    /// The app's `FreeScanCounter.nextReset` falls back to this, and
-    /// `refreshBoundaries` schedules a widget entry at it.
+    /// The next UTC midnight after `now`: when a UTC-counted allowance comes
+    /// back.
     static func nextServerDay(after now: Date) -> Date {
-        let utc = serverCalendar
-        return utc.date(byAdding: .day, value: 1, to: utc.startOfDay(for: now))
-            ?? now.addingTimeInterval(86_400)
+        QuotaClock.nextMidnight(after: now, in: QuotaClock.utc)
     }
 
-    /// A reset as a time of day on the phone's clock — the same UTC midnight
-    /// is "8:00 PM" in New York and "3:00 AM" in Bucharest. No date: the reset
-    /// is never more than a day away, so "3:00 AM" can only mean the next one.
+    /// When `freeScansRemaining` stops describing the day: what the app
+    /// wrote, or for a blob from before 1.13, the clock that applies before
+    /// the server has said anything — UTC days, possibly moving to the
+    /// phone's zone, so the later of the two midnights.
+    func freeScansReset(phone: TimeZone = .current) -> Date {
+        freeScansResetAt ?? QuotaClock(stored: nil, phone: phone).expiry(of: updatedAt)
+    }
+
+    /// A reset as a time of day on the phone's clock — a UTC midnight is
+    /// "7:00 PM" in New York and "2:00 AM" in Bucharest, a local one "12:00 AM".
+    /// No date: the reset is nearly always within a day, so "2:00 AM" means
+    /// the next one.
     static func clockTime(_ date: Date, timeZone: TimeZone = .current,
                           locale: Locale = .current) -> String {
         var style = Date.FormatStyle(date: .omitted, time: .shortened)
@@ -672,8 +766,8 @@ extension WidgetHaulData {
     }
 
     /// Whether `freeScansRemaining` still describes the day `now` falls in.
-    func quotaIsCurrent(at now: Date) -> Bool {
-        Self.serverCalendar.isDate(updatedAt, inSameDayAs: now)
+    func quotaIsCurrent(at now: Date, phone: TimeZone = .current) -> Bool {
+        now < freeScansReset(phone: phone)
     }
 
     /// The streak as the app would compute it: the stored count if the last
@@ -741,10 +835,10 @@ extension WidgetHaulData {
     }
 
     /// What the "Scans left" widget is looking at, as of `now`.
-    func scansLeft(at now: Date) -> ScansLeft {
+    func scansLeft(at now: Date, phone: TimeZone = .current) -> ScansLeft {
         if isPro { return .pro(streak: liveStreak(at: now)) }
         guard let left = freeScansRemaining else { return .unknown }
-        guard quotaIsCurrent(at: now) else {
+        guard quotaIsCurrent(at: now, phone: phone) else {
             // The allowance has reset since this was written, and the app has
             // not run to record a scan against the new day — so the whole
             // allowance is available. Saying so beats both the stale zero and
@@ -762,14 +856,16 @@ extension WidgetHaulData {
     /// nothing was scheduled where they actually expire. A timeline entry at
     /// each boundary makes the correction happen without the app running.
     ///
-    /// Three boundaries, because the three values are scoped differently: the
-    /// next UTC midnight (the allowance), the next local midnight (the streak),
-    /// and the start of the next local month (the profit). Deduplicated,
-    /// because for anyone at UTC+0 the first two are the same instant.
-    static func refreshBoundaries(after now: Date) -> [Date] {
+    /// Three boundaries, because the three values are scoped differently:
+    /// the allowance's reset (`freeScansReset`, which since 1.13 is usually
+    /// the next local midnight), the next local midnight (the streak), and the
+    /// start of the next local month (the profit). Deduplicated, because the
+    /// first two are usually the same instant. `freeScansReset` nil is a
+    /// caller with no blob, which gets the next UTC midnight as before.
+    static func refreshBoundaries(after now: Date, freeScansReset: Date? = nil) -> [Date] {
         var dates: [Date] = []
 
-        dates.append(nextServerDay(after: now))
+        dates.append(freeScansReset ?? nextServerDay(after: now))
 
         let local = Calendar.current
         if let nextLocalDay = local.date(byAdding: .day, value: 1,

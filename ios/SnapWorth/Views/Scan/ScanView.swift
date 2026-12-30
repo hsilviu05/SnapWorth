@@ -1998,7 +1998,8 @@ private struct FreeScanReminderControl: View {
     }
 
     /// "Tue 6:00 PM". The reminder fires at the user's hour on the first day
-    /// the scan is back, which west of UTC can be the day after next — so the
+    /// the scan is back, which can be the day after next (UTC days on an old
+    /// backend, or a zone the server has yet to move to) — so the
     /// day is named, where the reset above it needs only a time.
     private static func fireTime(_ date: Date) -> String {
         date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
