@@ -7842,8 +7842,12 @@ final class EntitlementSyncMemoryTests: XCTestCase {
                 .deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent("SnapWorth/Services/Purchases/StoreKitPurchaseService.swift"),
             encoding: .utf8)
-        // Cold launch and the foreground refresh.
-        XCTAssertEqual(file.components(separatedBy: "refreshSubscriptionStatus(serverSync: .ifStale)").count - 1, 2)
+        // Cold launch, the foreground refresh, and a renewal-status change
+        // (an auto-renew toggle makes no transaction, so nothing new to send).
+        XCTAssertEqual(file.components(separatedBy: "refreshSubscriptionStatus(serverSync: .ifStale)").count - 1, 3)
+        let statusUpdates = try XCTUnwrap(file.range(of: "for await _ in Product.SubscriptionInfo.Status.updates {"))
+        XCTAssertTrue(file[statusUpdates.upperBound...].prefix(200)
+            .contains("await self.refreshSubscriptionStatus(serverSync: .ifStale)"))
         // Purchase always sends, with its trigger; restore and
         // `Transaction.updates` keep the default.
         XCTAssertEqual(file.components(separatedBy: "await refreshSubscriptionStatus(serverSync: .afterPurchase(trigger))").count - 1, 1)
@@ -7942,8 +7946,8 @@ final class EntitlementPaywallTriggerTests: XCTestCase {
         let updates = try XCTUnwrap(file.range(of: "for await result in Transaction.updates {"))
         XCTAssertTrue(file[updates.upperBound...].prefix(400)
             .contains("await self.refreshSubscriptionStatus()"))
-        // Launch and foreground re-syncs are `.ifStale`.
-        XCTAssertEqual(file.components(separatedBy: "refreshSubscriptionStatus(serverSync: .ifStale)").count - 1, 2)
+        // Launch, foreground and renewal-status re-syncs are `.ifStale`.
+        XCTAssertEqual(file.components(separatedBy: "refreshSubscriptionStatus(serverSync: .ifStale)").count - 1, 3)
         // The default is `.always`, not a trigger.
         XCTAssertTrue(file.contains("private func refreshSubscriptionStatus(serverSync: ServerSync = .always)"))
         // The 402 resync sends for itself, without one.
@@ -12083,8 +12087,264 @@ final class TrialTipTests: XCTestCase {
         for category in NotificationManager.Category.allCases {
             XCTAssertLessThan(tip, category.priority, "\(category)")
         }
+        for id in ["trial.tip.0", "trial.tip.1", "trial.tip.2"] {
+            XCTAssertEqual(NotificationManager.dailyCapPriority(id: id, category: .trial),
+                           tip, "\(id) is a tip too")
+        }
         XCTAssertEqual(NotificationManager.dailyCapPriority(id: "trial.ending", category: .trial),
                        NotificationManager.Category.trial.priority)
+    }
+
+    // MARK: Start-anchored ladder and recap (1.13)
+
+    private func days(_ n: Int, after date: Date) -> Date {
+        cal.date(byAdding: .day, value: n, to: date)!
+    }
+
+    /// The 7-day trial started mid-morning: tips on days 0, 2 and 3 at
+    /// 19:00, the recap on day 5 at 18:00, the warning on day 6.
+    func test_aSevenDayTrialStartedAt10() {
+        let start = at(1, 10)
+        let end = days(7, after: start)
+        XCTAssertEqual(NotificationManager.trialTipLadder(startDate: start, endDate: end, calendar: cal),
+                       [at(1, 19), at(3, 19), at(4, 19)])
+        XCTAssertEqual(NotificationManager.trialRecapDate(startDate: start, endDate: end, now: start,
+                                                          calendar: cal), at(6, 18))
+        XCTAssertEqual(NotificationManager.trialReminderDate(endDate: end, calendar: cal), at(7, 10))
+    }
+
+    /// Less than three hours before 19:00 is too soon after the purchase:
+    /// the first rung moves to the next evening, the others stay.
+    func test_aTrialStartedAt17MovesTheFirstRungToDayOne() {
+        let start = at(1, 17)
+        XCTAssertEqual(NotificationManager.trialTipLadder(startDate: start, endDate: days(7, after: start),
+                                                          calendar: cal),
+                       [at(2, 19), at(3, 19), at(4, 19)])
+        // Exactly three hours still counts as the same evening.
+        let sixteen = at(1, 16)
+        XCTAssertEqual(NotificationManager.trialTipLadder(startDate: sixteen,
+                                                          endDate: days(7, after: sixteen),
+                                                          calendar: cal).first, at(1, 19))
+        let late = at(1, 16, 1)
+        XCTAssertEqual(NotificationManager.trialTipLadder(startDate: late, endDate: days(7, after: late),
+                                                          calendar: cal).first, at(2, 19))
+    }
+
+    /// A 3-day trial keeps only the rungs before the recap's and the
+    /// warning's days: started at 10:00, day 0's tip, day 1's recap, day 2's
+    /// warning; started at 20:00, day 1 is the recap's and day 2 the
+    /// warning's, so no feature tip at all.
+    func test_aThreeDayTrialDropsTheRungsThatCollide() {
+        let morning = at(1, 10)
+        let morningEnd = days(3, after: morning)
+        XCTAssertEqual(NotificationManager.trialTipLadder(startDate: morning, endDate: morningEnd,
+                                                          calendar: cal), [at(1, 19)])
+        XCTAssertEqual(NotificationManager.trialRecapDate(startDate: morning, endDate: morningEnd,
+                                                          now: morning, calendar: cal), at(2, 18))
+        XCTAssertEqual(NotificationManager.trialReminderDate(endDate: morningEnd, calendar: cal), at(3, 10))
+
+        let evening = at(1, 20)
+        let eveningEnd = days(3, after: evening)
+        XCTAssertEqual(NotificationManager.trialTipLadder(startDate: evening, endDate: eveningEnd,
+                                                          calendar: cal), [])
+        XCTAssertEqual(NotificationManager.trialRecapDate(startDate: evening, endDate: eveningEnd,
+                                                          now: evening, calendar: cal), at(2, 18))
+        XCTAssertEqual(NotificationManager.trialReminderDate(endDate: eveningEnd, calendar: cal), at(3, 20))
+    }
+
+    /// A seven-day trial started at 20:00: day 0's evening has gone, so the
+    /// tips are days 1, 2 and 3, the recap day 5 and the warning day 6.
+    func test_aSevenDayTrialStartedAt20() {
+        let start = at(1, 20)
+        let end = days(7, after: start)
+        XCTAssertEqual(NotificationManager.trialTipLadder(startDate: start, endDate: end, calendar: cal),
+                       [at(2, 19), at(3, 19), at(4, 19)])
+        XCTAssertEqual(NotificationManager.trialRecapDate(startDate: start, endDate: end, now: start,
+                                                          calendar: cal), at(6, 18))
+        XCTAssertEqual(NotificationManager.trialReminderDate(endDate: end, calendar: cal), at(7, 20))
+    }
+
+    /// Whatever minute a 3- or 7-day trial started, its tips, recap and
+    /// warning come after the start, the tips and the recap before the
+    /// warning, and no two on one local day. The 7-day trial always has all
+    /// three tips; every trial here has a recap.
+    func test_atMostOneTrialNotificationPerDayForAnyStart() {
+        for length in [3, 7] {
+            for hour in 0..<24 {
+                for minute in [0, 29, 59] {
+                    let start = at(1, hour, minute)
+                    let end = days(length, after: start)
+                    let label = "\(length)d \(hour):\(minute)"
+                    let ladder = NotificationManager.trialTipLadder(startDate: start, endDate: end,
+                                                                    calendar: cal)
+                    guard let warning = NotificationManager.trialReminderDate(endDate: end, calendar: cal),
+                          let recap = NotificationManager.trialRecapDate(startDate: start, endDate: end,
+                                                                         now: start, calendar: cal)
+                    else { return XCTFail("no warning or recap for \(label)") }
+
+                    XCTAssertLessThanOrEqual(ladder.count, NotificationManager.trialTipRungs, label)
+                    if length == 7 { XCTAssertEqual(ladder.count, 3, label) }
+                    for tip in ladder {
+                        XCTAssertEqual(cal.component(.hour, from: tip), 19, label)
+                        XCTAssertGreaterThanOrEqual(tip.timeIntervalSince(start), 3 * 3600, label)
+                        XCTAssertLessThan(tip, recap, label)
+                    }
+                    XCTAssertGreaterThan(recap, start, label)
+                    XCTAssertLessThan(recap, warning, label)
+                    XCTAssertGreaterThan(warning, start, label)
+
+                    let all = ladder + [recap, warning]
+                    XCTAssertEqual(all, all.sorted(), label)
+                    let localDays = Set(all.map { cal.startOfDay(for: $0) })
+                    XCTAssertEqual(localDays.count, all.count, "two on one day: \(label)")
+                }
+            }
+        }
+    }
+
+    /// A trial too short for a day before its warning has no recap and no
+    /// tips, and an end before the start has nothing at all.
+    func test_aTrialWithNoRoomHasNoTips() {
+        let start = at(1, 10)
+        let end = days(1, after: start)
+        XCTAssertEqual(NotificationManager.trialTipLadder(startDate: start, endDate: end, calendar: cal), [])
+        XCTAssertNil(NotificationManager.trialRecapDate(startDate: start, endDate: end, now: start,
+                                                        calendar: cal))
+        XCTAssertEqual(NotificationManager.trialTipLadder(startDate: end, endDate: start, calendar: cal), [])
+    }
+
+    /// Past rungs come back from the ladder (their index picks the feature);
+    /// a recap that has passed is not scheduled.
+    func test_theRecapThatHasPassedIsNotScheduled() {
+        let start = at(1, 10)
+        let end = days(7, after: start)
+        XCTAssertNil(NotificationManager.trialRecapDate(startDate: start, endDate: end,
+                                                        now: at(6, 18, 1), calendar: cal))
+        XCTAssertEqual(NotificationManager.trialTipLadder(startDate: start, endDate: end, calendar: cal).count, 3)
+    }
+
+    /// Rung k names the k-th unopened feature.
+    func test_eachRungNamesTheUnopenedFeatureAtItsIndex() {
+        let all = TrialTip.allCases
+        XCTAssertEqual(TrialTip.forRung(0, unopened: all), .listing)
+        XCTAssertEqual(TrialTip.forRung(1, unopened: all), .haul)
+        XCTAssertEqual(TrialTip.forRung(2, unopened: all), .rack)
+        XCTAssertNil(TrialTip.forRung(3, unopened: all))
+        XCTAssertEqual(TrialTip.forRung(0, unopened: [.haul, .rack]), .haul)
+        XCTAssertNil(TrialTip.forRung(2, unopened: [.haul, .rack]))
+        XCTAssertNil(TrialTip.forRung(0, unopened: []))
+    }
+
+    /// The rule needs no record of what was named: what an earlier rung
+    /// named at any earlier sync is never named by a later rung at any later
+    /// sync, for every way features can have been opened in between.
+    func test_aLaterRungNeverNamesWhatAnEarlierOneDid() {
+        let all = TrialTip.allCases
+        var subsets: [[TrialTip]] = []
+        for mask in 0..<(1 << all.count) {
+            subsets.append(all.enumerated().filter { mask & (1 << $0.offset) != 0 }.map { $0.element })
+        }
+        for earlier in subsets {
+            for later in subsets where Set(later).isSubset(of: Set(earlier)) {
+                for j in 0..<NotificationManager.trialTipRungs {
+                    guard let named = TrialTip.forRung(j, unopened: earlier) else { continue }
+                    for k in (j + 1)...NotificationManager.trialTipRungs {
+                        XCTAssertNotEqual(TrialTip.forRung(k, unopened: later), named,
+                                          "\(earlier)@\(j) then \(later)@\(k)")
+                    }
+                }
+            }
+        }
+    }
+
+    private func find(_ when: Date, _ status: FlipStatus = .scanned) -> ScanResult {
+        let r = ScanResult(timestamp: when,
+                           itemName: "I", brand: "B", category: "c",
+                           conditionNotes: "Good", valueLow: 40, valueHigh: 60,
+                           confidence: "High", soldListingsCount: 0,
+                           listingTitle: "T", listingDescription: "D")
+        r.status = status
+        return r
+    }
+
+    /// Only held finds since the trial began, counted and summed over the
+    /// same rows.
+    func test_theRecapCountsHeldFindsSinceTheStart() {
+        let start = at(1, 10)
+        let during = [find(at(1, 11)), find(at(3, 9)), find(at(4, 12), .listed)]
+        let results = during + [find(at(1, 9)), find(at(2, 9), .sold)]
+        let recap = NotificationManager.trialRecap(for: results, since: start)
+        XCTAssertEqual(recap.finds, 3)
+        XCTAssertEqual(recap.total, LedgerMath.heldValue(during))
+        XCTAssertGreaterThan(recap.total, 0)
+        XCTAssertEqual(NotificationManager.trialRecap(for: [], since: start),
+                       NotificationManager.TrialRecap(finds: 0, total: 0))
+    }
+
+    /// Many finds: the count, then the amount as the app shows it.
+    func test_theRecapBodyForSeveralFinds() throws {
+        let recap = NotificationManager.TrialRecap(finds: 4, total: 230)
+        let body = try XCTUnwrap(recap.body)
+        XCTAssertEqual(body, "Your trial so far: 4 finds worth about \(HistoryViewModel.money(230)).")
+        let content = try XCTUnwrap(NotificationManager.trialRecapContent(recap: recap, fallback: .haul))
+        XCTAssertEqual(content.body, body)
+        XCTAssertEqual(content.route, NotificationManager.trialRecapRoute)
+    }
+
+    /// One find is inflected by the catalog's plural entry.
+    func test_theRecapBodyForOneFind() throws {
+        let body = try XCTUnwrap(NotificationManager.TrialRecap(finds: 1, total: 45).body)
+        XCTAssertEqual(body, "Your trial so far: 1 find worth about \(HistoryViewModel.money(45)).")
+    }
+
+    /// No finds (or none with a value): the tip copy for the feature after
+    /// the last rung, opening that feature; with none left, no recap.
+    func test_aRecapWithNoFindsFallsBackToATip() throws {
+        let empty = NotificationManager.TrialRecap(finds: 0, total: 0)
+        XCTAssertNil(empty.body)
+        XCTAssertNil(NotificationManager.TrialRecap(finds: 2, total: 0).body)
+        let content = try XCTUnwrap(NotificationManager.trialRecapContent(recap: empty, fallback: .rack))
+        XCTAssertEqual(content.body, TrialTip.rack.body)
+        XCTAssertEqual(content.route, TrialTip.rack.rawValue)
+        XCTAssertNil(NotificationManager.trialRecapContent(recap: empty, fallback: nil))
+    }
+
+    /// 4.5.4: the recap reports the user's own finds and nothing else.
+    func test_theRecapNeverSells() throws {
+        let body = try XCTUnwrap(NotificationManager.TrialRecap(finds: 4, total: 230).body).lowercased()
+        for word in ["upgrade", "subscribe", "price", "offer", "discount", "pro", "trial ends"] {
+            XCTAssertFalse(body.contains(word), "the recap says \"\(word)\"")
+        }
+    }
+
+    /// Tips and the recap are told apart from the warning, and from each
+    /// other, by their route.
+    func test_theEventsNameTipsAndTheRecapApart() {
+        XCTAssertEqual(NotificationManager.trialEventName(route: NotificationManager.trialRecapRoute),
+                       "trialRecap")
+        for tip in TrialTip.allCases {
+            XCTAssertEqual(NotificationManager.trialEventName(route: tip.rawValue), "trialTip")
+        }
+        XCTAssertNil(NotificationManager.trialEventName(route: nil))
+        XCTAssertNil(NotificationManager.trialEventName(route: "somethingElse"))
+    }
+
+    /// The legacy slot first, so a pending tip from an older build is in
+    /// every removal list.
+    func test_theTipIdentifiers() {
+        XCTAssertEqual(NotificationManager.trialTipIDs,
+                       ["trial.tip", "trial.tip.0", "trial.tip.1", "trial.tip.2"])
+    }
+
+    func test_unopenedListsWhatIsLeftInTipOrder() throws {
+        let name = "TrialTipTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+
+        XCTAssertEqual(TrialTip.unopened(defaults: defaults), [.listing, .haul, .rack])
+        TrialTip.markOpened(.haul, defaults: defaults)
+        XCTAssertEqual(TrialTip.unopened(defaults: defaults), [.listing, .rack])
+        XCTAssertEqual(TrialTip.next(defaults: defaults), .listing)
     }
 
     func test_theTipNamesTheFirstFeatureNotYetOpened() throws {
@@ -12141,9 +12401,19 @@ final class TrialTipTests: XCTestCase {
         XCTAssertTrue(result.contains("TrialTip.markOpened(.listing)"),
                       "a generated listing must end the listing tip")
         let manager = try source("SnapWorth/Services/System/NotificationManager.swift")
-        XCTAssertTrue(manager.contains("await syncTrialTip(endDate: endDate)"))
-        XCTAssertTrue(manager.contains("[Self.trialID, Self.trialTipID]"),
-                      "switching trial reminders off must cancel the tip too")
+        XCTAssertTrue(manager.contains("await syncTrialTips(endDate: endDate)"))
+        XCTAssertTrue(manager.contains("withIdentifiers: [Self.trialID] + Self.trialTipIDs"),
+                      "switching trial reminders off must cancel every tip and the recap too")
+        XCTAssertTrue(manager.contains("withIdentifiers: [id] + Self.trialTipIDs"),
+                      "a trial that has gone must take its tips and recap with it")
+        XCTAssertTrue(manager.contains("TrialActivation.trialStart(defaults: defaults)"),
+                      "the ladder is anchored to the stored start")
+        // No stored start: the single tip before 1.13, in the recap's slot.
+        XCTAssertTrue(manager.contains("guard let tip = unopened.first,"))
+        XCTAssertTrue(manager.contains("if route == Self.trialRecapRoute {"),
+                      "a tapped recap must open somewhere")
+        XCTAssertTrue(manager.contains("trialRecapSnapshot = TrialActivation.trialStart().map"),
+                      "the recap's numbers are read where the library is")
     }
 
     private func source(_ path: String) throws -> String {
@@ -12208,6 +12478,27 @@ final class TrialActivationTests: XCTestCase {
         }
     }
 
+    /// The start is kept beside the end and goes with it; a trial first seen
+    /// without one (an older build's) has none.
+    func test_theTrialStartIsKeptBesideItsEnd() throws {
+        try withDefaults { defaults in
+            let now = Date(timeIntervalSince1970: 1_800_000_000)
+            let end = now.addingTimeInterval(3 * 86_400)
+            TrialActivation.noteTrial(endDate: end, startDate: now, defaults: defaults)
+            XCTAssertEqual(TrialActivation.trialStart(defaults: defaults), now)
+
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            XCTAssertNil(TrialActivation.trialStart(defaults: defaults), "no start given")
+
+            TrialActivation.noteTrial(endDate: end, startDate: now, defaults: defaults)
+            TrialActivation.noteTrial(endDate: nil, startDate: now, defaults: defaults)
+            XCTAssertNil(defaults.object(forKey: TrialActivation.trialStartKey), "no trial")
+
+            TrialActivation.noteTrial(endDate: now, startDate: end, defaults: defaults)
+            XCTAssertNil(TrialActivation.trialStart(defaults: defaults), "a start after the end")
+        }
+    }
+
     /// Source-inspected: each step is reported where the feature is
     /// actually used, and the trial is recorded where StoreKit reads it.
     func test_theStepsAreReportedWhereEachFeatureIsUsed() throws {
@@ -12223,7 +12514,7 @@ final class TrialActivationTests: XCTestCase {
         XCTAssertTrue(try source("SnapWorth/Views/Scan/ScanView.swift")
             .contains("TrialActivation.reportUse(.haul)"))
         XCTAssertTrue(try source("SnapWorth/Services/Purchases/StoreKitPurchaseService.swift")
-            .contains("TrialActivation.noteTrial(endDate: trialEnd)"))
+            .contains("TrialActivation.noteTrial(endDate: trialEnd, startDate: trialStart)"))
     }
 }
 
@@ -13211,5 +13502,348 @@ final class HeardAboutQuestionTests: XCTestCase {
                        ["source": "app_store_search"])
         XCTAssertEqual(AnalyticsEvent.heardAbout(source: nil).parameters, ["source": "skipped"])
         XCTAssertEqual(AnalyticsEvent.heardAbout(source: .reddit).name, "heard_about")
+    }
+}
+
+// MARK: - Trial checklist (1.13)
+
+final class TrialChecklistTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private var end: Date { now.addingTimeInterval(2 * 86_400) }
+
+    private func withDefaults(_ body: (UserDefaults) throws -> Void) throws {
+        let name = "TrialChecklistTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        try body(defaults)
+    }
+
+    func test_noTrialShowsNothing() throws {
+        try withDefaults { defaults in
+            XCTAssertNil(TrialChecklist.current(now: now, defaults: defaults))
+        }
+    }
+
+    func test_anActiveTrialShowsTheListWithNothingTried() throws {
+        try withDefaults { defaults in
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            let list = try XCTUnwrap(TrialChecklist.current(now: now, defaults: defaults))
+            XCTAssertEqual(list.trialEnd, end)
+            XCTAssertEqual(list.triedCount, 0)
+            XCTAssertEqual(TrialChecklist.total, 3)
+        }
+    }
+
+    /// Ticked by the same first in-trial use that `trial_activation_step`
+    /// reports, so the list and the analytics agree.
+    func test_aStepIsTickedByItsFirstUseInTheTrial() throws {
+        try withDefaults { defaults in
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            XCTAssertNotNil(TrialActivation.record(.haul, now: now, defaults: defaults))
+            let list = try XCTUnwrap(TrialChecklist.current(now: now, defaults: defaults))
+            XCTAssertEqual(list.triedCount, 1)
+            XCTAssertTrue(list.isTried(.haul))
+            XCTAssertFalse(list.isTried(.listing))
+            XCTAssertFalse(list.isTried(.askTag))
+        }
+    }
+
+    func test_allThreeTriedHidesTheList() throws {
+        try withDefaults { defaults in
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            for step in TrialActivation.Step.allCases {
+                _ = TrialActivation.record(step, now: now, defaults: defaults)
+            }
+            XCTAssertNil(TrialChecklist.current(now: now, defaults: defaults))
+        }
+    }
+
+    /// The stored end stops counting by itself, opened since or not.
+    func test_theTrialEndingHidesTheList() throws {
+        try withDefaults { defaults in
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            XCTAssertNil(TrialChecklist.current(now: end, defaults: defaults))
+            XCTAssertNil(TrialChecklist.current(now: end.addingTimeInterval(1), defaults: defaults))
+        }
+    }
+
+    /// An entitlement refresh that finds no trial clears the end date.
+    func test_noLongerInATrialHidesTheList() throws {
+        try withDefaults { defaults in
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            TrialActivation.noteTrial(endDate: nil, defaults: defaults)
+            XCTAssertNil(TrialChecklist.current(now: now, defaults: defaults))
+        }
+    }
+
+    /// Hidden for the trial it was hidden in, and only that one.
+    func test_hidingIsForThisTrialOnly() throws {
+        try withDefaults { defaults in
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            let list = try XCTUnwrap(TrialChecklist.current(now: now, defaults: defaults))
+            TrialChecklist.dismiss(list, defaults: defaults)
+            XCTAssertNil(TrialChecklist.current(now: now, defaults: defaults))
+
+            let later = end.addingTimeInterval(400 * 86_400)
+            TrialActivation.noteTrial(endDate: later, defaults: defaults)
+            XCTAssertNotNil(TrialChecklist.current(now: later.addingTimeInterval(-86_400),
+                                                   defaults: defaults))
+        }
+    }
+
+    /// A listing and Ask Tag are on a find: with none yet, their rows have
+    /// nowhere to go and say to scan first. Haul needs no find.
+    func test_eachRowOpensItsFeatureOrWaitsForAFind() {
+        XCTAssertEqual(TrialChecklist.destination(for: .listing, hasFinds: true), .myFinds)
+        XCTAssertEqual(TrialChecklist.destination(for: .askTag, hasFinds: true), .myFinds)
+        XCTAssertEqual(TrialChecklist.destination(for: .haul, hasFinds: true), .haul)
+        XCTAssertNil(TrialChecklist.destination(for: .listing, hasFinds: false))
+        XCTAssertNil(TrialChecklist.destination(for: .askTag, hasFinds: false))
+        XCTAssertEqual(TrialChecklist.destination(for: .haul, hasFinds: false), .haul)
+    }
+
+    /// Each row borrows the welcome's idea for the same feature, by its
+    /// icon, so a reorder of `ProWelcomeCopy.ideas` cannot mislabel a row.
+    func test_eachRowUsesTheWelcomesIdeaForItsStep() {
+        XCTAssertEqual(TrialChecklist.idea(for: .listing).icon, "cart.fill")
+        XCTAssertEqual(TrialChecklist.idea(for: .askTag).icon, "bubble.left.and.bubble.right.fill")
+        XCTAssertEqual(TrialChecklist.idea(for: .haul).icon, "square.stack.3d.up.fill")
+    }
+
+    func test_theOpenEventCarriesHowManyWereTried() {
+        let event = AnalyticsEvent.trialChecklistOpened(tried: 1)
+        XCTAssertEqual(event.name, "trial_checklist_opened")
+        XCTAssertEqual(event.parameters, ["tried": "1"])
+    }
+}
+
+// MARK: - Trial ending with auto-renew off (1.13)
+
+final class TrialEndingTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)  // Fri 15 Jan 2027, 08:00 UTC
+
+    private var utc: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar
+    }
+
+    private let posix = Locale(identifier: "en_US_POSIX")
+
+    private func withDefaults(_ body: (UserDefaults) throws -> Void) throws {
+        let name = "TrialEndingTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        try body(defaults)
+    }
+
+    /// Only "off" changes the capsule: on is the ordinary trial, and an
+    /// unknown says nothing it cannot stand behind.
+    func test_theCapsuleChangesOnlyWithAutoRenewOff() throws {
+        try withDefaults { defaults in
+            let end = now.addingTimeInterval(3 * 86_400)
+            XCTAssertNil(TrialEnding.current(now: now, defaults: defaults), "no trial")
+
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            XCTAssertNil(TrialEnding.current(now: now, defaults: defaults), "unknown")
+            TrialActivation.noteAutoRenew(true, now: now, defaults: defaults)
+            XCTAssertNil(TrialEnding.current(now: now, defaults: defaults), "on")
+            XCTAssertNotNil(TrialChecklist.current(now: now, defaults: defaults),
+                            "with it on, the checklist's capsule as before")
+
+            TrialActivation.noteAutoRenew(false, now: now, defaults: defaults)
+            XCTAssertEqual(TrialEnding.current(now: now, defaults: defaults),
+                           TrialEnding(trialEnd: end))
+            XCTAssertNil(TrialEnding.current(now: end, defaults: defaults), "over")
+
+            TrialActivation.noteAutoRenew(nil, now: now, defaults: defaults)
+            XCTAssertNotNil(TrialEnding.current(now: now, defaults: defaults),
+                            "an unknown read keeps the last answer for this trial")
+
+            let later = end.addingTimeInterval(400 * 86_400)
+            TrialActivation.noteTrial(endDate: later, defaults: defaults)
+            XCTAssertNil(TrialEnding.current(now: later.addingTimeInterval(-86_400), defaults: defaults),
+                         "never another trial's")
+        }
+    }
+
+    /// Hiding the list or trying all three hides the checklist part only.
+    func test_offShowsWhetherTheListWasHiddenOrFinished() throws {
+        try withDefaults { defaults in
+            let end = now.addingTimeInterval(3 * 86_400)
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            TrialActivation.noteAutoRenew(false, now: now, defaults: defaults)
+            let list = try XCTUnwrap(TrialChecklist.current(now: now, defaults: defaults))
+            TrialChecklist.dismiss(list, defaults: defaults)
+            XCTAssertNil(TrialChecklist.current(now: now, defaults: defaults))
+            XCTAssertNotNil(TrialEnding.current(now: now, defaults: defaults), "hidden")
+
+            defaults.removeObject(forKey: TrialChecklist.dismissedKey)
+            for step in TrialActivation.Step.allCases {
+                _ = TrialActivation.record(step, now: now, defaults: defaults)
+            }
+            XCTAssertNil(TrialChecklist.current(now: now, defaults: defaults))
+            XCTAssertNotNil(TrialEnding.current(now: now, defaults: defaults), "all tried")
+        }
+    }
+
+    /// The time on the day, the weekday within the week, the date from seven
+    /// calendar days out — which day 0 of a 7-day trial is, and where a
+    /// weekday would read as today's.
+    func test_theCapsuleNamesTheEndByTimeWeekdayOrDate() {
+        func kind(_ hours: Double) -> TrialEnding.CapsuleDate {
+            TrialEnding(trialEnd: now.addingTimeInterval(hours * 3600)).capsuleDate(now: now, calendar: utc)
+        }
+        XCTAssertEqual(kind(10), .time)
+        XCTAssertEqual(kind(16), .weekday, "past midnight is tomorrow")
+        XCTAssertEqual(kind(48), .weekday)
+        XCTAssertEqual(kind(6 * 24), .weekday)
+        XCTAssertEqual(kind(7 * 24), .date, "same weekday as today")
+        XCTAssertEqual(kind(7 * 24 - 7), .date, "seven calendar days, under 7×24 hours")
+
+        // The date parts are compared with the same FormatStyle's output, not
+        // with literals: ICU's spacing and punctuation change between OS
+        // releases, and the assertion is about which part is shown.
+        let base = Date.FormatStyle(locale: posix, calendar: utc, timeZone: utc.timeZone)
+        let sunday = TrialEnding(trialEnd: now.addingTimeInterval(48 * 3600))
+        let title = sunday.capsuleTitle(now: now, calendar: utc, locale: posix)
+        XCTAssertTrue(title.hasPrefix("Pro until"), title)
+        XCTAssertTrue(title.hasSuffix(sunday.trialEnd.formatted(base.weekday(.abbreviated))), title)
+        let week = TrialEnding(trialEnd: now.addingTimeInterval(7 * 86_400))
+        let weekTitle = week.capsuleTitle(now: now, calendar: utc, locale: posix)
+        XCTAssertTrue(weekTitle.hasSuffix(week.trialEnd.formatted(base.month(.abbreviated).day())),
+                      weekTitle)
+        let today = TrialEnding(trialEnd: now.addingTimeInterval(10 * 3600))
+        let todayTitle = today.capsuleTitle(now: now, calendar: utc, locale: posix)
+        XCTAssertTrue(todayTitle.hasSuffix(today.trialEnd.formatted(base.hour().minute())), todayTitle)
+    }
+
+    func test_theSpokenLabelSaysAutoRenewIsOff() {
+        let ending = TrialEnding(trialEnd: now.addingTimeInterval(48 * 3600))
+        let long = Date.FormatStyle(date: .long, time: .shortened, locale: posix,
+                                    calendar: utc, timeZone: utc.timeZone)
+        let label = ending.spokenLabel(calendar: utc, locale: posix)
+        XCTAssertTrue(label.hasPrefix("Pro trial ends"), label)
+        XCTAssertTrue(label.contains(ending.trialEnd.formatted(long)), label)
+        XCTAssertTrue(label.hasSuffix(", auto-renew is off"), label)
+        let headlineStyle = TrialEnding.headlineStyle(calendar: utc, locale: posix)
+        let headline = ending.headline(calendar: utc, locale: posix)
+        XCTAssertTrue(headline.hasPrefix("Pro stays on until"), headline)
+        XCTAssertTrue(headline.contains(ending.trialEnd.formatted(headlineStyle)), headline)
+        // No year: a week-long trial never needs it.
+        let year = String(utc.component(.year, from: ending.trialEnd))
+        XCTAssertFalse(headline.contains(year), headline)
+    }
+
+    /// Once per trial, within 48 hours of the end, only with it off.
+    func test_theSheetOpensByItselfOncePerTrialInTheLastTwoDays() throws {
+        try withDefaults { defaults in
+            let end = now.addingTimeInterval(72 * 3600)
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            TrialActivation.noteAutoRenew(false, now: now, defaults: defaults)
+            XCTAssertFalse(TrialEnding.isAutoPresentDue(now: now, defaults: defaults), "72h left")
+
+            let inWindow = end.addingTimeInterval(-48 * 3600)
+            XCTAssertTrue(TrialEnding.isAutoPresentDue(now: inWindow, defaults: defaults), "48h left")
+            XCTAssertTrue(TrialEnding.isAutoPresentDue(now: end.addingTimeInterval(-60), defaults: defaults))
+            XCTAssertFalse(TrialEnding.isAutoPresentDue(now: end, defaults: defaults), "over")
+
+            TrialActivation.noteAutoRenew(true, now: inWindow, defaults: defaults)
+            XCTAssertFalse(TrialEnding.isAutoPresentDue(now: inWindow, defaults: defaults), "on")
+            TrialActivation.noteAutoRenew(false, now: inWindow, defaults: defaults)
+
+            let ending = try XCTUnwrap(TrialEnding.current(now: inWindow, defaults: defaults))
+            TrialEnding.markAutoPresented(ending, defaults: defaults)
+            XCTAssertFalse(TrialEnding.isAutoPresentDue(now: inWindow, defaults: defaults), "shown")
+
+            let later = end.addingTimeInterval(400 * 86_400)
+            TrialActivation.noteTrial(endDate: later, defaults: defaults)
+            TrialActivation.noteAutoRenew(false, now: later, defaults: defaults)
+            XCTAssertTrue(TrialEnding.isAutoPresentDue(now: later.addingTimeInterval(-3600),
+                                                       defaults: defaults), "a later trial")
+        }
+    }
+
+    func test_theRenewalSettingIsStoredBesideTheTrialAndClearedWithIt() throws {
+        try withDefaults { defaults in
+            let end = now.addingTimeInterval(3 * 86_400)
+            TrialActivation.noteAutoRenew(false, now: now, defaults: defaults)
+            XCTAssertNil(defaults.object(forKey: TrialActivation.willAutoRenewKey), "no trial")
+
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            TrialActivation.noteAutoRenew(false, now: now, defaults: defaults)
+            XCTAssertEqual(TrialActivation.willAutoRenew(defaults: defaults), false)
+            TrialActivation.noteTrial(endDate: end, startDate: now, defaults: defaults)
+            XCTAssertEqual(TrialActivation.willAutoRenew(defaults: defaults), false,
+                           "the same trial re-noted keeps it")
+
+            TrialActivation.noteTrial(endDate: nil, defaults: defaults)
+            XCTAssertNil(defaults.object(forKey: TrialActivation.willAutoRenewKey))
+            XCTAssertNil(defaults.object(forKey: TrialActivation.willAutoRenewTrialKey))
+            XCTAssertNil(TrialActivation.willAutoRenew(defaults: defaults))
+        }
+    }
+
+    /// Off is reported once per trial; back on only after an off.
+    func test_theRenewalEvents() throws {
+        try withDefaults { defaults in
+            let end = now.addingTimeInterval(6.9 * 86_400)
+            TrialActivation.noteTrial(endDate: end, defaults: defaults)
+            XCTAssertNil(TrialActivation.noteAutoRenew(true, now: now, defaults: defaults),
+                         "on from the start is no change")
+
+            let off = try XCTUnwrap(TrialActivation.noteAutoRenew(false, now: now, defaults: defaults))
+            XCTAssertEqual(off.name, "trial_autorenew_off_seen")
+            XCTAssertEqual(off.parameters, ["hours_left": "4d_plus"])
+            XCTAssertNil(TrialActivation.noteAutoRenew(false, now: now, defaults: defaults), "once")
+            XCTAssertNil(TrialActivation.noteAutoRenew(nil, now: now, defaults: defaults))
+
+            // An unknown in between keeps the off, so this is still a flip.
+            let back = try XCTUnwrap(TrialActivation.noteAutoRenew(true, now: now, defaults: defaults))
+            XCTAssertEqual(back.name, "trial_autorenew_back_on")
+            XCTAssertEqual(back.parameters, [:])
+            XCTAssertNil(TrialActivation.noteAutoRenew(true, now: now, defaults: defaults))
+            XCTAssertNil(TrialActivation.noteAutoRenew(false, now: now, defaults: defaults),
+                         "off again in the same trial is not reported twice")
+        }
+    }
+
+    func test_theHoursLeftBuckets() {
+        XCTAssertEqual(TrialActivation.hoursLeftBucket(3600), "under_24h")
+        XCTAssertEqual(TrialActivation.hoursLeftBucket(24 * 3600), "24_48h")
+        XCTAssertEqual(TrialActivation.hoursLeftBucket(47 * 3600), "24_48h")
+        XCTAssertEqual(TrialActivation.hoursLeftBucket(48 * 3600), "2_4d")
+        XCTAssertEqual(TrialActivation.hoursLeftBucket(96 * 3600), "4d_plus")
+    }
+
+    func test_keepProCarriesWhetherTheSheetOpenedByItself() {
+        XCTAssertEqual(AnalyticsEvent.keepProTapped(auto: true).name, "keep_pro_tapped")
+        XCTAssertEqual(AnalyticsEvent.keepProTapped(auto: true).parameters, ["auto": "true"])
+        XCTAssertEqual(AnalyticsEvent.keepProTapped(auto: false).parameters, ["auto": "false"])
+    }
+
+    /// Source-inspected: where StoreKit's answer is read and stored, and how
+    /// the Scan tab keeps the sheet from landing on anything else.
+    func test_theWiring() throws {
+        let store = try source("SnapWorth/Services/Purchases/StoreKitPurchaseService.swift")
+        XCTAssertTrue(store.contains("TrialActivation.noteAutoRenew(willAutoRenew)"))
+        XCTAssertTrue(store.contains("Product.SubscriptionInfo.Status.updates"),
+                      "an auto-renew toggle makes no transaction")
+        XCTAssertTrue(store.contains("statusTransaction.originalID == transaction.originalID"))
+        let scan = try source("SnapWorth/Views/Scan/ScanView.swift")
+        XCTAssertTrue(scan.contains("AskPacing.claim(.launch)"))
+        XCTAssertTrue(scan.contains("!LaunchAnnouncement.isAnythingPresented"))
+        XCTAssertTrue(scan.contains("TrialEnding.markAutoPresented(ending)"))
+        XCTAssertTrue(scan.contains("await purchaseService.refreshEntitlements()"),
+                      "Apple's sheet closing re-reads the setting")
+        let sheet = try source("SnapWorth/Views/Scan/TrialChecklist.swift")
+        XCTAssertTrue(sheet.contains(".manageSubscriptionsSheet(isPresented: $showManageSubscriptions)"))
+    }
+
+    private func source(_ path: String) throws -> String {
+        try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent(path), encoding: .utf8)
     }
 }
