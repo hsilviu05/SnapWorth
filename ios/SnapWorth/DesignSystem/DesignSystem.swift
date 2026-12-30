@@ -1344,11 +1344,17 @@ struct PlanCard: View {
                     if !stacked { Spacer(minLength: 8) }
 
                     VStack(alignment: stacked ? .leading : .trailing, spacing: 2) {
+                        // One line beside the name: wrapped, a German card at
+                        // 320pt split "39,99" from "€/Jahr" and "4,99 €/" from
+                        // "Monat" — the billed amount broken apart. The name
+                        // and the detail line wrap instead. Stacked, the price
+                        // has the row to itself and may wrap at the largest sizes.
                         Text(price)
                             .font(.dmSans(17, weight: .bold))
                             .foregroundStyle(Color.snapEspresso)
                             .multilineTextAlignment(stacked ? .leading : .trailing)
-                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(stacked ? nil : 1)
+                            .fixedSize(horizontal: !stacked, vertical: true)
                         if let badge {
                             Text(badge)
                                 .font(.dmSans(10, weight: .semibold))

@@ -1018,8 +1018,13 @@ enum FreeScanCounter {
     /// `int(now) + int(seconds to midnight)`, two truncations that land a
     /// second early (the contract fixture reads 23:59:59 UTC), and the screen
     /// shows minutes: unrounded, New York would read "11:59 PM". A figure more
-    /// than a day and an hour out is not a daily reset — a clock that has
-    /// jumped, most likely — and is ignored. So is a stamp whose day has
+    /// than 50 hours out is not a reset the server can send — a clock that has
+    /// jumped, most likely — and is ignored. Fifty, not a day: after a zone
+    /// move the server names the first local midnight its carry does not hold
+    /// (`_zoned_resets_at`), which is at most the end of the old zone's day
+    /// (24h, 25 with DST) and then the next new-zone midnight (25 more).
+    /// Capped at 25h, a westward move's later reset was dropped and the
+    /// screen promised a scan the server still refused. So is a stamp whose day has
     /// already ended: the count then is not today's, and the next reset is
     /// the one after now.
     ///
@@ -1033,7 +1038,7 @@ enum FreeScanCounter {
         guard let serverSaid else { return reset }
         let rounded = Date(timeIntervalSince1970:
             (serverSaid.timeIntervalSince1970 / 60).rounded() * 60)
-        guard rounded > now, rounded.timeIntervalSince(now) <= 25 * 3600 else { return reset }
+        guard rounded > now, rounded.timeIntervalSince(now) <= 50 * 3600 else { return reset }
         return max(reset, rounded)
     }
 

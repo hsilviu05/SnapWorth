@@ -4065,7 +4065,11 @@ final class QuotaResetTests: XCTestCase {
         XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: noon.addingTimeInterval(-3600),
                                                  clock: utcDays),
                        midnight)
-        // Three days out is not a daily reset.
+        // Past the 50 hours a move's carry can reach, and three days out,
+        // are not resets the server sends.
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: noon.addingTimeInterval(51 * 3600),
+                                                 clock: utcDays),
+                       midnight)
         XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: noon.addingTimeInterval(3 * 86_400),
                                                  clock: utcDays),
                        midnight)
@@ -14325,8 +14329,11 @@ final class QuotaClockTests: XCTestCase {
         for _ in 0..<366 {
             let next = QuotaClock.nextMidnight(after: day, in: santiago)
             XCTAssertEqual(cal.startOfDay(for: next), next, "\(day)")
-            XCTAssertEqual(cal.dateComponents([.day], from: cal.startOfDay(for: day),
-                                              to: next).day, 1, "\(day)")
+            // The calendar day after, not "one day of components later": the
+            // day that begins at 01:00 is 23 hours long, which `.day`
+            // components count as 0.
+            let tomorrow = cal.date(byAdding: .day, value: 1, to: day)!
+            XCTAssertTrue(cal.isDate(next, inSameDayAs: tomorrow), "\(day)")
             day = next.addingTimeInterval(12 * 3600)
         }
     }
