@@ -117,19 +117,40 @@
     return n;
   }
 
+  // The site's palette and type (the --surface, --ink, --border and
+  // --terra-* tokens in index.html), light and dark, so the notice reads as
+  // part of the page. Reject and Accept are the same size and weight; Accept
+  // is filled, Reject outlined in the same colour.
+  var CSS =
+    "#sw-consent{--c-bg:#FFFFFF;--c-ink:#1C1410;--c-line:#E8DDD7;--c-fill:#A94E29;--c-text:#A94E29;" +
+    "position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;margin:0 auto;" +
+    "background:var(--c-bg);color:var(--c-ink);border:1px solid var(--c-line);border-radius:16px;" +
+    "box-shadow:0 10px 34px rgba(28,20,16,.22);padding:16px 18px;" +
+    "font:15px/1.5 'DM Sans',system-ui,-apple-system,sans-serif}" +
+    "#sw-consent p{margin:0 0 12px}" +
+    "#sw-consent a{color:var(--c-text);text-decoration:underline;text-underline-offset:2px}" +
+    "#sw-consent .sw-row{display:flex;gap:10px}" +
+    "#sw-consent button{flex:1;min-height:46px;border-radius:999px;border:1.5px solid var(--c-fill);" +
+    "font:600 15px 'DM Sans',system-ui,-apple-system,sans-serif;cursor:pointer}" +
+    "#sw-consent .sw-no{background:transparent;color:var(--c-text);border-color:var(--c-text)}" +
+    "#sw-consent .sw-yes{background:var(--c-fill);color:#FFFFFF}" +
+    "#sw-consent button:focus-visible{outline:2px solid var(--c-text);outline-offset:2px}" +
+    "@media (prefers-color-scheme:dark){#sw-consent{--c-bg:#2A2320;--c-ink:#F6F1ED;--c-line:#382D27;" +
+    "--c-text:#EC8A63;box-shadow:0 10px 34px rgba(0,0,0,.5)}}";
+
   function show() {
     if (banner) return;
-    banner = el("div", { id: "sw-consent", role: "dialog", "aria-label": t.settings, "aria-live": "polite",
-      style: "position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;margin:0 auto;" +
-             "background:#fff;color:#1a1a1a;border:1px solid rgba(0,0,0,.12);border-radius:14px;" +
-             "box-shadow:0 8px 30px rgba(0,0,0,.18);padding:14px 16px;font:15px/1.45 system-ui,-apple-system,sans-serif" });
-    var p = el("p", { style: "margin:0 0 10px" }, t.msg + " ");
-    var link = el("a", { href: POLICY, target: "_blank", rel: "noopener", style: "color:inherit;text-decoration:underline" }, t.more);
-    p.appendChild(link);
-    var row = el("div", { style: "display:flex;gap:8px" });
-    var btn = "flex:1;min-height:44px;border-radius:10px;font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer;";
-    var no = el("button", { type: "button", style: btn + "background:#fff;color:#1a1a1a;border:1.5px solid #1a1a1a" }, t.no);
-    var yes = el("button", { type: "button", style: btn + "background:#1a1a1a;color:#fff;border:1.5px solid #1a1a1a" }, t.yes);
+    if (!document.getElementById("sw-consent-css")) {
+      var st = el("style", { id: "sw-consent-css" });
+      st.textContent = CSS;
+      document.head.appendChild(st);
+    }
+    banner = el("div", { id: "sw-consent", role: "dialog", "aria-label": t.settings, "aria-live": "polite" });
+    var p = el("p", {}, t.msg + " ");
+    p.appendChild(el("a", { href: POLICY, target: "_blank", rel: "noopener" }, t.more));
+    var row = el("div", { "class": "sw-row" });
+    var no = el("button", { type: "button", "class": "sw-no" }, t.no);
+    var yes = el("button", { type: "button", "class": "sw-yes" }, t.yes);
     no.addEventListener("click", function () { decide("denied"); });
     yes.addEventListener("click", function () { decide("granted"); });
     row.appendChild(no);
