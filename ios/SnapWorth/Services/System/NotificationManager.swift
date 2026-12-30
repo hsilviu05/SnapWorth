@@ -29,7 +29,8 @@ extension Notification.Name {
 /// | priceDrop | Pro: listed 30 days, no sale → 10:00      | `priceDrop.<n>` (rebuilt each sync) |
 /// | portfolio | next 4 Sundays 11:00                      | `portfolio.weekly.<n>` (a ladder) |
 /// | trial    | ≥24h before trial end, 09:00–21:00 local   | `trial.ending`        |
-/// | trial    | 18:00 the day before that warning (a tip)  | `trial.tip`           |
+/// | trial    | 19:00 on days 0/1, 2 and 3 of the trial, from its start (feature tips) | `trial.tip.<n>` (a ladder) |
+/// | trial    | 18:00 the day before that warning (a recap of the trial so far) | `trial.tip` |
 /// | freeScan | opt-in; the user's hour, once the UTC allowance is back | `freeScan.daily.<yyyymmdd>` (a ladder) |
 ///
 /// Recap/trial use fixed identifiers so re-scheduling replaces rather than
@@ -90,12 +91,32 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     private static let recapID = "recap.monthly"
     // The weekly digest is a ladder too — see `portfolioIDs`.
     private static let trialID = "trial.ending"
-    /// The tip during a trial (`TrialTip`). Category `trial`, so it shares the
-    /// trial toggle; `dailyCapPriority` ranks it below everything else.
+    /// The recap the evening before the warning's day (`trialRecapDate`), or,
+    /// for a trial with no stored start, the single tip builds before 1.13
+    /// scheduled in the same slot. The identifier is that tip's, so a pending
+    /// one from an older build is replaced rather than joined. Category
+    /// `trial`, so it shares the trial toggle; `dailyCapPriority` ranks it,
+    /// and every tip below, under everything else.
     nonisolated private static let trialTipID = "trial.tip"
-    /// What `notification_scheduled` and `notification_opened` call the tip,
-    /// so it is not counted as the end-of-trial warning.
+    /// How many feature tips a trial can get (`trialTipLadder`), one a day.
+    /// There are three features to name, so a fourth rung would never have
+    /// anything to say.
+    nonisolated static var trialTipRungs: Int { 3 }
+    /// `trial.tip.<n>`: prefixed `trial.` for `category(fromID:)`.
+    nonisolated static func trialTipRungID(_ rung: Int) -> String { "\(trialTipID).\(rung)" }
+    /// Every identifier a tip or the recap can occupy, for the removal paths.
+    nonisolated static var trialTipIDs: [String] {
+        [trialTipID] + (0..<trialTipRungs).map(trialTipRungID)
+    }
+    /// What `notification_scheduled` and `notification_opened` call a feature
+    /// tip, so it is not counted as the end-of-trial warning.
     nonisolated static let trialTipEventName = "trialTip"
+    /// What they call the recap: its own name, because it says something
+    /// different from a tip and opens somewhere else. A recap that falls back
+    /// to a tip's copy (no finds yet) is a tip and is counted as one.
+    nonisolated static let trialRecapEventName = "trialRecap"
+    /// The recap's `route`, which `handleOpen` sends to My Finds.
+    nonisolated static let trialRecapRoute = "trialRecap"
     // Prefix == Category.freeScan.rawValue: `category(fromID:)` relies on it.
     //
     // Retained as the *legacy* identifier. A build before the ladder scheduled
@@ -549,12 +570,12 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
               let endDate,
               let fireDate = Self.trialReminderFireDate(endDate: endDate, now: Date())
         else {
-            center.removePendingNotificationRequests(withIdentifiers: [id, Self.trialTipID])
+            center.removePendingNotificationRequests(withIdentifiers: [id] + Self.trialTipIDs)
             return
         }
         await add(id: id, category: .trial, fireDate: fireDate,
                   body: Self.trialBody(fireDate: fireDate, endDate: endDate))
-        await syncTrialTip(endDate: endDate)
+        await syncTrialTips(endDate: endDate)
     }
 
     /// Right after a trial starts on the paywall, which has just said that a
@@ -566,31 +587,204 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         await syncTrialReminder(endDate: endDate)
     }
 
-    /// One tip during the trial, about a Pro feature the user has not opened
-    /// yet. A trial that ends without the user finding what it unlocked is
-    /// the likeliest one to be cancelled, and the result screen shows only
-    /// the single-item scan.
+    /// What `syncEligible` last read from the library for the recap, and the
+    /// trial start it was read against.
     ///
-    /// It names a feature the trial already includes, never a price or an
-    /// upgrade — guideline 4.5.4 needs a separate opt-in for promotional
-    /// notifications, and this is the trial's own content. No tip once a
-    /// listing has been generated and Haul and Rack have both been opened.
-    private func syncTrialTip(endDate: Date) async {
-        guard let tip = TrialTip.next(),
-              let fireDate = Self.trialTipDate(endDate: endDate, now: Date())
+    /// `syncTrialReminder` is also called from the purchase service, which
+    /// has no `ModelContext`. A snapshot of two numbers rather than the
+    /// `ScanResult`s themselves: a model deleted since would trap on access.
+    /// A snapshot for another start (or none) means the trial began after the
+    /// last sync, which is seconds ago, so it has no finds yet — true until
+    /// the next foreground re-reads the library.
+    private var trialRecapSnapshot: (start: Date, recap: TrialRecap)?
+
+    /// The trial's tips: up to three about Pro features the user has not
+    /// opened, from its start (`trialTipLadder`), and a recap of the trial so
+    /// far the evening before the warning's day (`trialRecapDate`).
+    ///
+    /// A trial that ends without the user finding what it unlocked is the
+    /// likeliest one to be cancelled, and most cancellations happen on its
+    /// first day — so the tips are anchored to the start, not to the warning.
+    /// Anchored to the end, as the single tip before 1.13 was, the 7-day trial
+    /// left days 0–4 empty. They name features the trial already includes and
+    /// the recap counts the user's own finds: never a price or an upgrade —
+    /// guideline 4.5.4 needs a separate opt-in for promotional notifications,
+    /// and this is the trial's own content.
+    ///
+    /// **Which feature a rung names.** Rung *k* names `unopened[k]`, the
+    /// *k*-th feature still unopened at this sync, and *k* counts every rung
+    /// the trial has, including those already past. Features are only ever
+    /// opened, never un-opened, so the list only loses members and keeps its
+    /// order: a feature a past rung *j* named is now at an index ≤ *j*, or
+    /// gone. A later rung's index is greater than *j*, so it can never name
+    /// it again — with no record of what was named. What it costs: a feature
+    /// can be skipped (listing named on day 0, then opened: day 2 names Rack,
+    /// not Haul, because the list shifted under it). Silence about one
+    /// feature is the cheaper mistake; naming one twice is the one a stored
+    /// key existed to stop. The recap's fallback copy uses the next index
+    /// after the last rung, by the same argument.
+    ///
+    /// With no stored start (a trial first seen by a build that did not store
+    /// one), the single tip before 1.13 instead: the first unopened feature,
+    /// in the recap's slot.
+    ///
+    /// All share the `.trial` category, which the daily cap does not police
+    /// against itself, so keeping them and the warning on separate days is
+    /// the schedule's job, and it does so by construction.
+    private func syncTrialTips(endDate: Date) async {
+        let now = Date()
+        let defaults = UserDefaults.standard
+        let unopened = TrialTip.unopened(defaults: defaults)
+
+        guard let start = TrialActivation.trialStart(defaults: defaults) else {
+            center.removePendingNotificationRequests(
+                withIdentifiers: (0..<Self.trialTipRungs).map(Self.trialTipRungID))
+            guard let tip = unopened.first,
+                  let fireDate = Self.trialTipDate(endDate: endDate, now: now)
+            else {
+                center.removePendingNotificationRequests(withIdentifiers: [Self.trialTipID])
+                return
+            }
+            await add(id: Self.trialTipID, category: .trial, fireDate: fireDate,
+                      body: tip.body, route: tip.rawValue)
+            return
+        }
+
+        let ladder = Self.trialTipLadder(startDate: start, endDate: endDate)
+        var scheduledAny = false
+        for rung in 0..<Self.trialTipRungs {
+            let id = Self.trialTipRungID(rung)
+            guard rung < ladder.count, ladder[rung] > now,
+                  let tip = TrialTip.forRung(rung, unopened: unopened)
+            else {
+                center.removePendingNotificationRequests(withIdentifiers: [id])
+                continue
+            }
+            // One event per sync for the ladder, as the other ladders do.
+            let added = await add(id: id, category: .trial, fireDate: ladder[rung],
+                                  body: tip.body, track: false, route: tip.rawValue)
+            scheduledAny = scheduledAny || added
+        }
+        if scheduledAny {
+            Analytics.shared.track(.notificationScheduled(category: Self.trialTipEventName))
+        }
+
+        let recap = trialRecapSnapshot.flatMap { $0.start == start ? $0.recap : nil }
+            ?? TrialRecap(finds: 0, total: 0)
+        guard let fireDate = Self.trialRecapDate(startDate: start, endDate: endDate, now: now),
+              let content = Self.trialRecapContent(
+                  recap: recap, fallback: TrialTip.forRung(ladder.count, unopened: unopened))
         else {
             center.removePendingNotificationRequests(withIdentifiers: [Self.trialTipID])
             return
         }
         await add(id: Self.trialTipID, category: .trial, fireDate: fireDate,
-                  body: tip.body, route: tip.rawValue)
+                  body: content.body, route: content.route)
+    }
+
+    /// Every feature tip's slot for the trial, soonest first, past ones
+    /// included: a rung's index is what picks its feature (`syncTrialTips`),
+    /// so the caller filters by `now`, not this.
+    ///
+    /// 19:00 local on the start's day when that is at least three hours after
+    /// the start (so a trial begun at 18:30 is not told about it at 19:00),
+    /// else on the day after; then on days 2 and 3. Anchored to the stored
+    /// start rather than to `now`, because the sync re-runs on every
+    /// foreground and "this evening" would re-arm on each later day.
+    ///
+    /// A slot on the warning's day or the recap's, or after the warning, is
+    /// dropped, so a short trial simply has fewer: three days started at
+    /// 10:00 keep day 0 alone. StoreKit gives a start and an end and no
+    /// length, so nothing here assumes one. Empty without a warning slot.
+    ///
+    /// Pure, and takes its calendar, for the tests.
+    nonisolated static func trialTipLadder(startDate: Date, endDate: Date,
+                                           calendar: Calendar = .current) -> [Date] {
+        guard startDate < endDate,
+              let warning = trialReminderDate(endDate: endDate, calendar: calendar),
+              let firstEvening = calendar.date(bySettingHour: 19, minute: 0, second: 0,
+                                               of: startDate)
+        else { return [] }
+        let recap = trialTipDate(endDate: endDate, now: .distantPast, calendar: calendar)
+        let firstDay = firstEvening.timeIntervalSince(startDate) >= 3 * 3600 ? 0 : 1
+        var ladder: [Date] = []
+        for offset in [firstDay, 2, 3] {
+            guard ladder.count < trialTipRungs,
+                  let day = calendar.date(byAdding: .day, value: offset, to: startDate),
+                  let tip = calendar.date(bySettingHour: 19, minute: 0, second: 0, of: day),
+                  tip > startDate,
+                  tip < warning,
+                  !calendar.isDate(tip, inSameDayAs: warning)
+            else { continue }
+            if let recap, calendar.isDate(tip, inSameDayAs: recap) { continue }
+            ladder.append(tip)
+        }
+        return ladder
+    }
+
+    /// The recap's slot (`trialTipDate`, 18:00 the day before the warning's
+    /// day) while it is ahead and after the trial began — a trial too short
+    /// to have a day before its warning has no recap.
+    ///
+    /// Pure, and takes its calendar, for the tests.
+    nonisolated static func trialRecapDate(startDate: Date, endDate: Date, now: Date,
+                                           calendar: Calendar = .current) -> Date? {
+        guard let slot = trialTipDate(endDate: endDate, now: now, calendar: calendar),
+              slot > startDate
+        else { return nil }
+        return slot
+    }
+
+    /// What the trial's finds add up to, for the recap.
+    ///
+    /// Held finds only, counted and summed over the same rows, for the reason
+    /// `digest(for:)` gives: a sold find's estimate is not money the user
+    /// holds, and a count over rows the total leaves out says something the
+    /// figure does not.
+    struct TrialRecap: Equatable {
+        let finds: Int
+        let total: Decimal
+
+        /// Nil with nothing to report: no finds, or none with a value.
+        ///
+        /// The amount is `HistoryViewModel.money`, dollars in every language
+        /// (ios/Localization/README.md, "Money"), and comes last, with the
+        /// sentence's end a catalog entry, as `WeeklyDigest.body` does it for
+        /// the same reasons: one plural key agrees with one number, and an
+        /// amount has to be able to follow every translation.
+        var body: String? {
+            guard finds > 0, total > 0 else { return nil }
+            let money = HistoryViewModel.money(total)
+            let found = String(localized: "Your trial so far: \(finds) finds worth about")
+            return String(localized: "\(found) \(money).")
+        }
+    }
+
+    /// The trial's held finds since it started. Pure, like `digest(for:)`.
+    nonisolated static func trialRecap(for results: [ScanResult], since start: Date) -> TrialRecap {
+        let held = LedgerMath.held(results).filter { $0.timestamp >= start }
+        return TrialRecap(finds: held.count, total: LedgerMath.heldValue(held))
+    }
+
+    /// The recap's copy and where a tap goes: the recap itself, to My Finds,
+    /// when the trial has finds; else the tip copy for `fallback`, to that
+    /// feature; else nothing.
+    ///
+    /// Pure, for the tests.
+    nonisolated static func trialRecapContent(recap: TrialRecap, fallback: TrialTip?)
+        -> (body: String, route: String)? {
+        if let body = recap.body { return (body: body, route: trialRecapRoute) }
+        guard let fallback else { return nil }
+        return (body: fallback.body, route: fallback.rawValue)
     }
 
     /// 18:00 on the day before the end-of-trial warning's day, while that is
-    /// still ahead. Anchored to the warning rather than to a trial length the
-    /// app is never told — StoreKit gives the end date only — and on a day of
-    /// its own by construction, so the two never arrive together. For the
-    /// three-day trial that is the evening of its first or second day.
+    /// still ahead: the recap's slot (`trialRecapDate`), and the single tip's
+    /// for a trial with no stored start. Anchored to the warning rather than
+    /// to a trial length the app is never told — StoreKit gives a start and
+    /// an end — and on a day of its own by construction, so the two never
+    /// arrive together. For the 7-day trial that is the evening of day 5; for
+    /// a three-day one, of its first or second day.
     ///
     /// Pure, and takes its calendar, for the tests.
     nonisolated static func trialTipDate(endDate: Date, now: Date,
@@ -993,6 +1187,11 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
         await syncPriceDrops(results: all, isPro: purchaseService.isSubscribed)
 
+        // The recap's numbers, read here because this is where the library
+        // is; `syncTrialReminder` is also called without one.
+        trialRecapSnapshot = TrialActivation.trialStart().map {
+            (start: $0, recap: Self.trialRecap(for: all, since: $0))
+        }
         await syncTrialReminder(endDate: purchaseService.trialEndDate)
 
         await syncFreeScanReminder(isPro: purchaseService.isSubscribed,
@@ -1231,7 +1430,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         case .portfolio: center.removePendingNotificationRequests(withIdentifiers: Self.portfolioIDs)
         case .priceDrop: center.removePendingNotificationRequests(withIdentifiers: Self.priceDropIDs)
         case .trial:
-            center.removePendingNotificationRequests(withIdentifiers: [Self.trialID, Self.trialTipID])
+            center.removePendingNotificationRequests(withIdentifiers: [Self.trialID] + Self.trialTipIDs)
         case .freeScan:
             center.removePendingNotificationRequests(
                 withIdentifiers: Self.freeScanIDs(around: Date()))
@@ -1332,7 +1531,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             try await center.add(request)   // same identifier replaces any pending
             if track {
                 Analytics.shared.track(.notificationScheduled(
-                    category: id == Self.trialTipID ? Self.trialTipEventName : category.rawValue))
+                    category: Self.trialEventName(route: route) ?? category.rawValue))
             }
             return true
         } catch {
@@ -1413,12 +1612,25 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         return true
     }
 
-    /// The category's priority, except for the trial tip, which ranks under
-    /// everything: it shares the trial's category for the toggle, and the
-    /// trial's priority is the highest so that a charge warning always gets
-    /// its day. A tip should give its day to anything functional instead.
+    /// The category's priority, except for the trial's tips and its recap,
+    /// which rank under everything: they share the trial's category for the
+    /// toggle, and the trial's priority is the highest so that a charge
+    /// warning always gets its day. A tip should give its day to anything
+    /// functional instead.
     nonisolated static func dailyCapPriority(id: String, category: Category) -> Int {
-        id == trialTipID ? 0 : category.priority
+        trialTipIDs.contains(id) ? 0 : category.priority
+    }
+
+    /// What the notification events call a trial notification with a
+    /// `route` — a feature tip, or the recap — so neither is counted as the
+    /// end-of-trial warning; nil for everything else, which goes by its
+    /// category. By route rather than identifier, because the recap's slot
+    /// carries a tip's copy when the trial has no finds yet, and a pending
+    /// tip from an older build has its route too.
+    nonisolated static func trialEventName(route: String?) -> String? {
+        guard let route else { return nil }
+        if route == trialRecapRoute { return trialRecapEventName }
+        return TrialTip(rawValue: route) == nil ? nil : trialTipEventName
     }
 
     // MARK: - UNUserNotificationCenterDelegate (deep links)
@@ -1466,9 +1678,14 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         guard let categoryRaw, let category = Category(rawValue: categoryRaw) else { return }
         let tip = route.flatMap(TrialTip.init(rawValue:))
         Analytics.shared.track(.notificationOpened(
-            category: tip == nil ? categoryRaw : Self.trialTipEventName))
+            category: Self.trialEventName(route: route) ?? categoryRaw))
         if let tip {
             SnapWorthApp.open(tip.destination)
+            return
+        }
+        if route == Self.trialRecapRoute {
+            // The recap is about the finds themselves.
+            SnapWorthApp.open(.snapWidgetOpenHistory)
             return
         }
         // Through `SnapWorthApp.open`, which first clears anything presented
@@ -1582,8 +1799,8 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
 // MARK: - Trial tip
 
-/// The Pro feature the trial tip points to: the first of these the user has
-/// not opened. Haul and Rack are on the Scan tab, behind a button a new
+/// The Pro features the trial's tips point to, those the user has not opened
+/// taken in order, one per rung (`forRung`). Haul and Rack are on the Scan tab, behind a button a new
 /// subscriber has no reason to try before they know what it does. The
 /// listing is first because it is what a find is for, and it sits folded
 /// under "Tailor for a marketplace" on a result.
@@ -1606,7 +1823,19 @@ enum TrialTip: String, CaseIterable {
 
     /// The first feature not yet opened, or nil when all have been.
     static func next(defaults: UserDefaults = .standard) -> TrialTip? {
-        allCases.first { !defaults.bool(forKey: $0.openedKey) }
+        unopened(defaults: defaults).first
+    }
+
+    /// Every feature not yet opened, in tip order.
+    static func unopened(defaults: UserDefaults = .standard) -> [TrialTip] {
+        allCases.filter { !defaults.bool(forKey: $0.openedKey) }
+    }
+
+    /// What rung `rung` of the trial's tips names: `unopened[rung]`, or nil
+    /// past its end. Why the index alone is enough to never name a feature
+    /// twice is on `NotificationManager.syncTrialTips`.
+    static func forRung(_ rung: Int, unopened: [TrialTip]) -> TrialTip? {
+        unopened.indices.contains(rung) ? unopened[rung] : nil
     }
 
     var body: String {

@@ -13,6 +13,11 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
     /// from an offer code, which is what a referral week is (#97). Nil during
     /// a paid offer. See `isFreePeriod`.
     @Published private(set) var trialEndDate: Date?
+    /// Whether the free period above is set to renew into a paid one: the
+    /// verified renewal info's `willAutoRenew`. Nil outside a free period,
+    /// and when StoreKit gave no answer. Stored beside the end date too
+    /// (`TrialActivation.noteAutoRenew`), which is what the Scan tab reads.
+    @Published private(set) var trialWillAutoRenew: Bool?
     /// Localised pricing straight from StoreKit, keyed by product ID.
     @Published private(set) var pricing: [String: PlanPricing] = [:]
     @Published private(set) var isPricingLoaded = false
@@ -35,6 +40,7 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
 
     private var products: [Product] = []
     private var updatesTask: Task<Void, Never>?
+    private var statusUpdatesTask: Task<Void, Never>?
 
     init() {
         // Restore last known status instantly so subscribed users never see
@@ -44,6 +50,7 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
         // Listen for transactions that happen outside an explicit purchase call
         // (renewals, Ask-to-Buy approvals, purchases made on another device).
         updatesTask = listenForTransactions()
+        statusUpdatesTask = listenForStatusChanges()
 
         Task {
             await loadProducts()
@@ -53,6 +60,7 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
 
     deinit {
         updatesTask?.cancel()
+        statusUpdatesTask?.cancel()
     }
 
     // MARK: - PurchaseService
@@ -450,6 +458,8 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
     private func refreshSubscriptionStatus(serverSync: ServerSync = .always) async -> String? {
         var active = false
         var trialEnd: Date?
+        var trialStart: Date?
+        var trialTransaction: Transaction?
         var activeJWS: String?
         for await result in Transaction.currentEntitlements {
             guard let transaction = try? checkVerified(result) else { continue }
@@ -478,12 +488,29 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
                                      isIntroductory: transaction.offerType == .introductory,
                                      productIntroIsFree: productIntroIsFree) {
                     trialEnd = exp
+                    // `currentEntitlements` yields the latest transaction for
+                    // the subscription, and during the free period that is the
+                    // one that started it — a renewal would be a new
+                    // transaction, and the first renewal ends the trial.
+                    trialStart = transaction.purchaseDate
+                    trialTransaction = transaction
                 }
             }
         }
         setSubscribed(active)
         trialEndDate = trialEnd
-        TrialActivation.noteTrial(endDate: trialEnd)
+        TrialActivation.noteTrial(endDate: trialEnd, startDate: trialStart)
+        // After `noteTrial`, which it is stored beside and cleared with.
+        let willAutoRenew: Bool?
+        if let trialTransaction {
+            willAutoRenew = await Self.willAutoRenew(trialTransaction)
+        } else {
+            willAutoRenew = nil
+        }
+        trialWillAutoRenew = willAutoRenew
+        if let event = TrialActivation.noteAutoRenew(willAutoRenew) {
+            Analytics.shared.track(event)
+        }
 
         // Push proof of purchase to the backend so it can lift the free-scan
         // quota. Purchase, restore and the transaction listener always send.
@@ -553,6 +580,44 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
     @available(iOS 17.2, *)
     nonisolated static func offerIsFree(_ paymentMode: Transaction.Offer.PaymentMode?) -> Bool? {
         paymentMode.map { $0 == .freeTrial }
+    }
+
+    /// The renewal setting of the subscription `transaction` is the latest
+    /// transaction of, or nil when StoreKit has no verified answer.
+    ///
+    /// Of the 9 trials in the 30 days to 29 Dec 2026, 8 had auto-renew turned
+    /// off, half of them within the first hour, and none converted — so the
+    /// app has to know which state a trial is in to say anything true about
+    /// it. A group's statuses can hold more than one subscription (a family-
+    /// shared one beside the user's own), so the one used is the status whose
+    /// transaction is this entitlement's, matched on `originalID`, which every
+    /// renewal of a subscription keeps.
+    private static func willAutoRenew(_ transaction: Transaction) async -> Bool? {
+        guard let groupID = transaction.subscriptionGroupID,
+              let statuses = try? await Product.SubscriptionInfo.status(for: groupID)
+        else { return nil }
+        for status in statuses {
+            guard case .verified(let statusTransaction) = status.transaction,
+                  statusTransaction.originalID == transaction.originalID,
+                  case .verified(let renewalInfo) = status.renewalInfo
+            else { continue }
+            return renewalInfo.willAutoRenew
+        }
+        return nil
+    }
+
+    /// Turning auto-renew off or on in Apple's subscription settings changes
+    /// the renewal info and nothing else: it makes no transaction, so
+    /// `Transaction.updates` never hears of it. The status stream does. Each
+    /// return to the foreground re-reads it as well (`refreshEntitlements`),
+    /// which covers a change made while the app was not running.
+    private func listenForStatusChanges() -> Task<Void, Never> {
+        Task { [weak self] in
+            for await _ in Product.SubscriptionInfo.Status.updates {
+                guard let self else { continue }
+                await self.refreshSubscriptionStatus(serverSync: .ifStale)
+            }
+        }
     }
 
     private func listenForTransactions() -> Task<Void, Never> {
