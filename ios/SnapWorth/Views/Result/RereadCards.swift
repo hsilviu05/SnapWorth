@@ -367,7 +367,7 @@ struct FixItemCard: View {
 struct FreeFixNote: View {
     var body: some View {
         Label {
-            Text("Free this week: fix it without using a scan.")
+            Text("Free this week: fix it once without using a scan.")
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: "gift")

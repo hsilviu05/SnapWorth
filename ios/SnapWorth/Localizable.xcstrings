@@ -48862,104 +48862,104 @@
         }
       }
     },
-    "Free this week: fix it without using a scan." : {
+    "Free this week: fix it once without using a scan." : {
       "comment" : "Result sheet, above \"Sharpen this estimate\" and \"Not this item?\" for a free user in their first week after installing: the label photo, the typed name or a \"Could also be\" choice re-values this item once without spending the day's free scan. \"This week\" is the user's first seven days, not the calendar week.",
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tento týden zdarma: oprav to bez spotřebování skenu."
+            "value" : "Tento týden zdarma: oprav to jednou bez spotřebování skenu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis i denne uge: ret det uden at bruge en scanning."
+            "value" : "Gratis i denne uge: ret det én gang uden at bruge en scanning."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Woche gratis: korrigier es, ohne einen Scan zu verbrauchen."
+            "value" : "Diese Woche gratis: korrigier es einmal, ohne einen Scan zu verbrauchen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Free this week: fix it without using a scan."
+            "value" : "Free this week: fix it once without using a scan."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis esta semana: corrígelo sin gastar un escaneo."
+            "value" : "Gratis esta semana: corrígelo una vez sin gastar un escaneo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratuit cette semaine : corrige-le sans utiliser de scan."
+            "value" : "Gratuit cette semaine : corrige-le une fois sans utiliser de scan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis questa settimana: correggilo senza usare una scansione."
+            "value" : "Gratis questa settimana: correggilo una volta senza usare una scansione."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "今週は無料：スキャンを使わずに修正できます。"
+            "value" : "今週は無料：スキャンを使わずに1回修正できます。"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze week gratis: corrigeer het zonder een scan te gebruiken."
+            "value" : "Deze week gratis: corrigeer het één keer zonder een scan te gebruiken."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za darmo w tym tygodniu: popraw bez zużywania skanu."
+            "value" : "Za darmo w tym tygodniu: popraw raz bez zużywania skanu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grátis nesta semana: corrija sem gastar um escaneamento."
+            "value" : "Grátis nesta semana: corrija uma vez sem gastar um escaneamento."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grátis esta semana: corrige sem gastar uma digitalização."
+            "value" : "Grátis esta semana: corrige uma vez sem gastar uma digitalização."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratuit săptămâna asta: corectează fără să folosești o scanare."
+            "value" : "Gratuit săptămâna asta: corectează o dată fără să folosești o scanare."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tento týždeň zadarmo: oprav to bez spotrebovania skenu."
+            "value" : "Tento týždeň zadarmo: oprav to raz bez spotrebovania skenu."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gratis den här veckan: rätta utan att använda en skanning."
+            "value" : "Gratis den här veckan: rätta en gång utan att använda en skanning."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "本周免费：修正不会用掉扫描次数。"
+            "value" : "本周免费：可修正一次，不会用掉扫描次数。"
           }
         }
       }
