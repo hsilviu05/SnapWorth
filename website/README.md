@@ -436,6 +436,26 @@ campaign downloads, that separates "nobody taps" from "taps but doesn't
 install". Plain text keeps it a CORS-simple request, so the API needs no
 `ALLOWED_ORIGINS`. The privacy policy's "Our Website" section says so.
 
+### Google Analytics, behind consent
+
+`consent.js`, loaded by every page after the analytics tags (`ANALYTICS`
+again, and the hand-written pages), adds Google Analytics 4 for visitors who
+press Accept on its cookie notice, and nothing for anyone else. Vercel Web
+Analytics and the tap beacon above keep counting every visitor without
+cookies; GA is the opt-in layer on top, for engagement, sources over 14
+months and `app_store_click` events with the `ct` as `campaign`, which
+Vercel's Hobby plan has no custom events for.
+
+With `GA_ID` empty the file does nothing: no notice, no link. Setting it is
+the only step to turn GA on, and the GA property must match what the privacy
+policy's "Our Website" section says: data retention 14 months, Google signals
+off, ads personalisation off. The notice is in the six site languages, keyed
+by `<html lang>`, and adds "Cookie settings" to the page's `<footer>` so the
+choice can be withdrawn; withdrawing deletes the `_ga` cookies. An invite code
+is masked in `page_location` and `page_referrer`, as invite.html does for
+Vercel. Bump `VERSION` when GA is used for something new, and everyone is
+asked again.
+
 ### Adding or changing a campaign
 
 A new /worth guide needs its `worth_<slug>` row in the table; the check names

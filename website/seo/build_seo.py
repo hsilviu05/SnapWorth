@@ -43,7 +43,9 @@ SITE = "https://www.snapworth.eu"
 WEB_CLICK_BEACON = ('<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(\'a[href*="apps.apple.com"]\');var m=a&&/[?&]ct=([a-z0-9_-]+)/.exec(a.href);if(m&&navigator.sendBeacon)navigator.sendBeacon("https://api.snapworth.eu/events/web-click",m[1]);},true);</script>')
 ANALYTICS = ('<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>\n'
              '<script defer src="/_vercel/insights/script.js"></script>\n'
-             + WEB_CLICK_BEACON + '\n')
+             + WEB_CLICK_BEACON + '\n'
+             # Google Analytics, only after the visitor accepts (consent.js).
+             '<script defer src="/consent.js"></script>\n')
 TODAY = datetime.date.today().isoformat()
 # When the English guides' content last changed: the "Updated" line under each
 # h1 and the `dateModified` in its JSON-LD. A constant, not today's date or a
