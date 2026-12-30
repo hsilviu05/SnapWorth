@@ -612,7 +612,7 @@ enum PaywallCopy {
         }
         switch offer.kind {
         case .freeTrial:
-            return trialTerms(price: price, offer: offer) ?? String(localized: "\(regular). Cancel anytime.")
+            return trialTerms(price: price, offer: offer, isYearly: isYearly) ?? String(localized: "\(regular). Cancel anytime.")
         case .payUpFront:
             return String(localized:
                 "\(offer.displayPrice) for your first \(duration(offer)), then \(regular). Cancel anytime.")
@@ -639,9 +639,13 @@ enum PaywallCopy {
     /// price, and "free" needs `IntroOffer.isFree` (see the type's comment).
     /// `introductoryOffer` is already nil for an account StoreKit says is not
     /// eligible, so that account never reaches here.
-    static func trialTerms(price: String, offer: IntroOffer?) -> String? {
+    static func trialTerms(price: String, offer: IntroOffer?,
+                           isYearly: Bool = true) -> String? {
         guard let offer, offer.isFree, price != "—" else { return nil }
-        let regular = String(localized: "\(price)/year")
+        // The selected plan's period: a trial on the monthly plan is billed
+        // monthly, and "/year" beside its price would misstate the charge.
+        let regular = isYearly ? String(localized: "\(price)/year")
+                               : String(localized: "\(price)/month")
         return String(localized: "\(duration(offer)) free, then \(regular)",
                       comment: "Paywall, the line under the headline while the yearly plan's free trial is selected. First %@ is the trial's length, already inflected ('1 week', '3 days'); second is the yearly price with its period ('$39.99/year').")
     }

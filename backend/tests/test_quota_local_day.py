@@ -578,3 +578,25 @@ class TestHeaders:
         bare = Request({"type": "http", "method": "POST", "path": "/scan",
                         "headers": [], "client": ("1.2.3.4", 0)})
         assert run(auth.require_auth(bare, authorization="", x_device_id="d")).time_zone is None
+
+
+# ── A reset read that fails after the use is taken ───────────────────────────
+
+class TestResetReadIsBestEffort:
+    def test_a_failed_reset_read_does_not_fail_a_taken_reservation(self, clock, monkeypatch):
+        """`reserve` reads the next days after its `INCR` has landed. That
+        read failing used to raise `QuotaUnavailable`: a 503 for a scan whose
+        use was taken and never refunded. It now falls back to the next local
+        midnight."""
+        from core.cache import CacheUnavailable
+        q, memory = make()
+        run(q.reserve("s", False, BUCHAREST))            # pins the zone
+
+        async def down(*_a, **_k):
+            raise CacheUnavailable("down")
+        monkeypatch.setattr(q._cache, "get_many", down)
+        clock(utc(2026, 12, 31, 12))
+        status = run(q.reserve("s", False, BUCHAREST))
+        assert status.used == 1
+        assert status.resets_at == int(datetime(
+            2027, 1, 1, tzinfo=ZoneInfo(BUCHAREST)).timestamp())

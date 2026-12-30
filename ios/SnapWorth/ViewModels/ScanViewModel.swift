@@ -761,20 +761,6 @@ extension ScanViewModel {
     }
 }
 
-// ── Shared daily free-scan counter ────────────────────────────────────────────
-
-/// The daily free-scan allowance, backed by UserDefaults and stamped with the
-/// instant it was written — so it resets on the server's day, which since 1.13
-/// is normally the phone's own calendar day (see `clock`). Shared by the
-/// camera scan and Thrift Flip so a free user can't bypass the cap through
-/// either entry point.
-///
-/// The count here is a fallback. The server is authoritative (see
-/// `serverRemaining`), and `Config.freeScansAllowed` only has to match
-/// `FREE_SCANS_PER_DAY` closely enough to be right before the first scan.
-///
-/// Legacy installs have a count but no date stamp → they read 0 and are
-/// immediately unstuck, which is the intended behavior.
 /// Free fixes in a free user's first week (1.13): "Not this item?", "Could
 /// also be" and the label photo, once per result, without using a scan.
 ///
@@ -859,6 +845,20 @@ enum FreeFixLedger {
     }
 }
 
+// ── Shared daily free-scan counter ────────────────────────────────────────────
+
+/// The daily free-scan allowance, backed by UserDefaults and stamped with the
+/// instant it was written — so it resets on the server's day, which since 1.13
+/// is normally the phone's own calendar day (see `clock`). Shared by the
+/// camera scan and Thrift Flip so a free user can't bypass the cap through
+/// either entry point.
+///
+/// The count here is a fallback. The server is authoritative (see
+/// `serverRemaining`), and `Config.freeScansAllowed` only has to match
+/// `FREE_SCANS_PER_DAY` closely enough to be right before the first scan.
+///
+/// Legacy installs have a count but no date stamp → they read 0 and are
+/// immediately unstuck, which is the intended behavior.
 enum FreeScanCounter {
     private static let usedKey = "snapworth_free_scans_used"
     private static let dateKey = "snapworth_free_scans_date"

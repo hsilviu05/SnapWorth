@@ -593,8 +593,12 @@ class ScanQuota:
             counts = await self._cache.get_many(
                 [self._counter_key(subject, d.isoformat(), zone) for d in upcoming],
                 required=True)
-        except CacheUnavailable as exc:
-            raise QuotaUnavailable(str(exc)) from exc
+        except CacheUnavailable:
+            # Best-effort: `reserve` calls this after its `INCR` has already
+            # landed, and raising there would 503 a scan whose use is taken
+            # and never refunded. The plain next local midnight is the answer
+            # whenever no carry holds a later day, which is nearly always.
+            return _resets_at(zone)
         for d, raw in zip(upcoming, counts):
             if int(raw or 0) < self._limit:
                 return int(_local_midnight(d, zone).timestamp())
