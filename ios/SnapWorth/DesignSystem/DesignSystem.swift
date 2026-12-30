@@ -1384,13 +1384,31 @@ struct ScanHistoryCard: View {
                 .lineLimit(2)
                 .frame(width: max(0, width - 24), alignment: .leading)
 
-            Text(soldFor ?? result.formattedRange)
-                .font(.fraunces(16, weight: .bold))
-                .foregroundStyle(soldFor == nil ? Color.snapSageText : Color.snapTerracottaText)
-                // The card is a fixed width computed for the default type
-                // size. "$120 - $180" at 16pt bold already fills most of it.
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            if let soldFor {
+                // Labelled: in another colour alone, a sale price beside the
+                // estimates on the other cards said nothing about what it was.
+                // On the price's line where it fits, else above it — "Verkocht
+                // voor" and a four-figure price do not share 150 pt.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        soldForLabel
+                        soldPriceText(soldFor)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        soldForLabel
+                        soldPriceText(soldFor)
+                    }
+                }
+                .frame(width: max(0, width - 24), alignment: .leading)
+            } else {
+                Text(result.formattedRange)
+                    .font(.fraunces(16, weight: .bold))
+                    .foregroundStyle(Color.snapSageText)
+                    // The card is a fixed width computed for the default type
+                    // size. "$120 - $180" at 16pt bold already fills most of it.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
         }
         .padding(12)
         .frame(width: max(0, width))
@@ -1424,6 +1442,22 @@ struct ScanHistoryCard: View {
                           comment: "VoiceOver label for a sold history card with no sale price: item name, then its value range.")
         }
         return String(localized: "\(result.itemName), estimated \(result.formattedRange)")
+    }
+
+    private var soldForLabel: some View {
+        Text("Sold for")
+            .font(.snapCaption)
+            .foregroundStyle(Color.snapWarmGray)
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+    private func soldPriceText(_ price: String) -> some View {
+        Text(price)
+            .font(.fraunces(16, weight: .bold))
+            .foregroundStyle(Color.snapTerracottaText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
     }
 
     /// My Flips' status badge, on an opaque ground: here it sits on a photo.
