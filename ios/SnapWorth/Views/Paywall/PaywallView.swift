@@ -153,39 +153,12 @@ struct PaywallView: View {
                     // retry, so it cannot undo it — the paywall could not be
                     // bought from at all, and the way out was guessing that
                     // tapping the other card back repairs the screen.
-                    VStack(spacing: 12) {
-                        // The billed amount, with its period, is the card's
-                        // bold figure; the monthly equivalent is the grey
-                        // caption under the plan's name (3.1.2(c)).
-                        PlanCard(
-                            title: String(localized: "Yearly"),
-                            price: PaywallCopy.planPrice(yearly.displayPrice, isYearly: true),
-                            priceDetail: yearlyDetail(yearly),
-                            badge: PaywallCopy.yearlyBadge(offer: yearly.introductoryOffer,
-                                                           savingsPercent: yearly.savingsPercent),
-                            isSelected: vm.selectedProductID == Config.yearlyProductID,
-                            isLoaded: isLoaded(Config.yearlyProductID),
-                            spokenValue: PaywallCopy.yearlySpokenValue(
-                                price: yearly.displayPrice,
-                                perMonth: yearly.displayPricePerMonth,
-                                offer: yearly.introductoryOffer)
-                        ) {
-                            Haptics.selection()
-                            vm.selectedProductID = Config.yearlyProductID
-                        }
-
-                        PlanCard(
-                            title: String(localized: "Monthly"),
-                            price: PaywallCopy.planPrice(monthly.displayPrice, isYearly: false),
-                            priceDetail: PaywallCopy.monthlyDetail,
-                            badge: nil,
-                            isSelected: vm.selectedProductID == Config.monthlyProductID,
-                            isLoaded: isLoaded(Config.monthlyProductID),
-                            spokenValue: PaywallCopy.monthlySpokenValue(price: monthly.displayPrice)
-                        ) {
-                            Haptics.selection()
-                            vm.selectedProductID = Config.monthlyProductID
-                        }
+                    // One layout for both cards: each deciding alone put
+                    // Yearly side by side and Monthly stacked at 393pt. The
+                    // pair stacks when either card cannot sit side by side.
+                    ViewThatFits(in: .horizontal) {
+                        planCards(yearly: yearly, monthly: monthly, stacked: false)
+                        planCards(yearly: yearly, monthly: monthly, stacked: true)
                     }
                     .padding(.horizontal, 20)
 
@@ -554,6 +527,46 @@ private extension PaywallView {
 
     /// Whether StoreKit actually returned this plan — not whether the fetch
     /// finished. A partial fetch finishes.
+    /// The two plan cards, laid out alike (see the call site).
+    func planCards(yearly: PlanPricing, monthly: PlanPricing, stacked: Bool) -> some View {
+        VStack(spacing: 12) {
+            // The billed amount, with its period, is the card's
+            // bold figure; the monthly equivalent is the grey
+            // caption under the plan's name (3.1.2(c)).
+            PlanCard(
+                title: String(localized: "Yearly"),
+                price: PaywallCopy.planPrice(yearly.displayPrice, isYearly: true),
+                priceDetail: yearlyDetail(yearly),
+                badge: PaywallCopy.yearlyBadge(offer: yearly.introductoryOffer,
+                                               savingsPercent: yearly.savingsPercent),
+                isSelected: vm.selectedProductID == Config.yearlyProductID,
+                isLoaded: isLoaded(Config.yearlyProductID),
+                spokenValue: PaywallCopy.yearlySpokenValue(
+                    price: yearly.displayPrice,
+                    perMonth: yearly.displayPricePerMonth,
+                    offer: yearly.introductoryOffer),
+                stacked: stacked
+            ) {
+                Haptics.selection()
+                vm.selectedProductID = Config.yearlyProductID
+            }
+
+            PlanCard(
+                title: String(localized: "Monthly"),
+                price: PaywallCopy.planPrice(monthly.displayPrice, isYearly: false),
+                priceDetail: PaywallCopy.monthlyDetail,
+                badge: nil,
+                isSelected: vm.selectedProductID == Config.monthlyProductID,
+                isLoaded: isLoaded(Config.monthlyProductID),
+                spokenValue: PaywallCopy.monthlySpokenValue(price: monthly.displayPrice),
+                stacked: stacked
+            ) {
+                Haptics.selection()
+                vm.selectedProductID = Config.monthlyProductID
+            }
+        }
+    }
+
     func isLoaded(_ productID: String) -> Bool {
         shownPricing[productID] != nil
     }

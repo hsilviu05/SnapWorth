@@ -1300,13 +1300,17 @@ struct PlanCard: View {
     /// detail line as drawn — "$39.99 a year, about $3.34 a month" rather
     /// than "$39.99 slash year, $3.34 slash month". Nil reads them as drawn.
     var spokenValue: String? = nil
+    /// Side by side (false) or the price under the name (true), so a list of
+    /// plans can choose once for all of them (see the paywall). Nil lets the
+    /// card choose. The accessibility sizes always stack.
+    var stacked: Bool? = nil
     let action: () -> Void
 
     /// The price goes under the plan's name when the row cannot hold both on
     /// single lines: always at the accessibility sizes, and otherwise when
-    /// `ViewThatFits` finds the one-line row too wide — German at 320pt,
+    /// `ViewThatFits` finds the side-by-side row too wide — German at 320pt,
     /// where squeezing it broke "Monatlich" mid-word and split "3,34 €/" from
-    /// "Monat". Each line of the side-by-side row is one line, so the
+    /// "Monat". The name, price and badge are one line each there, so the
     /// row's ideal width is the real test of whether it fits.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -1328,6 +1332,8 @@ struct PlanCard: View {
 
                 if dynamicTypeSize.isAccessibilitySize {
                     content(stacked: true)
+                } else if let stacked {
+                    content(stacked: stacked)
                 } else {
                     ViewThatFits(in: .horizontal) {
                         content(stacked: false)
@@ -1369,6 +1375,10 @@ struct PlanCard: View {
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
                              : AnyLayout(HStackLayout(spacing: 14))
         let oneLine: Int? = stacked ? nil : 1
+        // The price and badge stop growing at the first accessibility size:
+        // larger, "4,99 €/Monat" overflowed a 320pt card and shrank to fit,
+        // to well under the yearly price beside it.
+        let priceCap = DynamicTypeSize.accessibility1
         layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -1379,8 +1389,12 @@ struct PlanCard: View {
                 Text(Self.unbroken(priceDetail))
                     .font(.snapCaption)
                     .foregroundStyle(Color.snapWarmGray)
-                    .lineLimit(oneLine)
                     .fixedSize(horizontal: false, vertical: true)
+                    // Side by side, the detail may wrap ("Flexible, cancel
+                    // anytime" takes two lines at 393pt) without forcing the
+                    // card to stack: it asks for 110pt, not its one-line width,
+                    // so the name, the price and the badge decide the fit.
+                    .frame(idealWidth: stacked ? nil : 110, alignment: .leading)
             }
 
             if !stacked { Spacer(minLength: 8) }
@@ -1391,11 +1405,13 @@ struct PlanCard: View {
                     .foregroundStyle(Color.snapEspresso)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                    .dynamicTypeSize(...priceCap)
                 if let badge {
                     Text(badge)
                         .font(.dmSans(10, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
+                        .dynamicTypeSize(...priceCap)
                         // Not `snapEspresso`: it inverts to a light cream
                         // in dark mode while amber stays light, which put
                         // the "SAVE 33%" badge at 1.46:1 — the saving is
