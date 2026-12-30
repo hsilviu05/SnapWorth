@@ -80,7 +80,8 @@ struct HistoryView: View {
                         if !results.isEmpty {
                             PortfolioBanner(
                                 totalValue: vm.totalValue(from: results),
-                                count: results.count,
+                                heldCount: LedgerMath.held(results).count,
+                                soldCount: LedgerMath.sold(results).count,
                                 insightLine: HistoryViewModel.insightLine(
                                     vm.insights(from: results)),
                                 trend: vm.trendPoints(from: results),
@@ -450,20 +451,41 @@ struct RecapBanner: View {
 // time is Pro, shown blurred with an unlock prompt rather than hidden.
 private struct PortfolioBanner: View {
     let totalValue: String
-    let count: Int
+    let heldCount: Int
+    var soldCount: Int = 0
     var insightLine: String? = nil
     var trend: [HistoryViewModel.TrendPoint] = []
     var isPro: Bool = true
     var onUnlock: () -> Void = {}
 
-    /// "38 finds", inflected once, for both the header and VoiceOver.
-    private var findsPhrase: String { String(localized: "\(count) finds") }
+    /// "38 finds", or "0 held · 2 sold" once something has sold.
+    ///
+    /// The total counts only what is held (`LedgerMath.heldValue`), and this
+    /// counted every row. With both finds sold the banner read "Your finds are
+    /// worth $0 · 2 finds", which looks like two finds summed to nothing. The
+    /// split says which finds the figure is of.
+    private var countPhrase: String {
+        guard soldCount > 0 else { return String(localized: "\(heldCount) finds") }
+        return String(localized: "\(heldPhrase) · \(soldPhrase)")
+    }
+
+    private var heldPhrase: String {
+        String(localized: "\(heldCount) held",
+               comment: "Beside the My Finds total: how many finds are not sold. The total is their value.")
+    }
+
+    private var soldPhrase: String {
+        String(localized: "\(soldCount) sold",
+               comment: "Beside the My Finds total, after the held count: how many finds are marked sold.")
+    }
 
     /// The headline stop's value: the total, the count, and the insight line
     /// when there is one — it is drawn inside the headline, so it is read
-    /// with it.
+    /// with it. The split count is read as a list, not with its middle dot.
     private var headlineValue: String {
-        let total = String(localized: "\(totalValue), from \(findsPhrase)")
+        let total = soldCount > 0
+            ? String(localized: "\(totalValue). \(String(localized: "\(heldPhrase), \(soldPhrase)"))")
+            : String(localized: "\(totalValue), from \(countPhrase)")
         guard let insightLine else { return total }
         return String(localized: "\(total). \(insightLine)",
                       comment: "VoiceOver: the portfolio total sentence, then the insight line under it.")
@@ -485,7 +507,7 @@ private struct PortfolioBanner: View {
                     Text(verbatim: "·")
                         .font(.snapCaption)
                         .foregroundStyle(Color.snapWarmGray)
-                    Text(findsPhrase)
+                    Text(countPhrase)
                         .font(.snapCaption)
                         .foregroundStyle(Color.snapWarmGray)
                 }
