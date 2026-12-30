@@ -643,6 +643,17 @@ final class ScanResult {
         NSDecimalNumber(decimal: currentPriceRange.likely).doubleValue
     }
 
+    /// `likelyValue` when it is the model's own expected price, and nil when
+    /// this find has none and `likelyValue` is the midpoint of its range —
+    /// which the result's headline rounds rather than prints to the dollar
+    /// (`ResultHeadline`). Condition-adjusted like the range. Reads nothing
+    /// stored that `likelyValue` does not, and writes nothing.
+    var modelLikelyValue: Double? {
+        guard Self.baselineLikely(low: valueLow, high: valueHigh,
+                                  stored: storedFacts.likely) != nil else { return nil }
+        return likelyValue
+    }
+
     // ── Ledger computed values ────────────────────────────────────────────────
 
     /// Lifecycle status. Legacy records (nil raw) read as `.scanned`.

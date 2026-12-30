@@ -274,7 +274,17 @@ struct ResultView: View {
                             revealed: $priceRevealed, guessText: $quickGuessText,
                             revealedRange: $revealedRange, focus: $focusedField,
                             rarityEra: rarityEraContent,
-                            onUnlockRarityEra: { openPaywall(.rarityEra) })
+                            onUnlockRarityEra: { openPaywall(.rarityEra) },
+                            hasPhoto: hasPhoto,
+                            nextStep: NotSureNextStep.choose(hasPhoto: hasPhoto,
+                                                             offersTagReread: offersTagReread,
+                                                             isPro: isPro),
+                            isRereading: vm.isRescanning,
+                            onAddLabelPhoto: {
+                                // As "Sharpen this estimate" does for a subscriber.
+                                vm.tagError = nil
+                                showTagCamera = true
+                            })
 
             nextStepCard
 

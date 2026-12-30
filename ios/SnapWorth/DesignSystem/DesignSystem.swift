@@ -733,6 +733,42 @@ struct ValueRangeView: View {
     }
 }
 
+/// One likely price, as the result's headline (1.13): the same face, colour
+/// and roll as `ValueRangeView`, with one number where that has two. The
+/// range goes under it as a second line, which the caller draws.
+struct LikelyPriceView: View {
+    let price: Double
+    var countsUp = false
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hasCountedUp = false
+
+    private var rolling: Bool { countsUp && !hasCountedUp && !reduceMotion }
+
+    static func formatted(_ price: Double) -> String {
+        guard price.isFinite else { return String(localized: "Price unavailable") }
+        return NumberFormatter.snapCurrency.string(from: NSNumber(value: price)) ?? "$\(Int(price))"
+    }
+
+    var body: some View {
+        Text(Self.formatted(rolling ? 0 : price))
+            .font(.snapValueHero)
+            .foregroundStyle(Color.snapSageText)
+            .minimumScaleFactor(0.6)
+            .lineLimit(1)
+            .contentTransition(.numericText(value: price))
+            .snapAnimation(.smooth(duration: 0.7), value: price)
+            // VoiceOver reads the real price even mid-roll.
+            .accessibilityLabel(Self.formatted(price))
+            .task {
+                guard rolling else { return }
+                // The same pause as `ValueRangeView`, for the same reason.
+                try? await Task.sleep(for: .milliseconds(550))
+                withAnimation(.smooth(duration: 0.7)) { hasCountedUp = true }
+            }
+    }
+}
+
 // ═══════════════════════════════════════════════════════════════════
 // MARK: - Confidence Badge
 // ═══════════════════════════════════════════════════════════════════

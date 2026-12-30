@@ -14046,3 +14046,118 @@ final class TrialEndingTests: XCTestCase {
             .appendingPathComponent(path), encoding: .utf8)
     }
 }
+
+// MARK: - The result's headline (1.13)
+//
+// The value card leads with one likely price and puts the range under it, or
+// says "Not sure" — no single number — when the confidence is Low or the
+// range is too wide for one figure to be honest (`ResultHeadline`). The next
+// step under "Not sure" offers the label photo only where the Pro tag re-read
+// is (`NotSureNextStep`).
+
+final class ResultHeadlineTests: XCTestCase {
+
+    private func decide(_ low: Double, _ high: Double, likely: Double? = nil,
+                        confidence: String = "Medium") -> ResultHeadline {
+        ResultHeadline.decide(low: low, high: high, modelLikely: likely, confidence: confidence)
+    }
+
+    func test_theModelsPointEstimateLeadsWhenItHasOne() {
+        XCTAssertEqual(decide(40, 60, likely: 47.3), .likely(47.3), "printed as the model gave it")
+        XCTAssertEqual(decide(40, 60, likely: 40), .likely(40), "the low end itself is inside")
+    }
+
+    func test_withoutOneTheMidpointIsRounded() {
+        XCTAssertEqual(decide(40, 52), .likely(45), "$46 rounded to $5")
+        XCTAssertEqual(decide(300, 440), .likely(370))
+        XCTAssertEqual(decide(1_200, 1_500), .likely(1_350))
+        XCTAssertEqual(decide(8, 13), .likely(11), "$10.50 to the dollar under $20")
+    }
+
+    func test_aPointEstimateOutsideTheRangeOrNotMoneyIsIgnored() {
+        XCTAssertEqual(decide(40, 52, likely: 90), .likely(45), "from another estimate")
+        XCTAssertEqual(decide(40, 52, likely: 0), .likely(45))
+        XCTAssertEqual(decide(40, 52, likely: -5), .likely(45))
+        XCTAssertEqual(decide(40, 52, likely: .nan), .likely(45))
+        XCTAssertEqual(decide(40, 52, likely: .infinity), .likely(45))
+    }
+
+    func test_roundingSteps() {
+        XCTAssertEqual(ResultHeadline.roundingStep(for: 19.99), 1)
+        XCTAssertEqual(ResultHeadline.roundingStep(for: 20), 5)
+        XCTAssertEqual(ResultHeadline.roundingStep(for: 99.99), 5)
+        XCTAssertEqual(ResultHeadline.roundingStep(for: 100), 10)
+        XCTAssertEqual(ResultHeadline.roundingStep(for: 999), 10)
+        XCTAssertEqual(ResultHeadline.roundingStep(for: 1_000), 50)
+    }
+
+    func test_roundingNeverLeavesTheRangeOrReachesZero() {
+        // $47.50 rounds to $50, above the range: the midpoint stays.
+        XCTAssertEqual(ResultHeadline.roundedMidpoint(low: 47, high: 48), 47.5)
+        XCTAssertEqual(ResultHeadline.roundedMidpoint(low: 47, high: 47), 47)
+        XCTAssertEqual(ResultHeadline.roundedMidpoint(low: 0.3, high: 0.4), 0.35, "not $0")
+        // Halfway rounds away from zero, and is still inside.
+        XCTAssertEqual(ResultHeadline.roundedMidpoint(low: 20, high: 25), 25)
+    }
+
+    func test_aWideRangeIsNotSure() {
+        XCTAssertEqual(decide(20, 60, likely: 35), .notSure, "exactly 3×")
+        XCTAssertEqual(decide(8, 50, likely: 20, confidence: "High"), .notSure,
+                       "the width decides even under a High badge")
+        XCTAssertEqual(decide(20, 59), .likely(40), "just under 3×")
+        XCTAssertEqual(decide(0, 30), .notSure, "a range from $0 is as wide as any")
+    }
+
+    func test_lowConfidenceIsNotSureHoweverTight() {
+        XCTAssertEqual(decide(40, 50, likely: 45, confidence: "Low"), .notSure)
+        XCTAssertEqual(decide(40, 50, likely: 45, confidence: "low"), .notSure)
+        XCTAssertEqual(decide(40, 50, likely: 45, confidence: "High"), .likely(45))
+    }
+
+    func test_garbageRanges() {
+        XCTAssertEqual(decide(0, 0), .unavailable)
+        XCTAssertEqual(decide(-10, 20), .unavailable)
+        XCTAssertEqual(decide(.nan, 20), .unavailable)
+        XCTAssertEqual(decide(10, .infinity), .unavailable)
+        XCTAssertEqual(decide(52, 40), .likely(45), "an inverted range is read in order")
+    }
+
+    func test_theThresholdStaysBetweenTheServersTightAndUseless() {
+        // `backend/scan/confidence.py`: RANGE_RATIO_TIGHT 1.8, USELESS 6.
+        XCTAssertGreaterThan(ResultHeadline.wideRangeRatio, 1.8)
+        XCTAssertLessThan(ResultHeadline.wideRangeRatio, 6)
+        // A point the server opened ×1.5 is never "not sure" by width.
+        XCTAssertFalse(ResultHeadline.isWide(low: 40, high: 60))
+    }
+
+    func test_theCardReadsTheFindsOwnEstimate() {
+        let withLikely = LikelyPriceTests.find(low: 40, high: 60, likely: 47)
+        XCTAssertEqual(withLikely.modelLikelyValue, 47)
+        let without = LikelyPriceTests.find(low: 40, high: 60, likely: nil)
+        XCTAssertNil(without.modelLikelyValue, "its likely figure is the midpoint")
+        XCTAssertEqual(without.likelyValue, 50, "and that is still what the totals use")
+    }
+
+    func test_theLabelPhotoIsOfferedOnlyWhereTheProReReadIs() {
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: true, offersTagReread: true, isPro: true),
+                       .addLabelPhoto)
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: true, offersTagReread: true, isPro: false),
+                       .clearerPhoto, "never unlocks the Pro re-read")
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: true, offersTagReread: false, isPro: true),
+                       .clearerPhoto, "a reopened find, or one with its label already")
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: false, offersTagReread: false, isPro: true),
+                       .takePhoto)
+    }
+
+    /// Source-inspected: VoiceOver gets the same headline the screen shows,
+    /// and "Not sure" speaks no number of its own.
+    func test_theCardSpeaksTheHeadline() throws {
+        let card = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("SnapWorth/Views/Result/ResultValueSection.swift"), encoding: .utf8)
+        XCTAssertTrue(card.contains("range: spokenValue, confidence: confidencePhrase)"))
+        XCTAssertFalse(card.contains("range: result.formattedRange, confidence: confidencePhrase)"),
+                       "the reveal or the summary still speaks the bare range")
+        XCTAssertTrue(card.contains("String(localized: \"Not sure, \\(range)\""))
+    }
+}
