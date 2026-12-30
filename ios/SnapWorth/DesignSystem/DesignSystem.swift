@@ -1368,17 +1368,13 @@ struct PlanCard: View {
     /// Guideline 3.1.2(c): the billed amount is the card's most prominent
     /// figure. The detail line under the name — the yearly plan's monthly
     /// equivalent among it — is smaller and grey, so it never reads as the
-    /// charge. The price and the badge never wrap: stacked, they have the row
-    /// to themselves and shrink a little at the largest sizes instead.
+    /// charge. The badge never wraps: stacked, it has the row to itself and
+    /// shrinks a little at the largest sizes instead.
     @ViewBuilder
     private func content(stacked: Bool) -> some View {
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
                              : AnyLayout(HStackLayout(spacing: 14))
         let oneLine: Int? = stacked ? nil : 1
-        // The price and badge stop growing at the first accessibility size:
-        // larger, "4,99 €/Monat" overflowed a 320pt card and shrank to fit,
-        // to well under the yearly price beside it.
-        let priceCap = DynamicTypeSize.accessibility1
         layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -1386,7 +1382,7 @@ struct PlanCard: View {
                     .foregroundStyle(Color.snapEspresso)
                     .lineLimit(oneLine)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(Self.unbroken(priceDetail))
+                Text(Self.unbroken(priceDetail, breakBeforeSlash: stacked))
                     .font(.snapCaption)
                     .foregroundStyle(Color.snapWarmGray)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1400,18 +1396,22 @@ struct PlanCard: View {
             if !stacked { Spacer(minLength: 8) }
 
             VStack(alignment: stacked ? .leading : .trailing, spacing: 2) {
-                Text(Self.unbroken(price))
+                // Side by side: one line, guaranteed by the fit test above.
+                // Stacked, at the largest sizes, it may go to a second line,
+                // only before the slash ("4,99 €" / "/Monat"). Shrinking it
+                // to one line instead drew the monthly price at 60% of the
+                // yearly one, and capping its size put it under the grey
+                // per-month line — either way not the most prominent figure.
+                Text(Self.unbroken(price, breakBeforeSlash: stacked))
                     .font(.dmSans(17, weight: .bold))
                     .foregroundStyle(Color.snapEspresso)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .dynamicTypeSize(...priceCap)
+                    .lineLimit(oneLine)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let badge {
                     Text(badge)
                         .font(.dmSans(10, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .dynamicTypeSize(...priceCap)
                         // Not `snapEspresso`: it inverts to a light cream
                         // in dark mode while amber stays light, which put
                         // the "SAVE 33%" badge at 1.46:1 — the saving is
@@ -1429,11 +1429,14 @@ struct PlanCard: View {
         .frame(maxWidth: stacked ? .infinity : nil, alignment: .leading)
     }
 
-    /// A word joiner either side of each slash, so "3,34 €/Monat" breaks at
-    /// its space if anywhere, never after the slash. Drawn text only: the
-    /// accessibility value is built from the plain strings.
-    static func unbroken(_ text: String) -> String {
-        text.replacingOccurrences(of: "/", with: "\u{2060}/\u{2060}")
+    /// Never a break after a slash, which split "3,34 €/" from "Monat": a
+    /// word joiner holds the period to it. Before it, a word joiner too, or
+    /// with `breakBeforeSlash` a zero-width space, so a stacked price that
+    /// outgrows its line goes on as "/Monat" under the amount. Drawn text
+    /// only: the accessibility value is built from the plain strings.
+    static func unbroken(_ text: String, breakBeforeSlash: Bool = false) -> String {
+        text.replacingOccurrences(
+            of: "/", with: (breakBeforeSlash ? "\u{200B}" : "\u{2060}") + "/\u{2060}")
     }
 
     /// The price and detail as drawn, or `spokenValue`; the badge after either.
