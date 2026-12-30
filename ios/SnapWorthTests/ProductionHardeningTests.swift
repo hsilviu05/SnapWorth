@@ -7842,8 +7842,12 @@ final class EntitlementSyncMemoryTests: XCTestCase {
                 .deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent("SnapWorth/Services/Purchases/StoreKitPurchaseService.swift"),
             encoding: .utf8)
-        // Cold launch and the foreground refresh.
-        XCTAssertEqual(file.components(separatedBy: "refreshSubscriptionStatus(serverSync: .ifStale)").count - 1, 2)
+        // Cold launch, the foreground refresh, and a renewal-status change
+        // (an auto-renew toggle makes no transaction, so nothing new to send).
+        XCTAssertEqual(file.components(separatedBy: "refreshSubscriptionStatus(serverSync: .ifStale)").count - 1, 3)
+        let statusUpdates = try XCTUnwrap(file.range(of: "for await _ in Product.SubscriptionInfo.Status.updates {"))
+        XCTAssertTrue(file[statusUpdates.upperBound...].prefix(200)
+            .contains("await self.refreshSubscriptionStatus(serverSync: .ifStale)"))
         // Purchase always sends, with its trigger; restore and
         // `Transaction.updates` keep the default.
         XCTAssertEqual(file.components(separatedBy: "await refreshSubscriptionStatus(serverSync: .afterPurchase(trigger))").count - 1, 1)
@@ -7942,8 +7946,8 @@ final class EntitlementPaywallTriggerTests: XCTestCase {
         let updates = try XCTUnwrap(file.range(of: "for await result in Transaction.updates {"))
         XCTAssertTrue(file[updates.upperBound...].prefix(400)
             .contains("await self.refreshSubscriptionStatus()"))
-        // Launch and foreground re-syncs are `.ifStale`.
-        XCTAssertEqual(file.components(separatedBy: "refreshSubscriptionStatus(serverSync: .ifStale)").count - 1, 2)
+        // Launch, foreground and renewal-status re-syncs are `.ifStale`.
+        XCTAssertEqual(file.components(separatedBy: "refreshSubscriptionStatus(serverSync: .ifStale)").count - 1, 3)
         // The default is `.always`, not a trigger.
         XCTAssertTrue(file.contains("private func refreshSubscriptionStatus(serverSync: ServerSync = .always)"))
         // The 402 resync sends for itself, without one.
