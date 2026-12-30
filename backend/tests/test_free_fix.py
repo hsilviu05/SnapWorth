@@ -268,47 +268,51 @@ class TestAFreeFix:
         assert prompts.TAG_PHOTO_ADDENDUM in sent[0]
         assert used("labeller") == 1
 
-    def test_the_second_fix_of_a_scan_takes_the_normal_path(self, clock):
+    def test_the_second_fix_of_a_scan_is_refused_without_a_charge(self, clock):
         build_deps(free_scans=1)
         headers, ref = scan_with_offer("twice")
         assert fix(headers, ref)[0].status_code == 200
         r, _ = fix(headers, ref, identity="Wrangler jeans")
-        # The 402 every free user out of scans gets; the app's limit path.
         assert r.status_code == 402
-        assert r.json()["code"] == "quota_exhausted"
+        assert r.json()["code"] == "pro_required"
+        assert r.headers["x-free-fix"] == "refused"
 
-    def test_the_second_fix_is_charged_when_there_is_a_scan_left(self, clock):
+
+    def test_the_second_fix_spends_nothing_even_with_a_scan_left(self, clock):
+        # The app offered it as "without using a scan": a refused fix is a
+        # 402 with nothing spent, never a charged read without its label.
         build_deps(free_scans=2)
         headers, ref = scan_with_offer("twice-paid")
         fix(headers, ref)
         r, sent = fix(headers, ref, identity=None, tag=LABEL)
-        assert r.status_code == 200
+        assert r.status_code == 402
+        assert r.json()["code"] == "pro_required"
         assert r.headers["x-free-fix"] == "refused"
-        assert used("twice-paid") == 2
-        # Refused, so a free user's label is dropped as it always was.
-        assert prompts.TAG_PHOTO_ADDENDUM not in sent[0]
+        assert used("twice-paid") == 1
+        assert sent == []
 
-    def test_another_subjects_scan_takes_the_normal_path(self, clock):
+    def test_another_subjects_scan_is_refused_without_a_charge(self, clock):
         build_deps(free_scans=1)
         _, ref = scan_with_offer("owner")
         thief = new_subject("thief")
         r, _ = fix(thief, ref)
-        assert r.status_code == 200
+        assert r.status_code == 402
+        assert r.json()["code"] == "pro_required"
         assert r.headers["x-free-fix"] == "refused"
-        assert used("thief") == 1
+        assert used("thief") == 0
         # And the owner's fix is still there.
         owner_headers = new_subject("owner")
         assert fix(owner_headers, ref)[0].headers["x-free-fix"] == "applied"
 
-    def test_after_the_week_takes_the_normal_path(self, clock):
+    def test_after_the_week_is_refused_without_a_charge(self, clock):
         build_deps(free_scans=1)
         headers, ref = scan_with_offer("slow")
         clock(START + timedelta(days=7, minutes=1))
         r, _ = fix(headers, ref)
-        # A week on is another day, with its own scan, which this spends.
-        assert r.status_code == 200
+        assert r.status_code == 402
+        assert r.json()["code"] == "pro_required"
         assert r.headers["x-free-fix"] == "refused"
-        assert r.json()["free_scans_remaining"] == 0
+
 
     def test_another_photo_takes_the_normal_path_and_keeps_the_fix(self, clock):
         build_deps(free_scans=1)
@@ -318,21 +322,24 @@ class TestAFreeFix:
         r, _ = fix(headers, ref)
         assert r.headers["x-free-fix"] == "applied"
 
-    def test_an_unknown_or_malformed_reference_takes_the_normal_path(self, clock):
+    def test_an_unknown_or_malformed_reference_is_refused_without_a_charge(self, clock):
         build_deps(free_scans=3)
         headers, _ = scan_with_offer("guesser")
         for ref in ("A" * 22, "../../etc"):
             r, _ = fix(headers, ref)
-            assert r.status_code == 200
+            assert r.status_code == 402
+            assert r.json()["code"] == "pro_required"
             assert r.headers["x-free-fix"] == "refused"
-        assert used("guesser") == 3
+        assert used("guesser") == 1
 
     def test_a_bare_re_read_is_not_a_fix(self, clock):
         build_deps(free_scans=2)
         headers, ref = scan_with_offer("bare")
         r, _ = fix(headers, ref, identity=None)
+        assert r.status_code == 402
+        assert r.json()["code"] == "pro_required"
         assert r.headers["x-free-fix"] == "refused"
-        assert used("bare") == 2
+        assert used("bare") == 1
 
     def test_a_failed_fix_hands_the_fix_back(self, clock):
         build_deps(free_scans=1)
@@ -343,7 +350,7 @@ class TestAFreeFix:
         r, _ = fix(headers, ref)
         assert r.status_code == 200 and r.headers["x-free-fix"] == "applied"
 
-    def test_a_fix_store_failure_takes_the_normal_path(self, clock):
+    def test_a_fix_store_failure_is_refused_without_a_charge(self, clock):
         build_deps(free_scans=2)
         headers, ref = scan_with_offer("outage")
         cache = auth.deps.cache
@@ -356,9 +363,10 @@ class TestAFreeFix:
 
         with patch.object(cache, "get", failing_get):
             r, _ = fix(headers, ref)
-        assert r.status_code == 200
+        assert r.status_code == 402
+        assert r.json()["code"] == "pro_required"
         assert r.headers["x-free-fix"] == "refused"
-        assert used("outage") == 2
+        assert used("outage") == 1
 
     def test_pro_is_unaffected(self, clock):
         build_deps(free_scans=1)

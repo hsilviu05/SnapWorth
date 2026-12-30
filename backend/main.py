@@ -2558,17 +2558,22 @@ async def scan(
     # close. Asking resumes it, so the check after the model call can see a
     # phone that has gone. `/scan/text` never needs it: its body cap is 64 KB.
     await request.is_disconnected()
-    # A free first-week fix takes the place of the reservation. Anything it
-    # does not grant — another subject's scan, another photo, a second fix,
-    # the week over, the store down — goes the way it would without
-    # `fix_of`, label dropped and allowance spent (`billing.freefix`).
+    # A free first-week fix takes the place of the reservation. One it does
+    # not grant — another subject's scan, another photo, a second fix, the
+    # week over, the store down — is refused for a free user with a 402 and
+    # nothing spent: the app offered it as "without using a scan", so
+    # charging for it, or reading it without the label it was sent for,
+    # would break that. A subscriber goes the way it would without `fix_of`.
+    # Only a build that sends `fix_of` (1.13 on) can reach either branch.
     free_fix = None
     if fix_of is not None:
         free_fix = await _claim_free_fix(fix_of, principal, image_bytes,
                                          is_fix=corrected is not None or tag_bytes is not None)
         reply.headers["X-Free-Fix"] = "applied" if free_fix else "refused"
         if free_fix is None and not principal.is_pro:
-            tag_bytes, tag_type = None, ""
+            raise APIError(402, apierrors.PRO_REQUIRED,
+                           "This fix is no longer free. Your scan wasn't used.",
+                           headers={"X-Free-Fix": "refused"})
     if free_fix is None:
         quota_status = await reserve_quota(principal)
         # Only for a build that sent `X-Time-Zone`: which day it was counted on.
