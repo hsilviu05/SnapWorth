@@ -150,3 +150,11 @@ httpx==0.29.0
 # verifier fetch OCSP, which puts a second network dependency inside what is
 # otherwise a signature check against a pinned root.
 app-store-server-library[async]==4.0.0
+# Error reports to Sentry (ops/errortracking.py). MIT, from getsentry/sentry-python.
+# Off unless SENTRY_DSN is set. Brings two dependencies, certifi and urllib3,
+# for its own transport. 3.x replaced `send_default_pii` with the
+# `data_collection` option, whose defaults collect IPs, request bodies, headers,
+# frame variables and AI prompts; errortracking.py turns every one of them off,
+# and tests/test_errortracking.py checks that a real event carries none of them.
+# A major bump here means re-reading that option before merging.
+sentry-sdk==3.1.0
