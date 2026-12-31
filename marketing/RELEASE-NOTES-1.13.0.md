@@ -106,5 +106,11 @@ Please test on this build:
 
 ### Build 47 — the archive
 
-- **Archive commit:** _fill in_
-- **Organizer creation date:** _fill in_
+- **Archive commit:** `9a61718` (PR 548's squash merge on `main`), from a fresh clone
+- **Organizer creation date:** 2026-12-31, 02:41 UTC, Xcode 27.3 (27C47)
+- **Uploaded:** 2026-12-31 with the App Store Connect API key, delivery
+  `6c3eeed1-ee56-45e1-bca1-1798549782fe`; processed and valid. Export
+  compliance as 46 (no non-exempt encryption). In the internal group "Test".
+  47 is used: a code change to 1.13.0 now needs build 48.
+- **Version page:** 1.13.0 (Prepare for Submission) has build 47 selected and
+  What's New in all 21 localizations. Not submitted.
