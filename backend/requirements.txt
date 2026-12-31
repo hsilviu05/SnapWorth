@@ -158,3 +158,10 @@ app-store-server-library[async]==4.0.0
 # and tests/test_errortracking.py checks that a real event carries none of them.
 # A major bump here means re-reading that option before merging.
 sentry-sdk==3.1.0
+# The IANA zone database for zoneinfo, which reads the OS copy first and this
+# package only when there is none. Free scans count local days from 1.13
+# (billing/quota.py), and with no zone data `available_timezones()` is empty:
+# every X-Time-Zone is then "unknown" and every free scan silently counts UTC
+# days again. Whether python:3.13-slim ships /usr/share/zoneinfo depends on its
+# Debian release; this makes it not matter.
+tzdata==2026.6
