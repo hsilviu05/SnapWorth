@@ -118,6 +118,14 @@ struct ScanAPIResponse: Decodable {
     /// typed scan, and from a server older than the field.
     let alternativeIdentities: [String]
 
+    /// The free first-week fix this scan can have (1.13): the server's
+    /// `X-Fix-Ref`, sent only to a free user in their first week who asked
+    /// (`FreeFixRequest.offer`). A header, not a key, so it is not decoded.
+    var fixRef: String?
+    /// The server took this re-read as the free fix it named
+    /// (`X-Free-Fix: applied`), without spending a scan.
+    var freeFixApplied = false
+
     /// `CaseIterable` so the lenient-decoding tests (#222) cover every key,
     /// including one added after them.
     enum CodingKeys: String, CodingKey, CaseIterable {
@@ -861,14 +869,20 @@ actor ScanAPIClient {
         var request = URLRequest(url: Config.baseURL.appendingPathComponent("scan/text"))
         request.httpMethod = "POST"
         try await request.requireBearerToken()
+        request.setQuotaTimeZone()
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(["description": text])
 
         let (data, http) = try await request.sendRetryingAuth(on: session)
         guard (200..<300).contains(http.statusCode) else {
+            if http.statusCode == 402 {
+                FreeScanCounter.noteQuotaResponse(http, isFreeAnswer: true)
+            }
             throw ScanAPIError.from(http, data: data)
         }
-        return try JSONDecoder().decode(ScanAPIResponse.self, from: data)
+        let decoded = try JSONDecoder().decode(ScanAPIResponse.self, from: data)
+        FreeScanCounter.noteQuotaResponse(http, isFreeAnswer: decoded.freeScansRemaining != nil)
+        return decoded
     }
 
     /// What a barcode names, worded for the Type it instead field (`/barcode`).
@@ -1149,22 +1163,38 @@ actor ScanAPIClient {
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
         try await request.requireBearerToken()
+        request.setQuotaTimeZone()
+        // A free user's first-week fixes (1.13). Each is set only inside
+        // `FreeFixRequest`'s scope, so every other scan — a subscriber's
+        // included — is the request it was.
+        let fixOf = FreeFixRequest.fixOf
+        if fixOf == nil && FreeFixRequest.offer {
+            request.setValue("1", forHTTPHeaderField: "X-Fix-Offer")
+        }
 
         let boundary = "Boundary-\(UUID().uuidString)"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         request.httpBody = Self.buildMultipart(data: jpegData, tagData: tagData, flawData: flawData,
                                                reread: reread, identity: identity,
-                                               boundary: boundary)
+                                               fixOf: fixOf, boundary: boundary)
 
         let (data, http) = try await request.sendRetryingAuth(
             on: session, delegate: ScanUploadProgress.report.map(UploadProgressDelegate.init))
 
         guard (200..<300).contains(http.statusCode) else {
+            if http.statusCode == 402 {
+                FreeScanCounter.noteQuotaResponse(http, isFreeAnswer: true)
+            }
             throw ScanAPIError.from(http, data: data)
         }
 
         let decoder = JSONDecoder()
-        return try decoder.decode(ScanAPIResponse.self, from: data)
+        var decoded = try decoder.decode(ScanAPIResponse.self, from: data)
+        FreeScanCounter.noteQuotaResponse(http, isFreeAnswer: decoded.freeScansRemaining != nil)
+        decoded.fixRef = http.value(forHTTPHeaderField: "X-Fix-Ref")
+        decoded.freeFixApplied = fixOf != nil
+            && http.value(forHTTPHeaderField: "X-Free-Fix") == "applied"
+        return decoded
     }
 
     /// Longest edge, in pixels, sent to the backend.
@@ -1391,6 +1421,7 @@ actor ScanAPIClient {
     /// `/scan`'s body. Internal and static so a test can read what is sent.
     static func buildMultipart(data: Data, tagData: Data? = nil, flawData: Data? = nil,
                                reread: Bool? = nil, identity: String? = nil,
+                               fixOf: String? = nil,
                                boundary: String) -> Data {
         var body = Data()
         let crlf = "\r\n"
@@ -1421,6 +1452,9 @@ actor ScanAPIClient {
             field(name: "identity", value: identity.components(separatedBy: .newlines)
                 .joined(separator: " "))
         }
+        // The scan a free first-week fix is of (1.13). Absent from every
+        // other request, which stays byte-identical to 1.12.1's.
+        if let fixOf { field(name: "fix_of", value: fixOf) }
         body.append(Data("--\(boundary)--\(crlf)".utf8))
         return body
     }
@@ -1506,7 +1540,8 @@ enum ScanAPIError: LocalizedError {
 
     /// `X-Quota-Resets-At` as an instant, or nil when absent or not a plain
     /// number. `auth.reserve_quota` sends it on every quota 402, as Unix
-    /// seconds — `contract/errors/scan-402-quota.json` pins the shape.
+    /// seconds — `contract/errors/scan-402-quota.json` pins the shape — and
+    /// since 1.13 on every free scan and mint that sent `X-Time-Zone`.
     static func quotaResetsAt(from response: HTTPURLResponse) -> Date? {
         guard let raw = response.value(forHTTPHeaderField: "X-Quota-Resets-At")?
             .trimmingCharacters(in: .whitespaces),
@@ -1571,6 +1606,18 @@ enum ScanUploadProgress {
     @TaskLocal static var report: (@Sendable (Double) -> Void)?
 }
 
+/// A free user's first-week fixes (1.13), for the scans made in its scope.
+/// Task-locals for the reason `ScanUploadProgress` is one: the scan closures
+/// the view models hold, and the tests replace, keep their signatures.
+enum FreeFixRequest {
+    /// Ask for a reference to this scan's free fix (`X-Fix-Offer`). Set by
+    /// `ScanViewModel` for a free user's photo scan in the first week.
+    @TaskLocal static var offer = false
+    /// The reference of the scan this re-read is the free fix of (`fix_of`).
+    /// Set by `ResultViewModel` only for a fix shown as free.
+    @TaskLocal static var fixOf: String?
+}
+
 /// Reports a request body's progress as a fraction, for the analysing
 /// overlay. Implements only `didSendBodyData`: a task delegate that answered
 /// authentication challenges would take server trust away from the session's
@@ -1592,5 +1639,28 @@ final class UploadProgressDelegate: NSObject, URLSessionTaskDelegate, Sendable {
     static func fraction(sent: Int64, expected: Int64) -> Double {
         guard expected > 0 else { return 0 }
         return min(1, max(0, Double(sent) / Double(expected)))
+    }
+}
+
+extension URLRequest {
+    /// Names the phone's time zone to the server, so the free allowance is
+    /// counted on the user's own day rather than UTC's (`quota.py`, "Local
+    /// days"). Only on requests that read or reserve the allowance: the two
+    /// scan routes here and the two mints in `AttestationService`.
+    ///
+    /// The server answers with the zone it actually counted in, which is not
+    /// always this one (`FreeScanCounter.noteQuotaResponse`).
+    ///
+    /// `X-Last-Scan` goes with it: when the server moves this install to a
+    /// new zone it holds only the new zone's day that scan fell in, rather
+    /// than every day the old one overlaps — which east of UTC would cost
+    /// the day after a scan (`quota._carry`). `ScanStreak.lastScan`, the
+    /// same instant the reminder dates the allowance by.
+    mutating func setQuotaTimeZone(_ zone: TimeZone = .current,
+                                   lastScan: Date? = ScanStreak.lastScan) {
+        setValue(zone.identifier, forHTTPHeaderField: "X-Time-Zone")
+        if let lastScan {
+            setValue(String(Int(lastScan.timeIntervalSince1970)), forHTTPHeaderField: "X-Last-Scan")
+        }
     }
 }

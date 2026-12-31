@@ -25,7 +25,7 @@ struct HaulOnlyProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<HaulOnlyEntry>) -> Void) {
         // One entry now, plus one at each instant a stored snapshot stops
-        // being true — the next UTC midnight, the next local midnight, the
+        // being true — the allowance's reset, the next local midnight, the
         // start of the next month. The blob is the same in all of them; what
         // changes is the entry's date, which is what the views ask about. With
         // only the hourly policy, every refresh re-read the same frozen number
@@ -33,7 +33,7 @@ struct HaulOnlyProvider: TimelineProvider {
         let now = Date.now
         let haul = WidgetReader.readHaul()
         let entries = [HaulOnlyEntry(date: now, haul: haul)]
-            + WidgetHaulData.refreshBoundaries(after: now)
+            + WidgetHaulData.refreshBoundaries(after: now, freeScansReset: haul.freeScansReset())
                 .map { HaulOnlyEntry(date: $0, haul: haul) }
         let next = Calendar.current.date(byAdding: .hour, value: 1, to: now)!
         completion(Timeline(entries: entries, policy: .after(next)))
@@ -173,7 +173,7 @@ struct RecentFindsWidget: Widget {
 struct ScansLeftView: View {
     let haul: WidgetHaulData
     /// The timeline entry's date, not `Date.now`: an entry scheduled at the
-    /// UTC reset has to render the reset allowance, and it is rendered by the
+    /// allowance's reset has to render the reset allowance, and it is rendered by the
     /// system at that instant without this code running again.
     let now: Date
     @Environment(\.widgetFamily) private var family
@@ -230,8 +230,9 @@ struct ScansLeftView: View {
     private var state: WidgetHaulData.ScansLeft { haul.scansLeft(at: now) }
 
     /// Read only once the count is spent, which `scansLeft(at:)` reports only
-    /// for the entry's own UTC day — so this is that day's reset.
-    private var nextFreeScan: Date { WidgetHaulData.nextServerDay(after: now) }
+    /// before the blob's reset — so this is that reset, as the app worked it
+    /// out (`WidgetHaulData.freeScansResetAt`).
+    private var nextFreeScan: Date { haul.freeScansReset() }
 
     private var accentForRemaining: Color {
         // Neutral unless the count is known and spent: terracotta here reads

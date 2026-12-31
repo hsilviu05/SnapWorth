@@ -87,6 +87,10 @@ enum AnalyticsEvent {
     /// was given: `typed`, or `alternative` for a "Could also be" choice.
     case identityCorrected(succeeded: Bool, before: ScanCategory?, after: ScanCategory?,
                            brandChanged: Bool, valueMove: String, via: IdentityCorrectionSource)
+    /// A free user's first-week fix (1.13) came back free: the server took
+    /// it without spending a scan (`X-Free-Fix: applied`). Which fix it was,
+    /// and nothing else — never the name typed or chosen.
+    case freeFixUsed(kind: FreeFixKind)
     /// Haul's "Offer for the lot" (1.11) was shown, with how many valued
     /// items the haul had. Never an amount.
     case lotOfferShown(items: Int)
@@ -365,6 +369,7 @@ enum AnalyticsEvent {
         case .dailyGuessPlayed:     return "daily_guess_played"
         case .tagPhotoAdded:        return "tag_photo_added"
         case .identityCorrected:    return "identity_corrected"
+        case .freeFixUsed:          return "free_fix_used"
         case .conditionIssueMarked: return "condition_issue_marked"
         case .heardAbout:           return "heard_about"
         case .lotOfferShown:        return "lot_offer_shown"
@@ -500,6 +505,8 @@ enum AnalyticsEvent {
             if let before { p["category_before"] = before.rawValue }
             if let after { p["category_after"] = after.rawValue }
             return p
+        case let .freeFixUsed(kind):
+            return ["kind": kind.rawValue]
         case let .lotOfferShown(items):
             return ["items": items >= 10 ? "10+" : String(items)]
         case let .heardAbout(source):
@@ -628,6 +635,16 @@ enum ScanFailureReason: String {
 }
 
 /// How a corrected identity was given (`identity_corrected`'s `via`).
+/// Which of the three first-week fixes `free_fix_used` reports.
+enum FreeFixKind: String {
+    /// "Not this item?", typed.
+    case name
+    /// A "Could also be" name, tapped.
+    case alternative
+    /// The label photo ("Sharpen this estimate", or "Not sure"'s next step).
+    case tag
+}
+
 enum IdentityCorrectionSource: String {
     /// Typed into "Not this item?".
     case typed

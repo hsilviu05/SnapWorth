@@ -98,11 +98,16 @@ struct PaywallView: View {
                             .snapAnimation(.easeInOut(duration: 0.2), value: isYearly)
                             .accessibilityAddTraits(.isHeader)
 
+                        // The terms line (1.13): "1 week free, then
+                        // $39.99/year" with the trial selected, the plan's
+                        // price otherwise. Body size and espresso rather than
+                        // a grey caption, because it states the amount that
+                        // will be billed (guideline 3.1.2(c)).
                         Text(PaywallCopy.subheadline(pitch: pitch, isYearly: isYearly,
                                                      price: selected.displayPrice,
                                                      offer: offer))
-                            .font(.snapCaption)
-                            .foregroundStyle(Color.snapWarmGray)
+                            .font(.snapBodyMedium)
+                            .foregroundStyle(Color.snapEspresso)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .snapAnimation(.easeInOut(duration: 0.2), value: isYearly)
@@ -148,31 +153,12 @@ struct PaywallView: View {
                     // retry, so it cannot undo it — the paywall could not be
                     // bought from at all, and the way out was guessing that
                     // tapping the other card back repairs the screen.
-                    VStack(spacing: 12) {
-                        PlanCard(
-                            title: String(localized: "Yearly"),
-                            price: yearly.displayPrice,
-                            priceDetail: yearlyDetail(yearly),
-                            badge: PaywallCopy.yearlyBadge(offer: yearly.introductoryOffer,
-                                                           savingsPercent: yearly.savingsPercent),
-                            isSelected: vm.selectedProductID == Config.yearlyProductID,
-                            isLoaded: isLoaded(Config.yearlyProductID)
-                        ) {
-                            Haptics.selection()
-                            vm.selectedProductID = Config.yearlyProductID
-                        }
-
-                        PlanCard(
-                            title: String(localized: "Monthly"),
-                            price: monthly.displayPrice,
-                            priceDetail: String(localized: "Flexible, cancel anytime"),
-                            badge: nil,
-                            isSelected: vm.selectedProductID == Config.monthlyProductID,
-                            isLoaded: isLoaded(Config.monthlyProductID)
-                        ) {
-                            Haptics.selection()
-                            vm.selectedProductID = Config.monthlyProductID
-                        }
+                    // One layout for both cards: each deciding alone put
+                    // Yearly side by side and Monthly stacked at 393pt. The
+                    // pair stacks when either card cannot sit side by side.
+                    ViewThatFits(in: .horizontal) {
+                        planCards(yearly: yearly, monthly: monthly, stacked: false)
+                        planCards(yearly: yearly, monthly: monthly, stacked: true)
                     }
                     .padding(.horizontal, 20)
 
@@ -541,6 +527,46 @@ private extension PaywallView {
 
     /// Whether StoreKit actually returned this plan — not whether the fetch
     /// finished. A partial fetch finishes.
+    /// The two plan cards, laid out alike (see the call site).
+    func planCards(yearly: PlanPricing, monthly: PlanPricing, stacked: Bool) -> some View {
+        VStack(spacing: 12) {
+            // The billed amount, with its period, is the card's
+            // bold figure; the monthly equivalent is the grey
+            // caption under the plan's name (3.1.2(c)).
+            PlanCard(
+                title: String(localized: "Yearly"),
+                price: PaywallCopy.planPrice(yearly.displayPrice, isYearly: true),
+                priceDetail: yearlyDetail(yearly),
+                badge: PaywallCopy.yearlyBadge(offer: yearly.introductoryOffer,
+                                               savingsPercent: yearly.savingsPercent),
+                isSelected: vm.selectedProductID == Config.yearlyProductID,
+                isLoaded: isLoaded(Config.yearlyProductID),
+                spokenValue: PaywallCopy.yearlySpokenValue(
+                    price: yearly.displayPrice,
+                    perMonth: yearly.displayPricePerMonth,
+                    offer: yearly.introductoryOffer),
+                stacked: stacked
+            ) {
+                Haptics.selection()
+                vm.selectedProductID = Config.yearlyProductID
+            }
+
+            PlanCard(
+                title: String(localized: "Monthly"),
+                price: PaywallCopy.planPrice(monthly.displayPrice, isYearly: false),
+                priceDetail: PaywallCopy.monthlyDetail,
+                badge: nil,
+                isSelected: vm.selectedProductID == Config.monthlyProductID,
+                isLoaded: isLoaded(Config.monthlyProductID),
+                spokenValue: PaywallCopy.monthlySpokenValue(price: monthly.displayPrice),
+                stacked: stacked
+            ) {
+                Haptics.selection()
+                vm.selectedProductID = Config.monthlyProductID
+            }
+        }
+    }
+
     func isLoaded(_ productID: String) -> Bool {
         shownPricing[productID] != nil
     }
@@ -552,7 +578,7 @@ private extension PaywallView {
     }
 
     func yearlyDetail(_ plan: PlanPricing) -> String {
-        PaywallCopy.yearlyDetail(weekly: plan.displayPricePerWeek,
+        PaywallCopy.yearlyDetail(monthly: plan.displayPricePerMonth,
                                  offer: plan.introductoryOffer)
     }
 }
@@ -583,11 +609,13 @@ enum PaywallCopy {
         return String(localized: "Try SnapWorth\nfree for \(duration(offer))")
     }
 
-    /// The offer spelled out, with what is charged once it ends.
+    /// The offer spelled out, with what is charged once it ends — the line
+    /// directly under the headline.
     ///
     /// A paid offer states its price here rather than in the headline: the
     /// headline is two lines of display type, and a price that needs a "then"
-    /// clause to be true does not belong in it.
+    /// clause to be true does not belong in it. A free trial is the terms
+    /// line, "1 week free, then $39.99/year" (`trialTerms`).
     static func subheadline(isYearly: Bool, price: String, offer: IntroOffer?) -> String {
         guard price != "—" else { return String(localized: "Loading plans…") }
         let regular = isYearly ? String(localized: "\(price)/year")
@@ -597,7 +625,7 @@ enum PaywallCopy {
         }
         switch offer.kind {
         case .freeTrial:
-            return String(localized: "Then \(regular). Cancel anytime.")
+            return trialTerms(price: price, offer: offer, isYearly: isYearly) ?? String(localized: "\(regular). Cancel anytime.")
         case .payUpFront:
             return String(localized:
                 "\(offer.displayPrice) for your first \(duration(offer)), then \(regular). Cancel anytime.")
@@ -607,10 +635,84 @@ enum PaywallCopy {
         }
     }
 
+    /// A free trial's terms in one line, at the top of the paywall: how long
+    /// it is free, and what is billed after. "1 week free, then $39.99/year",
+    /// "3 days free, then 44,99 €/year".
+    ///
+    /// The billed amount is in it because guideline 3.1.2(c) wants the amount
+    /// that will be charged to be the clearest pricing on the screen, and
+    /// before 1.13 the top of the paywall said the trial ("Try SnapWorth free
+    /// for 1 week") and left the price to a caption, "Then $39.99/year". The
+    /// headline is unchanged, a `Pitch` included; this is the line under it.
+    ///
+    /// The period comes from the offer through `duration`, so it is
+    /// pluralised once, by the catalog, and reads right for any length
+    /// App Store Connect is set to. Nil unless the offer is free and the
+    /// price is known: a paid offer is spelled out by `subheadline` with its
+    /// price, and "free" needs `IntroOffer.isFree` (see the type's comment).
+    /// `introductoryOffer` is already nil for an account StoreKit says is not
+    /// eligible, so that account never reaches here.
+    static func trialTerms(price: String, offer: IntroOffer?,
+                           isYearly: Bool = true) -> String? {
+        guard let offer, offer.isFree, price != "—" else { return nil }
+        // The selected plan's period: a trial on the monthly plan is billed
+        // monthly, and "/year" beside its price would misstate the charge.
+        let regular = isYearly ? String(localized: "\(price)/year")
+                               : String(localized: "\(price)/month")
+        return String(localized: "\(duration(offer)) free, then \(regular)",
+                      comment: "Paywall, the line under the headline while the yearly plan's free trial is selected. First %@ is the trial's length, already inflected ('1 week', '3 days'); second is the yearly price with its period ('$39.99/year').")
+    }
+
+    /// A plan's billed amount with its period, as the card shows it in bold:
+    /// "$39.99/year", "$4.99/month". The period is on the figure itself
+    /// because the yearly card also shows a monthly equivalent, and "$39.99"
+    /// beside "$3.34/month" leaves the reader to work out which one is billed.
+    /// The placeholder stays "—", a figure nobody can mistake for a price.
+    static func planPrice(_ price: String, isYearly: Bool) -> String {
+        guard price != "—" else { return price }
+        return isYearly ? String(localized: "\(price)/year")
+                        : String(localized: "\(price)/month")
+    }
+
+    /// The monthly equivalent on the yearly card, "$3.34/month". Secondary,
+    /// and drawn that way (caption size, warm grey) so it never outranks the
+    /// billed amount — see `PlanCard`.
+    static func perMonth(_ amount: String) -> String {
+        String(localized: "\(amount)/month")
+    }
+
+    /// What VoiceOver says for a plan's price, in place of the "/" it would
+    /// read as "slash": "$39.99 a year, about $3.34 a month", spoken as
+    /// "39 dollars and 99 cents a year…". Built from the formatted strings,
+    /// so the currency is StoreKit's. "About" because the monthly figure is
+    /// rounded (up). Nil before StoreKit answers.
+    static func spokenPrice(_ price: String, isYearly: Bool, perMonth: String?) -> String? {
+        guard price != "—" else { return nil }
+        guard isYearly else {
+            return String(localized: "\(price) a month",
+                          comment: "VoiceOver, the monthly plan's price on the paywall. %@ is the formatted price ('$4.99').")
+        }
+        guard let perMonth else {
+            return String(localized: "\(price) a year",
+                          comment: "VoiceOver, the yearly plan's price on the paywall when no monthly equivalent is known. %@ is the formatted price ('$39.99').")
+        }
+        return String(localized: "\(price) a year, about \(perMonth) a month",
+                      comment: "VoiceOver, the yearly plan's price on the paywall. First %@ is the billed yearly price ('$39.99'); second is that price divided by 12, rounded up ('$3.34').")
+    }
+
+    /// The monthly card's detail line.
+    static var monthlyDetail: String { String(localized: "Flexible, cancel anytime") }
+
+    /// What VoiceOver reads for the monthly card after its title.
+    static func monthlySpokenValue(price: String) -> String? {
+        spokenPrice(price, isYearly: false, perMonth: nil)
+            .map { String(localized: "\($0). \(monthlyDetail)") }
+    }
+
     /// The yearly card's detail line: value framing, then the offer.
-    static func planDetail(weekly: String?, offer: IntroOffer?) -> String {
+    static func planDetail(monthly: String?, offer: IntroOffer?) -> String {
         var parts: [String] = []
-        if let weekly { parts.append(String(localized: "\(weekly) per week")) }
+        if let monthly { parts.append(perMonth(monthly)) }
         if let offer { parts.append(offerPhrase(offer)) }
         return parts.isEmpty ? String(localized: "Best value") : parts.joined(separator: " · ")
     }
@@ -632,8 +734,18 @@ enum PaywallCopy {
 
     /// The yearly card's detail line, without the trial when the badge
     /// already says it.
-    static func yearlyDetail(weekly: String?, offer: IntroOffer?) -> String {
-        planDetail(weekly: weekly, offer: offer?.isFree == true ? nil : offer)
+    static func yearlyDetail(monthly: String?, offer: IntroOffer?) -> String {
+        planDetail(monthly: monthly, offer: offer?.isFree == true ? nil : offer)
+    }
+
+    /// What VoiceOver reads for the yearly card after its title: the spoken
+    /// price, then a paid offer when there is one (the badge, which the card
+    /// appends, carries a free trial). The detail line is not read as well:
+    /// it is the monthly figure again, with a "/" in it.
+    static func yearlySpokenValue(price: String, perMonth: String?, offer: IntroOffer?) -> String? {
+        guard let spoken = spokenPrice(price, isYearly: true, perMonth: perMonth) else { return nil }
+        guard let offer, !offer.isFree else { return spoken }
+        return String(localized: "\(spoken). \(offerPhrase(offer))")
     }
 
     /// The offer in as few words as a card row allows.
@@ -927,15 +1039,14 @@ enum PaywallCopy {
 
     /// Under a pitch, the headline no longer names the free trial, so this
     /// line must: "Then $39.99/year" would follow nothing, and the trial would
-    /// be stated only by the button. Every other case already spells its
-    /// offer out in full and is unchanged.
+    /// be stated only by the button. Since 1.13 that is true of every
+    /// paywall — a free trial's line is the terms line, `trialTerms`, under
+    /// any headline — so the pitch no longer changes what it says. Kept as
+    /// the one entry point the view calls, so a pitch-specific line has
+    /// somewhere to go again.
     static func subheadline(pitch: Pitch?, isYearly: Bool, price: String,
                             offer: IntroOffer?) -> String {
-        guard pitch != nil, price != "—", isYearly, let offer, offer.isFree else {
-            return subheadline(isYearly: isYearly, price: price, offer: offer)
-        }
-        let regular = String(localized: "\(price)/year")
-        return String(localized: "Free for \(duration(offer)), then \(regular). Cancel anytime.")
+        subheadline(isYearly: isYearly, price: price, offer: offer)
     }
 
     /// The pitch's row first, the rest in their usual order.

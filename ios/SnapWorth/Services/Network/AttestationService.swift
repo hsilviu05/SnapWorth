@@ -280,6 +280,9 @@ actor AttestationService {
         var request = URLRequest(url: baseURL.appendingPathComponent(path))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        // `post` is the attest and the refresh, and both answer with the
+        // allowance — so both say which day it is counted on.
+        request.setQuotaTimeZone()
         request.httpBody = try JSONEncoder().encode(body)
 
         let (data, response) = try await session.data(for: request)
@@ -320,6 +323,10 @@ actor AttestationService {
         // local count in charge rather than pinning the user at zero.
         if decoded.tier != "pro", let remaining = decoded.freeScansRemaining {
             let before = FreeScanCounter.remaining
+            // The zone first: it decides which day the count below is read
+            // against, and a launch's mint is usually the first quota answer
+            // a newly updated 1.13 gets.
+            FreeScanCounter.noteQuotaResponse(http, isFreeAnswer: true)
             FreeScanCounter.serverRemaining = remaining
             // The Scans-left widget reads its blob, not this counter, and
             // this actor has no model context to rewrite it with. Without the

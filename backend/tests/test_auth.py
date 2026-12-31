@@ -22,7 +22,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import cbor2
 import pytest
-from fastapi import HTTPException, Request
+from fastapi import HTTPException, Request, Response
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -1029,7 +1029,7 @@ class TestRedisRefusingWrites:
             with pytest.raises(HTTPException) as exc:
                 asyncio.run(auth.attest(auth.AttestRequest(
                     challenge="c", key_id="AAAA", attestation="AAAA"),
-                    _anonymous_request()))
+                    _anonymous_request(), Response()))
             assert exc.value.status_code == 503
             assert getattr(exc.value, "code", None) == "sign_in_unavailable"
         finally:
@@ -1047,7 +1047,7 @@ class TestRedisRefusingWrites:
             with pytest.raises(HTTPException) as exc:
                 asyncio.run(auth.refresh(auth.AssertRequest(
                     challenge="c", key_id="AAAA", assertion="AAAA"),
-                    _anonymous_request()))
+                    _anonymous_request(), Response()))
             assert exc.value.status_code == 503
             assert getattr(exc.value, "code", None) == "sign_in_unavailable"
         finally:

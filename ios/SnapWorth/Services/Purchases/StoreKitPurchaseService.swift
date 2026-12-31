@@ -247,7 +247,7 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
     /// Derives display strings from StoreKit rather than hardcoding them.
     ///
     /// `displayPrice` is already localised to the user's storefront currency and
-    /// number format. Everything derived (per-week, savings) is computed from
+    /// number format. Everything derived (per-month, savings) is computed from
     /// `product.price`, a `Decimal`, so there is no float drift in money math.
     /// `eligibility` maps product ID to whether *this customer* may take the
     /// product's introductory offer. A product missing from the map is treated
@@ -262,7 +262,9 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
             result[product.id] = PlanPricing(
                 productID: product.id,
                 displayPrice: product.displayPrice,
-                displayPricePerWeek: isYearly ? weeklyPrice(for: product) : nil,
+                displayPricePerMonth: isYearly
+                    ? monthlyEquivalent(ofYearly: product.price, format: product.priceFormatStyle)
+                    : nil,
                 introductoryOffer: introOffer(
                     for: product,
                     isEligible: isOfferEligible(product.id, in: eligibility)),
@@ -286,12 +288,56 @@ final class StoreKitPurchaseService: PurchaseService, ObservableObject {
         eligibility[productID] ?? false
     }
 
-    /// Formats `price ÷ 52` in the product's own currency.
-    private static func weeklyPrice(for product: Product) -> String? {
-        let weeks = Decimal(52)
-        guard weeks > 0 else { return nil }
-        let perWeek = product.price / weeks
-        return product.priceFormatStyle.format(perWeek)
+    /// The yearly price as "about this much a month", in the product's own
+    /// currency and format: `price ÷ 12`, rounded **up** to the smallest
+    /// amount that currency shows.
+    ///
+    /// Up, never to nearest, because this figure is a claim about cost made
+    /// beside a buy button. $39.99 ÷ 12 is $3.3325: to nearest that reads
+    /// "$3.33", and twelve of those are $39.96 — less than Apple charges. Up
+    /// reads "$3.34", which overstates the year by 9¢ and never understates
+    /// it, in any currency. The same direction `savingsPercent` takes for the
+    /// same reason, from the other side: that rounds the saving down.
+    ///
+    /// The minor unit is the currency's, not two decimals: ¥5,800 a year is
+    /// "¥484", not "¥483.34" or "¥483" (which understates). It starts from
+    /// the digits ICU gives the currency code and then checks against the
+    /// format style itself — formatted, parsed back, and compared with the
+    /// exact quotient — because the style StoreKit hands over decides what is
+    /// shown, and a style that shows fewer digits than ICU's (cash rounding)
+    /// would round a 2-digit "up" back down to nearest when formatting. Each
+    /// digit it cannot show is dropped and the rounding redone, down to whole
+    /// units. A string that cannot be parsed back is trusted: the style is
+    /// StoreKit's, and ICU's digits are then the best information there is.
+    ///
+    /// `nonisolated` and on a plain `Decimal` and format style, so the tests
+    /// can run every currency without a StoreKit `Product`.
+    nonisolated static func monthlyEquivalent(ofYearly price: Decimal,
+                                              format: Decimal.FormatStyle.Currency) -> String {
+        var exact = price / 12
+        let minor = minorUnitDigits(currencyCode: format.currencyCode, locale: format.locale)
+        var shown = format.format(exact)
+        for digits in stride(from: minor, through: 0, by: -1) {
+            var rounded = Decimal()
+            NSDecimalRound(&rounded, &exact, digits, .up)
+            shown = format.format(rounded)
+            guard let back = try? format.parseStrategy.parse(shown) else { return shown }
+            if back >= exact { return shown }
+        }
+        return shown
+    }
+
+    /// How many fraction digits a currency is shown with: 2 for USD and
+    /// EUR, 0 for JPY and KRW, 3 for KWD. From ICU, through the formatter
+    /// Foundation already ships, rather than a table kept here.
+    nonisolated static func minorUnitDigits(currencyCode: String, locale: Locale) -> Int {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.locale = locale
+        // After the locale: setting the code is what resets the digits to
+        // the currency's own.
+        formatter.currencyCode = currencyCode
+        return max(0, formatter.maximumFractionDigits)
     }
 
     /// The introductory offer this customer would actually get, as data.

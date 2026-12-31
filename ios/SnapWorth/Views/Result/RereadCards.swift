@@ -20,6 +20,9 @@ import SwiftUI
 struct AddTagCard: View {
     let vm: ResultViewModel
     let isPro: Bool
+    /// A free user's first-week fix of this result (1.13): the label is
+    /// read without a scan, so the row is open as it is for Pro.
+    var freeFix = false
     /// The sheet presents `TagCameraSheet`.
     let onAddTag: () -> Void
     let onPaywall: (PaywallTrigger) -> Void
@@ -28,7 +31,7 @@ struct AddTagCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Button {
                 guard !vm.isRescanning else { return }
-                if isPro {
+                if unlocked {
                     vm.tagError = nil
                     onAddTag()
                 } else {
@@ -59,8 +62,8 @@ struct AddTagCard: View {
             .buttonStyle(.plain)
             .disabled(vm.isRescanning)
             .snapHitTarget()
-            .accessibilityHint(isPro ? Text("Add the tag")
-                                     : Text("A Pro feature. Opens subscription options."))
+            .accessibilityHint(unlocked ? Text("Add the tag")
+                                        : Text("A Pro feature. Opens subscription options."))
 
             if let tagError = vm.tagError {
                 Text(tagError)
@@ -79,6 +82,8 @@ struct AddTagCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private var unlocked: Bool { isPro || freeFix }
+
     @ViewBuilder
     private var trailing: some View {
         if vm.isRescanning {
@@ -86,9 +91,9 @@ struct AddTagCard: View {
                 .font(.snapCaption)
                 .foregroundStyle(Color.snapWarmGray)
         } else {
-            Image(systemName: isPro ? "camera" : "lock.fill")
+            Image(systemName: unlocked ? "camera" : "lock.fill")
                 .snapSymbol(14, weight: .semibold)
-                .foregroundStyle(isPro ? Color.snapTerracottaText : Color.snapWarmGray)
+                .foregroundStyle(unlocked ? Color.snapTerracottaText : Color.snapWarmGray)
                 .accessibilityHidden(true)
         }
     }
@@ -199,6 +204,10 @@ struct WhyThisPriceCard: View {
 struct FixItemCard: View {
     let vm: ResultViewModel
     let isPro: Bool
+    /// A free user's first-week fix of this result (1.13): typing the name
+    /// or tapping an alternative re-values without a scan, so both are open
+    /// as they are for Pro.
+    var freeFix = false
     /// The scan's `alternativeIdentities`.
     var alternatives: [String] = []
     /// Runs the re-read with the typed identity.
@@ -212,6 +221,7 @@ struct FixItemCard: View {
     @FocusState private var fieldFocused: Bool
 
     private var sendable: Bool { ScanAPIClient.isSendableDescription(text) }
+    private var unlocked: Bool { isPro || freeFix }
     /// Only names the server would take back as a correction.
     private var choices: [String] {
         Array(alternatives.filter(ScanAPIClient.isSendableDescription).prefix(2))
@@ -229,7 +239,7 @@ struct FixItemCard: View {
                     Text("Not this item?")
                         .snapSectionHeader()
                     Spacer()
-                    if !isPro { proLock }
+                    if !unlocked { proLock }
                 }
                 Text("Type the brand and model, and we'll re-value it from the same photo.")
                     .font(.snapBody)
@@ -269,14 +279,14 @@ struct FixItemCard: View {
                 PrimaryButton(title: vm.isRescanning ? "Re-reading…" : "Re-value") {
                     guard !vm.isRescanning else { return }
                     fieldFocused = false
-                    if isPro {
+                    if unlocked {
                         vm.identityError = nil
                         onCorrect(text)
                     } else {
                         onPaywall(.fixItem)
                     }
                 }
-                .disabled(vm.isRescanning || (isPro && !sendable))
+                .disabled(vm.isRescanning || (unlocked && !sendable))
             } else {
                 Button {
                     isOpen = true
@@ -312,7 +322,7 @@ struct FixItemCard: View {
                 Text("Could also be")
                     .snapSectionHeader()
                 Spacer()
-                if !isPro { proLock }
+                if !unlocked { proLock }
             }
             Text("Tap the right one and we'll re-value it from the same photo.")
                 .font(.snapCaption)
@@ -321,7 +331,7 @@ struct FixItemCard: View {
             ForEach(choices, id: \.self) { name in
                 Button {
                     guard !vm.isRescanning else { return }
-                    if isPro {
+                    if unlocked {
                         vm.identityError = nil
                         onChooseAlternative(name)
                     } else {
@@ -349,5 +359,22 @@ struct FixItemCard: View {
                 .accessibilityLabel(Text("Re-value as \(name)"))
             }
         }
+    }
+}
+
+/// The line over the fixes while a free user's first-week fix is open
+/// (1.13), once for all three: they are one fix between them.
+struct FreeFixNote: View {
+    var body: some View {
+        Label {
+            Text("Free this week: fix it once without using a scan.")
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "gift")
+                .accessibilityHidden(true)
+        }
+        .font(.snapCaption)
+        .foregroundStyle(Color.snapSageText)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

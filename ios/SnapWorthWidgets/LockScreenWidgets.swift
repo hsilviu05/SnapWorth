@@ -36,7 +36,7 @@ struct LockScreenProvider: TimelineProvider {
         let now = Date.now
         let haul = WidgetReader.readHaul()
         let entries = [LockScreenEntry(date: now, haul: haul)]
-            + WidgetHaulData.refreshBoundaries(after: now)
+            + WidgetHaulData.refreshBoundaries(after: now, freeScansReset: haul.freeScansReset())
                 .map { LockScreenEntry(date: $0, haul: haul) }
         let next = Calendar.current.date(byAdding: .hour, value: 1, to: now)!
         completion(Timeline(entries: entries, policy: .after(next)))

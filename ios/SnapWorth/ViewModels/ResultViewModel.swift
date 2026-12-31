@@ -60,6 +60,15 @@ final class ResultViewModel {
     /// Set when a corrected re-read has replaced the estimate.
     var identitySuccess: String?
 
+    // ── Free fixes in the first week (1.13) ───────────────────────────────
+    /// This result's free fix has gone, either used or refused by the
+    /// server, so its cards are locked again. The ledger holds the same for
+    /// the next time the sheet opens; this is what re-renders this one.
+    var freeFixSpent = false
+    /// A free fix came back 402: the server would not take it free and the
+    /// day's scan was already spent. The sheet opens the scan-limit paywall.
+    var freeFixReachedLimit = false
+
     // ── Listing photo cleanup (#91) ──────────────────────────────────────────
     // The cut-out is kept, not just the export: changing marketplace or
     // backdrop re-composes in a few milliseconds instead of re-running Vision.
@@ -107,8 +116,15 @@ final class ResultViewModel {
     /// not be lost to a second attempt. `onApplied` runs after the new answer
     /// is on `result`, for what only the sheet holds (`valuationDidChange`,
     /// the reveal).
+    ///
+    /// `freeFixRef` (1.13): the free user's first-week fix of this result.
+    /// The server reads the label for it, spends no scan, and answers free
+    /// (`ScanAPIResponse.freeFixApplied`), so the Pro checks below are not
+    /// this path's. A refusal is what it always was for a free user: the
+    /// label unread, the scan spent, and the estimate left as it was.
     func rescanWithTag(_ tagImage: UIImage, photo: UIImage?, result: ScanResult,
                        purchaseService: any PurchaseService,
+                       freeFixRef: String? = nil,
                        onApplied: () -> Void) async {
         // The button checks this too, but the button is not the only caller:
         // the tag sheet is. Two re-scans in flight would each spend a scan,
@@ -132,7 +148,7 @@ final class ResultViewModel {
         // off the free allowance, and strips the detail. "Add the tag" is
         // most often tapped straight from its paywall, when the purchase's
         // detached sync has usually not landed yet.
-        if !Config.mockScans {
+        if !Config.mockScans && freeFixRef == nil {
             switch await purchaseService.resyncEntitlement() {
             case .confirmed:
                 break
@@ -155,19 +171,23 @@ final class ResultViewModel {
         // like the item photo.
         let storedFlaws = await storedFlaw(of: result)
         do {
-            let response = try await purchaseService.confirmingSubscription {
-                () async throws -> ScanAPIResponse in
-                if let storedFlaws {
-                    return try await extrasScanner(photo, ScanExtraPhotos(tag: tagImage, flaws: storedFlaws))
+            let response = try await FreeFixRequest.$fixOf.withValue(freeFixRef) {
+                try await purchaseService.confirmingSubscription {
+                    () async throws -> ScanAPIResponse in
+                    if let storedFlaws {
+                        return try await extrasScanner(photo, ScanExtraPhotos(tag: tagImage, flaws: storedFlaws))
+                    }
+                    return try await scanner(photo, tagImage)
                 }
-                return try await scanner(photo, tagImage)
             }
+            if freeFixRef != nil { spendFreeFix(of: result, response: response, kind: .tag) }
             // Served on the free tier all the same: the tag was never read,
             // so this is not the answer the user asked for, and it must not
             // replace the one they have under "Estimate updated". Only a free
-            // answer carries the allowance left.
-            guard response.freeScansRemaining == nil,
-                  ValuationDetail(response: response)?.lacksProDetail != true else {
+            // answer carries the allowance left. A free fix's answer is free
+            // and did read the tag, which the server says.
+            guard response.freeFixApplied || (response.freeScansRemaining == nil
+                  && ValuationDetail(response: response)?.lacksProDetail != true) else {
                 Haptics.failure()
                 Analytics.shared.track(.tagPhotoAdded(succeeded: false))
                 tagError = String(localized: "That didn't work. Your estimate is unchanged.")
@@ -191,6 +211,7 @@ final class ResultViewModel {
         } catch {
             Haptics.failure()
             Analytics.shared.track(.tagPhotoAdded(succeeded: false))
+            if freeFixRef != nil, freeFixRefused(of: result, error: error) { return }
             // A subscriber the server would not recognise: the alert, with
             // Restore and support, rather than a line under a Pro card.
             if AppError.from(error) == .subscriptionUnconfirmed {
@@ -214,9 +235,14 @@ final class ResultViewModel {
     ///
     /// The AI's first read is kept in `originalIdentity` before anything is
     /// replaced, once, so it survives a second correction.
+    ///
+    /// `freeFixRef` (1.13): the free user's first-week fix of this result,
+    /// as for the tag. A refusal the server still answered was charged as
+    /// a scan and is a real corrected read, so it is applied like any other.
     func correctIdentity(_ identity: String, photo: UIImage?, result: ScanResult,
                          purchaseService: any PurchaseService,
                          via: IdentityCorrectionSource = .typed,
+                         freeFixRef: String? = nil,
                          onApplied: () -> Void) async {
         guard !isRescanning else { return }
         let typed = identity.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -231,7 +257,7 @@ final class ResultViewModel {
         identitySuccess = nil
         let background = BackgroundScanActivity.begin("Identity correction")
         defer { background.end() }
-        if !Config.mockScans {
+        if !Config.mockScans && freeFixRef == nil {
             switch await purchaseService.resyncEntitlement() {
             case .confirmed:
                 break
@@ -261,11 +287,17 @@ final class ResultViewModel {
                 brandChanged: brandChanged, valueMove: valueMove, via: via))
         }
         do {
-            let response = try await purchaseService.confirmingSubscription {
-                try await identityScanner(photo, extras, typed)
+            let response = try await FreeFixRequest.$fixOf.withValue(freeFixRef) {
+                try await purchaseService.confirmingSubscription {
+                    try await identityScanner(photo, extras, typed)
+                }
             }
-            guard response.freeScansRemaining == nil,
-                  ValuationDetail(response: response)?.lacksProDetail != true else {
+            if freeFixRef != nil {
+                spendFreeFix(of: result, response: response,
+                             kind: via == .alternative ? .alternative : .name)
+            }
+            guard freeFixRef != nil || (response.freeScansRemaining == nil
+                  && ValuationDetail(response: response)?.lacksProDetail != true) else {
                 Haptics.failure()
                 track(false)
                 identityError = String(localized: "That didn't work. Your estimate is unchanged.")
@@ -288,6 +320,7 @@ final class ResultViewModel {
         } catch {
             Haptics.failure()
             track(false)
+            if freeFixRef != nil, freeFixRefused(of: result, error: error) { return }
             if AppError.from(error) == .subscriptionUnconfirmed {
                 showSubscriptionUnconfirmed = true
                 return
@@ -295,6 +328,32 @@ final class ResultViewModel {
             identityError = AppError.from(error).errorDescription
                 ?? String(localized: "That didn't work. Your estimate is unchanged.")
         }
+    }
+
+    /// A free fix's answer is in: the fix is gone either way, and a refusal
+    /// was charged as the day's scan.
+    private func spendFreeFix(of result: ScanResult, response: ScanAPIResponse,
+                              kind: FreeFixKind) {
+        FreeFixLedger.markUsed(result.id)
+        freeFixSpent = true
+        if response.freeFixApplied {
+            Analytics.shared.track(.freeFixUsed(kind: kind))
+        } else {
+            FreeScanCounter.used += 1
+        }
+        FreeScanCounter.serverRemaining = response.freeScansRemaining
+    }
+
+    /// A free fix refused with no answer. Out of scans (402) is the server
+    /// saying the fix is not free and nothing is left to pay with: the fix
+    /// is gone and the sheet shows the scan-limit paywall. True when this
+    /// has handled the error.
+    private func freeFixRefused(of result: ScanResult, error: Error) -> Bool {
+        guard AppError.from(error).isPaywall else { return false }
+        FreeFixLedger.markUsed(result.id)
+        freeFixSpent = true
+        freeFixReachedLimit = true
+        return true
     }
 
     /// The flaw close-up kept with `result`, decoded; nil without one.

@@ -31,7 +31,7 @@ extension Notification.Name {
 /// | trial    | ≥24h before trial end, 09:00–21:00 local   | `trial.ending`        |
 /// | trial    | 19:00 on days 0/1, 2 and 3 of the trial, from its start (feature tips) | `trial.tip.<n>` (a ladder) |
 /// | trial    | 18:00 the day before that warning (a recap of the trial so far) | `trial.tip` |
-/// | freeScan | opt-in; the user's hour, once the UTC allowance is back | `freeScan.daily.<yyyymmdd>` (a ladder) |
+/// | freeScan | opt-in; the user's hour, once the allowance is back | `freeScan.daily.<yyyymmdd>` (a ladder) |
 ///
 /// Recap/trial use fixed identifiers so re-scheduling replaces rather than
 /// duplicates. Ledger coalesces every follow-up landing on the same day into a
@@ -184,9 +184,12 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     /// range runs a day wider than the ladder at both ends so a device whose
     /// clock or timezone moved cannot orphan a request.
     ///
-    /// The ladder can start two local days out, not one: it waits for the UTC
-    /// reset, and west of UTC an evening scan's allowance comes back only the
-    /// evening after next. Its last rung can then sit at +8, which is where
+    /// The ladder can start two local days out, not one: it waits for the
+    /// allowance's reset, which is not always the next local midnight — on
+    /// UTC days (a backend from before 1.13), west of UTC an evening scan's
+    /// allowance comes back only the evening after next, and a zone the
+    /// server has yet to move to can hold a second day (`QuotaClock`). Its
+    /// last rung can then sit at +8, which is where
     /// the far end of this range used to stop — no margin left for the move
     /// the margin is there for.
     nonisolated static func freeScanIDs(around now: Date,
@@ -892,8 +895,9 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     /// `lastScan` is `ScanStreak.lastScan`, the instant of the most recent
     /// scan on any tier. It answers two different questions on two different
     /// clocks: whether today's streak day is already made (the local day, as
-    /// the streak is kept) and when the allowance comes back (the UTC day, as
-    /// the server counts it).
+    /// the streak is kept) and when the allowance comes back (the server's
+    /// day, `FreeScanCounter.clock`, which since 1.13 is usually the local
+    /// one too).
     func syncFreeScanReminder(isPro: Bool, lastScan: Date?, streak: Int = 0,
                               now: Date = Date()) async {
         // Always clear the whole ladder first, including the legacy single id.
@@ -907,9 +911,10 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         // `hasRemaining` as well as the last scan: the server can have refused
         // today's scan without one being recorded here — a 402, or a reinstall
         // whose allowance was withheld at mint.
-        let returns = Self.freeScanReturns(lastScan: lastScan,
-                                           spentNow: !FreeScanCounter.hasRemaining,
-                                           now: now)
+        let returns = Self.freeScanReturns(
+            lastScan: lastScan,
+            spentUntil: FreeScanCounter.hasRemaining ? nil : FreeScanCounter.nextReset(after: now),
+            now: now, clock: FreeScanCounter.clock)
         guard let first = Self.nextFreeScanDate(after: now, hour: time.hour, minute: time.minute,
                                                 notBefore: returns) else { return }
         let calendar = Calendar.current
@@ -942,28 +947,32 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
 
     /// When the free scan comes back, or nil when it is available now.
     ///
-    /// The allowance is counted per UTC day — `quota.py`, and on this side
-    /// `FreeScanCounter.isServerToday` and the Scans-left widget — so it comes
-    /// back at the first UTC midnight after the last scan. The reminder asked
-    /// the local calendar instead, which is a different question everywhere
-    /// but UTC+0: a user in New York who scanned at 21:00 was told at 18:00
-    /// the next day that the scan was back, and the tap opened the paywall,
-    /// because it came back at 20:00. East of UTC it ran the other way — a
-    /// scan at 08:00 in Sydney is yesterday's allowance, back by 10:00, and
-    /// that evening's reminder was skipped.
+    /// The allowance comes back when the day of the last scan ends on the
+    /// server's clock — `clock.expiry`, the same rule `FreeScanCounter` and
+    /// the Scans-left widget use. This asked the local calendar once, which
+    /// was a different question from the UTC day the server counted then: a
+    /// user in New York who scanned at 21:00 was told at 18:00 the next day
+    /// that the scan was back, and the tap opened the paywall, because it came
+    /// back at 20:00. It then asked UTC, which was right until 1.13 moved the
+    /// server to the phone's day. Asking the clock the app learned from the
+    /// server is right either way, and while the server may still move zones
+    /// the clock answers with the later midnight, so the reminder can be late
+    /// but never early. "Your free scan is back" before it is back is the one
+    /// thing it may not say.
     ///
-    /// Pure, and takes its UTC calendar, for the tests.
+    /// `spentUntil` is `FreeScanCounter.nextReset` while the counter says the
+    /// allowance is spent: the server can have refused today's scan without
+    /// one being recorded here — a 402, or a reinstall whose allowance was
+    /// withheld at mint — and that figure also takes in the server's own
+    /// `X-Quota-Resets-At`.
+    ///
+    /// Pure, and takes its clock, for the tests.
     nonisolated static func freeScanReturns(
-        lastScan: Date?, spentNow: Bool, now: Date,
-        serverCalendar: Calendar = WidgetHaulData.serverCalendar
+        lastScan: Date?, spentUntil: Date?, now: Date, clock: QuotaClock
     ) -> Date? {
-        func nextReset(after date: Date) -> Date? {
-            serverCalendar.date(byAdding: .day, value: 1,
-                                to: serverCalendar.startOfDay(for: date))
-        }
-        var returns = lastScan.flatMap(nextReset(after:))
-        if spentNow, let reset = nextReset(after: now) {
-            returns = max(returns ?? reset, reset)
+        var returns = lastScan.map(clock.expiry(of:))
+        if let spentUntil {
+            returns = max(returns ?? spentUntil, spentUntil)
         }
         guard let returns, returns > now else { return nil }
         return returns
@@ -999,10 +1008,12 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     /// Two cases survive. The user has not scanned today and the rung fires
     /// today, so nothing has moved; or the user scanned today, which makes
     /// today the streak's last day, and the rung fires tomorrow. Since the
-    /// reminder waits for the UTC reset, two more cases now arise and both
-    /// fail: a rung the same local day as today's scan (a scan now cannot
-    /// make a new streak day), and one the day after tomorrow (west of UTC,
-    /// an evening scan's allowance returns only on the following evening).
+    /// reminder waits for the allowance's reset, which is not always the next
+    /// local midnight (UTC days on an old backend, a zone the server has yet
+    /// to move to), two more cases can arise and both fail: a rung the same
+    /// local day as today's scan (a scan now cannot make a new streak day),
+    /// and one the day after tomorrow (an evening scan's allowance returning
+    /// only on the following evening).
     nonisolated static func streakOutlives(fireDate: Date, now: Date,
                                            scannedToday: Bool,
                                            calendar: Calendar = .current) -> Bool {

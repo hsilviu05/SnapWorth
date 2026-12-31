@@ -1188,9 +1188,10 @@ final class PaywallCopyTests: XCTestCase {
                 PaywallCopy.headline(isYearly: true, offer: offer),
                 PaywallCopy.subheadline(isYearly: true, price: "$39.99", offer: offer),
                 PaywallCopy.offerPhrase(offer),
-                PaywallCopy.planDetail(weekly: "$0.77", offer: offer),
+                PaywallCopy.planDetail(monthly: "$3.34", offer: offer),
                 PaywallCopy.yearlyBadge(offer: offer, savingsPercent: 33),
-                PaywallCopy.yearlyDetail(weekly: "$0.77", offer: offer),
+                PaywallCopy.yearlyDetail(monthly: "$3.34", offer: offer),
+                PaywallCopy.yearlySpokenValue(price: "$39.99", perMonth: "$3.34", offer: offer) ?? "",
                 PaywallCopy.ctaTitle(isYearly: true, offer: offer),
             ]
             for text in strings {
@@ -1246,13 +1247,15 @@ final class PaywallCopyTests: XCTestCase {
 
     // ── The free trial still reads exactly as it ships today ──────────────
 
+    /// The headline, the badge and the button as they ship; the line under
+    /// the headline is the terms line since 1.13 (`trialTerms`).
     func test_freeTrial_isUnchangedFromWhatShips() {
         let offer = freeTrial()
         XCTAssertEqual(PaywallCopy.headline(isYearly: true, offer: offer),
                        "Try SnapWorth\nfree for 3 days")
         XCTAssertEqual(
             PaywallCopy.subheadline(isYearly: true, price: "$39.99", offer: offer),
-            "Then $39.99/year. Cancel anytime.")
+            "3 days free, then $39.99/year")
         XCTAssertEqual(PaywallCopy.offerPhrase(offer), "3-day free trial")
         XCTAssertEqual(PaywallCopy.ctaTitle(isYearly: true, offer: offer),
                        "Start Free Trial")
@@ -1319,11 +1322,11 @@ final class PaywallCopyTests: XCTestCase {
     }
 
     func test_planDetail_survivesEveryMissingPiece() {
-        XCTAssertEqual(PaywallCopy.planDetail(weekly: nil, offer: nil), "Best value")
-        XCTAssertEqual(PaywallCopy.planDetail(weekly: "$0.77", offer: nil),
-                       "$0.77 per week")
-        XCTAssertEqual(PaywallCopy.planDetail(weekly: "$0.77", offer: freeTrial()),
-                       "$0.77 per week · 3-day free trial")
+        XCTAssertEqual(PaywallCopy.planDetail(monthly: nil, offer: nil), "Best value")
+        XCTAssertEqual(PaywallCopy.planDetail(monthly: "$3.34", offer: nil),
+                       "$3.34/month")
+        XCTAssertEqual(PaywallCopy.planDetail(monthly: "$3.34", offer: freeTrial()),
+                       "$3.34/month · 3-day free trial")
     }
 
     // ── The yearly badge ──────────────────────────────────────────────────
@@ -1348,11 +1351,11 @@ final class PaywallCopyTests: XCTestCase {
     /// The card does not say the trial twice; a paid offer, which the badge
     /// does not carry, stays in the detail line.
     func test_yearlyDetail_leavesTheTrialToTheBadge() {
-        XCTAssertEqual(PaywallCopy.yearlyDetail(weekly: "$0.77", offer: freeTrial()),
-                       "$0.77 per week")
-        XCTAssertEqual(PaywallCopy.yearlyDetail(weekly: "$0.77", offer: payUpFront()),
-                       PaywallCopy.planDetail(weekly: "$0.77", offer: payUpFront()))
-        XCTAssertEqual(PaywallCopy.yearlyDetail(weekly: "$0.77", offer: nil), "$0.77 per week")
+        XCTAssertEqual(PaywallCopy.yearlyDetail(monthly: "$3.34", offer: freeTrial()),
+                       "$3.34/month")
+        XCTAssertEqual(PaywallCopy.yearlyDetail(monthly: "$3.34", offer: payUpFront()),
+                       PaywallCopy.planDetail(monthly: "$3.34", offer: payUpFront()))
+        XCTAssertEqual(PaywallCopy.yearlyDetail(monthly: "$3.34", offer: nil), "$3.34/month")
     }
 
     // ── Partial fetch copy ────────────────────────────────────────────────
@@ -1364,6 +1367,202 @@ final class PaywallCopyTests: XCTestCase {
                        "Couldn't load plans. Check your connection and try again.")
         XCTAssertTrue(PaywallCopy.pricingProblem(hasSomePricing: true)
             .contains("continue with the one shown"))
+    }
+
+    // ── The terms line under the headline (1.13) ──────────────────────────
+    //
+    // "1 week free, then $39.99/year": how long it is free and what is billed
+    // after, from the offer's own period and the product's displayPrice.
+
+    func test_trialTerms_namesThePeriodAndTheBilledAmount() {
+        XCTAssertEqual(PaywallCopy.trialTerms(price: "$39.99", offer: freeTrial(1, "week")),
+                       "1 week free, then $39.99/year")
+        XCTAssertEqual(PaywallCopy.trialTerms(price: "$39.99", offer: freeTrial(3, "day")),
+                       "3 days free, then $39.99/year")
+        XCTAssertEqual(PaywallCopy.trialTerms(price: "$39.99", offer: freeTrial(1, "month")),
+                       "1 month free, then $39.99/year")
+        // Pluralised once, even from a caller that hands over a plural unit.
+        XCTAssertEqual(PaywallCopy.trialTerms(price: "$39.99", offer: freeTrial(2, "weeks")),
+                       "2 weeks free, then $39.99/year")
+        // Another storefront's price is carried as StoreKit formatted it.
+        XCTAssertEqual(PaywallCopy.trialTerms(price: "44,99 €", offer: freeTrial(1, "week")),
+                       "1 week free, then 44,99 €/year")
+    }
+
+    /// It is the line under every headline while the trial is selected, a
+    /// pitch's included, and the headline itself is unchanged.
+    func test_trialTerms_isTheLineUnderTheHeadline() {
+        let week = freeTrial(1, "week")
+        XCTAssertEqual(PaywallCopy.subheadline(isYearly: true, price: "$39.99", offer: week),
+                       "1 week free, then $39.99/year")
+        XCTAssertEqual(PaywallCopy.subheadline(pitch: PaywallCopy.pitch(for: .scanLimit),
+                                               isYearly: true, price: "$39.99", offer: week),
+                       "1 week free, then $39.99/year")
+        XCTAssertEqual(PaywallCopy.headline(isYearly: true, offer: week),
+                       "Try SnapWorth\nfree for 1 week")
+        XCTAssertEqual(PaywallCopy.headline(pitch: PaywallCopy.pitch(for: .scanLimit),
+                                            isYearly: true, offer: week),
+                       "Keep scanning today")
+    }
+
+    /// Monthly selected: the monthly price, as before, whatever yearly offers.
+    func test_trialTerms_monthlySelectedKeepsTheMonthlyLine() {
+        XCTAssertEqual(PaywallCopy.subheadline(isYearly: false, price: "$4.99",
+                                               offer: freeTrial(1, "week")),
+                       "$4.99/month. Cancel anytime.")
+    }
+
+    /// A paid offer has no "free" in it: `subheadline` spells it out with
+    /// its price instead.
+    func test_trialTerms_paidOfferIsNotATrial() {
+        for offer in [payUpFront(), payAsYouGo()] {
+            XCTAssertNil(PaywallCopy.trialTerms(price: "$39.99", offer: offer))
+            XCTAssertFalse(PaywallCopy.subheadline(isYearly: true, price: "$39.99", offer: offer)
+                .localizedCaseInsensitiveContains("free"))
+        }
+    }
+
+    /// No offer and not eligible are the same input — StoreKit's offer is
+    /// nil for an account that cannot take it (`introOffer(for:isEligible:)`)
+    /// — and neither says "free" anywhere on the screen.
+    func test_trialTerms_noOfferOrNotEligibleNeverSaysFree() {
+        XCTAssertNil(PaywallCopy.trialTerms(price: "$39.99", offer: nil))
+        let strings = [
+            PaywallCopy.subheadline(isYearly: true, price: "$39.99", offer: nil),
+            PaywallCopy.headline(isYearly: true, offer: nil),
+            PaywallCopy.ctaTitle(isYearly: true, offer: nil),
+            PaywallCopy.yearlyBadge(offer: nil, savingsPercent: 33),
+            PaywallCopy.yearlyDetail(monthly: "$3.34", offer: nil),
+            PaywallCopy.yearlySpokenValue(price: "$39.99", perMonth: "$3.34", offer: nil) ?? "",
+        ]
+        for text in strings {
+            XCTAssertFalse(text.localizedCaseInsensitiveContains("free"), text)
+        }
+        XCTAssertEqual(strings[0], "$39.99/year. Cancel anytime.")
+    }
+
+    func test_trialTerms_waitsForThePrice() {
+        XCTAssertNil(PaywallCopy.trialTerms(price: "—", offer: freeTrial(1, "week")))
+        XCTAssertEqual(PaywallCopy.subheadline(isYearly: true, price: "—", offer: freeTrial(1, "week")),
+                       "Loading plans…")
+    }
+
+    // ── The plan cards' prices (3.1.2(c)) ─────────────────────────────────
+
+    /// The bold figure carries its period, so the monthly equivalent beside
+    /// it cannot be read as the charge; the placeholder stays a dash.
+    func test_planPrice_isTheBilledAmountWithItsPeriod() {
+        XCTAssertEqual(PaywallCopy.planPrice("$39.99", isYearly: true), "$39.99/year")
+        XCTAssertEqual(PaywallCopy.planPrice("$4.99", isYearly: false), "$4.99/month")
+        XCTAssertEqual(PaywallCopy.planPrice("—", isYearly: true), "—")
+        XCTAssertEqual(PaywallCopy.perMonth("$3.34"), "$3.34/month")
+        // The monthly equivalent is only in the detail line, never the price.
+        XCTAssertFalse(PaywallCopy.planPrice("$39.99", isYearly: true).contains("3.34"))
+    }
+
+    func test_spokenPrice_readsWordsNotSlashes() {
+        XCTAssertEqual(PaywallCopy.spokenPrice("$39.99", isYearly: true, perMonth: "$3.34"),
+                       "$39.99 a year, about $3.34 a month")
+        XCTAssertEqual(PaywallCopy.spokenPrice("$39.99", isYearly: true, perMonth: nil),
+                       "$39.99 a year")
+        XCTAssertEqual(PaywallCopy.spokenPrice("$4.99", isYearly: false, perMonth: nil),
+                       "$4.99 a month")
+        XCTAssertNil(PaywallCopy.spokenPrice("—", isYearly: true, perMonth: nil))
+        XCTAssertEqual(PaywallCopy.yearlySpokenValue(price: "$39.99", perMonth: "$3.34",
+                                                     offer: freeTrial()),
+                       "$39.99 a year, about $3.34 a month")
+        XCTAssertEqual(PaywallCopy.yearlySpokenValue(price: "$39.99", perMonth: "$3.34",
+                                                     offer: payUpFront()),
+                       "$39.99 a year, about $3.34 a month. $9.99 for your first 3 months")
+        XCTAssertEqual(PaywallCopy.monthlySpokenValue(price: "$4.99"),
+                       "$4.99 a month. Flexible, cancel anytime")
+        XCTAssertNil(PaywallCopy.monthlySpokenValue(price: "—"))
+    }
+
+    // ── The monthly equivalent: rounded up, in StoreKit's own currency ────
+
+    private func style(_ code: String, _ locale: String) -> Decimal.FormatStyle.Currency {
+        Decimal.FormatStyle.Currency(code: code, locale: Locale(identifier: locale))
+    }
+
+    private func perMonth(_ price: String, _ code: String, _ locale: String) -> String {
+        StoreKitPurchaseService.monthlyEquivalent(ofYearly: Decimal(string: price)!,
+                                                  format: style(code, locale))
+    }
+
+    /// What the same style prints for an exact amount: the expected string
+    /// without hardcoding the symbol's placement or the locale's spaces.
+    private func shown(_ amount: String, _ code: String, _ locale: String) -> String {
+        style(code, locale).format(Decimal(string: amount)!)
+    }
+
+    func test_perMonth_usd() {
+        // 39.99 / 12 = 3.3325. To nearest is $3.33, and 12 × 3.33 = 39.96,
+        // less than Apple charges; up is $3.34.
+        XCTAssertEqual(perMonth("39.99", "USD", "en_US"), "$3.34")
+        XCTAssertEqual(perMonth("29.99", "USD", "en_US"), "$2.50") // 2.49916…
+        // An exact quotient is not bumped a cent.
+        XCTAssertEqual(perMonth("36", "USD", "en_US"), "$3.00")
+        XCTAssertEqual(perMonth("35.88", "USD", "en_US"), "$2.99")
+    }
+
+    func test_perMonth_eurInGerman() {
+        let value = perMonth("44.99", "EUR", "de_DE")   // 3.749166…
+        XCTAssertEqual(value, shown("3.75", "EUR", "de_DE"))
+        XCTAssertTrue(value.contains("3,75") && value.contains("€"), value)
+        XCTAssertFalse(value.contains("$"), value)
+        XCTAssertEqual(perMonth("39.99", "EUR", "de_DE"), shown("3.34", "EUR", "de_DE"))
+    }
+
+    func test_perMonth_jpyHasNoMinorUnit() {
+        XCTAssertEqual(StoreKitPurchaseService.minorUnitDigits(currencyCode: "JPY",
+                                                              locale: Locale(identifier: "ja_JP")), 0)
+        // 5800 / 12 = 483.33…: whole yen, rounded up — not "483.34", not "483".
+        let value = perMonth("5800", "JPY", "ja_JP")
+        XCTAssertEqual(value, shown("484", "JPY", "ja_JP"))
+        XCTAssertTrue(value.contains("484"), value)
+        XCTAssertFalse(value.contains("483"), value)
+        XCTAssertEqual(perMonth("6000", "JPY", "ja_JP"), shown("500", "JPY", "ja_JP"))
+    }
+
+    func test_minorUnitDigits() {
+        XCTAssertEqual(StoreKitPurchaseService.minorUnitDigits(currencyCode: "USD",
+                                                              locale: Locale(identifier: "en_US")), 2)
+        XCTAssertEqual(StoreKitPurchaseService.minorUnitDigits(currencyCode: "EUR",
+                                                              locale: Locale(identifier: "de_DE")), 2)
+        // The currency's digits, not the locale's: yen in an English locale.
+        XCTAssertEqual(StoreKitPurchaseService.minorUnitDigits(currencyCode: "JPY",
+                                                              locale: Locale(identifier: "en_US")), 0)
+    }
+
+    /// The property the rounding exists for: twelve of what is shown is
+    /// never less than the yearly price, in any of these storefronts.
+    func test_perMonth_neverUnderstatesTheYear() throws {
+        let cases: [(String, String, String)] = [
+            ("39.99", "USD", "en_US"), ("44.99", "EUR", "de_DE"), ("44.99", "EUR", "fr_FR"),
+            ("5800", "JPY", "ja_JP"), ("39.99", "GBP", "en_GB"), ("199.99", "RON", "ro_RO"),
+            ("299", "CNY", "zh_Hans_CN"), ("59000", "KRW", "ko_KR"), ("0.01", "USD", "en_US"),
+        ]
+        for (price, code, locale) in cases {
+            let format = style(code, locale)
+            let text = perMonth(price, code, locale)
+            let back = try format.parseStrategy.parse(text)
+            XCTAssertGreaterThanOrEqual(back * 12, Decimal(string: price)!, "\(code) \(price): \(text)")
+        }
+    }
+
+    /// The savings badge is computed from the exact prices, not the rounded
+    /// monthly figure, and is unchanged by it.
+    func test_savingsBadgeIsUnchangedByTheMonthlyFigure() {
+        XCTAssertEqual(StoreKitPurchaseService.savingsPercent(yearly: Decimal(string: "39.99")!,
+                                                              monthly: Decimal(string: "4.99")!), 33)
+        XCTAssertEqual(PaywallCopy.yearlyBadge(offer: nil, savingsPercent: 33), "SAVE 33%")
+    }
+
+    func test_mockCarriesTheMonthlyEquivalentStoreKitWouldBuild() {
+        XCTAssertEqual(MockPurchaseService.samplePricing[Config.yearlyProductID]?.displayPricePerMonth,
+                       perMonth("39.99", "USD", "en_US"))
+        XCTAssertNil(MockPurchaseService.samplePricing[Config.monthlyProductID]?.displayPricePerMonth)
     }
 }
 
@@ -1412,7 +1611,7 @@ final class PaywallSelectionTests: XCTestCase {
 
     private func pricing(_ id: String) -> [String: PlanPricing] {
         [id: PlanPricing(productID: id, displayPrice: "$4.99",
-                         displayPricePerWeek: nil, introductoryOffer: nil,
+                         displayPricePerMonth: nil, introductoryOffer: nil,
                          savingsPercent: nil)]
     }
 
@@ -1622,7 +1821,7 @@ final class AfterFirstResultPaywallTests: XCTestCase {
     func test_eligibilityIsAFreeTrialStoreKitOffered() {
         XCTAssertTrue(AfterFirstResultPaywall.trialEligible(MockPurchaseService.samplePricing))
         let noOffer = PlanPricing(productID: Config.yearlyProductID, displayPrice: "$39.99",
-                                  displayPricePerWeek: nil, introductoryOffer: nil,
+                                  displayPricePerMonth: nil, introductoryOffer: nil,
                                   savingsPercent: nil)
         XCTAssertFalse(AfterFirstResultPaywall.trialEligible([Config.yearlyProductID: noOffer]))
         XCTAssertFalse(AfterFirstResultPaywall.trialEligible([:]), "unknown is ineligible")
@@ -3056,7 +3255,7 @@ final class PaywallPitchTests: XCTestCase {
             XCTAssertEqual(PaywallCopy.headline(pitch: pitch(trigger), isYearly: true, offer: free3),
                            PaywallCopy.headline(isYearly: true, offer: free3))
             XCTAssertEqual(PaywallCopy.subheadline(pitch: pitch(trigger), isYearly: true, price: "$39.99", offer: free3),
-                           "Then $39.99/year. Cancel anytime.")
+                           "3 days free, then $39.99/year")
             XCTAssertEqual(PaywallCopy.benefits(pitch: pitch(trigger)), PaywallCopy.benefits)
         }
     }
@@ -3076,7 +3275,7 @@ final class PaywallPitchTests: XCTestCase {
         for trigger in PaywallTrigger.allCases where PaywallCopy.pitch(for: trigger) != nil {
             XCTAssertEqual(
                 PaywallCopy.subheadline(pitch: pitch(trigger), isYearly: true, price: "$39.99", offer: free3),
-                "Free for 3 days, then $39.99/year. Cancel anytime.", trigger.rawValue)
+                "3 days free, then $39.99/year", trigger.rawValue)
             // Every other case already spelled its offer out, and is unchanged.
             XCTAssertEqual(
                 PaywallCopy.subheadline(pitch: pitch(trigger), isYearly: true, price: "$39.99", offer: paid),
@@ -3773,8 +3972,8 @@ final class ScanStreakTests: XCTestCase {
 // The spent state said "Upgrade to Pro" and nothing else. The server has sent
 // the reset time on every quota 402 all along (`X-Quota-Resets-At`), and no
 // client code read it. The Scan tab now says "Next free scan at 8:00 PM" —
-// from the server's figure when it has one, else the next UTC midnight — and
-// offers the reminder beside it.
+// when the counter's day ends on `FreeScanCounter.clock`, or the server's
+// figure if that is later — and offers the reminder beside it.
 
 final class QuotaResetTests: XCTestCase {
     private var utc: Calendar {
@@ -3782,6 +3981,10 @@ final class QuotaResetTests: XCTestCase {
         c.timeZone = TimeZone(identifier: "UTC")!
         return c
     }
+
+    /// A backend counting UTC days that will not move: the clock these
+    /// tests were written for, and still a real one.
+    private var utcDays: QuotaClock { QuotaClock(counted: utc.timeZone, asking: nil) }
 
     /// 2026-09-26 12:00 UTC, and the midnight after it.
     private var noon: Date { utc.date(from: DateComponents(year: 2026, month: 9, day: 26, hour: 12))! }
@@ -3806,39 +4009,69 @@ final class QuotaResetTests: XCTestCase {
          .replacingOccurrences(of: "\u{00A0}", with: " ")
     }
 
-    func test_withNoWordFromTheServerTheResetIsTheNextUTCMidnight() {
-        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, serverSaid: nil, serverCalendar: utc),
+    func test_onUTCDaysWithNoWordFromTheServerTheResetIsTheNextUTCMidnight() {
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: nil, clock: utcDays),
                        midnight)
         // A minute before midnight is still that midnight; a minute after is
-        // the next one. Never the local calendar's midnight.
+        // the next one.
         let late = midnight.addingTimeInterval(-60)
-        XCTAssertEqual(FreeScanCounter.nextReset(after: late, serverSaid: nil, serverCalendar: utc),
+        XCTAssertEqual(FreeScanCounter.nextReset(after: late, stamped: nil, serverSaid: nil, clock: utcDays),
                        midnight)
-        XCTAssertEqual(FreeScanCounter.nextReset(after: midnight.addingTimeInterval(60),
-                                                 serverSaid: nil, serverCalendar: utc),
+        XCTAssertEqual(FreeScanCounter.nextReset(after: midnight.addingTimeInterval(60), stamped: nil,
+                                                 serverSaid: nil, clock: utcDays),
                        midnight.addingTimeInterval(86_400))
     }
 
-    func test_theServersFigureWinsAndIsRoundedToTheMinute() {
+    func test_theServersFigureIsRoundedToTheMinute() {
         // What `quota.py` actually sends: a second before midnight, from two
         // truncations. Shown unrounded, New York would read "7:59 PM".
-        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, serverSaid: midnight.addingTimeInterval(-1),
-                                                 serverCalendar: utc),
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: midnight.addingTimeInterval(-1),
+                                                 clock: utcDays),
                        midnight)
-        // A server that resets somewhere else is believed.
-        let elsewhere = noon.addingTimeInterval(5 * 3600)
-        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, serverSaid: elsewhere, serverCalendar: utc),
-                       elsewhere)
+    }
+
+    func test_aLaterServerFigureWinsAndAnEarlierOneDoesNot() {
+        // Later: a day a zone move's carry holds past the clock's midnight.
+        let later = midnight.addingTimeInterval(5 * 3600)
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: later, clock: utcDays),
+                       later)
+        // Earlier: the Scan tab's gate lifts at the clock's midnight, so a
+        // screen naming the server's earlier time would promise a scan the
+        // button still refuses. Before 1.13 the server's figure always won;
+        // the two only differ now when the clock is the more careful one.
+        let earlier = noon.addingTimeInterval(5 * 3600)
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: earlier, clock: utcDays),
+                       midnight)
+    }
+
+    func test_theResetIsWhenTheStampedDayEnds() {
+        // Written at 23:00 on the 26th in New York (03:00 UTC on the 27th),
+        // the server counting New York days: back at midnight there.
+        let ny = TimeZone(identifier: "America/New_York")!
+        let local = QuotaClock(counted: ny, asking: ny)
+        let stamped = midnight.addingTimeInterval(3 * 3600)
+        let nyMidnight = midnight.addingTimeInterval(4 * 3600)   // EDT, UTC-4
+        XCTAssertEqual(FreeScanCounter.nextReset(after: stamped, stamped: stamped, serverSaid: nil,
+                                                 clock: local), nyMidnight)
+        // A stamp from a day that has ended says nothing: the next reset is
+        // the one after now.
+        XCTAssertEqual(FreeScanCounter.nextReset(after: nyMidnight.addingTimeInterval(60),
+                                                 stamped: stamped, serverSaid: nil, clock: local),
+                       nyMidnight.addingTimeInterval(86_400))
     }
 
     func test_aStaleOrImplausibleFigureFallsBackToTheCalendar() {
         // Yesterday's 402: its reset has passed.
-        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, serverSaid: noon.addingTimeInterval(-3600),
-                                                 serverCalendar: utc),
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: noon.addingTimeInterval(-3600),
+                                                 clock: utcDays),
                        midnight)
-        // Three days out is not a daily reset.
-        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, serverSaid: noon.addingTimeInterval(3 * 86_400),
-                                                 serverCalendar: utc),
+        // Past the 50 hours a move's carry can reach, and three days out,
+        // are not resets the server sends.
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: noon.addingTimeInterval(51 * 3600),
+                                                 clock: utcDays),
+                       midnight)
+        XCTAssertEqual(FreeScanCounter.nextReset(after: noon, stamped: nil, serverSaid: noon.addingTimeInterval(3 * 86_400),
+                                                 clock: utcDays),
                        midnight)
     }
 
@@ -3878,8 +4111,8 @@ final class QuotaResetTests: XCTestCase {
                                      "X-Quota-Resets-At is missing or not plain seconds")
         // Whatever day the fixture was generated on, it names a moment a
         // second or so before a UTC midnight, and reads as that midnight.
-        let shown = FreeScanCounter.nextReset(after: resetsAt.addingTimeInterval(-3600),
-                                              serverSaid: resetsAt, serverCalendar: utc)
+        let shown = FreeScanCounter.nextReset(after: resetsAt.addingTimeInterval(-3600), stamped: nil,
+                                              serverSaid: resetsAt, clock: utcDays)
         XCTAssertEqual(shown, utc.startOfDay(for: shown), "not a UTC midnight: \(shown)")
     }
 
@@ -4137,13 +4370,17 @@ final class FreeScanReminderTests: XCTestCase {
     }
 }
 
-// ── The free scan comes back at UTC midnight, not local midnight ─────────────
+// ── The free scan comes back when the server's day ends ──────────────────────
 //
-// `quota.py` counts UTC days, and so do `FreeScanCounter` and the Scans-left
-// widget. The reminder asked the local calendar: in New York an evening scan
-// was followed by "your free scan is back" at 18:00 the next day, two hours
-// before it was, and the tap opened the paywall. East of UTC it ran the other
-// way and skipped evenings on which the scan really was back.
+// Until 1.13 `quota.py` counted UTC days, and so did `FreeScanCounter` and the
+// Scans-left widget. The reminder asked the local calendar: in New York an
+// evening scan was followed by "your free scan is back" at 18:00 the next day,
+// two hours before it was, and the tap opened the paywall. East of UTC it ran
+// the other way and skipped evenings on which the scan really was back.
+//
+// Since 1.13 the server counts the phone's day once it has been told the zone,
+// and the reminder asks `QuotaClock`. The UTC cases below are the clock of a
+// backend that never moved (`QuotaClock.legacyServer`), still a real path.
 
 final class FreeScanReminderUTCTests: XCTestCase {
 
@@ -4153,23 +4390,33 @@ final class FreeScanReminderUTCTests: XCTestCase {
         return c
     }
 
-    private let utc: Calendar = {
-        var c = Calendar(identifier: .gregorian)
-        c.timeZone = TimeZone(secondsFromGMT: 0)!
-        return c
-    }()
+    /// A backend that counts UTC days and will not move.
+    private let utcDays = QuotaClock(stored: QuotaClock.legacyServer)
 
     private func at(_ cal: Calendar, _ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
         cal.date(from: DateComponents(year: 2026, month: 9, day: day, hour: hour, minute: minute))!
     }
 
+    /// `freeScanReturns` as `syncFreeScanReminder` calls it: while spent, with
+    /// `FreeScanCounter.nextReset` for a count stamped at the scan (or now).
+    private func returns(lastScan: Date?, spentNow: Bool, now: Date,
+                         clock: QuotaClock? = nil) -> Date? {
+        let clock = clock ?? utcDays
+        let spentUntil = spentNow
+            ? FreeScanCounter.nextReset(after: now, stamped: lastScan ?? now,
+                                        serverSaid: nil, clock: clock)
+            : nil
+        return NotificationManager.freeScanReturns(lastScan: lastScan, spentUntil: spentUntil,
+                                                   now: now, clock: clock)
+    }
+
     /// The whole path `syncFreeScanReminder` takes to its first rung.
     private func firstRung(lastScan: Date?, spentNow: Bool = false, now: Date,
-                           in cal: Calendar) -> Date? {
-        let returns = NotificationManager.freeScanReturns(
-            lastScan: lastScan, spentNow: spentNow, now: now, serverCalendar: utc)
+                           in cal: Calendar, clock: QuotaClock? = nil) -> Date? {
+        let back = returns(lastScan: lastScan, spentNow: spentNow, now: now,
+                           clock: clock ?? utcDays)
         return NotificationManager.nextFreeScanDate(after: now, hour: 18, minute: 0,
-                                                    notBefore: returns, calendar: cal)
+                                                    notBefore: back, calendar: cal)
     }
 
     func test_newYork_anEveningScanIsNotBackAtSixTheNextDay() {
@@ -4178,8 +4425,7 @@ final class FreeScanReminderUTCTests: XCTestCase {
         // on the 4th. 18:00 on the 4th would be a lie; 18:00 on the 5th is not.
         let ny = calendar("America/New_York")
         let scan = at(ny, 3, 21)
-        XCTAssertEqual(NotificationManager.freeScanReturns(
-            lastScan: scan, spentNow: true, now: scan, serverCalendar: utc), at(ny, 4, 20))
+        XCTAssertEqual(returns(lastScan: scan, spentNow: true, now: scan), at(ny, 4, 20))
         XCTAssertEqual(firstRung(lastScan: scan, spentNow: true, now: scan, in: ny), at(ny, 5, 18))
     }
 
@@ -4217,8 +4463,7 @@ final class FreeScanReminderUTCTests: XCTestCase {
         // the 18:00 reminder the local calendar skipped is true.
         let bne = calendar("Australia/Brisbane")
         let scan = at(bne, 3, 8)
-        XCTAssertEqual(NotificationManager.freeScanReturns(
-            lastScan: scan, spentNow: true, now: scan, serverCalendar: utc), at(bne, 3, 10))
+        XCTAssertEqual(returns(lastScan: scan, spentNow: true, now: scan), at(bne, 3, 10))
         XCTAssertEqual(firstRung(lastScan: scan, spentNow: true, now: scan, in: bne), at(bne, 3, 18))
     }
 
@@ -4233,8 +4478,7 @@ final class FreeScanReminderUTCTests: XCTestCase {
     func test_aResetThatHasPassedIsNoLongerAWait() {
         let ny = calendar("America/New_York")
         let now = at(ny, 5, 9)
-        XCTAssertNil(NotificationManager.freeScanReturns(
-            lastScan: at(ny, 3, 21), spentNow: false, now: now, serverCalendar: utc))
+        XCTAssertNil(returns(lastScan: at(ny, 3, 21), spentNow: false, now: now))
         XCTAssertEqual(firstRung(lastScan: at(ny, 3, 21), now: now, in: ny), at(ny, 5, 18))
     }
 
@@ -4243,10 +4487,8 @@ final class FreeScanReminderUTCTests: XCTestCase {
         // none are left and there is no scan here to date it by.
         let ny = calendar("America/New_York")
         let now = at(ny, 3, 9)
-        XCTAssertEqual(NotificationManager.freeScanReturns(
-            lastScan: nil, spentNow: true, now: now, serverCalendar: utc), at(ny, 3, 20))
-        XCTAssertNil(NotificationManager.freeScanReturns(
-            lastScan: nil, spentNow: false, now: now, serverCalendar: utc))
+        XCTAssertEqual(returns(lastScan: nil, spentNow: true, now: now), at(ny, 3, 20))
+        XCTAssertNil(returns(lastScan: nil, spentNow: false, now: now))
     }
 
     func test_neverBeforeTheReset_atAnyHourInEitherZone() {
@@ -4257,14 +4499,75 @@ final class FreeScanReminderUTCTests: XCTestCase {
             let cal = calendar(zone)
             for scanHour in 0..<24 {
                 let scan = at(cal, 10, scanHour, 30)
-                let returns = NotificationManager.freeScanReturns(
-                    lastScan: scan, spentNow: true, now: scan, serverCalendar: utc)!
+                let back = returns(lastScan: scan, spentNow: true, now: scan)!
                 for hour in 0..<24 {
                     let fire = NotificationManager.nextFreeScanDate(
-                        after: scan, hour: hour, minute: 0, notBefore: returns, calendar: cal)!
-                    XCTAssertGreaterThanOrEqual(fire, returns, "\(zone) scan \(scanHour):30, slot \(hour):00")
-                    XCTAssertLessThan(fire.timeIntervalSince(returns), 86_400,
+                        after: scan, hour: hour, minute: 0, notBefore: back, calendar: cal)!
+                    XCTAssertGreaterThanOrEqual(fire, back, "\(zone) scan \(scanHour):30, slot \(hour):00")
+                    XCTAssertLessThan(fire.timeIntervalSince(back), 86_400,
                                       "\(zone) scan \(scanHour):30, slot \(hour):00 skipped a day")
+                }
+            }
+        }
+    }
+
+    // ── 1.13: the phone's day ────────────────────────────────────────────
+
+    func test_onTheLocalDay_anEveningScanIsBackAtMidnight() {
+        // The server has said it counts New York days.
+        let ny = calendar("America/New_York")
+        let local = QuotaClock(counted: ny.timeZone, asking: ny.timeZone)
+        let scan = at(ny, 3, 21)
+        XCTAssertEqual(returns(lastScan: scan, spentNow: true, now: scan, clock: local), at(ny, 4, 0))
+        XCTAssertEqual(firstRung(lastScan: scan, spentNow: true, now: scan, in: ny, clock: local),
+                       at(ny, 4, 18))
+    }
+
+    func test_beforeTheServerHasSaid_theLaterMidnightWins() {
+        // Updated to 1.13, no quota answer yet: the server counts UTC now and
+        // may move to New York on the next request. The 21:00 scan is in the
+        // UTC 4th, back at 20:00 on the 4th on UTC days, at midnight on New
+        // York days. The later: 20:00, so the 18:00 rung is the 5th's.
+        let ny = calendar("America/New_York")
+        let unsure = QuotaClock(stored: nil, phone: ny.timeZone)
+        let scan = at(ny, 3, 21)
+        XCTAssertEqual(returns(lastScan: scan, spentNow: true, now: scan, clock: unsure), at(ny, 4, 20))
+        XCTAssertEqual(firstRung(lastScan: scan, spentNow: true, now: scan, in: ny, clock: unsure),
+                       at(ny, 5, 18))
+    }
+
+    func test_aServerResetLaterThanTheClockIsHonoured() {
+        // The server's own word, when it is later (a day a move's carry
+        // holds), is what the counter says and so what the reminder waits for.
+        let ny = calendar("America/New_York")
+        let local = QuotaClock(counted: ny.timeZone, asking: ny.timeZone)
+        let scan = at(ny, 3, 21)
+        let later = at(ny, 4, 23)
+        let spent = FreeScanCounter.nextReset(after: scan, stamped: scan, serverSaid: later, clock: local)
+        XCTAssertEqual(spent, later)
+        XCTAssertEqual(NotificationManager.freeScanReturns(lastScan: scan, spentUntil: spent,
+                                                           now: scan, clock: local), later)
+    }
+
+    func test_neverBeforeTheReset_onEveryClock() {
+        // The three clocks 1.13 can be on, against the reset each server
+        // outcome would give: whatever it does next, the scan is back by then.
+        for zone in ["America/New_York", "Australia/Brisbane", "Europe/Bucharest",
+                     "Pacific/Honolulu", "Asia/Kolkata"] {
+            let cal = calendar(zone)
+            let phone = cal.timeZone
+            let clocks = [QuotaClock(stored: nil, phone: phone),
+                          QuotaClock(stored: zone, phone: phone),
+                          QuotaClock(stored: "UTC", phone: phone)]
+            for clock in clocks {
+                for scanHour in 0..<24 {
+                    let scan = at(cal, 10, scanHour, 30)
+                    let back = returns(lastScan: scan, spentNow: true, now: scan, clock: clock)!
+                    let utcBack = QuotaClock.nextMidnight(after: scan, in: QuotaClock.utc)
+                    let localBack = QuotaClock.nextMidnight(after: scan, in: phone)
+                    let floor = clock.counted.identifier == phone.identifier
+                        ? localBack : max(utcBack, localBack)
+                    XCTAssertGreaterThanOrEqual(back, floor, "\(zone) \(scanHour):30 \(clock)")
                 }
             }
         }
@@ -13845,5 +14148,363 @@ final class TrialEndingTests: XCTestCase {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .appendingPathComponent(path), encoding: .utf8)
+    }
+}
+
+// MARK: - The result's headline (1.13)
+//
+// The value card leads with one likely price and puts the range under it, or
+// says "Not sure" — no single number — when the confidence is Low or the
+// range is too wide for one figure to be honest (`ResultHeadline`). The next
+// step under "Not sure" offers the label photo only where the Pro tag re-read
+// is (`NotSureNextStep`).
+
+final class ResultHeadlineTests: XCTestCase {
+
+    private func decide(_ low: Double, _ high: Double, likely: Double? = nil,
+                        confidence: String = "Medium") -> ResultHeadline {
+        ResultHeadline.decide(low: low, high: high, modelLikely: likely, confidence: confidence)
+    }
+
+    func test_theModelsPointEstimateLeadsWhenItHasOne() {
+        XCTAssertEqual(decide(40, 60, likely: 47.3), .likely(47.3), "printed as the model gave it")
+        XCTAssertEqual(decide(40, 60, likely: 40), .likely(40), "the low end itself is inside")
+    }
+
+    func test_withoutOneTheMidpointIsRounded() {
+        XCTAssertEqual(decide(40, 52), .likely(45), "$46 rounded to $5")
+        XCTAssertEqual(decide(300, 440), .likely(370))
+        XCTAssertEqual(decide(1_200, 1_500), .likely(1_350))
+        XCTAssertEqual(decide(8, 13), .likely(11), "$10.50 to the dollar under $20")
+    }
+
+    func test_aPointEstimateOutsideTheRangeOrNotMoneyIsIgnored() {
+        XCTAssertEqual(decide(40, 52, likely: 90), .likely(45), "from another estimate")
+        XCTAssertEqual(decide(40, 52, likely: 0), .likely(45))
+        XCTAssertEqual(decide(40, 52, likely: -5), .likely(45))
+        XCTAssertEqual(decide(40, 52, likely: .nan), .likely(45))
+        XCTAssertEqual(decide(40, 52, likely: .infinity), .likely(45))
+    }
+
+    func test_roundingSteps() {
+        XCTAssertEqual(ResultHeadline.roundingStep(for: 19.99), 1)
+        XCTAssertEqual(ResultHeadline.roundingStep(for: 20), 5)
+        XCTAssertEqual(ResultHeadline.roundingStep(for: 99.99), 5)
+        XCTAssertEqual(ResultHeadline.roundingStep(for: 100), 10)
+        XCTAssertEqual(ResultHeadline.roundingStep(for: 999), 10)
+        XCTAssertEqual(ResultHeadline.roundingStep(for: 1_000), 50)
+    }
+
+    func test_roundingNeverLeavesTheRangeOrReachesZero() {
+        // $47.50 rounds to $50, above the range: the midpoint stays.
+        XCTAssertEqual(ResultHeadline.roundedMidpoint(low: 47, high: 48), 47.5)
+        XCTAssertEqual(ResultHeadline.roundedMidpoint(low: 47, high: 47), 47)
+        XCTAssertEqual(ResultHeadline.roundedMidpoint(low: 0.3, high: 0.4), 0.35, "not $0")
+        // Halfway rounds away from zero, and is still inside.
+        XCTAssertEqual(ResultHeadline.roundedMidpoint(low: 20, high: 25), 25)
+    }
+
+    func test_aWideRangeIsNotSure() {
+        XCTAssertEqual(decide(20, 60, likely: 35), .notSure, "exactly 3×")
+        XCTAssertEqual(decide(8, 50, likely: 20, confidence: "High"), .notSure,
+                       "the width decides even under a High badge")
+        XCTAssertEqual(decide(20, 59), .likely(40), "just under 3×")
+        XCTAssertEqual(decide(0, 30), .notSure, "a range from $0 is as wide as any")
+    }
+
+    func test_lowConfidenceIsNotSureHoweverTight() {
+        XCTAssertEqual(decide(40, 50, likely: 45, confidence: "Low"), .notSure)
+        XCTAssertEqual(decide(40, 50, likely: 45, confidence: "low"), .notSure)
+        XCTAssertEqual(decide(40, 50, likely: 45, confidence: "High"), .likely(45))
+    }
+
+    func test_garbageRanges() {
+        XCTAssertEqual(decide(0, 0), .unavailable)
+        XCTAssertEqual(decide(-10, 20), .unavailable)
+        XCTAssertEqual(decide(.nan, 20), .unavailable)
+        XCTAssertEqual(decide(10, .infinity), .unavailable)
+        XCTAssertEqual(decide(52, 40), .likely(45), "an inverted range is read in order")
+    }
+
+    func test_theThresholdStaysBetweenTheServersTightAndUseless() {
+        // `backend/scan/confidence.py`: RANGE_RATIO_TIGHT 1.8, USELESS 6.
+        XCTAssertGreaterThan(ResultHeadline.wideRangeRatio, 1.8)
+        XCTAssertLessThan(ResultHeadline.wideRangeRatio, 6)
+        // A point the server opened ×1.5 is never "not sure" by width.
+        XCTAssertFalse(ResultHeadline.isWide(low: 40, high: 60))
+    }
+
+    func test_theCardReadsTheFindsOwnEstimate() {
+        let withLikely = LikelyPriceTests.find(low: 40, high: 60, likely: 47)
+        XCTAssertEqual(withLikely.modelLikelyValue, 47)
+        let without = LikelyPriceTests.find(low: 40, high: 60, likely: nil)
+        XCTAssertNil(without.modelLikelyValue, "its likely figure is the midpoint")
+        XCTAssertEqual(without.likelyValue, 50, "and that is still what the totals use")
+    }
+
+    func test_theLabelPhotoIsOfferedOnlyWhereTheProReReadIs() {
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: true, offersTagReread: true, isPro: true),
+                       .addLabelPhoto)
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: true, offersTagReread: true, isPro: false),
+                       .clearerPhoto, "never unlocks the Pro re-read")
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: true, offersTagReread: false, isPro: true),
+                       .clearerPhoto, "a reopened find, or one with its label already")
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: false, offersTagReread: false, isPro: true),
+                       .takePhoto)
+    }
+
+    /// Source-inspected: VoiceOver gets the same headline the screen shows,
+    /// and "Not sure" speaks no number of its own.
+    func test_theCardSpeaksTheHeadline() throws {
+        let card = try String(contentsOf: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("SnapWorth/Views/Result/ResultValueSection.swift"), encoding: .utf8)
+        XCTAssertTrue(card.contains("range: spokenValue, confidence: confidencePhrase)"))
+        XCTAssertFalse(card.contains("range: result.formattedRange, confidence: confidencePhrase)"),
+                       "the reveal or the summary still speaks the bare range")
+        XCTAssertTrue(card.contains("String(localized: \"Not sure, \\(range)\""))
+    }
+}
+
+// ── The free-scan day is the server's, and since 1.13 usually the phone's ────
+//
+// `QuotaClock` is what the counter, "Next free scan at …", the reminder and
+// the Scans-left widget all ask, so these are the rules for all four.
+
+final class QuotaClockTests: XCTestCase {
+    private let ny = TimeZone(identifier: "America/New_York")!
+    private let bucharest = TimeZone(identifier: "Europe/Bucharest")!
+
+    private func date(_ zone: TimeZone, _ month: Int, _ day: Int, _ hour: Int,
+                      _ minute: Int = 0) -> Date {
+        Calendar.gregorian(in: zone).date(from: DateComponents(
+            year: 2026, month: month, day: day, hour: hour, minute: minute))!
+    }
+
+    func test_onTheLocalDayTheResetIsLocalMidnight() {
+        let clock = QuotaClock(counted: ny, asking: ny)
+        XCTAssertEqual(clock.expiry(of: date(ny, 12, 30, 21)), date(ny, 12, 31, 0))
+        XCTAssertTrue(clock.isCurrent(date(ny, 12, 30, 1), at: date(ny, 12, 30, 23, 59)))
+        XCTAssertFalse(clock.isCurrent(date(ny, 12, 30, 23), at: date(ny, 12, 31, 0)))
+    }
+
+    func test_aLegacyServerIsUTCExactly() {
+        let clock = QuotaClock(stored: QuotaClock.legacyServer, phone: ny)
+        // 18:00 in New York is 23:00 UTC: back at 19:00 New York time.
+        XCTAssertEqual(clock.expiry(of: date(ny, 12, 30, 18)), date(ny, 12, 30, 19))
+        XCTAssertNil(clock.asking)
+    }
+
+    func test_beforeTheServerHasSpokenTheLaterMidnightWins() {
+        let clock = QuotaClock(stored: nil, phone: bucharest)
+        // 01:00 on the 31st in Bucharest is 23:00 UTC on the 30th. UTC days:
+        // back at 02:00 on the 31st. Bucharest days, the scan being the
+        // 31st's: back at midnight on Jan 1. The later.
+        XCTAssertEqual(clock.expiry(of: date(bucharest, 12, 31, 1)),
+                       Calendar.gregorian(in: bucharest).date(
+                        from: DateComponents(year: 2027, month: 1, day: 1))!)
+        // A Bucharest afternoon scan: back at midnight on Bucharest days,
+        // 02:00 on UTC days. The later, 02:00.
+        XCTAssertEqual(clock.expiry(of: date(bucharest, 12, 30, 15)), date(bucharest, 12, 31, 2))
+    }
+
+    func test_aZoneTheServerHasNotMovedToIsTheLaterOfTheTwo() {
+        // Counted in Bucharest (pinned for the week), phone in New York.
+        let clock = QuotaClock(counted: bucharest, asking: ny)
+        let scan = date(ny, 12, 30, 10)                     // 17:00 Bucharest
+        // Bucharest midnight is 17:00 in New York; New York's is later.
+        XCTAssertEqual(clock.expiry(of: scan), date(ny, 12, 31, 0))
+    }
+
+    func test_anUnknownStoredZoneFallsBackToUTC() {
+        XCTAssertEqual(QuotaClock(stored: "Not/AZone", phone: ny).counted.secondsFromGMT(), 0)
+    }
+
+    func test_dstAtMidnightDoesNotPushTheResetAnHourLate() {
+        // Santiago starts summer time at midnight: 6 September 2026 begins
+        // at 01:00. The day after begins at 00:00, not at 01:00 again.
+        let santiago = TimeZone(identifier: "America/Santiago")!
+        let cal = Calendar.gregorian(in: santiago)
+        var day = cal.date(from: DateComponents(year: 2026, month: 1, day: 1, hour: 12))!
+        for _ in 0..<366 {
+            let next = QuotaClock.nextMidnight(after: day, in: santiago)
+            XCTAssertEqual(cal.startOfDay(for: next), next, "\(day)")
+            // The calendar day after, not "one day of components later": the
+            // day that begins at 01:00 is 23 hours long, which `.day`
+            // components count as 0.
+            let tomorrow = cal.date(byAdding: .day, value: 1, to: day)!
+            XCTAssertTrue(cal.isDate(next, inSameDayAs: tomorrow), "\(day)")
+            day = next.addingTimeInterval(12 * 3600)
+        }
+    }
+
+    // ── What the app records ────────────────────────────────────────────
+
+    private var savedZone: String?
+    private var savedReset: Date?
+
+    override func setUp() {
+        super.setUp()
+        savedZone = FreeScanCounter.countedZone
+        savedReset = FreeScanCounter.serverResetsAt
+    }
+
+    override func tearDown() {
+        FreeScanCounter.countedZone = savedZone
+        FreeScanCounter.serverResetsAt = savedReset
+        super.tearDown()
+    }
+
+    private func response(_ headers: [String: String], status: Int = 200) -> HTTPURLResponse {
+        HTTPURLResponse(url: URL(string: "https://api.snapworth.eu/scan")!, statusCode: status,
+                        httpVersion: nil, headerFields: headers)!
+    }
+
+    func test_theServersZoneAndResetAreRecorded() {
+        FreeScanCounter.countedZone = nil
+        FreeScanCounter.noteQuotaResponse(
+            response(["X-Quota-Time-Zone": "Europe/Bucharest", "X-Quota-Resets-At": "1798754400"]),
+            isFreeAnswer: true)
+        XCTAssertEqual(FreeScanCounter.countedZone, "Europe/Bucharest")
+        XCTAssertEqual(FreeScanCounter.serverResetsAt, Date(timeIntervalSince1970: 1_798_754_400))
+        XCTAssertEqual(FreeScanCounter.clock.counted.identifier, "Europe/Bucharest")
+    }
+
+    func test_aFreeAnswerWithoutAZoneIsAnOldBackend() {
+        FreeScanCounter.countedZone = "Europe/Bucharest"
+        FreeScanCounter.noteQuotaResponse(response([:]), isFreeAnswer: true)
+        XCTAssertEqual(FreeScanCounter.countedZone, QuotaClock.legacyServer)
+        XCTAssertNil(FreeScanCounter.clock.asking)
+    }
+
+    func test_aProAnswerSaysNothingAboutTheDay() {
+        FreeScanCounter.countedZone = "Europe/Bucharest"
+        FreeScanCounter.noteQuotaResponse(response([:]), isFreeAnswer: false)
+        XCTAssertEqual(FreeScanCounter.countedZone, "Europe/Bucharest")
+    }
+
+    func test_quotaRequestsNameThePhonesZone() {
+        var request = URLRequest(url: URL(string: "https://api.snapworth.eu/scan")!)
+        request.setQuotaTimeZone(bucharest)
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Time-Zone"), "Europe/Bucharest")
+    }
+}
+
+// MARK: - Free fixes in the first week (1.13)
+//
+// "Not this item?", "Could also be" and the label photo are open to a free
+// user, once per result, on scans made in the week after install, while that
+// week runs, and only where the server handed the scan a fix reference.
+// Everything else is Pro gating as before (`FreeFixWeek`, `FreeFixLedger`).
+
+final class FreeFixWeekTests: XCTestCase {
+    private let installed = Date(timeIntervalSince1970: 1_798_000_000)
+    private let day: TimeInterval = 24 * 60 * 60
+    private let entry = FreeFixLedger.Entry(ref: "AAAAAAAAAAAAAAAAAAAAAA",
+                                            recordedAt: Date(timeIntervalSince1970: 1_798_000_000))
+    private var defaults: UserDefaults!
+
+    override func setUp() {
+        super.setUp()
+        defaults = UserDefaults(suiteName: "FreeFixWeekTests")
+        defaults.removePersistentDomain(forName: "FreeFixWeekTests")
+    }
+
+    private func offered(isPro: Bool = false, installedAt: Date?, scannedAfter: TimeInterval,
+                         nowAfter: TimeInterval,
+                         entry: FreeFixLedger.Entry?) -> Bool {
+        FreeFixWeek.isOffered(isPro: isPro, installedAt: installedAt,
+                              scannedAt: (installedAt ?? installed).addingTimeInterval(scannedAfter),
+                              now: (installedAt ?? installed).addingTimeInterval(nowAfter),
+                              entry: entry)
+    }
+
+    func test_theWeekIsSevenDaysFromInstall() {
+        XCTAssertTrue(FreeFixWeek.isRunning(installedAt: installed, now: installed))
+        XCTAssertTrue(FreeFixWeek.isRunning(installedAt: installed,
+                                            now: installed.addingTimeInterval(7 * day - 1)))
+        XCTAssertFalse(FreeFixWeek.isRunning(installedAt: installed,
+                                             now: installed.addingTimeInterval(7 * day)))
+        XCTAssertFalse(FreeFixWeek.isRunning(installedAt: installed,
+                                             now: installed.addingTimeInterval(-1)),
+                       "a clock set back is not in the week")
+        XCTAssertFalse(FreeFixWeek.isRunning(installedAt: nil, now: installed),
+                       "an install from before 1.9.2 has no date and no week")
+    }
+
+    func test_aFreeUsersScanInTheWeekIsOffered() {
+        XCTAssertTrue(offered(installedAt: installed, scannedAfter: 2 * day, nowAfter: 2 * day,
+                              entry: entry))
+    }
+
+    func test_proIsGatedAsBefore() {
+        XCTAssertFalse(offered(isPro: true, installedAt: installed, scannedAfter: 0, nowAfter: 0,
+                               entry: entry), "Pro has the fixes anyway; no free path")
+    }
+
+    func test_onlyOncePerResult() {
+        var spent = entry
+        spent.used = true
+        XCTAssertFalse(offered(installedAt: installed, scannedAfter: 0, nowAfter: 0, entry: spent))
+    }
+
+    func test_onlyWhereTheServerGaveAReference() {
+        XCTAssertFalse(offered(installedAt: installed, scannedAfter: 0, nowAfter: 0, entry: nil))
+    }
+
+    func test_onlyScansMadeInTheWeekAndOnlyWhileItRuns() {
+        XCTAssertFalse(offered(installedAt: installed, scannedAfter: 8 * day, nowAfter: 8 * day,
+                               entry: entry), "a scan after the week")
+        XCTAssertFalse(offered(installedAt: installed, scannedAfter: 6 * day, nowAfter: 7 * day + 1,
+                               entry: entry), "a scan in the week, opened after it")
+        XCTAssertFalse(offered(installedAt: nil, scannedAfter: 0, nowAfter: 0, entry: entry))
+    }
+
+    func test_theLedgerRecordsAndSpends() {
+        let id = UUID()
+        XCTAssertNil(FreeFixLedger.entry(for: id, defaults: defaults))
+        FreeFixLedger.record(ref: "r1", for: id, now: installed, defaults: defaults)
+        XCTAssertEqual(FreeFixLedger.entry(for: id, defaults: defaults)?.ref, "r1")
+        XCTAssertEqual(FreeFixLedger.entry(for: id, defaults: defaults)?.used, false)
+        FreeFixLedger.markUsed(id, defaults: defaults)
+        XCTAssertEqual(FreeFixLedger.entry(for: id, defaults: defaults)?.used, true)
+        FreeFixLedger.markUsed(UUID(), defaults: defaults)       // unknown: nothing written
+        XCTAssertEqual(FreeFixLedger.entry(for: id, defaults: defaults)?.used, true)
+    }
+
+    func test_theLedgerForgetsPastTheWeek() {
+        let old = UUID(), new = UUID()
+        FreeFixLedger.record(ref: "old", for: old, now: installed, defaults: defaults)
+        FreeFixLedger.record(ref: "new", for: new, now: installed.addingTimeInterval(9 * day),
+                             defaults: defaults)
+        XCTAssertNil(FreeFixLedger.entry(for: old, defaults: defaults))
+        XCTAssertEqual(FreeFixLedger.entry(for: new, defaults: defaults)?.ref, "new")
+    }
+
+    func test_theLabelIsTheNotSureStepDuringTheWeek() {
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: true, offersTagReread: true, isPro: false,
+                                              freeFix: true), .addLabelPhoto)
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: true, offersTagReread: false, isPro: false,
+                                              freeFix: true), .clearerPhoto)
+        XCTAssertEqual(NotSureNextStep.choose(hasPhoto: false, offersTagReread: false, isPro: false,
+                                              freeFix: true), .takePhoto)
+    }
+
+    func test_onlyAFreeFixCarriesItsReference() {
+        let plain = ScanAPIClient.buildMultipart(data: Data([1]), reread: true, identity: "Levi's",
+                                                 boundary: "B")
+        XCTAssertFalse(String(decoding: plain, as: UTF8.self).contains("fix_of"),
+                       "every other request is what 1.12.1 sent")
+        let fix = ScanAPIClient.buildMultipart(data: Data([1]), reread: true, identity: "Levi's",
+                                               fixOf: "r1", boundary: "B")
+        XCTAssertTrue(String(decoding: fix, as: UTF8.self)
+            .contains("name=\"fix_of\"\r\n\r\nr1\r\n"))
+    }
+
+    func test_theEvent() {
+        XCTAssertEqual(AnalyticsEvent.freeFixUsed(kind: .name).name, "free_fix_used")
+        XCTAssertEqual(AnalyticsEvent.freeFixUsed(kind: .tag).parameters, ["kind": "tag"])
+        XCTAssertEqual(AnalyticsEvent.freeFixUsed(kind: .alternative).parameters,
+                       ["kind": "alternative"])
     }
 }

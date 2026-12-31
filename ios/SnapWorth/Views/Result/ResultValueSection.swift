@@ -163,6 +163,17 @@ struct ResultValueCard: View {
     var rarityEra: RarityEraRow.Content? = nil
     /// The locked row's tap.
     var onUnlockRarityEra: () -> Void = {}
+    /// The result was made from a photo (`ResultView.hasPhoto`): what
+    /// "Not sure" says about why.
+    var hasPhoto: Bool = true
+    /// What "Not sure" suggests — the sheet's `NotSureNextStep.choose`,
+    /// which holds the Pro gate.
+    var nextStep: NotSureNextStep = .clearerPhoto
+    /// A re-read is running; the label-photo button waits for it.
+    var isRereading: Bool = false
+    /// Opens the tag camera, as "Sharpen this estimate" does. Only called
+    /// when `nextStep` is `.addLabelPhoto`.
+    var onAddLabelPhoto: () -> Void = {}
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
@@ -199,6 +210,36 @@ struct ResultValueCard: View {
 
     /// The result's confidence as a phrase, for the two places that speak it.
     private var confidencePhrase: String { snapConfidencePhrase(result.confidence) }
+
+    /// One likely price, or "Not sure" (1.13) — see `ResultHeadline`.
+    private var headline: ResultHeadline {
+        ResultHeadline.decide(low: result.displayValueLow, high: result.displayValueHigh,
+                              modelLikely: result.modelLikelyValue,
+                              confidence: result.confidence)
+    }
+
+    /// The value as VoiceOver says it, in place of the bare range: the
+    /// headline and the range when there is one number, and "Not sure" with
+    /// the range — and no number of its own — when there is not.
+    private var spokenValue: String {
+        let range = result.formattedRange
+        switch headline {
+        case .likely(let price):
+            let shown = LikelyPriceView.formatted(price)
+            return String(localized: "\(shown), usually \(range)",
+                          comment: "VoiceOver, result card: the likely price, then its range. Read before the confidence, e.g. \"$45, usually $40–$60. High confidence AI estimate.\"")
+        case .notSure:
+            return String(localized: "Not sure, \(range)",
+                          comment: "VoiceOver, result card: no single price is shown, only the range. Read before the confidence.")
+        case .unavailable:
+            return range
+        }
+    }
+
+    /// The "Not sure" reason, spoken after the confidence; empty otherwise.
+    private var spokenReason: String {
+        headline == .notSure ? " " + NotSureNextStep.reason(hasPhoto: hasPhoto) : ""
+    }
 
     private var quickGuess: Double? { GuessScoring.parse(guessText) }
 
@@ -266,6 +307,11 @@ struct ResultValueCard: View {
         VStack(spacing: 12) {
             revealedSummary
 
+            if headline == .notSure {
+                notSureNextStep
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
             if let rarityEra {
                 RarityEraRow(content: rarityEra, onUnlock: onUnlockRarityEra)
             }
@@ -289,8 +335,7 @@ struct ResultValueCard: View {
                     .font(.snapCaption)
                     .foregroundStyle(Color.snapWarmGray)
 
-                ValueRangeView(low: result.displayValueLow, high: result.displayValueHigh,
-                               countsUp: true)
+                headlineValue
 
                 // The same estimate in the phone's currency, said to be a
                 // conversion of US prices (`ConvertedPrice`).
@@ -304,6 +349,14 @@ struct ResultValueCard: View {
                 }
             }
             .task { rates = await ExchangeRatesClient.shared.table() }
+
+            if headline == .notSure {
+                Text(NotSureNextStep.reason(hasPhoto: hasPhoto))
+                    .font(.snapBody)
+                    .foregroundStyle(Color.snapEspresso)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             if let quickVerdict {
                 Text(quickVerdict)
@@ -334,12 +387,93 @@ struct ResultValueCard: View {
         .accessibilityLabel("Estimated resale value")
         .accessibilityValue(
             result.valuationSource.spokenSummary(
-                range: result.formattedRange, confidence: confidencePhrase)
+                range: spokenValue, confidence: confidencePhrase)
+            + spokenReason
             + (quickVerdict.map { " \($0)" } ?? "")
         )
         // Read first when the sheet opens — it is why the user is here.
         .accessibilitySortPriority(100)
         .accessibilityAddTraits(.isSummaryElement)
+    }
+
+    /// The number itself (1.13). One likely price in the hero face with the
+    /// range a line below it; or "Not sure" in the hero's place with the
+    /// range under it at a smaller size, so no figure is the headline. The
+    /// range is the same one `ValueRangeView` drew here before.
+    @ViewBuilder
+    private var headlineValue: some View {
+        switch headline {
+        case .likely(let price):
+            LikelyPriceView(price: price, countsUp: true)
+            Text(String(localized: "Usually \(result.formattedRange)",
+                        comment: "Result card, under the likely price: the estimate's range, e.g. \"Usually $40–$60\"."))
+                .font(.snapBodyMedium)
+                .foregroundStyle(Color.snapWarmGray)
+                .multilineTextAlignment(.center)
+                .contentTransition(.numericText())
+        case .notSure:
+            Label {
+                Text("Not sure", comment: "Result card headline in place of a price, when the estimate is too uncertain for one number.")
+            } icon: {
+                Image(systemName: "questionmark.circle")
+                    .snapSymbol(26, weight: .semibold)
+            }
+            .labelStyle(.titleAndIcon)
+            .font(.fraunces(34, weight: .bold, relativeTo: .largeTitle))
+            .foregroundStyle(Color.snapEspresso)
+            .minimumScaleFactor(0.7)
+            .lineLimit(1)
+            Text(verbatim: result.formattedRange)
+                .font(.snapTitle)
+                .foregroundStyle(Color.snapSageText)
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+        case .unavailable:
+            ValueRangeView(low: result.displayValueLow, high: result.displayValueHigh,
+                           countsUp: true)
+        }
+    }
+
+    /// The one thing that would narrow a "Not sure" down. Its own VoiceOver
+    /// stop after the summary, which has already said why.
+    @ViewBuilder
+    private var notSureNextStep: some View {
+        switch nextStep {
+        case .addLabelPhoto:
+            Button {
+                guard !isRereading else { return }
+                onAddLabelPhoto()
+            } label: {
+                Label {
+                    Text("Add a photo of the label", comment: "Result card button under \"Not sure\": opens the camera for the item's tag or label, which re-reads the estimate (Pro).")
+                } icon: {
+                    Image(systemName: "tag")
+                        .snapSymbol(14, weight: .semibold)
+                }
+                .font(.dmSans(15, weight: .semibold))
+                .foregroundStyle(Color.snapTerracottaText)
+            }
+            .buttonStyle(.plain)
+            .disabled(isRereading)
+            .snapHitTarget()
+            .accessibilityHint("Photograph the care tag, size label or sole stamp and we'll re-read the item with both photos.")
+        case .clearerPhoto, .takePhoto:
+            Label {
+                Text(nextStep == .takePhoto
+                     ? String(localized: "A photo of the item would narrow it down.",
+                              comment: "Result card under \"Not sure\", for an item typed in: the next step.")
+                     : String(localized: "Try a clearer photo of the whole item, in good light.",
+                              comment: "Result card under \"Not sure\": the next step, for a user who cannot add a label photo."))
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: "camera.viewfinder")
+                    .snapSymbol(14, weight: .semibold)
+                    .foregroundStyle(Color.snapTerracottaText)
+            }
+            .font(.snapBody)
+            .foregroundStyle(Color.snapEspresso)
+            .accessibilityElement(children: .combine)
+        }
     }
 
     // `@MainActor` explicitly: this mutates view state, runs an animation and
@@ -378,7 +512,8 @@ struct ResultValueCard: View {
         UIAccessibility.post(
             notification: .announcement,
             argument: result.valuationSource.revealAnnouncement(
-                range: result.formattedRange, confidence: confidencePhrase)
+                range: spokenValue, confidence: confidencePhrase)
+                + spokenReason
                 + (quickVerdict.map { " \($0)" } ?? "")
         )
         Analytics.shared.track(.guessRevealed(withGuess: quickGuess != nil))
@@ -533,5 +668,116 @@ struct ResultPhotoStrip: View {
         .snapHitTarget()
         .accessibilityLabel(label)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+// MARK: - The headline (1.13)
+
+/// What the value card leads with: one likely price with the range as a
+/// second line, or — when one number would claim a precision the estimate
+/// does not have — "Not sure" with the range alone.
+///
+/// Every price is one model estimate (`valuation_source` is "model" on every
+/// served answer), so the headline is the model's expected price where the
+/// find carries one (`likely_price_usd`, sent on every tier, read through
+/// `ScanResult.modelLikelyValue`), and the midpoint of the range, rounded,
+/// where it does not. Pure, so the decision is tested rather than eyeballed.
+/// It reads the condition-adjusted range the card shows; the condition
+/// factor scales both ends alike, so it never changes the width test.
+enum ResultHeadline: Equatable {
+    case likely(Double)
+    case notSure
+    /// The range is not money at all (non-finite, negative, or $0–$0): the
+    /// card shows it as it always did, with no headline drawn from it.
+    case unavailable
+
+    /// high ÷ low at or above which no single number is shown.
+    ///
+    /// The backend's confidence score (`backend/scan/confidence.py`) treats
+    /// a ratio of 1.8 or under as tight and 6 or over as useless; 3 sits near
+    /// their geometric middle (√(1.8 × 6) ≈ 3.3), rounded down to lean
+    /// towards saying "not sure". It is the cut the quality research proposed
+    /// (`03-quality-ideas.md` §4C). A range the server opened from a single
+    /// point (×1.5, `promptsafety.py`) stays well under it. `$20–$60` is not
+    /// sure; `$40–$60` and `$20–$59` are.
+    static let wideRangeRatio: Double = 3.0
+
+    static func decide(low: Double, high: Double, modelLikely: Double?,
+                       confidence: String) -> ResultHeadline {
+        guard low.isFinite, high.isFinite else { return .unavailable }
+        let lo = min(low, high), hi = max(low, high)
+        guard lo >= 0, hi > 0 else { return .unavailable }
+        if confidence.lowercased() == "low" || isWide(low: lo, high: hi) {
+            return .notSure
+        }
+        // The same tolerance `ScanResult.baselineLikely` allows: a figure
+        // outside the range is from another estimate.
+        if let modelLikely, modelLikely.isFinite, modelLikely > 0,
+           modelLikely >= lo - 0.005, modelLikely <= hi + 0.005 {
+            return .likely(modelLikely)
+        }
+        return .likely(roundedMidpoint(low: lo, high: hi))
+    }
+
+    /// A range starting at $0 is as wide as a range can be.
+    static func isWide(low: Double, high: Double) -> Bool {
+        guard low > 0 else { return true }
+        return high / low >= wideRangeRatio
+    }
+
+    /// How coarsely a midpoint is rounded: a step that is at most about a
+    /// tenth of the figure, so "$45" for a $40–$52 range rather than "$46",
+    /// which would read as a figure someone had worked out. $1 under $20,
+    /// where $5 would move a $7 midpoint by a third; $5 under $100; $10
+    /// under $1,000; $50 above.
+    static func roundingStep(for value: Double) -> Double {
+        switch value {
+        case ..<20: return 1
+        case ..<100: return 5
+        case ..<1_000: return 10
+        default: return 50
+        }
+    }
+
+    /// The midpoint, rounded to `roundingStep`, and never pushed outside the
+    /// range or to $0 by the rounding: then the midpoint itself, which the
+    /// currency formatter prints to the dollar.
+    static func roundedMidpoint(low: Double, high: Double) -> Double {
+        let mid = (low + high) / 2
+        let step = roundingStep(for: mid)
+        let rounded = (mid / step).rounded() * step
+        return rounded >= low && rounded <= high && rounded > 0 ? rounded : mid
+    }
+}
+
+/// The one next step under "Not sure".
+///
+/// A label photo is the biggest single lever on an estimate (`AddTagCard`),
+/// but it is the Pro tag re-read: offered only where the sheet offers that
+/// re-read (`ResultView.offersTagReread`) and only to a subscriber. A free
+/// user is told how to take a better photo instead, not sent to the paywall
+/// from the sentence that admits the app is unsure; the locked row under
+/// "Improve the estimate" is still there. A typed description has no photo
+/// to improve, so it suggests one.
+enum NotSureNextStep: Equatable {
+    case addLabelPhoto
+    case clearerPhoto
+    case takePhoto
+
+    /// `freeFix`: a free user's first-week fix of this result is open
+    /// (1.13), and the label photo is one of its three, so it is offered as
+    /// it is to a subscriber.
+    static func choose(hasPhoto: Bool, offersTagReread: Bool, isPro: Bool,
+                       freeFix: Bool = false) -> NotSureNextStep {
+        guard hasPhoto else { return .takePhoto }
+        return offersTagReread && (isPro || freeFix) ? .addLabelPhoto : .clearerPhoto
+    }
+
+    /// Why there is no number, in one sentence.
+    static func reason(hasPhoto: Bool) -> String {
+        hasPhoto ? String(localized: "This one's hard to pin down from one photo.",
+                          comment: "Result card, under \"Not sure\": why no single price is shown.")
+                 : String(localized: "This one's hard to pin down from a description.",
+                          comment: "Result card, under \"Not sure\", for an item typed in rather than photographed.")
     }
 }

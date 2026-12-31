@@ -146,8 +146,8 @@ final class ThriftFlipViewModel {
             let appError = AppError.from(error)
 
             // Same 402-is-the-paywall rule as ScanViewModel.startScan: this
-            // path shares the daily cap, so it shares the local-vs-UTC day skew
-            // that lets a spent allowance past the pre-flight gate.
+            // path shares the daily cap, so it shares the client-vs-server day
+            // skew that can let a spent allowance past the pre-flight gate.
             if appError.isPaywall {
                 // And the same reconciliation. The server has said there is
                 // nothing left today; without this the Scan tab and the widget

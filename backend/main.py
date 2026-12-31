@@ -64,6 +64,7 @@ from scan import rack as rack_module
 from security import ratelimit
 from billing import appstorenotify
 from billing import referral
+from billing.freefix import Claim, FreeFixes
 from insights import outcomes
 from insights import social
 from security import tokens
@@ -74,13 +75,13 @@ from core.apierrors import APIError
 from security.auditlog import AuditEvent
 from comps.engine import build_engine as build_comps_engine
 from comps.shadow import ShadowRunner
-from security.auth import (Principal, record_quota_consumed, refund_quota,
-                  require_auth, reserve_quota)
+from security.auth import (Principal, quota_status_headers, record_quota_consumed,
+                  refund_quota, require_auth, reserve_quota)
 from billing.entitlements import EntitlementError, EntitlementService, Reinstatement
 from fastapi import Depends
 from ops import observability
 from ops.observability import RequestContextMiddleware, configure_production_logging
-from billing.quota import FREE_SCANS_PER_DAY, ScanQuota
+from billing.quota import FREE_SCANS_PER_DAY, QuotaUnavailable, ScanQuota
 from security.ratelimit import (
     ASSIST_DAILY_MAX_REQUESTS,
     BARCODE_RATE_MAX_REQUESTS,
@@ -1883,6 +1884,20 @@ cannot be reset by deleting and reinstalling &mdash; we send Apple's DeviceCheck
 token when your device first verifies itself. Apple stores two bits against the
 hardware on our behalf; we store the token to read them. It contains no personal
 information and cannot identify you.</p>
+<p>Your free scans come back at midnight where you are. To count them that way,
+the app sends our server your iPhone's time zone (such as Europe/Bucharest)
+with each free scan and, when the time zone changes, the time of your last
+scan. We keep the time zone for up to 400 days, so your free scans are counted
+on the same days, and let it change once a week at most. The time of your last
+scan is used to carry the day's count across the change and is not kept. The
+day's free-scan count is kept for about two days.</p>
+<p>In your first week, fixing a wrong answer does not use a free scan. To offer
+that, our server keeps a fingerprint of the photo you scanned: 128 bits
+describing its overall pattern of light and dark, from which the photo cannot
+be rebuilt. We keep it with a keyed tag for your device, so that a fix is given
+once, for the same photo, from the same device. These are kept until your first
+week ends. To know when it ends, we keep the time your device was first seen,
+for up to 400 days.</p>
 <p>If you subscribe, the app sends our server Apple's signed record of your
 subscription purchase, and sends it again each time it checks your
 subscription. We verify Apple's signature and keep the record, together with
@@ -1946,7 +1961,8 @@ provide a subscription you buy, including checking it with Apple and limiting
 how many devices use it: to perform our agreement with you (Article 6(1)(b)
 GDPR).</p>
 <p>Rate limits, the DeviceCheck check that stops a free allowance being reset, the
-operational record relayed through Telegram, error reports sent to Sentry, the
+time zone free scans are counted in, the photo fingerprint and first-seen time
+behind a free fix, the operational record relayed through Telegram, error reports sent to Sentry, the
 device tags beside each scan tally, and referral records: our legitimate
 interest in keeping the service secure, working and free of abuse, and in
 rewarding each invite once (Article 6(1)(f)).</p>
@@ -2098,7 +2114,8 @@ what was done before.</p>
 its operational record, its last purchase check, the record of a subscription
 that is no longer active, and any sale prices you shared. We keep what stops a
 free allowance or an invite reward from being claimed twice (the free-scan
-counts, the DeviceCheck token, referral records and refund records), the record
+counts and the time zone they are counted in, the first-seen time, free-fix
+records, the DeviceCheck token, referral records and refund records), the record
 of an active subscription so that Pro keeps working, the device's place on a
 subscription, which lapses after a month without use, the key your device signs
 in with, the 35-day scan tallies, and messages already sent to the operator. If
@@ -2500,6 +2517,7 @@ async def _read_capped(upload: UploadFile, limit: int = MAX_UPLOAD_BYTES) -> byt
           dependencies=[Depends(_refuse_outdated_build)])
 async def scan(
     request: Request,
+    reply: Response,
     file: UploadFile = File(...),
     # Optional close-up of the label (#88). Absent for every client before
     # 1.3.5 and for the free tier, which is why nothing below may require it.
@@ -2515,6 +2533,12 @@ async def scan(
     # (1.11). Sent only with a re-read; cleaned exactly like `/scan/text`'s
     # description, and a 400 on the same terms.
     identity: str | None = Form(default=None, max_length=1000),
+    # A free first-week fix (1.13): the `X-Fix-Ref` the scan being fixed was
+    # answered with. Sent by 1.13 only, and only for a fix it shows as free,
+    # so every other request — all of 1.12.1's — goes exactly as before.
+    fix_of: str | None = Form(default=None, max_length=64),
+    # "If this scan can have a free fix, give me its reference" (1.13).
+    x_fix_offer: str | None = Header(default=None, alias="x-fix-offer"),
     x_device_id: str = Header(default="anonymous", alias="x-device-id"),
     principal: Principal = Depends(require_auth),
 ) -> ScanResponse:
@@ -2544,8 +2568,11 @@ async def scan(
                         outcome="denied", reason=str(exc))
         raise APIError(400, exc.code, str(exc)) from None
 
-    # The tag and flaw photos, when they came with the request. Pro only.
-    tag_bytes, tag_type = await _read_extra_photo(tag, "tag", principal)
+    # The tag and flaw photos, when they came with the request. Pro only —
+    # except a free fix's label, which is read here and dropped again below
+    # unless the fix turns out to be free.
+    tag_bytes, tag_type = await _read_extra_photo(tag, "tag", principal,
+                                                  free_fix=fix_of is not None)
     flaw_bytes, flaw_type = await _read_extra_photo(flaws, "flaw", principal)
 
     # Gate on rate limit only after validation — bad requests don't burn quota
@@ -2566,7 +2593,28 @@ async def scan(
     # close. Asking resumes it, so the check after the model call can see a
     # phone that has gone. `/scan/text` never needs it: its body cap is 64 KB.
     await request.is_disconnected()
-    quota_status = await reserve_quota(principal)
+    # A free first-week fix takes the place of the reservation. One it does
+    # not grant — another subject's scan, another photo, a second fix, the
+    # week over, the store down — is refused for a free user with a 402 and
+    # nothing spent: the app offered it as "without using a scan", so
+    # charging for it, or reading it without the label it was sent for,
+    # would break that. A subscriber goes the way it would without `fix_of`.
+    # Only a build that sends `fix_of` (1.13 on) can reach either branch.
+    free_fix = None
+    if fix_of is not None:
+        free_fix = await _claim_free_fix(fix_of, principal, image_bytes,
+                                         is_fix=corrected is not None or tag_bytes is not None)
+        reply.headers["X-Free-Fix"] = "applied" if free_fix else "refused"
+        if free_fix is None and not principal.is_pro:
+            raise APIError(402, apierrors.PRO_REQUIRED,
+                           "This fix is no longer free. Your scan wasn't used.",
+                           headers={"X-Free-Fix": "refused"})
+    if free_fix is None:
+        quota_status = await reserve_quota(principal)
+        # Only for a build that sent `X-Time-Zone`: which day it was counted on.
+        reply.headers.update(quota_status_headers(principal, quota_status))
+    else:
+        quota_status = None
     auditlog.record(AuditEvent.SCAN_AUTHORISED, principal.subject, tier=principal.tier)
 
     log.info("scan start", extra={"device": device_short, "size_kb": image_kb,
@@ -2580,10 +2628,13 @@ async def scan(
                                            deadline=_client_deadline(request),
                                            tier=principal.tier, identity=corrected)
     except BaseException:
-        # `quota_status` carries the UTC day the reservation was counted
+        # `quota_status` carries the day (and zone) the reservation was counted
         # against. Recomputing the day here refunded the wrong counter for a
         # scan that started just before midnight.
-        await refund_quota(principal, quota_status)
+        if free_fix is not None:
+            await _free_fixes().release(free_fix)
+        else:
+            await refund_quota(principal, quota_status)
         raise
 
     # The iOS client gives up at 35s, or 30s after its upload on the builds
@@ -2591,7 +2642,10 @@ async def scan(
     # reach it, so charging for it is charging for
     # something the user will never see — and they will scan again.
     if await request.is_disconnected():
-        await refund_quota(principal, quota_status)
+        if free_fix is not None:
+            await _free_fixes().release(free_fix)
+        else:
+            await refund_quota(principal, quota_status)
         # The allowance goes back, but the model call still happened and was
         # still paid for. Without this the scan existed in no column at all:
         # not a completion, not a failure — so $/scan divided a real cost by a
@@ -2615,9 +2669,50 @@ async def scan(
     # corrected identity is a re-read whatever the flag says: it is a name
     # someone typed, which `_deliver_scan` keeps out of /trends for the same
     # reason it keeps out a typed scan.
-    return _deliver_scan(response, elapsed, principal, quota_status,
-                         reread=corrected is not None
-                         or _is_reread(reread, tag_sent=tag_bytes is not None))
+    rereading = corrected is not None or _is_reread(reread, tag_sent=tag_bytes is not None)
+    if free_fix is not None:
+        log.info("free fix applied", extra={"device": device_short,
+                                            "tag_photo": tag_bytes is not None})
+        return _deliver_scan(response, elapsed, principal, None, reread=True,
+                             free_fix=True,
+                             remaining=await _free_scans_left(principal))
+    delivered = _deliver_scan(response, elapsed, principal, quota_status, reread=rereading)
+    # A first read of a free subject's photo, on a build that asked: the
+    # reference its one free fix will name. Never for a re-read or a fix,
+    # which are fixes already.
+    if (x_fix_offer == "1" and fix_of is None and not rereading
+            and not principal.is_pro and principal.authenticated):
+        ref = await _free_fixes().offer(principal.subject, image_bytes)
+        if ref:
+            reply.headers["X-Fix-Ref"] = ref
+    return delivered
+
+
+def _free_fixes() -> FreeFixes:
+    return FreeFixes(auth.deps.cache, auth.deps.quota)
+
+
+async def _claim_free_fix(ref: str, principal: Principal, image: bytes, *,
+                          is_fix: bool) -> Claim | None:
+    """The free first-week fix `ref` names, or None for the normal path.
+
+    Pro needs none. A fix is a correction or a label: a bare re-read of the
+    same photo is not one. An unauthenticated subject is a device id anyone
+    can choose, so it never had a first week to measure."""
+    if principal.is_pro or not principal.authenticated or not is_fix:
+        return None
+    return await _free_fixes().claim(ref, principal.subject, image)
+
+
+async def _free_scans_left(principal: Principal) -> int | None:
+    """The allowance left, read without spending any, for a free fix's
+    answer; None when it cannot be read, as on any free answer."""
+    try:
+        status = await auth.deps.quota.status(principal.subject, False,
+                                              principal.time_zone, principal.last_scan)
+    except QuotaUnavailable:
+        return None
+    return status.remaining
 
 
 def _is_reread(flag: str | None, *, tag_sent: bool) -> bool:
@@ -2629,7 +2724,8 @@ def _is_reread(flag: str | None, *, tag_sent: bool) -> bool:
 
 
 async def _read_extra_photo(upload: UploadFile | None, name: str,
-                            principal: Principal) -> tuple[bytes | None, str]:
+                            principal: Principal, *,
+                            free_fix: bool = False) -> tuple[bytes | None, str]:
     """A close-up sent beside the item photo (`tag`, `flaws`), validated
     exactly like it, as `(bytes, sniffed type)`; `(None, "")` when there is
     none or the caller is not Pro.
@@ -2637,8 +2733,11 @@ async def _read_extra_photo(upload: UploadFile | None, name: str,
     A bad one is dropped rather than failing the scan, because the item photo
     alone still produces the answer the user asked for. The bounded read is
     the item photo's too: an oversized close-up is a 400 like an oversized
-    item photo, rather than something the process has to hold first."""
-    if upload is None or not principal.is_pro:
+    item photo, rather than something the process has to hold first.
+
+    `free_fix`: the request names a free first-week fix, whose label is read
+    for a free user too, and dropped by the caller if the fix is refused."""
+    if upload is None or not (principal.is_pro or free_fix):
         return None, ""
     candidate = await _read_capped(upload)
     if not candidate:
@@ -2654,20 +2753,25 @@ async def _read_extra_photo(upload: UploadFile | None, name: str,
 
 
 def _deliver_scan(response: "ScanResponse", elapsed: float, principal: Principal,
-                  quota_status, *, reread: bool, typed: bool = False) -> "ScanResponse":
+                  quota_status, *, reread: bool, typed: bool = False,
+                  free_fix: bool = False, remaining: int | None = None) -> "ScanResponse":
     """The last steps of a scan the client is still waiting for, shared by
     `/scan` and `/scan/text`: trim the Pro detail, charge, tally, and say
     what is left of the allowance.
 
     A typed item is counted but kept out of `/trends`, as a re-read is: it is
     something someone thought of rather than something seen on a rail, and
-    typing would make a chosen brand or name easy to push into the tallies."""
+    typing would make a chosen brand or name easy to push into the tallies.
+
+    A free first-week fix spent no allowance, so none is recorded as
+    consumed; `remaining` is the allowance as it stands, read unspent."""
     # The panel this feeds is Pro-only; until now only the client's blur said
     # so. See `_strip_pro_detail` for what deliberately survives.
     if not principal.is_pro:
         response = _strip_pro_detail(response)
 
-    record_quota_consumed(principal)
+    if not free_fix:
+        record_quota_consumed(principal)
     notify.scan_completed(
         tier=principal.tier, item_name=response.item_name, brand=response.brand,
         category=response.category, low=response.est_value_low_usd,
@@ -2676,6 +2780,9 @@ def _deliver_scan(response: "ScanResponse", elapsed: float, principal: Principal
         reread=reread or typed)
     # Optional and omitted for Pro or when the quota store is unreachable: the
     # client must fall back to its own count rather than be handed a number.
+    if free_fix:
+        response.free_scans_remaining = remaining
+        return response
     response.free_scans_remaining = (
         None if quota_status is None or quota_status.unlimited
         else quota_status.remaining)
@@ -2740,6 +2847,7 @@ def _clean_description(raw: str) -> str:
           dependencies=[Depends(_refuse_outdated_build)])
 async def scan_text(
     request: Request,
+    reply: Response,
     req: TextScanRequest,
     principal: Principal = Depends(require_auth),
 ) -> ScanResponse:
@@ -2758,6 +2866,7 @@ async def scan_text(
     await _refuse_if_paused(principal.subject)
 
     quota_status = await reserve_quota(principal)
+    reply.headers.update(quota_status_headers(principal, quota_status))
     auditlog.record(AuditEvent.SCAN_AUTHORISED, principal.subject, tier=principal.tier)
     # The length only: what someone typed is what they scanned, and see
     # "scan ok" for why that never goes on a line that names the device.

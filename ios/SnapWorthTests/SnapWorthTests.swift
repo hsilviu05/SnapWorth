@@ -1886,9 +1886,10 @@ final class WidgetScansLeftTests: XCTestCase {
     }
 
     func test_aSpentAllowanceSaysWhenTheNextFreeScanIsBack() {
-        // "Back tomorrow" was wrong almost everywhere: the reset is UTC
+        // "Back tomorrow" was wrong almost everywhere while the reset was UTC
         // midnight, this evening in New York and before 03:00 today in
-        // Bucharest. The widget says the time, as the Scan tab does.
+        // Bucharest, and the reset is still not always the local midnight.
+        // The widget says the time, as the Scan tab does.
         let state = haul(remaining: 0).scansLeft(at: .now)
         let reset = Date(timeIntervalSince1970: 1_790_726_400) // 2026-09-30 00:00 UTC, summer time in New York
         let newYork = TimeZone(identifier: "America/New_York")!
@@ -2077,50 +2078,102 @@ final class WidgetFreshnessTests: XCTestCase {
                       streak: Int = 0,
                       streakLastScan: Date? = nil,
                       monthProfit: Double? = nil,
-                      monthFlips: Int = 0) -> WidgetHaulData {
+                      monthFlips: Int = 0,
+                      resetAt: Date? = nil) -> WidgetHaulData {
         WidgetHaulData(totalLow: 0, totalHigh: 0, itemCount: 1,
                        lastItemName: "Levi's 501", lastItemRange: "$40–$70",
                        updatedAt: updatedAt, freeScansRemaining: remaining,
                        isPro: isPro, streak: streak, recentFinds: [],
                        monthProfit: monthProfit, monthFlips: monthFlips,
-                       streakLastScan: streakLastScan, freeScanAllowance: allowance)
+                       streakLastScan: streakLastScan, freeScanAllowance: allowance,
+                       freeScansResetAt: resetAt)
     }
 
-    // ── The allowance resets on the server's UTC day ─────────────────────────
+    private let utcZone = TimeZone(identifier: "UTC")!
+    private let losAngeles = TimeZone(identifier: "America/Los_Angeles")!
+
+    // ── A blob from before 1.13: the server's UTC day ────────────────────────
+    //
+    // Such a blob has no reset written into it. Read on a phone in UTC the
+    // old rule is exactly what it was; elsewhere the widget cannot know
+    // whether the server has moved to the phone's day yet, so it waits for
+    // the later of the two midnights.
 
     func test_aSpentAllowanceStaysSpentWithinItsOwnDay() {
         let state = haul(updatedAt: utc(2026, 9, 12, 1), remaining: 0, allowance: 1)
-            .scansLeft(at: utc(2026, 9, 12, 23))
+            .scansLeft(at: utc(2026, 9, 12, 23), phone: utcZone)
         XCTAssertEqual(state, .remaining(0))
     }
 
     func test_aSpentAllowanceComesBackAfterTheUTCReset() {
-        // A free user in UTC-7 spends their scan at 18:00 UTC Friday. The
-        // server resets at 00:00 UTC Saturday. The widget kept reading "0 —
-        // Back tomorrow, or go Pro" for the whole of Saturday and beyond.
+        // Spent at 18:00 UTC Friday, reset at 00:00 UTC Saturday. The widget
+        // kept reading "0 — Back tomorrow, or go Pro" for the whole of
+        // Saturday and beyond.
         let state = haul(updatedAt: utc(2026, 9, 11, 18), remaining: 0, allowance: 1)
-            .scansLeft(at: utc(2026, 9, 12, 2))
+            .scansLeft(at: utc(2026, 9, 12, 2), phone: utcZone)
         XCTAssertEqual(state, .remaining(1))
         XCTAssertFalse(state.isSpent, "still pointing a user with a scan at the paywall")
         XCTAssertEqual(state.subtitle, "free scan left today")
+    }
+
+    func test_anOldBlobWestOfUTCWaitsForTheLaterMidnight() {
+        // The same scan in Los Angeles (11:00 Friday). On UTC days it is back
+        // at 17:00 Friday; if the server has moved to Los Angeles it counts
+        // it as Friday's and it is back at midnight. 02:00 UTC is 19:00
+        // Friday there: not yet, whichever it is.
+        let blob = haul(updatedAt: utc(2026, 9, 11, 18), remaining: 0, allowance: 1)
+        XCTAssertEqual(blob.scansLeft(at: utc(2026, 9, 12, 2), phone: losAngeles), .remaining(0))
+        // Midnight in Los Angeles, 07:00 UTC Saturday.
+        XCTAssertEqual(blob.freeScansReset(phone: losAngeles), utc(2026, 9, 12, 7))
+        XCTAssertEqual(blob.scansLeft(at: utc(2026, 9, 12, 7), phone: losAngeles), .remaining(1))
     }
 
     func test_anAgedBlobWithNoStoredAllowanceIsUnknownRatherThanZero() {
         // A v2 blob carries the count but not the allowance. Unknown is the
         // honest answer; zero is the one that sends someone to the paywall.
         let state = haul(updatedAt: utc(2026, 9, 11, 18), remaining: 0, allowance: nil)
-            .scansLeft(at: utc(2026, 9, 12, 2))
+            .scansLeft(at: utc(2026, 9, 12, 2), phone: utcZone)
         XCTAssertEqual(state, .unknown)
         XCTAssertFalse(state.isSpent)
     }
 
-    func test_theQuotaDayIsTheServersNotThePhones() {
-        // 23:30 and 00:30 UTC are different allowance days however the phone
-        // is set — this is the UTC-vs-local bug `FreeScanCounter` already
-        // fixed on the app side, arrived at from the widget's direction.
+    func test_anOldBlobsDayIsTheServersUTCDay() {
+        // 23:00 and 00:00 UTC are different allowance days on UTC days.
         let blob = haul(updatedAt: utc(2026, 9, 11, 23), remaining: 0, allowance: 1)
-        XCTAssertTrue(blob.quotaIsCurrent(at: utc(2026, 9, 11, 23)))
-        XCTAssertFalse(blob.quotaIsCurrent(at: utc(2026, 9, 12, 0)))
+        XCTAssertTrue(blob.quotaIsCurrent(at: utc(2026, 9, 11, 23), phone: utcZone))
+        XCTAssertFalse(blob.quotaIsCurrent(at: utc(2026, 9, 12, 0), phone: utcZone))
+    }
+
+    // ── 1.13: the reset the app wrote ────────────────────────────────────────
+
+    func test_theWidgetUsesTheResetTheAppWrote() {
+        // The app knows the server counts Los Angeles days and wrote the
+        // midnight there; the widget does not second-guess it.
+        let reset = utc(2026, 9, 12, 7)
+        let blob = haul(updatedAt: utc(2026, 9, 11, 18), remaining: 0, allowance: 1, resetAt: reset)
+        XCTAssertEqual(blob.freeScansReset(phone: utcZone), reset)
+        XCTAssertEqual(blob.scansLeft(at: reset.addingTimeInterval(-60), phone: utcZone), .remaining(0))
+        XCTAssertEqual(blob.scansLeft(at: reset, phone: utcZone), .remaining(1))
+    }
+
+    func test_theWrittenResetIsScheduled() {
+        let reset = utc(2026, 9, 12, 7)
+        XCTAssertTrue(WidgetHaulData.refreshBoundaries(after: utc(2026, 9, 11, 20),
+                                                        freeScansReset: reset).contains(reset))
+    }
+
+    func test_anOldBlobDecodesWithNoWrittenReset() throws {
+        let blob = haul(updatedAt: utc(2026, 9, 11, 18), remaining: 0, allowance: 1)
+        var json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(blob)) as! [String: Any]
+        json.removeValue(forKey: "freeScansResetAt")
+        let decoded = try JSONDecoder().decode(
+            WidgetHaulData.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(decoded.freeScansResetAt)
+        let withReset = haul(updatedAt: utc(2026, 9, 11, 18), remaining: 0, allowance: 1,
+                             resetAt: utc(2026, 9, 12, 7))
+        XCTAssertEqual(try JSONDecoder().decode(WidgetHaulData.self,
+                                                from: JSONEncoder().encode(withReset)),
+                       withReset)
     }
 
     // ── The streak lapses on a local day ─────────────────────────────────────
@@ -2215,7 +2268,7 @@ final class WidgetFreshnessTests: XCTestCase {
         XCTAssertEqual(dates.count, Set(dates).count)
     }
 
-    func test_theNextServerMidnightIsAlwaysScheduled() {
+    func test_withNoWrittenResetTheNextUTCMidnightIsScheduled() {
         let now = utc(2026, 9, 12, 12)
         let dates = WidgetHaulData.refreshBoundaries(after: now)
         XCTAssertTrue(dates.contains(utc(2026, 9, 13, 0)),

@@ -20,6 +20,14 @@ Here it is authoritative. Three properties matter:
 
 A reservation is released when the work it was claimed for produces nothing:
 charging for a failed scan is both unfair and a support burden.
+
+**Whose midnight.** Until 1.13 every subject's day was the UTC day, which put
+the reset at 7 pm in New York and 2 am in Bucharest. From 1.13 the app names
+its time zone (`X-Time-Zone`, an IANA id) and the day is that zone's calendar
+day; see "Local days" below for how the zone is pinned, why switching to it
+cannot hand out a scan, and the one rule that does not move: a request without
+the header, from a subject that has never sent one, is counted exactly as
+before, on the same keys. That is every request from 1.12.1 and earlier.
 """
 
 from __future__ import annotations
@@ -28,7 +36,10 @@ import asyncio
 import logging
 import time
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from datetime import time as clock_time
+from functools import lru_cache
+from zoneinfo import ZoneInfo, available_timezones
 
 from core.cache import CacheUnavailable
 from security.devicecheck import DeviceCheckError
@@ -81,16 +92,139 @@ _WELCOME_TTL = 60 * 60 * 24 * 400
 _SEEN_TTL = _WELCOME_TTL
 
 # Written into the welcome key when the welcome was *refused* (a reinstall
-# DeviceCheck recognised). Any value that is not a UTC day string works —
+# DeviceCheck recognised). Any value that is not a day string works —
 # `_limit_for` compares against today's day — but a named constant says so.
 _DENIED = "denied"
 
+# 2026-01-01T00:00:00Z. A `quota:seen` value below it is the old "1" marker.
+_FIRST_SEEN_FLOOR = 1_767_225_600
+
+# ── Local days ────────────────────────────────────────────────────────────────
+#
+# A subject that sends `X-Time-Zone` is counted on that zone's calendar days,
+# under its own keys (`quota:{subject}:{day}@{zone}`), so a legacy UTC key is
+# never reinterpreted. The zone is *pinned* per subject: `quota:tz:{subject}`
+# holds the zone the subject is counted in, and once pinned it is used even for
+# a request that leaves the header out — otherwise leaving it out on alternate
+# requests would count one day on two sets of keys, two scans a day.
+#
+# Moving the pin is what could be abused, so a move is accepted at most once
+# per `_ZONE_MOVE_WINDOW` (`quota:tzmove:{subject}`, written with `add`, which
+# also makes the move atomic: of two racing requests only one moves). The first
+# pin, from UTC counting, is a move like any other. Within the window a
+# different zone is ignored and the pinned one is used — and named back to the
+# app in `X-Quota-Time-Zone`, so what it shows is the zone actually counted.
+#
+# A move carries the old count with it (`_carry`). The app says when it last
+# scanned (`X-Last-Scan`), and the new zone's current day starts with the old
+# count if that scan fell in it: the subject is counted as if it had always
+# been on the new zone's days, which never allows two uses in one of them
+# (`test_with_the_last_scan_no_new_day_gets_two_uses`). Without that header —
+# or with one that is a clock ahead — every new-zone day that overlaps a used
+# old-zone day is held, so a block ends no earlier than the old zone's would
+# (`test_no_move_ends_a_block_early`), at the price of a lost day east of UTC.
+#
+# What can still grant one, which is what the seven-day rule bounds:
+#   * an `X-Last-Scan` that lies, which skips the hold on the day in force;
+#   * an old key that expired before the move needed it. In practice a legacy
+#     UTC key (30-hour TTL), in a zone east of UTC, on a move at least six
+#     hours after the UTC midnight that ended the old day: the new day then
+#     starts unheld when it should have waited for its next midnight;
+#   * a request racing the move itself (it read the pin before the move wrote
+#     it and reserved on the old key after the carry read it);
+#   * the pin lapsing after `_ZONE_TTL` unrefreshed, which makes the next move
+#     carry from UTC keys the subject no longer uses.
+# Each is at most one scan, and only on a move: at most one per seven days.
+_ZONE_TTL = _SEEN_TTL
+_ZONE_MOVE_WINDOW = 60 * 60 * 24 * 7
+
+# A local day is 23 to 25 hours, and a move's carry reads old-zone days that
+# began up to two days earlier. The legacy keys keep `_COUNTER_TTL` unchanged.
+_ZONED_COUNTER_TTL = 60 * 60 * 50
+
+# What `X-Quota-Time-Zone` says for a subject counted on UTC days.
+UTC_ZONE_NAME = "UTC"
+
+
+def _now() -> datetime:
+    """The current instant, in UTC. One seam for the tests."""
+    return datetime.now(timezone.utc)
+
+
+@lru_cache(maxsize=1)
+def _known_zones() -> frozenset[str]:
+    """The IANA ids this process can resolve, read once.
+
+    A whitelist rather than `ZoneInfo(raw)` on whatever the header said: the
+    header is not covered by the attestation, and `ZoneInfo` would go to the
+    filesystem for each new name it is handed. Empty when the image has no
+    tz database, which makes every zone unknown and every subject UTC — the
+    behaviour before 1.13, not an outage.
+    """
+    return frozenset(available_timezones())
+
+
+def parse_time_zone(raw: str | None) -> str | None:
+    """`X-Time-Zone` as a zone this process knows, or None.
+
+    None for absent, empty, overlong or unknown: each is treated as a request
+    that sent no zone, never as an error. A scan must not fail over a header
+    the user cannot see.
+    """
+    if not raw:
+        return None
+    name = raw.strip()
+    if not name or len(name) > 64:
+        return None
+    return name if name in _known_zones() else None
+
+
+def parse_last_use(raw: str | None) -> datetime | None:
+    """`X-Last-Scan` (Unix seconds) as an instant, or None for absent or
+    unreadable. Only `_carry` reads it, and only to hold less."""
+    if not raw:
+        return None
+    try:
+        seconds = int(raw.strip())
+    except ValueError:
+        return None
+    if seconds <= 0 or seconds > 2**34:
+        return None
+    return datetime.fromtimestamp(seconds, timezone.utc)
+
+
+@lru_cache(maxsize=512)
+def _zone(name: str) -> ZoneInfo:
+    return ZoneInfo(name)
+
+
+def _local_today(zone: str, now: datetime | None = None) -> date:
+    return (now or _now()).astimezone(_zone(zone)).date()
+
+
+def _local_midnight(day: date, zone: str) -> datetime:
+    """The first instant of `day` in `zone`.
+
+    Where DST skips midnight itself the wall time 00:00 does not exist, and
+    `zoneinfo` reads it with the offset from before the jump — which is the
+    instant the day actually starts. The app's `Calendar.startOfDay` agrees.
+    """
+    return datetime.combine(day, clock_time(0), tzinfo=_zone(zone))
+
+
+def _seconds_until_local_midnight(zone: str) -> int:
+    now = _now()
+    tomorrow = _local_midnight(_local_today(zone, now) + timedelta(days=1), zone)
+    return max(60, int(tomorrow.timestamp() - now.timestamp()))
+
 
 class QuotaExceeded(Exception):
-    def __init__(self, message: str, resets_at: int) -> None:
+    def __init__(self, message: str, resets_at: int, zone: str | None = None) -> None:
         super().__init__(message)
         self.message = message
         self.resets_at = resets_at
+        # The zone the refusal was counted in; None for UTC days.
+        self.zone = zone
 
 
 class QuotaUnavailable(Exception):
@@ -102,11 +236,18 @@ class QuotaStatus:
     used: int
     limit: int
     unlimited: bool
-    # The UTC day this status was counted against. A refund has to decrement
-    # the day the reservation was *taken from*, not whichever day the failure
-    # happened to land in — see `refund`. Empty for a status that is not a
-    # reservation, which then means "today".
+    # The day this status was counted against: a UTC day, or a day in `zone`.
+    # A refund has to decrement the day the reservation was *taken from*, not
+    # whichever day the failure happened to land in — see `refund`. Empty for
+    # a status that is not a reservation, which then means "today".
     day: str = ""
+    # The zone the subject is counted in, or empty for UTC days on the legacy
+    # keys. Carried for the same reason as `day`: a refund goes back to the
+    # key the reservation came from.
+    zone: str = ""
+    # When this day's allowance comes back, as Unix seconds. 0 when unknown
+    # (Pro, which has no day).
+    resets_at: int = 0
 
     @property
     def remaining(self) -> int:
@@ -168,7 +309,7 @@ class WelcomeSetting:
 
 
 def _utc_day() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return _now().strftime("%Y-%m-%d")
 
 
 def _utc_month() -> str:
@@ -196,9 +337,26 @@ def _exhausted_message(limit: int) -> str:
 
 
 def _seconds_until_utc_midnight() -> int:
-    now = datetime.now(timezone.utc)
+    now = _now()
     tomorrow = now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp() + 86400
     return max(60, int(tomorrow - now.timestamp()))
+
+
+def _today(zone: str | None) -> str:
+    """The subject's current day: the UTC day for None, exactly as before."""
+    return _utc_day() if not zone else _local_today(zone).isoformat()
+
+
+def _resets_at(zone: str | None) -> int:
+    """Unix seconds of the next midnight the subject's allowance comes back
+    at. For None this is the expression every refusal sent before 1.13."""
+    if not zone:
+        return int(time.time()) + _seconds_until_utc_midnight()
+    return int(_now().timestamp()) + _seconds_until_local_midnight(zone)
+
+
+def _counter_ttl(zone: str | None) -> int:
+    return _ZONED_COUNTER_TTL if zone else _COUNTER_TTL
 
 
 class ScanQuota:
@@ -261,21 +419,196 @@ class ScanQuota:
         return (await self.describe_welcome()).scans
 
     @staticmethod
-    def _counter_key(subject: str, day: str | None = None) -> str:
+    def _counter_key(subject: str, day: str | None = None,
+                     zone: str | None = None) -> str:
+        """The counter for one day. `zone` None is a UTC day on the key every
+        build before 1.13 was counted on, unchanged; a zone gets its own keys,
+        so a legacy key is never read as a local day or the other way round."""
+        if zone:
+            return f"quota:{subject}:{day or _today(zone)}@{zone}"
         return f"quota:{subject}:{day or _utc_day()}"
 
     @staticmethod
     def _seen_key(subject: str) -> str:
         return f"quota:seen:{subject}"
 
+    async def first_seen(self, subject: str) -> datetime | None:
+        """When this subject was first seen, or None when that is not known.
+
+        Known only for subjects first seen from 1.13's backend on: earlier
+        ones carry "1", which is no time. Raises `QuotaUnavailable` when the
+        store cannot be read, so a caller granting something on it fails
+        closed."""
+        try:
+            raw = await self._cache.get(self._seen_key(subject), required=True)
+        except CacheUnavailable as exc:
+            raise QuotaUnavailable(str(exc)) from exc
+        try:
+            seconds = int(raw or "")
+        except ValueError:
+            return None
+        # Anything before this backend existed is a marker, not a time.
+        if seconds < _FIRST_SEEN_FLOOR:
+            return None
+        return datetime.fromtimestamp(seconds, timezone.utc)
+
     @staticmethod
     def _welcome_key(subject: str) -> str:
         return f"quota:welcome:{subject}"
 
-    async def _limit_for(self, subject: str) -> int:
+    @staticmethod
+    def _zone_key(subject: str) -> str:
+        return f"quota:tz:{subject}"
+
+    @staticmethod
+    def _move_key(subject: str) -> str:
+        return f"quota:tzmove:{subject}"
+
+    async def _resolve_zone(self, subject: str, requested: str | None,
+                            last_use: str | None = None) -> str | None:
+        """The zone this subject's request is counted in, or None for UTC days.
+
+        `requested` is `X-Time-Zone` as sent, `last_use` `X-Last-Scan`; the
+        second is read only on a move (see `_carry`). With no pin and no valid zone
+        this is None after one read, and the request goes on exactly as it
+        did before 1.13 — the path every 1.12.1 request takes. Otherwise see
+        "Local days" at the top of the module.
+        """
+        wanted = parse_time_zone(requested)
+        try:
+            pinned = parse_time_zone(
+                await self._cache.get(self._zone_key(subject), required=True))
+            if wanted is None or wanted == pinned:
+                return pinned
+            moved = await self._cache.add(
+                self._move_key(subject), str(int(_now().timestamp())),
+                _ZONE_MOVE_WINDOW, required=True)
+            if not moved:
+                # Moved within the last seven days: stay where the count is.
+                # Read again rather than trusting `pinned`: the move that
+                # holds the marker may be the one racing this request, and its
+                # pin is the one to count on.
+                return parse_time_zone(
+                    await self._cache.get(self._zone_key(subject), required=True))
+            # The pin before the carry, so a racing request that loses the
+            # marker and re-reads finds the new zone and its `INCR` adds to
+            # the carried count rather than landing on an old key unread.
+            await self._cache.set(self._zone_key(subject), wanted, _ZONE_TTL,
+                                  required=True)
+        except CacheUnavailable as exc:
+            raise QuotaUnavailable(str(exc)) from exc
+        await self._carry(subject, pinned, wanted, parse_last_use(last_use))
+        log.info("quota zone moved", extra={"from": pinned or UTC_ZONE_NAME, "to": wanted})
+        return wanted
+
+    async def _carry(self, subject: str, old: str | None, new: str,
+                     last_use: datetime | None = None) -> None:
+        """Hold every new-zone day that overlaps an old-zone day already used.
+
+        The old days that can hold anything are the ones that intersect
+        [the new day's midnight, now]; later ones have no uses yet. A use on
+        old day D blocked until D ended, so each new-zone day that overlaps D
+        — today's, and the next one or two when the move is westward, where
+        D runs on past the new midnight — starts with D's count. The block
+        then lasts until the first new-zone midnight at or after D's end,
+        never less. Carrying into today's day alone was not enough: moving
+        from UTC to New York at 00:18 UTC held New York's evening but left
+        its next day, which still overlaps the same UTC day, open at 05:00.
+
+        Without `last_use` that is all the server can do, and it is harsh
+        east of UTC: a Bucharest afternoon scan sits in a UTC day that runs
+        to 02:00 the next morning, so it holds the whole of the next Bucharest
+        day — a lost day for every active Romanian free user on the day they
+        update. With it, a new-zone day is held only if the last use fell in
+        or after that day began: the subject is counted as though it had
+        always been on the new zone's days, which never allows two uses in
+        one of them. The day before, already over, is nothing to hold, and a
+        westward move holds nothing beyond today.
+
+        `last_use` is the app's own word (`X-Last-Scan`) and could be a lie
+        told to skip a hold. That gains at most the one block in force, only
+        on a move, so at most one scan per `_ZONE_MOVE_WINDOW` — the same
+        bound as the rest of this. An `INCR` by the sum rather than a `SET`,
+        so a reservation landing on a new key meanwhile is added to, not
+        overwritten.
+        """
+        now = _now()
+        today = _local_today(new, now)
+        since = _local_midnight(today, new)
+        old_tz = _zone(old) if old else timezone.utc
+        first = since.astimezone(old_tz).date()
+        last = now.astimezone(old_tz).date()
+        old_days = [first + timedelta(days=n) for n in range((last - first).days + 1)]
+        try:
+            counts = await self._cache.get_many(
+                [self._counter_key(subject, d.isoformat(), old) for d in old_days],
+                required=True)
+            used = [(d, max(0, int(raw or 0))) for d, raw in zip(old_days, counts)]
+            used = [(d, c) for d, c in used if c]
+            if not used:
+                return
+
+            def old_span(d: date) -> tuple[datetime, datetime]:
+                begin = datetime.combine(d, clock_time(0), tzinfo=old_tz)
+                finish = datetime.combine(d + timedelta(days=1), clock_time(0),
+                                          tzinfo=old_tz)
+                return begin, finish
+
+            held_until = max(old_span(d)[1] for d, _ in used)
+            if last_use is not None and last_use > now:
+                last_use = None                     # a clock ahead: no help
+            day = today
+            while _local_midnight(day, new) < held_until:
+                begin = _local_midnight(day, new)
+                finish = _local_midnight(day + timedelta(days=1), new)
+                if last_use is not None and last_use < begin:
+                    # Every use was before this day began.
+                    day += timedelta(days=1)
+                    continue
+                carried = sum(c for d, c in used
+                              if old_span(d)[0] < finish and old_span(d)[1] > begin)
+                if carried:
+                    # Long enough to outlive the day it holds, which for a
+                    # day after tomorrow is more than the usual TTL from now.
+                    ttl = max(_ZONED_COUNTER_TTL,
+                              int(finish.timestamp() - now.timestamp()) + 6 * 3600)
+                    await self._cache.incr(
+                        self._counter_key(subject, day.isoformat(), new),
+                        ttl, amount=carried, required=True)
+                day += timedelta(days=1)
+        except CacheUnavailable as exc:
+            raise QuotaUnavailable(str(exc)) from exc
+
+    async def _zoned_resets_at(self, subject: str, zone: str | None) -> int:
+        """When the allowance next comes back: for UTC days, the next UTC
+        midnight exactly as before; in a zone, the first local midnight whose
+        day is not already held by a move's carry (see `_carry`) — otherwise
+        a westward move would tell the app a time at which the next day is
+        still spent."""
+        if not zone:
+            return _resets_at(None)
+        today = _local_today(zone)
+        upcoming = [today + timedelta(days=n) for n in (1, 2, 3)]
+        try:
+            counts = await self._cache.get_many(
+                [self._counter_key(subject, d.isoformat(), zone) for d in upcoming],
+                required=True)
+        except CacheUnavailable:
+            # Best-effort: `reserve` calls this after its `INCR` has already
+            # landed, and raising there would 503 a scan whose use is taken
+            # and never refunded. The plain next local midnight is the answer
+            # whenever no carry holds a later day, which is nearly always.
+            return _resets_at(zone)
+        for d, raw in zip(upcoming, counts):
+            if int(raw or 0) < self._limit:
+                return int(_local_midnight(d, zone).timestamp())
+        return int(_local_midnight(upcoming[-1] + timedelta(days=1), zone).timestamp())
+
+    async def _limit_for(self, subject: str, zone: str | None = None) -> int:
         """Today's limit for a free subject: the welcome allowance on the day
         it was granted, the daily limit otherwise. Costs nothing while the
-        welcome is off."""
+        welcome is off. "Today" is the subject's day, in its zone when it
+        has one."""
         first_day = await self._first_day_limit()
         if not first_day:
             return self._limit
@@ -283,29 +616,39 @@ class ScanQuota:
             granted = await self._cache.get(self._welcome_key(subject), required=True)
         except CacheUnavailable as exc:
             raise QuotaUnavailable(str(exc)) from exc
-        return first_day if granted == _utc_day() else self._limit
+        return first_day if granted == _today(zone) else self._limit
 
-    async def status(self, subject: str, is_pro: bool) -> QuotaStatus:
+    async def status(self, subject: str, is_pro: bool,
+                     requested_zone: str | None = None,
+                     last_use: str | None = None) -> QuotaStatus:
         if is_pro:
             return QuotaStatus(used=0, limit=self._limit, unlimited=True)
-        limit = await self._limit_for(subject)
+        zone = await self._resolve_zone(subject, requested_zone, last_use)
+        limit = await self._limit_for(subject, zone)
         try:
-            raw = await self._cache.get(self._counter_key(subject), required=True)
+            raw = await self._cache.get(self._counter_key(subject, zone=zone), required=True)
         except CacheUnavailable as exc:
             raise QuotaUnavailable(str(exc)) from exc
-        return QuotaStatus(used=int(raw or 0), limit=limit, unlimited=False)
+        return QuotaStatus(used=int(raw or 0), limit=limit, unlimited=False,
+                           zone=zone or "",
+                           resets_at=await self._zoned_resets_at(subject, zone))
 
-    async def check(self, subject: str, is_pro: bool) -> QuotaStatus:
+    async def check(self, subject: str, is_pro: bool,
+                    requested_zone: str | None = None,
+                    last_use: str | None = None) -> QuotaStatus:
         """Raise if the subject has no allowance left. Does not consume."""
-        status = await self.status(subject, is_pro)
+        status = await self.status(subject, is_pro, requested_zone, last_use)
         if not status.unlimited and status.used >= status.limit:
             raise QuotaExceeded(
                 _exhausted_message(status.limit),
-                resets_at=int(time.time()) + _seconds_until_utc_midnight(),
+                resets_at=status.resets_at,
+                zone=status.zone or None,
             )
         return status
 
-    async def reserve(self, subject: str, is_pro: bool) -> QuotaStatus:
+    async def reserve(self, subject: str, is_pro: bool,
+                      requested_zone: str | None = None,
+                      last_use: str | None = None) -> QuotaStatus:
         """Claim one use atomically, *before* the work runs.
 
         The `INCR`'s return value is the check: if it lands above the limit
@@ -317,13 +660,14 @@ class ScanQuota:
         """
         if is_pro:
             return QuotaStatus(used=0, limit=self._limit, unlimited=True)
-        limit = await self._limit_for(subject)
+        zone = await self._resolve_zone(subject, requested_zone, last_use)
+        limit = await self._limit_for(subject, zone)
         # Read once and carried, so the refund cannot land on a different key
         # than the increment did.
-        day = _utc_day()
+        day = _today(zone)
         try:
             used = await self._cache.incr(
-                self._counter_key(subject, day), _COUNTER_TTL, required=True)
+                self._counter_key(subject, day, zone), _counter_ttl(zone), required=True)
         except CacheUnavailable as exc:
             raise QuotaUnavailable(str(exc)) from exc
 
@@ -331,26 +675,33 @@ class ScanQuota:
             # Refused, so it must not leave the counter raised against the
             # next request — otherwise a burst would push the count
             # arbitrarily far past the limit and delay the reset.
-            await self._release(subject, day)
+            await self._release(subject, day, zone)
             raise QuotaExceeded(
                 _exhausted_message(limit),
-                resets_at=int(time.time()) + _seconds_until_utc_midnight(),
+                resets_at=await self._zoned_resets_at(subject, zone),
+                zone=zone,
             )
-        return QuotaStatus(used=used, limit=limit, unlimited=False, day=day)
+        return QuotaStatus(used=used, limit=limit, unlimited=False, day=day,
+                           zone=zone or "",
+                           resets_at=await self._zoned_resets_at(subject, zone))
 
     async def refund(self, subject: str, is_pro: bool,
-                     day: str | None = None) -> None:
+                     day: str | None = None, zone: str | None = None) -> None:
         """Return a reservation whose work produced no result.
 
-        `day` is the UTC day the reservation was counted against — carried on
-        the `QuotaStatus` that `reserve` returned. Without it the key was
+        `day` and `zone` are the day the reservation was counted against and
+        the zone it was counted in — carried on the `QuotaStatus` that
+        `reserve` returned. Without the day the key was
         recomputed from "now", so a scan reserved at 23:59:59 and refunded a
         second later decremented the *new* day's counter. The day it was
         actually taken from kept the use, so the user was charged for a scan
         that produced nothing; and if another scan had already reserved on the
         new day, its live reservation was handed back instead — two scans out
         of one allowance. A scan takes seconds and the boundary is one second
-        wide per day, so this was rare and permanent rather than loud.
+        wide per day, so this was rare and permanent rather than loud. The
+        zone is carried for the same reason: the pin can move between the
+        reservation and the refund, and the refund goes to the key the
+        reservation came from, not to the zone in force now.
 
         Best-effort: a failed refund costs the user one scan, which is the
         same outcome the pre-reservation code had on every failure, so it is
@@ -358,13 +709,15 @@ class ScanQuota:
         """
         if is_pro:
             return
-        await self._release(subject, day)
+        await self._release(subject, day, zone or None)
 
-    async def _release(self, subject: str, day: str | None = None) -> None:
-        key = self._counter_key(subject, day)
+    async def _release(self, subject: str, day: str | None = None,
+                       zone: str | None = None) -> None:
+        key = self._counter_key(subject, day, zone)
+        ttl = _counter_ttl(zone)
         try:
             used = await self._cache.incr(
-                key, _COUNTER_TTL, amount=-1, required=True)
+                key, ttl, amount=-1, required=True)
         except CacheUnavailable as exc:
             log.error("quota refund failed — user charged for nothing: %s", exc)
             return
@@ -375,21 +728,27 @@ class ScanQuota:
             # reservation was taken from, and that day's counter still holds
             # it. Written back to the same key, not to a freshly computed one.
             try:
-                await self._cache.set(key, "0", _COUNTER_TTL, required=True)
+                await self._cache.set(key, "0", ttl, required=True)
             except CacheUnavailable:
                 pass
 
-    async def consume(self, subject: str, is_pro: bool) -> QuotaStatus:
+    async def consume(self, subject: str, is_pro: bool,
+                      requested_zone: str | None = None,
+                      last_use: str | None = None) -> QuotaStatus:
         """Atomically record one use. Call only after the work succeeded."""
         if is_pro:
             return QuotaStatus(used=0, limit=self._limit, unlimited=True)
-        limit = await self._limit_for(subject)
+        zone = await self._resolve_zone(subject, requested_zone, last_use)
+        limit = await self._limit_for(subject, zone)
+        day = _today(zone)
         try:
             used = await self._cache.incr(
-                self._counter_key(subject), _COUNTER_TTL, required=True)
+                self._counter_key(subject, day, zone), _counter_ttl(zone), required=True)
         except CacheUnavailable as exc:
             raise QuotaUnavailable(str(exc)) from exc
-        return QuotaStatus(used=used, limit=limit, unlimited=False)
+        return QuotaStatus(used=used, limit=limit, unlimited=False, day=day,
+                           zone=zone or "",
+                           resets_at=await self._zoned_resets_at(subject, zone))
 
     async def note_exhausted(self, device_token: str | None) -> None:
         """Mark the *physical device* as having spent its allowance.
@@ -415,8 +774,14 @@ class ScanQuota:
         except Exception as exc:
             log.warning("devicecheck update failed: %s", exc)
 
-    async def starting_balance(self, subject: str, device_token: str | None) -> int:
+    async def starting_balance(self, subject: str, device_token: str | None,
+                               requested_zone: str | None = None,
+                               last_use: str | None = None) -> int:
         """Free scans a *newly seen* subject should start with.
+
+        `requested_zone` is the mint's `X-Time-Zone`. It is resolved first, so
+        that a new subject's welcome is the welcome for its own day and a
+        withheld allowance is written to the key its scans will be counted on.
 
         A fresh App Attest key id normally means a new install. If DeviceCheck
         says this hardware burned its allowance *this month*, the reinstall
@@ -456,6 +821,7 @@ class ScanQuota:
         Missing tokens, and tokens Apple refuses, get the daily limit and no
         welcome. Only Apple being unreachable gets the benefit of the doubt.
         """
+        zone = await self._resolve_zone(subject, requested_zone, last_use)
         try:
             # `_SEEN_TTL`, not `_COUNTER_TTL`. "Have I ever seen this subject"
             # is not a 30-hour question, and `cache.add` never refreshes an
@@ -470,16 +836,23 @@ class ScanQuota:
             # A reinstall is unaffected either way: App Attest mints a new key
             # id, so a reinstall is a *different* subject with its own seen
             # marker. The short TTL only ever made the same subject look new.
+            #
+            # The value is the first-seen time, Unix seconds (1.13), which the
+            # free first-week fixes are measured from (`billing.freefix`).
+            # Written only here, by `add`, so it is the *first* time and never
+            # refreshed. A subject seen before 1.13 holds "1", which
+            # `first_seen` reads as no time at all.
             first_time = await self._cache.add(
-                self._seen_key(subject), "1", _SEEN_TTL, required=True)
+                self._seen_key(subject), str(int(_now().timestamp())), _SEEN_TTL,
+                required=True)
         except CacheUnavailable as exc:
             raise QuotaUnavailable(str(exc)) from exc
 
         if not first_time:
-            return await self._limit_for(subject)   # already known, normal path
+            return await self._limit_for(subject, zone)   # already known, normal path
 
         if self._device_check is None or not self._device_check.is_configured:
-            return await self._welcome(subject)
+            return await self._welcome(subject, zone=zone)
         if not device_token:
             # With DeviceCheck configured, a missing token is not "a device we
             # know nothing about" but a check that did not happen. The token is
@@ -500,7 +873,7 @@ class ScanQuota:
                 log.warning("devicecheck query failed, granting default: %s", exc)
                 # No `device_token`: the bits are unknown, and marking the
                 # welcome would overwrite a bit0 this query could not see.
-                return await self._welcome(subject)
+                return await self._welcome(subject, zone=zone)
             # Apple answered and refused: a malformed or forged token (400),
             # or credentials it will not accept (401). That is not an outage,
             # and treating it as one handed the welcome to anyone who sent
@@ -532,7 +905,7 @@ class ScanQuota:
                         device_token, bit0=False, bit1=False)
                 except Exception as exc:
                     log.warning("devicecheck reset failed: %s", exc)
-                return await self._welcome(subject, device_token)
+                return await self._welcome(subject, device_token, zone)
 
             if not bits.get("bit0"):
                 # The welcome was taken on this hardware this month, and its
@@ -545,7 +918,8 @@ class ScanQuota:
             log.info("reinstall detected via devicecheck — no fresh free scans")
             try:
                 await self._cache.set(
-                    self._counter_key(subject), str(self._limit), _COUNTER_TTL, required=True)
+                    self._counter_key(subject, zone=zone), str(self._limit),
+                    _counter_ttl(zone), required=True)
             except CacheUnavailable:
                 pass
             # Burn the welcome marker too. Without this the counter expires
@@ -559,9 +933,10 @@ class ScanQuota:
             except CacheUnavailable:
                 pass
             return 0
-        return await self._welcome(subject, device_token)
+        return await self._welcome(subject, device_token, zone)
 
-    async def _welcome(self, subject: str, device_token: str | None = None) -> int:
+    async def _welcome(self, subject: str, device_token: str | None = None,
+                       zone: str | None = None) -> int:
         """Grant the first-day allowance to a genuinely new subject, once.
 
         The welcome marker outlives every counter, so the allowance is handed
@@ -572,6 +947,9 @@ class ScanQuota:
         `device_token` is passed only when DeviceCheck has just said this
         hardware carries no mark this month. A grant then sets bit1, so the
         next install on it this month is not welcomed again.
+
+        The marker records the subject's day — the UTC day, or the day in
+        `zone` — because `_limit_for` compares it with that same day.
         """
         first_day = await self._first_day_limit()
         if not first_day:
@@ -580,7 +958,7 @@ class ScanQuota:
             # off carried nothing — and the moment the lever was armed, the
             # next recurrence of `first_time` reached the grant below, `add`
             # succeeded for an *existing* subject, and `_limit_for` handed them
-            # the first-day allowance for the rest of that UTC day. An existing
+            # the first-day allowance for the rest of that day. An existing
             # user who had already spent today's scan got extra paid Gemini
             # scans, once for every subject in the install base.
             #
@@ -597,7 +975,7 @@ class ScanQuota:
             return await self._refuse_welcome(subject)
         try:
             granted = await self._cache.add(
-                self._welcome_key(subject), _utc_day(), _WELCOME_TTL, required=True)
+                self._welcome_key(subject), _today(zone), _WELCOME_TTL, required=True)
         except CacheUnavailable as exc:
             raise QuotaUnavailable(str(exc)) from exc
         if granted:
@@ -605,7 +983,7 @@ class ScanQuota:
             if device_token:
                 self._mark_welcomed(device_token)
             return first_day
-        return await self._limit_for(subject)
+        return await self._limit_for(subject, zone)
 
     def _mark_welcomed(self, device_token: str) -> None:
         """Set bit1 on this hardware, in the background.
