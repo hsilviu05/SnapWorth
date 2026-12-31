@@ -42157,6 +42157,108 @@
         }
       }
     },
+    "Each result leads with its likeliest price and the usual range. When one photo can't settle it, it says so." : {
+      "comment" : "What's New in 1.13.0: detail of the \"One price first\" row. A result shows one likely price with the usual range under it, or says it is not sure when one photo is not enough.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každý výsledek začíná nejpravděpodobnější cenou a obvyklým rozpětím. Když jedna fotka nestačí, řekne ti to."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvert resultat starter med den mest sandsynlige pris og det typiske spænd. Når ét foto ikke er nok, får du det at vide."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Ergebnis zeigt zuerst den wahrscheinlichsten Preis und die übliche Spanne. Reicht ein Foto nicht aus, sagt es dir das."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each result leads with its likeliest price and the usual range. When one photo can't settle it, it says so."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada resultado empieza con su precio más probable y el rango habitual. Si una foto no basta para decidirlo, te lo dice."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque résultat commence par son prix le plus probable et la fourchette habituelle. Quand une seule photo ne suffit pas, il te le dit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni risultato parte dal prezzo più probabile e dalla fascia abituale. Quando una sola foto non basta, te lo dice."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果ごとに、いちばん可能性の高い価格と通常の価格帯を最初に表示。写真1枚で決めきれないときは、そう伝えます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk resultaat begint met de meest waarschijnlijke prijs en de gebruikelijke marge. Is één foto niet genoeg, dan zegt het dat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każdy wynik zaczyna się od najbardziej prawdopodobnej ceny i zwykłego zakresu. Gdy jedno zdjęcie nie wystarcza, mówi o tym."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada resultado começa pelo preço mais provável e pela faixa habitual. Quando uma só foto não basta, ele avisa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada resultado começa pelo preço mais provável e pelo intervalo habitual. Quando uma só fotografia não chega, diz-te."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiecare rezultat începe cu prețul cel mai probabil și intervalul obișnuit. Când o singură fotografie nu e de ajuns, îți spune."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každý výsledok začína najpravdepodobnejšou cenou a obvyklým rozpätím. Keď jedna fotka nestačí, povie ti to."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje resultat börjar med det mest sannolika priset och det vanliga spannet. När ett foto inte räcker får du veta det."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个结果先显示最可能的价格和通常的价格区间。一张照片无法确定时，会直接告诉你。"
+          }
+        }
+      }
+    },
     "Easter egg" : {
       "comment" : "Rare-find easter egg (RareFind.swift). The joke is hype and rarity only — keep it that way in translation. The label at the top of the card, so nobody mistakes it for a valuation. Shown in capitals.",
       "extractionState" : "manual",
@@ -48858,6 +48960,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "免费扫描"
+          }
+        }
+      }
+    },
+    "Free scans at midnight" : {
+      "comment" : "What's New in 1.13.0: title of the row about the free scan coming back at the user's own local midnight.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skeny zdarma o půlnoci"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis scanninger ved midnat"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis-Scans ab Mitternacht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free scans at midnight"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escaneos gratis a medianoche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scans gratuits à minuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scansioni gratis a mezzanotte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料スキャンは深夜0時に"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis scans om middernacht"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darmowe skany o północy"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escaneamentos grátis à meia-noite"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digitalizações grátis à meia-noite"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanări gratuite de la miezul nopții"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skeny zadarmo o polnoci"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis skanningar vid midnatt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午夜恢复免费扫描"
           }
         }
       }
@@ -70181,6 +70385,108 @@
         }
       }
     },
+    "On a free trial, a short list on the camera shows what to try, with a recap before it ends." : {
+      "comment" : "What's New in 1.13.0: detail of the \"Your trial, step by step\" row. The list sits on the camera screen during a free trial; the recap is a notification the day before the trial-ending reminder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Během zkušební verze zdarma ti krátký seznam u fotoaparátu ukáže, co vyzkoušet, a před koncem dostaneš shrnutí."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I den gratis prøveperiode viser en kort liste ved kameraet, hvad du kan prøve, med et overblik før den slutter."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während des Gratistests zeigt dir eine kurze Liste an der Kamera, was du ausprobieren kannst, mit einem Rückblick vor dem Ende."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On a free trial, a short list on the camera shows what to try, with a recap before it ends."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante la prueba gratis, una lista corta en la cámara te muestra qué probar, con un resumen antes de que termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant l'essai gratuit, une courte liste sur l'appareil photo te montre quoi essayer, avec un récapitulatif avant la fin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante la prova gratuita, una breve lista sulla fotocamera ti mostra cosa provare, con un riepilogo prima della fine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料トライアル中は、カメラ画面の短いリストで試すことがわかり、終了前にはまとめも届きます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijdens de gratis proefperiode laat een korte lijst bij de camera zien wat je kunt proberen, met een overzicht voordat hij afloopt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W darmowym okresie próbnym krótka lista przy aparacie pokazuje, co wypróbować, a przed końcem dostaniesz podsumowanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No teste grátis, uma lista curta na câmera mostra o que experimentar, com um resumo antes de terminar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No período experimental grátis, uma lista curta na câmara mostra o que experimentar, com um resumo antes de terminar."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "În perioada de probă gratuită, o listă scurtă pe cameră îți arată ce să încerci, cu un rezumat înainte să se termine."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počas skúšobnej verzie zadarmo ti krátky zoznam pri fotoaparáte ukáže, čo vyskúšať, a pred koncom dostaneš zhrnutie."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under den kostnadsfria provperioden visar en kort lista vid kameran vad du kan testa, med en sammanfattning innan den tar slut."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费试用期间，相机界面上的简短清单会告诉你可以试试什么，结束前还有一份回顾。"
+          }
+        }
+      }
+    },
     "On any find, tap Tailor for a marketplace for a listing written for where you sell." : {
       "comment" : "Pro welcome (1.12.1), under 'Snap → Sell'. 'Tailor for a marketplace' is the result sheet's row, quoted with its own translation.",
       "extractionState" : "manual",
@@ -70789,6 +71095,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拍一张衣架、货架或货箱的照片。我们会指出最多三件值得细看的物品。"
+          }
+        }
+      }
+    },
+    "One price first" : {
+      "comment" : "What's New in 1.13.0: title of the row about results leading with one likely price.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejdřív jedna cena"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Én pris først"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Preis zuerst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One price first"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un solo precio, primero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un seul prix d'abord"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima un solo prezzo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まずはひとつの価格"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerst één prijs"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw jedna cena"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um preço primeiro"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um preço primeiro"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mai întâi un singur preț"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najprv jedna cena"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett pris först"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先给一个价格"
           }
         }
       }
@@ -125388,6 +125796,108 @@
         }
       }
     },
+    "Your free scan comes back at midnight where you are." : {
+      "comment" : "What's New in 1.13.0: detail of the \"Free scans at midnight\" row. Before, it came back at midnight UTC.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sken zdarma se vrací o půlnoci podle tvého času."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din gratis scanning er tilbage ved midnat, din tid."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Gratis-Scan ist um Mitternacht deiner Ortszeit zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your free scan comes back at midnight where you are."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu escaneo gratis vuelve a medianoche, según tu hora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton scan gratuit revient à minuit, à ton heure."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua scansione gratis torna a mezzanotte, secondo la tua ora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料スキャンは、あなたの現地時間の深夜0時に戻ります。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je gratis scan komt terug om middernacht, jouw tijd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darmowy skan wraca o północy twojego czasu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu escaneamento grátis volta à meia-noite no seu horário."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua digitalização grátis volta à meia-noite, à tua hora."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanarea gratuită revine la miezul nopții, după ora ta."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sken zadarmo sa vracia o polnoci podľa tvojho času."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din gratis skanning är tillbaka vid midnatt, din tid."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费扫描会在你当地时间午夜恢复。"
+          }
+        }
+      }
+    },
     "Your free scan is back, and there's a new Daily guess." : {
       "comment" : "Daily notification for someone who asked for both the free-scan and the Daily guess reminder (1.12.1).",
       "extractionState" : "manual",
@@ -127651,6 +128161,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "试用至今：%lld 件好物，价值约"
+          }
+        }
+      }
+    },
+    "Your trial, step by step" : {
+      "comment" : "What's New in 1.13.0: title of the row about the free trial's checklist and recap.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkušební verze krok za krokem"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din prøveperiode, trin for trin"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Gratistest, Schritt für Schritt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your trial, step by step"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu prueba, paso a paso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton essai, étape par étape"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua prova, passo dopo passo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料トライアルをステップごとに"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je proefperiode, stap voor stap"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój okres próbny krok po kroku"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu teste, passo a passo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu período experimental, passo a passo"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perioada de probă, pas cu pas"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skúšobná verzia krok za krokom"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din provperiod, steg för steg"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试用期，一步一步来"
           }
         }
       }
